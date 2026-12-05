@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, QrCode as QrCodeIcon } from "lucide-react";
+import { ArrowUpRight, QrCode as QrCodeIcon, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PageBackgroundVideo } from "@/components/PageBackgroundVideo";
@@ -30,12 +30,12 @@ export const Route = createFileRoute("/$username")({
     const name = params.username;
     return {
       meta: [
-        { title: `@${name} — all their socials, one link` },
+        { title: `@${name} — Tinki` },
         {
           name: "description",
           content: `Find every social account of @${name} in one place, or scan their QR code`,
         },
-        { property: "og:title", content: `@${name} — all their socials, one link` },
+        { property: "og:title", content: `@${name} — Tinki` },
         { property: "og:type", content: "profile" },
         { name: "twitter:card", content: "summary" },
         {
@@ -118,6 +118,22 @@ function PublicProfilePage() {
     return (
       <main className="flex min-h-screen items-center justify-center">
         <p className="text-sm text-muted-foreground">Loading…</p>
+      </main>
+    );
+  }
+
+  if (profileQuery.isError) {
+    return (
+      <main className="flex min-h-screen items-center justify-center px-4">
+        <div className="max-w-md text-center" role="alert">
+          <h1 className="font-display text-xl font-semibold">This page couldn't load</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            We couldn't reach this profile right now. Please try again shortly
+          </p>
+          <Button className="mt-6" onClick={() => void profileQuery.refetch()}>
+            <RefreshCw className="me-2 h-4 w-4" /> Try again
+          </Button>
+        </div>
       </main>
     );
   }
