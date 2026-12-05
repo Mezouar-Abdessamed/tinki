@@ -50,6 +50,18 @@ export type MappedFirebaseAuthError = {
   isNetworkError: boolean;
 };
 
+// Mirror Firebase's exact-domain and subdomain matching, not substring matching.
+export function isFirebaseAuthorizedDomain(hostname: string, domains: unknown): boolean | null {
+  if (!Array.isArray(domains) || !domains.every((domain) => typeof domain === "string")) {
+    return null;
+  }
+  const host = hostname.toLowerCase();
+  return domains.some((domain: string) => {
+    const allowed = domain.toLowerCase();
+    return host === allowed || host.endsWith(`.${allowed}`);
+  });
+}
+
 export function mapFirebaseAuthError(error: unknown): MappedFirebaseAuthError {
   const code =
     typeof error === "object" && error !== null && "code" in error
@@ -73,7 +85,7 @@ export function mapFirebaseAuthError(error: unknown): MappedFirebaseAuthError {
   if (code === "auth/unauthorized-domain") {
     return {
       message:
-        "This domain is not authorized for Google sign-in. Open the app from its AI Studio URL or authorize this domain in Firebase Authentication",
+        "Google sign-in is not available on this address yet. The site owner needs to authorize this domain in Firebase Authentication",
       isCancelled: false,
       isNetworkError: false,
     };

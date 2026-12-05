@@ -41,6 +41,7 @@ import {
   mapFirebaseAuthError,
   buildEmailVerificationContinueUrl,
   toFirebaseProxyUrl,
+  isFirebaseAuthorizedDomain,
 } from "@/lib/firebase-auth-helpers";
 import type { Profile } from "@/lib/profiles";
 import type { SocialLinkSetting } from "@/lib/social-link-settings";
@@ -49,6 +50,7 @@ const DIRECT_FETCH_TIMEOUT_MS = 6_000;
 const PENDING_VERIFICATION_STORAGE_KEY = "tinki_pending_verification";
 let fetchProviderConfigured = false;
 let warmUpPromise: Promise<void> | null = null;
+let googleDomainAuthorized: boolean | null = null;
 const migrationInFlight = new Map<string, Promise<void>>();
 
 function createResilientFirebaseFetch(): typeof fetch {
@@ -377,6 +379,21 @@ export function warmUpFirebaseAuth(): Promise<void> {
   warmUpPromise = (async () => {
     try {
       const auth = getFirebaseAuth();
+      // Check public settings before initializing the popup so an unauthorized
+      // address cannot leave the button waiting on Firebase's hidden iframe.
+      try {
+        const response = await fetch(
+          `https://identitytoolkit.googleapis.com/v1/projects?key=${encodeURIComponent(auth.config.apiKey)}`,
+          { signal: AbortSignal.timeout(DIRECT_FETCH_TIMEOUT_MS) },
+        );
+        if (response.ok) {
+          const settings = await response.json() as { authorizedDomains?: unknown };
+          googleDomainAuthorized = isFirebaseAuthorizedDomain(window.location.hostname, settings.authorizedDomains);
+        }
+      } catch {
+        // Unknown settings must not block Firebase's normal sign-in flow.
+      }
+      if (googleDomainAuthorized === false) return;
       const internal = _castAuth(auth) as unknown as {
         _popupRedirectResolver?: {
           _initialize?: (targetAuth: unknown) => Promise<unknown>;
@@ -414,6 +431,9 @@ function isTopLevelWindow(): boolean {
 }
 
 export async function signInWithGooglePopup(): Promise<AuthSession> {
+  if (googleDomainAuthorized === false) {
+    throw new Error(mapFirebaseAuthError({ code: "auth/unauthorized-domain" }).message);
+  }
   const auth = getFirebaseAuth();
   const provider = createGoogleProvider();
 
