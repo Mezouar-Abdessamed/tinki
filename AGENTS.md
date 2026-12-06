@@ -39,6 +39,10 @@
 
 ## Signup
 
+- Use src/lib/firebase.ts as the single Firebase SDK initialization; preserve the configured database ID to avoid orphaning existing data
+- Keep private Firebase account records in users/{uid} with owner-only rules; retain the existing public profile collections for shareable pages
+- Guard the dashboard parent after Firebase authStateReady with SSR disabled, so every child is protected without exposing browser auth to server rendering
+
 - Check public Firebase authorized domains during Google sign-in warm-up; only block known unauthorized hosts, so settings lookup failures never prevent normal sign-in
 
 - Gate the registration page and signup entry points through the shared presentation-only signup availability switch; retain the form for restoration and leave hosted authentication and Google login unchanged.

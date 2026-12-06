@@ -13,8 +13,9 @@ import {
   completeGoogleRedirectIfPending,
   signInWithGooglePopup,
   warmUpFirebaseAuth,
+  signUpWithEmailPasswordFirebase,
 } from "@/lib/firebase-auth";
-import { signUpWithEmailConfirmation } from "@/lib/signup-flows";
+import { signUpDirectly } from "@/lib/signup-flows";
 import { EMAIL_SIGNUP_ENABLED, registrationEntryPath } from "@/lib/signup-config";
 import { emailSchema, firstError, passwordSchema, usernameSchema } from "@/lib/profile-validation";
 
@@ -106,22 +107,14 @@ function RegisterPage() {
       const cleanUsername = parsedUsername.data;
       const cleanEmail = parsedEmail.data;
 
-      const result = await signUpWithEmailConfirmation({
+      await signUpDirectly({
         email: cleanEmail,
         password,
         username: cleanUsername,
         origin: window.location.origin,
-      });
-      if (result.status === "verified") {
-        toast.success("Welcome to Tinki!");
-        navigate({ to: "/dashboard/profile" });
-        return;
-      }
-      toast.success("Confirmation email sent! Check your inbox");
-      navigate({
-        to: "/verify-email",
-        search: { email: cleanEmail, username: cleanUsername },
-      });
+      }, signUpWithEmailPasswordFirebase);
+      toast.success("Welcome to Tinki!");
+      navigate({ to: "/dashboard" });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Something went wrong";
       const lower = message.toLowerCase();

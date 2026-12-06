@@ -1,5 +1,11 @@
 # Firebase readiness
 
+- [x] Add shared Firebase JS SDK initialization with the supplied configuration
+- [x] Enable direct email/password registration and private users/{uid} account records
+- [x] Guard dashboard pages using the hydrated Firebase session
+- [ ] Deploy users/{uid} owner-only rules and verify real email signup/login — requires Firebase project owner access
+- [ ] Migrate existing profile editing and media permissions for unverified email accounts — current rules require verification; requires owner-approved rules deployment
+
 - [x] Run the existing regression tests and inspect public pages on desktop and mobile
 - [x] Check live Firebase authorized domains and anonymous Firestore access
 - [x] Show Google domain failures promptly and distinguish profile access errors from missing pages

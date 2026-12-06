@@ -45,6 +45,7 @@ import {
 } from "@/lib/firebase-auth-helpers";
 import type { Profile } from "@/lib/profiles";
 import type { SocialLinkSetting } from "@/lib/social-link-settings";
+import { saveFirebaseUser } from "@/lib/firebase-user";
 
 const DIRECT_FETCH_TIMEOUT_MS = 6_000;
 const PENDING_VERIFICATION_STORAGE_KEY = "tinki_pending_verification";
@@ -496,19 +497,15 @@ export async function signInWithEmailPasswordFirebase(
   try {
     const credential = await signInWithEmailAndPassword(auth, cleanEmail, password);
     const firebaseUser = credential.user;
-    await firebaseUser.reload();
-    if (!firebaseUser.emailVerified) {
-      await signOut(auth).catch(() => undefined);
-      throw new ApiError(
-        "Please confirm your email address first. Check your inbox for the confirmation link",
-        403,
-        "email_not_verified",
-      );
-    }
+    await saveFirebaseUser(firebaseUser);
     return await syncSessionFromFirebaseUser(firebaseUser);
   } catch (err) {
     if (err instanceof ApiError) {
       throw err;
+    }
+    if (typeof err === "object" && err !== null && "code" in err &&
+        String(err.code).includes("permission-denied")) {
+      throw new Error("Your account signed in, but your information could not be saved. The site owner needs to publish the Firebase user access rules");
     }
     const code =
       typeof err === "object" && err !== null && "code" in err
@@ -533,6 +530,20 @@ export async function signInWithEmailPasswordFirebase(
     }
     throw new Error("Those details don't match an account");
   }
+}
+
+export async function signUpWithEmailPasswordFirebase(input: {
+  email: string;
+  password: string;
+  username: string;
+}): Promise<AuthSession> {
+  const auth = getFirebaseAuth();
+  const created = await createUserWithEmailAndPassword(auth, input.email.trim().toLowerCase(), input.password);
+  await saveFirebaseUser(created.user, input.username.trim().toLowerCase());
+  const session = await syncSessionFromFirebaseUser(created.user);
+  session.user.user_metadata = { ...session.user.user_metadata, username: input.username.trim().toLowerCase() };
+  notifyAuthListeners(session);
+  return session;
 }
 
 export async function sendSignupVerificationEmail(input: {
