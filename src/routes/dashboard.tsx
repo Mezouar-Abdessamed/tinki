@@ -1,4 +1,4 @@
-import { Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Outlet, createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { ClaimUsernameForm } from "@/components/dashboard/ClaimUsernameForm";
@@ -10,6 +10,12 @@ import { signOutFirebaseGoogle } from "@/lib/firebase-auth";
 import { useMyProfile } from "@/hooks/use-my-profile";
 
 export const Route = createFileRoute("/dashboard")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { auth } = await import("@/lib/firebase");
+    await auth.authStateReady();
+    if (!auth.currentUser) throw redirect({ to: "/login", replace: true });
+  },
   head: () => ({
     meta: [
       { title: "Dashboard — Tinki" },

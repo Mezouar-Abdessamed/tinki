@@ -1,7 +1,6 @@
-import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import type { FirebaseApp } from "firebase/app";
 import {
   browserLocalPersistence,
-  getAuth,
   setPersistence,
   type Auth,
   type User as FirebaseUser,
@@ -14,8 +13,6 @@ import {
   getDoc,
   getDocFromServer,
   getDocs,
-  getFirestore,
-  initializeFirestore,
   orderBy,
   query,
   serverTimestamp,
@@ -27,7 +24,7 @@ import {
   type Firestore,
 } from "firebase/firestore";
 
-import firebaseConfig from "../../firebase-applet-config.json";
+import { app as sharedApp, auth as sharedAuth, db as sharedDb } from "@/lib/firebase";
 import type { ProfileAnalytics } from "@/lib/analytics";
 import type { CustomLink, CustomLinkType } from "@/lib/custom-links";
 import type { Profile } from "@/lib/profiles";
@@ -91,14 +88,13 @@ let persistenceConfigured = false;
 
 export function getFirebaseClientApp(): FirebaseApp {
   if (cachedApp) return cachedApp;
-  cachedApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+  cachedApp = sharedApp;
   return cachedApp;
 }
 
 export function getFirebaseClientAuth(): Auth {
   if (!cachedAuth) {
-    const app = getFirebaseClientApp();
-    cachedAuth = getAuth(app);
+    cachedAuth = sharedAuth;
   }
   if (!persistenceConfigured && typeof window !== "undefined") {
     persistenceConfigured = true;
@@ -110,17 +106,7 @@ export function getFirebaseClientAuth(): Auth {
 }
 
 export const db: Firestore = (() => {
-  if (cachedDb) return cachedDb;
-  const app = getFirebaseClientApp();
-  try {
-    cachedDb = initializeFirestore(
-      app,
-      { experimentalAutoDetectLongPolling: true },
-      firebaseConfig.firestoreDatabaseId,
-    );
-  } catch {
-    cachedDb = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-  }
+  cachedDb = sharedDb;
   return cachedDb;
 })();
 

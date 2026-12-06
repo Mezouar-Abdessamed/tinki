@@ -7,6 +7,22 @@ service cloud.firestore {
     }
 
     // --- Reusable Hardened Primitives ---
+    // Private account information is never exposed through public profile reads.
+    match /users/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list: if false;
+      allow create, update: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'username', 'createdAt', 'updatedAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.displayName == null || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 128))
+        && (!('username' in request.resource.data) || (request.resource.data.username is string && request.resource.data.username.size() <= 20))
+        && ((!exists(/databases/$(database)/documents/users/$(userId)) && request.resource.data.createdAt == request.time)
+          || (exists(/databases/$(database)/documents/users/$(userId)) && request.resource.data.createdAt == resource.data.createdAt));
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
     function incoming() {
       return request.resource.data;
     }
