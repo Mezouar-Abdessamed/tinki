@@ -47,7 +47,7 @@ describe("Firestore security specification & cross-restart session persistence",
     assert.ok(rules.includes("request.auth == null || request.auth.uid != incoming().profile_id"));
     assert.ok(
       rules.includes(
-        "existsAfter(/databases/$(database)/documents/usernames/$(incoming().username))",
+        "getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid",
       ),
     );
     const usernamesMatch = rules.match(/match \/usernames\/\{username\}[\s\S]*?\n {4}\}/);

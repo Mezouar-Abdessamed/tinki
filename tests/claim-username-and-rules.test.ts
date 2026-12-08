@@ -61,25 +61,29 @@ describe("ClaimUsername flow & non-circular Firestore rules", () => {
 
     assert.ok(usernamesBlock.includes("allow create:"));
     assert.equal(usernamesBlock.includes("documents/profiles/"), false);
-    assert.ok(
+    assert.equal(
       profilesBlock.includes(
         "exists(/databases/$(database)/documents/usernames/$(incoming().username))",
       ),
+      false,
+      "Post-write claim checks cover both single writes and batches without duplicate document scans",
     );
-    assert.ok(
-      profilesBlock.includes(
-        "get(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid",
-      ),
-    );
-    assert.ok(
+    assert.equal(
       profilesBlock.includes(
         "existsAfter(/databases/$(database)/documents/usernames/$(incoming().username))",
       ),
+      false,
+      "getAfter rejects a missing claim by itself and avoids a duplicate document lookup",
     );
     assert.ok(
       profilesBlock.includes(
         "getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid",
       ),
+    );
+    assert.equal(
+      profilesBlock.includes("incoming().diff(existing())"),
+      false,
+      "Full profile validation makes repeated diff scans redundant and avoids Firebase's expression limit",
     );
     assert.ok(
       !rules.includes("\\-"),
@@ -92,13 +96,12 @@ describe("ClaimUsername flow & non-circular Firestore rules", () => {
     const profFn = rules.match(/function isValidProfile\(data, profileId\)[\s\S]*?\n {4}\}/)?.[0];
     assert.ok(profFn, "isValidProfile must exist in firestore.rules");
 
-    const hasAllMatch = profFn.match(/data\.keys\(\)\.hasAll\(\[([\s\S]*?)\]\)/);
-    const hasOnlyMatch = profFn.match(/data\.keys\(\)\.hasOnly\(\[([\s\S]*?)\]\)/);
-    assert.ok(hasAllMatch && hasOnlyMatch);
-
-    const hasAllKeys = Array.from(hasAllMatch[1].matchAll(/'([^']+)'/g)).map((m) => m[1]);
-    const hasOnlyKeys = Array.from(hasOnlyMatch[1].matchAll(/'([^']+)'/g)).map((m) => m[1]);
-    assert.deepEqual([...hasAllKeys].sort(), [...hasOnlyKeys].sort());
+    assert.ok(
+      profFn.includes("data.keys().size() == 57"),
+      "The exact field count rejects missing/extra fields without expensive key-list scans",
+    );
+    assert.equal(profFn.includes("data.keys().hasAll"), false);
+    assert.equal(profFn.includes("data.keys().hasOnly"), false);
 
     const unameFn = rules.match(
       /function isValidUsernameClaim\(data, username\)[\s\S]*?\n {4}\}/,
@@ -130,7 +133,7 @@ describe("ClaimUsername flow & non-circular Firestore rules", () => {
       updatedAt: ts,
     });
 
-    assert.deepEqual(Object.keys(profilePayload).sort(), [...hasOnlyKeys].sort());
+    assert.equal(Object.keys(profilePayload).length, 57);
     assert.equal(profilePayload["id"], uid);
     assert.equal(profilePayload["username"], username);
     assert.equal(profilePayload["verified"], false);

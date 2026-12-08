@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-tinki-5ea11905-447e-4d9c-ab87-f04b6c005a24",
+      "rules": "firestore.rules"
+    }
+  ]
+}

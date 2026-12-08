@@ -176,46 +176,9 @@ service cloud.firestore {
     }
 
     function isValidProfile(data, profileId) {
-      return data.keys().hasAll([
-          'id', 'username', 'display_name', 'bio', 'avatar_path',
-          'cover_photo_path', 'cover_photo_x', 'cover_photo_y',
-          'show_qr_button', 'verified', 'created_at', 'updated_at',
-          'instagram_url', 'facebook_url', 'tiktok_url', 'snapchat_url',
-          'linkedin_url', 'x_url', 'youtube_url', 'whatsapp_url',
-          'telegram_url', 'discord_url', 'github_url', 'steam_url',
-          'epicgames_url', 'threads_url', 'reddit_url', 'twitch_url',
-          'card_background_type', 'card_background_color', 'card_gradient_color',
-          'card_gradient_angle', 'social_icon_color', 'social_icon_bg_color',
-          'page_background_type', 'page_background_color', 'page_gradient_color',
-          'page_gradient_angle', 'page_background_image_url',
-          'page_background_image_mode', 'page_background_use_image',
-          'page_background_video_url', 'page_background_media_type',
-          'name_font_family', 'name_font_weight', 'name_font_style',
-          'bio_font_family', 'bio_font_weight', 'bio_font_style',
-          'name_color', 'bio_color',
-          'qr_foreground_color', 'qr_background_color', 'qr_margin',
-          'qr_error_correction', 'qr_module_shape', 'qr_eye_shape'
-        ])
-        && data.keys().hasOnly([
-          'id', 'username', 'display_name', 'bio', 'avatar_path',
-          'cover_photo_path', 'cover_photo_x', 'cover_photo_y',
-          'show_qr_button', 'verified', 'created_at', 'updated_at',
-          'instagram_url', 'facebook_url', 'tiktok_url', 'snapchat_url',
-          'linkedin_url', 'x_url', 'youtube_url', 'whatsapp_url',
-          'telegram_url', 'discord_url', 'github_url', 'steam_url',
-          'epicgames_url', 'threads_url', 'reddit_url', 'twitch_url',
-          'card_background_type', 'card_background_color', 'card_gradient_color',
-          'card_gradient_angle', 'social_icon_color', 'social_icon_bg_color',
-          'page_background_type', 'page_background_color', 'page_gradient_color',
-          'page_gradient_angle', 'page_background_image_url',
-          'page_background_image_mode', 'page_background_use_image',
-          'page_background_video_url', 'page_background_media_type',
-          'name_font_family', 'name_font_weight', 'name_font_style',
-          'bio_font_family', 'bio_font_weight', 'bio_font_style',
-          'name_color', 'bio_color',
-          'qr_foreground_color', 'qr_background_color', 'qr_margin',
-          'qr_error_correction', 'qr_module_shape', 'qr_eye_shape'
-        ])
+      // All 57 required fields are read and validated below. An exact field
+      // count rejects missing/extra fields without expensive key-list scans.
+      return data.keys().size() == 57
         && data.id == profileId
         && data.id == request.auth.uid
         && isValidUsernameStr(data.username)
@@ -423,13 +386,7 @@ service cloud.firestore {
         && incoming().created_at == request.time
         && incoming().updated_at == request.time
         && (
-          (
-            exists(/databases/$(database)/documents/usernames/$(incoming().username))
-            && get(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid
-          ) || (
-            existsAfter(/databases/$(database)/documents/usernames/$(incoming().username))
-            && getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid
-          )
+          getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid
         );
       allow update: if isVerifiedUser()
         && isValidId(profileId)
@@ -438,57 +395,11 @@ service cloud.firestore {
         && incoming().id == existing().id
         && incoming().created_at == existing().created_at
         && incoming().updated_at == request.time
+        // isValidProfile already validates every mutable field. Re-scanning all
+        // fields with four separate diff() branches exceeds Firebase's limit.
         && (
-          // Action 1: Update profile info & avatar/cover (with optional atomic username change)
-          (
-            incoming().diff(existing()).affectedKeys().hasOnly([
-              'username', 'verified', 'display_name', 'bio',
-              'avatar_path', 'cover_photo_path', 'cover_photo_x', 'cover_photo_y',
-              'updated_at'
-            ])
-            && (
-              incoming().username == existing().username
-              || (
-                exists(/databases/$(database)/documents/usernames/$(incoming().username))
-                && get(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid
-              ) || (
-                existsAfter(/databases/$(database)/documents/usernames/$(incoming().username))
-                && getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid
-              )
-            )
-          ) ||
-          // Action 2: Update social platform links
-          (
-            incoming().diff(existing()).affectedKeys().hasOnly([
-              'instagram_url', 'facebook_url', 'tiktok_url', 'snapchat_url',
-              'linkedin_url', 'x_url', 'youtube_url', 'whatsapp_url',
-              'telegram_url', 'discord_url', 'github_url', 'steam_url',
-              'epicgames_url', 'threads_url', 'reddit_url', 'twitch_url',
-              'updated_at'
-            ])
-          ) ||
-          // Action 3: Update card, page background & typography appearance
-          (
-            incoming().diff(existing()).affectedKeys().hasOnly([
-              'card_background_type', 'card_background_color', 'card_gradient_color',
-              'card_gradient_angle', 'social_icon_color', 'social_icon_bg_color',
-              'page_background_type', 'page_background_color', 'page_gradient_color',
-              'page_gradient_angle', 'page_background_image_url',
-              'page_background_image_mode', 'page_background_use_image',
-              'page_background_video_url', 'page_background_media_type',
-              'name_font_family', 'name_font_weight', 'name_font_style',
-              'bio_font_family', 'bio_font_weight', 'bio_font_style',
-              'name_color', 'bio_color', 'updated_at'
-            ])
-          ) ||
-          // Action 4: Update QR code styling & visibility
-          (
-            incoming().diff(existing()).affectedKeys().hasOnly([
-              'show_qr_button', 'qr_foreground_color', 'qr_background_color',
-              'qr_margin', 'qr_error_correction', 'qr_module_shape', 'qr_eye_shape',
-              'updated_at'
-            ])
-          )
+          incoming().username == existing().username
+          || getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid
         );
       allow delete: if isVerifiedUser() && isValidId(profileId) && isOwner(profileId);
     }

@@ -81,7 +81,15 @@ export function ClaimUsernameForm({
         setError("That username is already taken");
         return;
       }
-      toast.error(insertError instanceof Error ? insertError.message : "Something went wrong");
+      const message = insertError instanceof Error ? insertError.message : "";
+      const isRawFirestoreError =
+        message.includes('"authInfo"') ||
+        /permission-denied|missing or insufficient permissions/i.test(message);
+      toast.error(
+        isRawFirestoreError
+          ? "We couldn't create your page. Please try again"
+          : message || "Something went wrong",
+      );
     } finally {
       setSaving(false);
     }
