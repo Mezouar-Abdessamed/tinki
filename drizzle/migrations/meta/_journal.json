@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797439124612,
+      "tag": "0000_secure_selected_data_and_file_policies",
+      "breakpoints": true
+    }
+  ]
+}
