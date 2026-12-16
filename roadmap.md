@@ -9,8 +9,9 @@
 - [x] Run the existing regression tests and inspect public pages on desktop and mobile
 - [x] Check live Firebase authorized domains and anonymous Firestore access
 - [x] Show Google domain failures promptly and distinguish profile access errors from missing pages
+- [x] Retry Google sign-in after domain authorization without requiring a reload
 - [x] Confirm published Google sign-in reaches the username-claim step on tinki.lovable.app
-- [ ] Authorize id-preview--4298c200-b131-45d9-9756-df2793a16d49.lovable.app in Firebase Authentication — requires Firebase project owner access
+- [x] Authorize id-preview--4298c200-b131-45d9-9756-df2793a16d49.lovable.app in Firebase Authentication
 - [x] Fix Firestore profile rules exceeding the 1,000-expression limit; claims and profile edits pass in the emulator
 - [ ] Deploy the updated firestore.rules to the configured named database — requires Firebase project owner access
 - [ ] Verify the real Google username claim, profile save, photos, and signed-out public readback after rules deployment
