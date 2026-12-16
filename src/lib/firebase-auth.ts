@@ -432,9 +432,7 @@ function isTopLevelWindow(): boolean {
 }
 
 export async function signInWithGooglePopup(): Promise<AuthSession> {
-  if (googleDomainAuthorized === false) {
-    throw new Error(mapFirebaseAuthError({ code: "auth/unauthorized-domain" }).message);
-  }
+  // Validate at attempt time: the warm-up result can predate a newly authorized domain.
   const auth = getFirebaseAuth();
   const provider = createGoogleProvider();
 
