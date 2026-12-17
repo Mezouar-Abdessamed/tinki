@@ -12,6 +12,7 @@
 - [x] Retry Google sign-in after domain authorization without requiring a reload
 - [x] Confirm published Google sign-in reaches the username-claim step on tinki.lovable.app
 - [x] Authorize id-preview--4298c200-b131-45d9-9756-df2793a16d49.lovable.app in Firebase Authentication
+- [ ] Authorize 4298c200-b131-45d9-9756-df2793a16d49.lovableproject.com (the preview inside the Lovable editor) in Firebase Authentication — requires Firebase project owner access
 - [x] Fix Firestore profile rules exceeding the 1,000-expression limit; claims and profile edits pass in the emulator
 - [ ] Deploy the updated firestore.rules to the configured named database — requires Firebase project owner access
 - [ ] Verify the real Google username claim, profile save, photos, and signed-out public readback after rules deployment
