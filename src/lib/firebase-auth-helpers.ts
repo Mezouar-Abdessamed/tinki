@@ -83,9 +83,13 @@ export function mapFirebaseAuthError(error: unknown): MappedFirebaseAuthError {
     };
   }
   if (code === "auth/unauthorized-domain") {
+    // Name the exact address: the editor preview, the shared preview and the
+    // published site each run on a different hostname that must be authorized.
+    const host = typeof window !== "undefined" ? window.location.hostname : "";
     return {
-      message:
-        "Google sign-in is not available on this address yet. The site owner needs to authorize this domain in Firebase Authentication",
+      message: host
+        ? `Google sign-in is not available on this address yet. The site owner needs to add ${host} to the authorized domains in Firebase Authentication`
+        : "Google sign-in is not available on this address yet. The site owner needs to authorize this domain in Firebase Authentication",
       isCancelled: false,
       isNetworkError: false,
     };
