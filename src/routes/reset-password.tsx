@@ -147,7 +147,7 @@ function ResetPasswordPage() {
 
   return (
     <AuthShell title="Choose a new password" subtitle="You'll log in again with the new one">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="password">New password</Label>
           <PasswordInput
@@ -155,6 +155,7 @@ function ResetPasswordPage() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="new-password"
+            className="h-11 bg-surface"
           />
         </div>
         <div className="space-y-2">
@@ -164,10 +165,11 @@ function ResetPasswordPage() {
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}
             autoComplete="new-password"
+            className="h-11 bg-surface"
           />
         </div>
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
-        <Button type="submit" className="w-full" disabled={submitting}>
+        <Button type="submit" className="h-11 w-full font-semibold" disabled={submitting}>
           {submitting ? "Saving…" : "Save new password"}
         </Button>
       </form>

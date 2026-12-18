@@ -54,8 +54,8 @@ export function ChangePasswordForm() {
 
   return (
     <div className="grid gap-6">
-      <section className="border-t border-border pt-6">
-        <h2 className="flex items-center gap-2 font-display text-lg font-semibold tracking-normal">
+      <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+        <h2 className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
           <KeyRound className="size-5 text-primary" />
           Change Password
         </h2>
@@ -67,6 +67,7 @@ export function ChangePasswordForm() {
               value={currentPassword}
               onChange={(event) => setCurrentPassword(event.target.value)}
               autoComplete="current-password"
+              className="h-11 bg-background"
             />
           </div>
           <div className="space-y-2">
@@ -76,6 +77,7 @@ export function ChangePasswordForm() {
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
               autoComplete="new-password"
+              className="h-11 bg-background"
             />
           </div>
           <div className="space-y-2">
@@ -85,6 +87,7 @@ export function ChangePasswordForm() {
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
               autoComplete="new-password"
+              className="h-11 bg-background"
             />
           </div>
           {error ? (
@@ -93,7 +96,7 @@ export function ChangePasswordForm() {
             </p>
           ) : null}
           <div>
-            <Button type="submit" variant="outline" disabled={saving}>
+            <Button type="submit" disabled={saving}>
               {saving ? "Saving…" : "Save changes"}
             </Button>
           </div>

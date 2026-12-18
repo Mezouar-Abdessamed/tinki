@@ -1,5 +1,10 @@
 // English -> German dictionary. Keys are the exact English text shown on screen.
 export const DE: Record<string, string> = {
+  "Error 404": "Fehler 404",
+  "Unable to load": "Laden nicht möglich",
+  Connection: "Verbindung",
+  "Available handle": "Verfügbarer Name",
+  "Account setup": "Kontoeinrichtung",
   "This account's signup is incomplete. Email signup is temporarily unavailable":
     "Die Registrierung dieses Kontos ist unvollständig. Die Registrierung per E-Mail ist vorübergehend nicht verfügbar",
   "Page preview": "Seitenvorschau",
@@ -878,4 +883,14 @@ export const DE: Record<string, string> = {
     "Richte deine Seite ein, gestalte deinen QR-Code und teile überall einen einzigen Link",
   "One personal page for social profiles, custom links, covers, analytics and QR codes":
     "Eine persönliche Seite für Social-Profile, eigene Links, Titelbilder, Statistiken und QR-Codes",
+  Minimal: "Minimal",
+  "Cover banner": "Titelbild",
+  "Social platforms": "Soziale Plattformen",
+  "Custom link icons": "Eigene Link-Icons",
+  "Languages with Arabic RTL": "Sprachen mit Arabisch RTL",
+  "Verified PNG QR export": "Geprüfter PNG-QR-Export",
+  "Focal crop": "Bildausschnitt",
+  "Owner visits excluded": "Eigene Besuche ausgeschlossen",
+  "1-click fix": "1-Klick-Korrektur",
+  "Back to top": "Nach oben",
 };

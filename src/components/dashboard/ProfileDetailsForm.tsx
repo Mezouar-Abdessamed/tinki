@@ -338,21 +338,24 @@ export function ProfileDetailsForm({
   return (
     <>
       <form onSubmit={save} className="space-y-6" noValidate>
-        <section aria-labelledby="edit-information-title">
+        <section
+          aria-labelledby="edit-information-title"
+          className="rounded-xl border border-border bg-surface p-6 sm:p-7"
+        >
           <h2
             id="edit-information-title"
-            className="font-display text-lg font-semibold tracking-normal"
+            className="font-display text-lg font-semibold tracking-tight"
           >
             Edit My Information
           </h2>
           <fieldset disabled={busy} className="mt-5 min-w-0 space-y-6">
             <div className="mx-auto max-w-xl">
-              <div className="relative rounded-t-lg">
+              <div className="relative rounded-t-xl">
                 <CoverBanner
                   url={shownCover}
                   x={coverX}
                   y={coverY}
-                  className="rounded-t-lg"
+                  className="rounded-t-xl"
                   onPositionChange={
                     hasCover
                       ? (x, y) => {
@@ -404,7 +407,7 @@ export function ProfileDetailsForm({
                 <div className="relative">
                   <div
                     data-profile-avatar
-                    className="size-28 overflow-hidden rounded-full border border-border bg-muted shadow-[var(--shadow-glow)]"
+                    className="size-28 overflow-hidden rounded-full border-2 border-background bg-muted shadow-lg"
                   >
                     {shownAvatar ? (
                       <img
@@ -435,10 +438,13 @@ export function ProfileDetailsForm({
                     <Camera className="size-4" />
                   </Button>
                 </div>
-                <p className="mt-5 max-w-full break-words text-center font-display text-xl font-semibold tracking-normal">
+                <p className="mt-5 max-w-full break-words text-center font-display text-xl font-semibold tracking-tight">
                   {displayName || username}
                 </p>
-                <p className="mt-1 max-w-full break-all text-center text-sm text-primary">
+                <p
+                  dir="ltr"
+                  className="mt-1 max-w-full break-all text-center font-mono text-xs text-primary"
+                >
                   @{username}
                 </p>
                 {bio && (
@@ -583,7 +589,7 @@ export function ProfileDetailsForm({
             </div>
           </fieldset>
         </section>
-        <div className="sticky bottom-0 z-20 flex flex-col gap-3 border-t border-border bg-background/95 py-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+        <div className="sticky bottom-3 z-20 flex flex-col gap-3 rounded-xl border border-border bg-surface/95 px-5 py-4 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
           <div aria-live="polite" className="min-w-0 text-sm">
             <p className={dirty ? "text-primary" : "text-muted-foreground"}>
               {dirty ? "Unsaved changes" : "Up to date"}

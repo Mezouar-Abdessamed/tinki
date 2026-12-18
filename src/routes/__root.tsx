@@ -18,17 +18,20 @@ import { isDynamicImportError, tryConsumeChunkReloadAllowance } from "@/lib/rout
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+      <div className="w-full max-w-md rounded-xl border border-border bg-surface p-8 sm:p-10">
+        <p className="font-mono text-xs font-semibold text-primary">Error 404</p>
+        <h1 className="mt-3 font-display text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
+          404
+        </h1>
+        <h2 className="mt-4 font-display text-xl font-semibold text-foreground">Page not found</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           The page you're looking for doesn't exist or has been moved
         </p>
-        <div className="mt-6">
+        <div className="mt-7 border-t border-border pt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Go home
           </Link>
@@ -53,17 +56,18 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error, isModuleFetchError]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+      <div className="w-full max-w-md rounded-xl border border-border bg-surface p-8 sm:p-10">
+        <p className="font-mono text-xs font-semibold text-destructive">Unable to load</p>
+        <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground">
           This page didn't load
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           {isModuleFetchError
             ? "A newer version of the page is available or your connection dropped briefly. Reload to continue"
             : "Something went wrong on our end. You can try refreshing or head back home"}
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-7 flex flex-wrap gap-2.5 border-t border-border pt-6">
           <button
             onClick={() => {
               if (isModuleFetchError && typeof window !== "undefined") {
@@ -73,13 +77,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             {isModuleFetchError ? "Reload page" : "Try again"}
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
           >
             Go home
           </a>
@@ -116,16 +120,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cairo:wght@300..800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap",
       },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:ital,wght@0,300..700;1,300..700&family=Oswald:wght@300..700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400..700&family=Space+Grotesk:wght@300..700&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:ital,wght@0,300..700;1,300..700&family=Oswald:wght@300..700&display=swap",
       },
       { rel: "preconnect", href: "https://apis.google.com" },
       { rel: "preconnect", href: "https://tactical-polymer-97cdj.firebaseapp.com" },
       { rel: "preconnect", href: "https://identitytoolkit.googleapis.com" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),

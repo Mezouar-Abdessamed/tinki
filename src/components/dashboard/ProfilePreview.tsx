@@ -46,8 +46,8 @@ export function ProfilePreview({
       data-profile-preview={fullPage ? "page" : "compact"}
       className={cn(
         fullPage
-          ? "profile-page-preview relative flex min-h-[720px] flex-col items-center justify-center overflow-hidden bg-background px-6 py-16 sm:px-12 sm:py-20"
-          : "relative overflow-hidden rounded-xl p-5 sm:p-8",
+          ? "profile-page-preview relative flex min-h-[480px] flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 sm:min-h-[640px] sm:px-10 sm:py-16 lg:min-h-[720px] lg:px-12 lg:py-20"
+          : "relative overflow-hidden rounded-xl border border-border p-4 sm:p-8",
         className,
       )}
       style={

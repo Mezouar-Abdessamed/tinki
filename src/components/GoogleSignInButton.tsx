@@ -13,7 +13,7 @@ export function GoogleSignInButton({
     <Button
       type="button"
       variant="outline"
-      className="w-full gap-2.5"
+      className="h-11 w-full gap-2.5 bg-surface hover:bg-secondary"
       onClick={onClick}
       disabled={disabled || loading}
     >

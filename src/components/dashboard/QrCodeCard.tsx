@@ -14,12 +14,12 @@ export function QrCodeCard({
   avatar: QrAvatar;
 }) {
   return (
-    <section className="panel p-6">
-      <h2 className="font-display text-lg font-semibold">My QR Code</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
+    <section className="tactile-card rounded-xl border border-border bg-surface p-6">
+      <h2 className="font-display text-lg font-semibold tracking-tight">My QR Code</h2>
+      <p className="mt-1.5 text-sm text-muted-foreground">
         Always points to your current link. Print it, post it, or show it on your phone
       </p>
-      <div className="mt-5 flex justify-center">
+      <div className="mt-6 flex justify-center">
         {/* Regenerated from the live profile URL, so a username change updates it. */}
         <QrCode
           value={url}

@@ -104,18 +104,18 @@ function ColorField({
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Input
           id={id}
           type="color"
           value={pickerValue}
           onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-14 cursor-pointer p-1"
+          className="h-11 w-14 shrink-0 cursor-pointer p-1"
         />
         <Input
           value={value.toUpperCase()}
           onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-32 font-mono uppercase"
+          className="h-11 min-w-0 flex-1 font-mono uppercase sm:w-32 sm:flex-none"
           maxLength={7}
         />
       </div>
@@ -159,10 +159,10 @@ function ShapePicker<T extends string>({
               type="button"
               onClick={() => onChange(option.value)}
               aria-pressed={active}
-              className={`flex flex-col items-center gap-2 rounded-lg border p-2 transition ${
+              className={`tactile-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-2.5 active:scale-[0.97] ${
                 active
-                  ? "border-primary ring-2 ring-primary/40"
-                  : "border-border hover:border-primary/50"
+                  ? "border-primary bg-primary/10 text-foreground"
+                  : "border-border bg-background hover:border-primary/50"
               }`}
             >
               <ShapeThumb settings={preview(option.value)} />
@@ -297,27 +297,31 @@ function CustomizeQrCodePage() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="font-display text-3xl font-semibold">Customize QR Code</h1>
+      <header className="border-b border-border pb-6">
+        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          Customize QR Code
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Change how your QR code looks. It always points to your page — only the style changes
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         {/* Preview stays in view on wide screens while editing. */}
-        <section className="panel flex flex-col items-center gap-4 p-6 lg:sticky lg:top-6 lg:order-2">
-          <h2 className="font-display text-lg font-semibold">Live preview</h2>
-          <QrCode
-            value={url}
-            username={profile.username}
-            size={220}
-            settings={settings}
-            {...(avatar ? { avatar } : {})}
-          />
+        <section className="tactile-card flex flex-col items-center gap-4 rounded-xl border border-border bg-surface p-5 sm:p-6 lg:sticky lg:top-6 lg:order-2">
+          <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
+          <div className="max-w-full overflow-hidden">
+            <QrCode
+              value={url}
+              username={profile.username}
+              size={220}
+              settings={settings}
+              {...(avatar ? { avatar } : {})}
+            />
+          </div>
           <ReadabilityStatus readability={readability} />
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={() => {
               void navigator.clipboard.writeText(url).then(
@@ -331,7 +335,7 @@ function CustomizeQrCodePage() {
           </Button>
         </section>
 
-        <section className="panel space-y-6 p-6 lg:order-1">
+        <section className="space-y-6 rounded-xl border border-border bg-surface p-5 sm:p-6 lg:order-1">
           <div className="space-y-3">
             <Label>Quick styles</Label>
             <div className="flex flex-wrap gap-3">
@@ -340,7 +344,7 @@ function CustomizeQrCodePage() {
                   key={preset.label}
                   type="button"
                   onClick={() => update(preset.patch)}
-                  className="flex flex-col items-center gap-2 rounded-lg border border-border p-2 transition hover:border-primary/50"
+                  className="tactile-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-border bg-background p-2.5 hover:border-primary/50 active:scale-[0.97]"
                 >
                   <ShapeThumb settings={{ ...settings, ...preset.patch, margin: 0 }} />
                   <span className="text-xs text-muted-foreground">{preset.label}</span>
@@ -385,10 +389,11 @@ function CustomizeQrCodePage() {
             onFix={() => setSettings(readability.safeSettings)}
           />
 
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
             <Button
               onClick={() => void save()}
               disabled={saving || readability.unsafe || readability.decode === "checking"}
+              className="w-full sm:w-auto"
             >
               {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
               Save QR style
@@ -397,6 +402,7 @@ function CustomizeQrCodePage() {
               variant="outline"
               onClick={() => setSettings(DEFAULT_QR_SETTINGS)}
               disabled={saving}
+              className="w-full sm:w-auto"
             >
               Reset to default
             </Button>

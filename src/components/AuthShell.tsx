@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+
+import { ShareStrip } from "@/components/landing/LandingShowcaseMockups";
+import { SocialIcon } from "@/components/SocialIcon";
+import { TinkiBrand } from "@/components/TinkiBrand";
 
 export function AuthShell({
   title,
@@ -13,41 +17,91 @@ export function AuthShell({
   children: ReactNode;
   footer?: ReactNode;
 }) {
-  const [pressed, setPressed] = useState(0);
   return (
-    <main className="relative flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="bg-halo pointer-events-none absolute inset-x-0 top-0 h-96" />
-      <div className="relative w-full max-w-md">
-        <Link
-          to="/"
-          onPointerDown={() => setPressed((n) => n + 1)}
-          className="group relative inline-flex items-center gap-3 rounded-full border border-border/40 bg-foreground/[0.02] px-5 py-2.5 text-[13px] font-medium tracking-tight text-muted-foreground shadow-none transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-primary/20 hover:bg-foreground/[0.08] hover:text-foreground hover:shadow-[0_0_20px_-5px_rgba(20,184,166,0.15)] active:scale-[0.94] active:duration-150"
-        >
-          {pressed > 0 ? (
-            <span
-              key={pressed}
-              className="pointer-events-none absolute inset-0 rounded-full border border-primary/50 animate-ping"
-            />
-          ) : null}
-          <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-primary/10 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-          <ArrowLeft className="relative z-10 h-[18px] w-[18px] text-muted-foreground/70 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-x-1.5 group-hover:text-primary" />
-          <span className="relative z-10 transition-colors duration-300">Back to home</span>
-          <span className="pointer-events-none absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-primary/40 opacity-0 blur-[2px] transition-opacity duration-700 group-hover:opacity-100" />
-        </Link>
-        <Link to="/" className="mb-8 flex items-center justify-center gap-2">
-          <span className="font-display text-lg font-bold tracking-tight">
-            Tin<span className="text-primary">ki</span>
-          </span>
-        </Link>
-        <div className="panel p-7 sm:p-8">
-          <h1 className="font-display text-2xl font-semibold">{title}</h1>
-          {subtitle ? <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p> : null}
-          <div className="mt-6">{children}</div>
+    <main className="grid min-h-screen bg-background text-foreground lg:grid-cols-12">
+      {/* Desktop Left Studio Rail */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-e border-border bg-surface/55 px-10 py-10 lg:col-span-5 lg:flex xl:px-14">
+        <div
+          className="bg-studio-grid pointer-events-none absolute inset-0 opacity-60"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <Link to="/" className="inline-flex min-h-11 items-center">
+            <TinkiBrand size="lg" />
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+            <span>Back to home</span>
+          </Link>
         </div>
-        {footer ? (
-          <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>
-        ) : null}
-      </div>
+
+        <div className="relative z-10 my-auto max-w-md space-y-6 py-12">
+          <p className="font-mono text-xs font-semibold text-primary">One Link</p>
+          <h2 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance">
+            All your socials, one link
+          </h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Create your personal social profile, share one link and a QR code, and let people find
+            all your social accounts in one place
+          </p>
+
+          <div className="tactile-card space-y-4 rounded-xl border border-border bg-surface p-5">
+            <ShareStrip />
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {(["instagram", "tiktok", "youtube", "github", "linkedin", "x"] as const).map(
+                (platform) => (
+                  <span
+                    key={platform}
+                    className="grid h-8 w-8 place-items-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:border-primary/45 hover:text-primary"
+                  >
+                    <SocialIcon platform={platform} className="h-4 w-4" />
+                  </span>
+                ),
+              )}
+            </div>
+          </div>
+        </div>
+
+        <p className="relative z-10 text-xs text-muted-foreground">
+          © {new Date().getFullYear()} Tinki
+        </p>
+      </aside>
+
+      {/* Primary Form Canvas */}
+      <section className="flex flex-col justify-between px-5 py-8 sm:px-10 lg:col-span-7 lg:px-16 xl:px-24">
+        <div className="flex items-center justify-between gap-4 lg:hidden">
+          <Link to="/" className="inline-flex min-h-11 items-center">
+            <TinkiBrand size="md" />
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+            <span>Back to home</span>
+          </Link>
+        </div>
+
+        <div className="mx-auto my-auto w-full max-w-[400px] py-10 lg:py-0">
+          <header className="space-y-2">
+            <h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>
+            {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : null}
+          </header>
+
+          <div className="mt-8">{children}</div>
+
+          {footer ? (
+            <div className="mt-7 border-t border-border pt-6 text-center text-sm text-muted-foreground">
+              {footer}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="hidden lg:block" />
+      </section>
     </main>
   );
 }

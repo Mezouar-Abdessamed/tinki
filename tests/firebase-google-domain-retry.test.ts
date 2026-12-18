@@ -75,9 +75,7 @@ describe("Google sign-in domain authorization", () => {
     }));
     vi.doMock("@/lib/firebase-user", () => ({ saveFirebaseUser: vi.fn() }));
 
-    const { signInWithGooglePopup, warmUpFirebaseAuth } = await import(
-      "../src/lib/firebase-auth"
-    );
+    const { signInWithGooglePopup, warmUpFirebaseAuth } = await import("../src/lib/firebase-auth");
 
     await warmUpFirebaseAuth();
     await expect(signInWithGooglePopup()).resolves.toEqual(session);

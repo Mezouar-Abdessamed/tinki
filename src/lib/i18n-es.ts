@@ -1,5 +1,10 @@
 // English -> Spanish dictionary. Keys are the exact English text shown on screen.
 export const ES: Record<string, string> = {
+  "Error 404": "Error 404",
+  "Unable to load": "No se puede cargar",
+  Connection: "Conexión",
+  "Available handle": "Usuario disponible",
+  "Account setup": "Configuración de cuenta",
   "This account's signup is incomplete. Email signup is temporarily unavailable":
     "El registro de esta cuenta está incompleto. El registro por correo no está disponible temporalmente",
   "Page preview": "Vista de la página",
@@ -873,4 +878,14 @@ export const ES: Record<string, string> = {
     "Configura tu página, diseña tu código QR y comparte un único enlace en todas partes",
   "One personal page for social profiles, custom links, covers, analytics and QR codes":
     "Una página personal para tus redes sociales, enlaces propios, portadas, analíticas y códigos QR",
+  Minimal: "Minimal",
+  "Cover banner": "Portada",
+  "Social platforms": "Redes sociales",
+  "Custom link icons": "Iconos de enlace",
+  "Languages with Arabic RTL": "Idiomas con árabe RTL",
+  "Verified PNG QR export": "Exportación QR PNG verificada",
+  "Focal crop": "Encuadre",
+  "Owner visits excluded": "Visitas propias excluidas",
+  "1-click fix": "Corrección en 1 clic",
+  "Back to top": "Volver arriba",
 };

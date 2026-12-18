@@ -67,20 +67,22 @@ function DashboardHome() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="font-display text-3xl font-semibold">Dashboard</h1>
+      <header className="border-b border-border pb-6">
+        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          Dashboard
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Real numbers from your public page at /{profile.username}.
         </p>
       </header>
 
       {analyticsQuery.isError ? (
-        <p className="text-sm text-destructive">
+        <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           We couldn't load your statistics right now. Please refresh the page
         </p>
       ) : null}
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid overflow-hidden rounded-xl border border-border bg-surface divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <AnalyticsMetricCard
           label="Profile Views"
           value={analytics?.views ?? 0}
@@ -104,13 +106,15 @@ function DashboardHome() {
         />
       </div>
 
-      <SocialAnalyticsChart
-        activePlatforms={activePlatforms.map((platform) => platform.key)}
-        byPlatform={analytics?.byPlatform ?? {}}
-        loading={loading}
-      />
+      <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
+        <SocialAnalyticsChart
+          activePlatforms={activePlatforms.map((platform) => platform.key)}
+          byPlatform={analytics?.byPlatform ?? {}}
+          loading={loading}
+        />
 
-      <CountriesAnalytics byCountry={analytics?.byCountry ?? {}} loading={loading} />
+        <CountriesAnalytics byCountry={analytics?.byCountry ?? {}} loading={loading} />
+      </div>
     </div>
   );
 }

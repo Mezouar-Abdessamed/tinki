@@ -107,12 +107,15 @@ function RegisterPage() {
       const cleanUsername = parsedUsername.data;
       const cleanEmail = parsedEmail.data;
 
-      await signUpDirectly({
-        email: cleanEmail,
-        password,
-        username: cleanUsername,
-        origin: window.location.origin,
-      }, signUpWithEmailPasswordFirebase);
+      await signUpDirectly(
+        {
+          email: cleanEmail,
+          password,
+          username: cleanUsername,
+          origin: window.location.origin,
+        },
+        signUpWithEmailPasswordFirebase,
+      );
       toast.success("Welcome to Tinki!");
       navigate({ to: "/dashboard" });
     } catch (error) {

@@ -131,7 +131,7 @@ function LoginPage() {
           }
         : {})}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
@@ -140,6 +140,7 @@ function LoginPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
+            className="h-11 bg-surface"
             required
           />
         </div>
@@ -155,10 +156,15 @@ function LoginPage() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="current-password"
+            className="h-11 bg-surface"
             required
           />
         </div>
-        <Button type="submit" className="w-full" disabled={submitting || googleLoading}>
+        <Button
+          type="submit"
+          className="h-11 w-full font-semibold"
+          disabled={submitting || googleLoading}
+        >
           {submitting ? "Logging in…" : "Log in"}
         </Button>
 
@@ -176,9 +182,9 @@ function LoginPage() {
         ) : null}
       </form>
 
-      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+      <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
-        or
+        <span>or</span>
         <span className="h-px flex-1 bg-border" />
       </div>
 

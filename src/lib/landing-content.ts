@@ -37,6 +37,17 @@ export const LANDING_THEME_PRESETS: LandingThemePreset[] = [
     nameFontFamily: "display",
   },
   {
+    id: "minimal",
+    label: "Minimal",
+    pageBg: "linear-gradient(180deg, #f4f4f5, #e4e4e7)",
+    cardBg: "#ffffff",
+    iconColor: "#18181b",
+    iconBgColor: "#f4f4f5",
+    nameColor: "#09090b",
+    bioColor: "#52525b",
+    nameFontFamily: "sans",
+  },
+  {
     id: "ocean",
     label: "Ocean",
     pageBg: "linear-gradient(135deg, #0ea5e9, #0f766e)",
@@ -93,6 +104,13 @@ export const LANDING_THEME_PRESETS: LandingThemePreset[] = [
     nameFontFamily: "display",
   },
 ];
+
+export const HERO_SPECS = [
+  { value: "16", label: "Social platforms" },
+  { value: "19", label: "Custom link icons" },
+  { value: "5", label: "Languages with Arabic RTL" },
+  { value: "1024px", label: "Verified PNG QR export" },
+] as const;
 
 export const LANDING_QR_PRESETS: Array<{
   id: string;
@@ -425,4 +443,15 @@ export const LANDING_TRANSLATION_KEYS: readonly string[] = [
   "Powered by Tinki",
   "Show QR code",
   "Product designer in Algiers. Portfolio, shop and everything I post — right here",
+  "Free personal link page",
+  "Cover banner",
+  "Social platforms",
+  "Custom link icons",
+  "Languages with Arabic RTL",
+  "Verified PNG QR export",
+  "Focal crop",
+  "Owner visits excluded",
+  "1-click fix",
+  "Preparing…",
+  "Back to top",
 ];

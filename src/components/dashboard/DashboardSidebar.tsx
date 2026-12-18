@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 
+import { TinkiBrand } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useLanguage } from "@/lib/i18n";
@@ -38,18 +39,22 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         const active = pathname === item.to;
         return (
           <Fragment key={item.to}>
-            {(index === 3 || index === 5) && <hr className="mx-3 my-2 border-border" />}
+            {(index === 3 || index === 5) && <hr className="mx-2 my-2 border-border" />}
             <Link
               to={item.to}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+              className={`group/nav flex min-h-10 min-w-0 items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-[background-color,border-color,color] duration-150 ${
                 active
-                  ? "border border-border bg-secondary font-medium text-foreground"
-                  : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                  ? "border-primary/25 bg-primary/12 font-medium text-foreground"
+                  : "border-transparent text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
               }`}
             >
-              <item.icon className={`h-4 w-4 shrink-0 ${active ? "text-primary" : ""}`} />
+              <item.icon
+                className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover/nav:scale-110 ${
+                  active ? "text-primary" : ""
+                }`}
+              />
               <span className="truncate">{item.label}</span>
             </Link>
           </Fragment>
@@ -59,14 +64,16 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function Brand({ onNavigate }: { onNavigate?: () => void }) {
+function Brand({
+  size = "md",
+  onNavigate,
+}: {
+  size?: "sm" | "md" | "lg";
+  onNavigate?: () => void;
+}) {
   return (
-    <Link
-      to="/dashboard"
-      onClick={onNavigate}
-      className="font-display text-lg font-bold tracking-tight"
-    >
-      Tin<span className="text-primary">ki</span>
+    <Link to="/dashboard" onClick={onNavigate} className="inline-flex min-h-10 items-center">
+      <TinkiBrand size={size} />
     </Link>
   );
 }
@@ -83,40 +90,61 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
   return (
     <>
       {/* Desktop: persistent sidebar */}
-      <aside className="hidden w-64 shrink-0 border-e border-border lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between lg:gap-6 lg:overflow-y-auto lg:px-4 lg:py-5">
+      <aside className="hidden w-64 shrink-0 border-e border-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between lg:gap-5 lg:overflow-y-auto lg:px-4 lg:py-6">
         <div className="space-y-6">
-          <Brand />
+          <div className="px-2">
+            <Brand size="md" />
+          </div>
           <NavLinks />
         </div>
-        <Button variant="ghost" size="sm" className="justify-start" onClick={onLogout}>
-          <LogOut className="me-2 h-4 w-4" />
-          Log out
-        </Button>
+        <div className="border-t border-border pt-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-10 w-full justify-start text-muted-foreground hover:text-foreground"
+            onClick={onLogout}
+          >
+            <LogOut className="me-2 h-4 w-4" />
+            Log out
+          </Button>
+        </div>
       </aside>
 
-      {/* Mobile: top bar with a drawer */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-background/90 px-4 py-3 backdrop-blur lg:hidden">
+      {/* Mobile: top bar with a scrollable drawer */}
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-md lg:hidden">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Open menu">
+            <Button variant="ghost" size="icon" className="h-10 w-10" aria-label="Open menu">
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side={lang === "ar" ? "right" : "left"} className="w-72 p-5">
+          <SheetContent
+            side={lang === "ar" ? "right" : "left"}
+            className="flex w-[min(18rem,85vw)] flex-col overflow-y-auto bg-sidebar p-5"
+          >
             <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
-            <div className="flex h-full flex-col justify-between">
+            <div className="flex flex-1 flex-col justify-between gap-6">
               <div className="space-y-6">
-                <Brand onNavigate={() => setOpen(false)} />
+                <div className="px-2">
+                  <Brand size="md" onNavigate={() => setOpen(false)} />
+                </div>
                 <NavLinks onNavigate={() => setOpen(false)} />
               </div>
-              <Button variant="ghost" size="sm" className="justify-start" onClick={onLogout}>
-                <LogOut className="me-2 h-4 w-4" />
-                Log out
-              </Button>
+              <div className="border-t border-border pt-4">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-10 w-full justify-start text-muted-foreground hover:text-foreground"
+                  onClick={onLogout}
+                >
+                  <LogOut className="me-2 h-4 w-4" />
+                  Log out
+                </Button>
+              </div>
             </div>
           </SheetContent>
         </Sheet>
-        <Brand />
+        <Brand size="sm" />
       </header>
     </>
   );

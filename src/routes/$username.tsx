@@ -116,7 +116,7 @@ function PublicProfilePage() {
 
   if (profileQuery.isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center">
+      <main className="flex min-h-screen items-center justify-center bg-background px-4">
         <p className="text-sm text-muted-foreground">Loading…</p>
       </main>
     );
@@ -124,15 +124,21 @@ function PublicProfilePage() {
 
   if (profileQuery.isError) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-4">
-        <div className="max-w-md text-center" role="alert">
-          <h1 className="font-display text-xl font-semibold">This page couldn't load</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+      <main className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+        <div
+          className="tactile-card w-full max-w-md rounded-xl border border-border bg-surface p-8 text-start"
+          role="alert"
+        >
+          <p className="font-mono text-xs font-semibold text-destructive">Connection</p>
+          <h1 className="mt-3 font-display text-2xl font-semibold">This page couldn't load</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             We couldn't reach this profile right now. Please try again shortly
           </p>
-          <Button className="mt-6" onClick={() => void profileQuery.refetch()}>
-            <RefreshCw className="me-2 h-4 w-4" /> Try again
-          </Button>
+          <div className="mt-7 border-t border-border pt-6">
+            <Button onClick={() => void profileQuery.refetch()}>
+              <RefreshCw className="me-2 h-4 w-4" /> Try again
+            </Button>
+          </div>
         </div>
       </main>
     );
@@ -140,16 +146,19 @@ function PublicProfilePage() {
 
   if (!profile) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-4">
-        <div className="max-w-md text-center">
-          <h1 className="font-display text-7xl font-bold">404</h1>
+      <main className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+        <div className="tactile-card w-full max-w-md rounded-xl border border-border bg-surface p-8 sm:p-10">
+          <p className="font-mono text-xs font-semibold text-primary">Available handle</p>
+          <h1 className="mt-3 font-display text-5xl font-bold">404</h1>
           <h2 className="mt-4 font-display text-xl font-semibold">No page here</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Nobody has claimed /{username} yet. It could be yours
           </p>
-          <Button asChild className="mt-6">
-            <Link to={registrationEntryPath()}>Create your page</Link>
-          </Button>
+          <div className="mt-7 border-t border-border pt-6">
+            <Button asChild>
+              <Link to={registrationEntryPath()}>Create your page</Link>
+            </Button>
+          </div>
         </div>
       </main>
     );
@@ -168,7 +177,7 @@ function PublicProfilePage() {
 
   return (
     <main
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-14"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 sm:py-14"
       style={pageBackground}
     >
       {pageVideo ? <PageBackgroundVideo src={pageVideo} /> : null}
@@ -181,22 +190,24 @@ function PublicProfilePage() {
                 variant="outline"
                 size="icon"
                 aria-label="Show QR code"
-                className="absolute start-3 top-3 z-20 rounded-full bg-background/80 shadow-md backdrop-blur"
+                className="absolute start-3 top-3 z-20 rounded-xl border-white/15 bg-background/75 shadow-sm backdrop-blur-md hover:border-primary/60"
               >
-                <QrCodeIcon className="h-5 w-5" />
+                <QrCodeIcon className="h-4.5 w-4.5" />
               </Button>
             </DialogTrigger>
-            <DialogContent className="flex max-w-xs flex-col items-center gap-4">
-              <QrCode
-                value={url}
-                username={profile.username}
-                size={200}
-                settings={qrSettingsFromProfile(profile)}
-                avatar={{
-                  url: avatarQuery.data,
-                  fallback: profile.display_name || profile.username,
-                }}
-              />
+            <DialogContent className="flex w-[calc(100vw-2rem)] max-w-xs flex-col items-center gap-4">
+              <div className="max-w-full overflow-hidden">
+                <QrCode
+                  value={url}
+                  username={profile.username}
+                  size={200}
+                  settings={qrSettingsFromProfile(profile)}
+                  avatar={{
+                    url: avatarQuery.data,
+                    fallback: profile.display_name || profile.username,
+                  }}
+                />
+              </div>
             </DialogContent>
           </Dialog>
         )}
@@ -211,12 +222,12 @@ function PublicProfilePage() {
           onCustomLinkClick={(linkId) => trackCustomLinkClick(profile.id, linkId, isOwner)}
         />
 
-        <div className="mt-6 flex flex-col items-center gap-5">
+        <div className="mt-7 flex flex-col items-center gap-4">
           <Button
             asChild
             variant="outline"
             size="sm"
-            className="h-auto min-h-11 max-w-full whitespace-normal bg-background/90 px-4 py-2.5 text-foreground backdrop-blur-sm"
+            className="h-auto min-h-10 max-w-full whitespace-normal border-border/80 bg-background/85 px-4 py-2 text-foreground backdrop-blur-md hover:bg-surface"
           >
             <Link to={registrationEntryPath()}>
               <span>Create your Tinki page</span>
@@ -225,7 +236,7 @@ function PublicProfilePage() {
           </Button>
           <Link
             to="/"
-            className="text-xs text-muted-foreground transition-colors hover:text-primary"
+            className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
           >
             Powered by Tinki
           </Link>

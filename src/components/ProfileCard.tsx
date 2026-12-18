@@ -105,7 +105,9 @@ export function ProfileCard({
       className={`panel relative overflow-hidden text-center ${profile.cover_photo_path || coverUrl ? "" : compact ? "p-6" : "p-8 sm:p-10"}`}
       style={background ? { background } : undefined}
     >
-      <div className="bg-halo pointer-events-none absolute inset-x-0 top-0 h-40" />
+      {!background ? (
+        <div className="bg-halo pointer-events-none absolute inset-x-0 top-0 h-32 opacity-70" />
+      ) : null}
       <div className={hasCover ? "relative" : "absolute inset-x-0 top-0"}>
         {hasCover && (
           <CoverBanner
@@ -128,10 +130,9 @@ export function ProfileCard({
       >
         {!hideAvatar && (
           <div
-            className={`overflow-hidden rounded-full border border-border bg-muted ${
+            className={`overflow-hidden rounded-full border-2 border-background/80 bg-muted shadow-lg ${
               compact ? "h-20 w-20" : "h-28 w-28"
             }`}
-            style={{ boxShadow: "var(--shadow-glow)" }}
           >
             {avatarUrl ? (
               <img
@@ -147,14 +148,19 @@ export function ProfileCard({
           </div>
         )}
 
-        <h2 className={`mt-5 text-center ${compact ? "text-xl" : "text-3xl"}`} style={nameStyle}>
+        <h2
+          className={`mt-5 max-w-full break-words text-center ${compact ? "text-xl" : "text-2xl sm:text-3xl"}`}
+          style={nameStyle}
+        >
           {profile.display_name || profile.username}
         </h2>
-        <p className="mt-1 text-sm text-primary">@{profile.username}</p>
+        <p className="mt-1 max-w-full break-all font-mono text-xs tracking-wide text-primary">
+          @{profile.username}
+        </p>
 
         {profile.bio ? (
           <p
-            className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground"
+            className="mt-4 w-full max-w-sm break-words text-sm leading-relaxed text-muted-foreground"
             style={bioStyle}
           >
             {profile.bio}
@@ -162,7 +168,7 @@ export function ProfileCard({
         ) : null}
 
         {links.length > 0 ? (
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
             {links.map((platform) => (
               <a
                 key={platform.key}
@@ -172,8 +178,8 @@ export function ProfileCard({
                 aria-label={platform.label}
                 title={platform.label}
                 onClick={() => onSocialClick?.(platform.key)}
-                className="group flex h-12 w-12 items-center justify-center rounded-full border border-border bg-secondary transition-all hover:-translate-y-1 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                style={{ ...iconStyles.wrapper, transitionDuration: "240ms" }}
+                className="group flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-secondary/85 transition-all hover:-translate-y-0.5 hover:border-primary/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                style={{ ...iconStyles.wrapper, transitionDuration: "200ms" }}
               >
                 <SocialIcon
                   platform={platform.key}

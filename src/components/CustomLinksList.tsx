@@ -53,8 +53,8 @@ export function CustomLinksList({
   if (links.length === 0) return null;
 
   return (
-    <div className="mt-7 w-full space-y-3 text-start">
-      <p className="text-center font-display text-sm font-semibold">Custom Links</p>
+    <div className="mt-7 w-full space-y-2.5 text-start">
+      <p className="text-center text-xs font-semibold text-muted-foreground">Custom Links</p>
       {links.map((link) => {
         const href = safeHref(link.url);
         const isSafeExternalLink = Boolean(href) && link.link_type === "link";
@@ -71,22 +71,22 @@ export function CustomLinksList({
               }
               onLinkClick?.(link.id);
             }}
-            className={`group flex w-full items-center gap-3 rounded-lg border border-border bg-secondary transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${compact ? "min-h-12 px-4 py-3" : "min-h-14 px-5 py-3.5"}`}
+            className={`group flex w-full items-center gap-3 rounded-xl border border-border bg-secondary/80 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-primary/60 hover:bg-secondary active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${compact ? "min-h-11 px-3.5 py-2.5" : "min-h-14 px-4 py-3"}`}
           >
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background/80"
               style={iconStyles?.wrapper}
             >
               <CustomLinkIcon
                 icon={link.icon}
-                className="h-5 w-5 text-primary"
+                className="h-4.5 w-4.5 text-primary"
                 style={iconStyles?.icon}
               />
             </span>
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-secondary-foreground">
               {link.name}
             </span>
-            <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+            <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary" />
           </a>
         );
       })}

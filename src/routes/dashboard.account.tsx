@@ -27,19 +27,25 @@ function AccountPage() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="font-display text-3xl font-semibold">Account &amp; Deletion</h1>
+      <header className="border-b border-border pb-6">
+        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          Account &amp; Deletion
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           This is what disappears if you delete your account
         </p>
       </header>
 
-      <section className="space-y-4">
-        <h2 className="font-display text-lg font-semibold">Live Preview</h2>
-        <ProfilePreview profile={profile} avatarUrl={avatarUrl} />
-      </section>
+      <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-6">
+          <DeleteAccountSection username={profile.username} />
+        </div>
 
-      <DeleteAccountSection username={profile.username} />
+        <section className="space-y-3 lg:col-span-6">
+          <h2 className="font-display text-base font-semibold tracking-tight">Live Preview</h2>
+          <ProfilePreview profile={profile} avatarUrl={avatarUrl} />
+        </section>
+      </div>
     </div>
   );
 }
