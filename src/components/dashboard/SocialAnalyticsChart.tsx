@@ -33,14 +33,14 @@ export function SocialAnalyticsChart({
   const total = data.reduce((sum, row) => sum + row.clicks, 0);
 
   return (
-    <section className="panel p-6">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold">Social Analytics</h2>
-      <p className="mt-2 text-sm text-muted-foreground">Clicks broken down by platform</p>
+      <p className="mt-1 text-sm text-muted-foreground">Clicks broken down by platform</p>
 
       {loading ? (
         <div className="mt-6 h-64 animate-pulse rounded-lg bg-muted" />
       ) : total === 0 ? (
-        <div className="mt-5 rounded-lg border border-dashed border-border px-4 py-10 text-center">
+        <div className="mt-5 rounded-lg border border-dashed border-border bg-background/40 px-4 py-10 text-center">
           <BarChart3 className="mx-auto h-6 w-6 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             {activePlatforms.length === 0
@@ -50,12 +50,12 @@ export function SocialAnalyticsChart({
         </div>
       ) : (
         <>
-          <div className="mt-6 h-64 w-full">
+          <div className="mt-6 h-56 w-full sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
                 layout="vertical"
-                margin={{ top: 8, right: 24, left: 0, bottom: 0 }}
+                margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
                 <XAxis
@@ -68,7 +68,7 @@ export function SocialAnalyticsChart({
                 <YAxis
                   type="category"
                   dataKey="name"
-                  width={88}
+                  width={76}
                   tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   tickLine={false}
                   axisLine={false}
@@ -83,7 +83,7 @@ export function SocialAnalyticsChart({
                     color: "var(--popover-foreground)",
                   }}
                 />
-                <Bar dataKey="clicks" radius={[0, 6, 6, 0]} barSize={16}>
+                <Bar dataKey="clicks" radius={[0, 4, 4, 0]} barSize={16}>
                   {data.map((row) => (
                     <Cell key={row.key} fill={row.tint} />
                   ))}
@@ -96,11 +96,13 @@ export function SocialAnalyticsChart({
             {data.map((row) => (
               <li
                 key={row.key}
-                className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-secondary px-3 py-2"
+                className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-background px-3 py-2"
               >
                 <SocialIcon platform={row.key} className="h-4 w-4 shrink-0 text-primary" />
                 <span className="truncate text-sm">{row.name}</span>
-                <span className="ms-auto shrink-0 text-sm font-medium">{row.clicks}</span>
+                <span className="ms-auto shrink-0 font-mono text-sm font-medium tabular-nums">
+                  {row.clicks}
+                </span>
               </li>
             ))}
           </ul>

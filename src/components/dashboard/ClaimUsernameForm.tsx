@@ -96,22 +96,29 @@ export function ClaimUsernameForm({
   }
 
   return (
-    <div className="panel mx-auto max-w-md p-7">
-      <h1 className="font-display text-2xl font-semibold">Pick your username</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
+    <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-7 sm:p-8">
+      <p className="font-mono text-xs font-semibold text-primary">Account setup</p>
+      <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">
+        Pick your username
+      </h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {requirePassword
           ? "This becomes your public link. Also set a password so you can sign in with your email too"
           : "This becomes your public link, so choose carefully"}
       </p>
-      <form onSubmit={save} className="mt-6 space-y-4">
+      <form onSubmit={save} className="mt-6 space-y-5">
         <div className="space-y-2">
           <Label htmlFor="claim-username">Username</Label>
-          <Input
-            id="claim-username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value.toLowerCase())}
-            placeholder="yourname"
-          />
+          <div className="flex items-center rounded-md border border-input bg-background px-3 focus-within:ring-1 focus-within:ring-ring">
+            <span className="font-mono text-sm text-muted-foreground">/</span>
+            <Input
+              id="claim-username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value.toLowerCase())}
+              placeholder="yourname"
+              className="h-11 border-0 bg-transparent px-1.5 focus-visible:ring-0"
+            />
+          </div>
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
         </div>
         {requirePassword ? (
@@ -124,6 +131,7 @@ export function ClaimUsernameForm({
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="At least 8 characters"
                 autoComplete="new-password"
+                className="h-11 bg-background"
               />
             </div>
             <div className="space-y-2">
@@ -134,12 +142,13 @@ export function ClaimUsernameForm({
                 onChange={(event) => setConfirmPassword(event.target.value)}
                 placeholder="Repeat your password"
                 autoComplete="new-password"
+                className="h-11 bg-background"
               />
               {passwordError ? <p className="text-xs text-destructive">{passwordError}</p> : null}
             </div>
           </>
         ) : null}
-        <Button type="submit" className="w-full" disabled={saving}>
+        <Button type="submit" className="h-11 w-full font-semibold" disabled={saving}>
           {saving ? "Saving…" : "Claim it"}
         </Button>
       </form>

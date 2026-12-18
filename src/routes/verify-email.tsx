@@ -271,7 +271,7 @@ function VerifyEmailPage() {
         : {})}
     >
       <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-lg border border-border/80 bg-background/60 p-4">
+        <div className="flex items-start gap-3 rounded-lg border border-border bg-surface p-4">
           <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <div className="space-y-1 text-sm">
             <p className="font-medium text-foreground">
@@ -291,7 +291,7 @@ function VerifyEmailPage() {
           <>
             <Button
               type="button"
-              className="w-full"
+              className="h-11 w-full font-semibold"
               disabled={manualChecking}
               onClick={() => void runVerificationCheck({ silent: false })}
             >
@@ -301,7 +301,7 @@ function VerifyEmailPage() {
             <Button
               type="button"
               variant="outline"
-              className="w-full"
+              className="h-11 w-full"
               disabled={resending || cooldownSeconds > 0}
               onClick={() => void handleResend()}
             >
@@ -313,7 +313,7 @@ function VerifyEmailPage() {
             </Button>
           </>
         ) : (
-          <Button asChild className="w-full">
+          <Button asChild className="h-11 w-full font-semibold">
             <Link to="/login" search={resolvedEmail ? { email: resolvedEmail } : {}}>
               Already confirmed? Log in to your profile
             </Link>

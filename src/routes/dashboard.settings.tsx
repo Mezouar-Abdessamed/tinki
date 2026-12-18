@@ -78,17 +78,19 @@ function SettingsPage() {
   return (
     <TooltipProvider>
       <div className="mx-auto max-w-4xl">
-        <header>
-          <h1 className="font-display text-3xl font-semibold tracking-normal">Settings</h1>
+        <header className="border-b border-border pb-6">
+          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            Settings
+          </h1>
         </header>
 
         <section
           aria-labelledby="settings-account"
-          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[160px_minmax(0,1fr)] lg:gap-10"
+          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
         >
           <h2
             id="settings-account"
-            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-normal"
+            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
           >
             <UserRound className="size-4 text-primary" />
             Account overview
@@ -102,11 +104,11 @@ function SettingsPage() {
                   className="size-11 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <UserRound className="size-11 shrink-0 rounded-full bg-secondary p-2.5 text-primary" />
+                <UserRound className="size-11 shrink-0 rounded-full bg-surface p-2.5 text-primary" />
               )}
               <dl className="min-w-0 text-sm">
                 <dt className="text-xs text-muted-foreground">Username</dt>
-                <dd className="mt-1 break-all font-medium" dir="ltr">
+                <dd className="mt-1 break-all font-mono font-medium" dir="ltr">
                   @{profile.username}
                 </dd>
               </dl>
@@ -114,14 +116,14 @@ function SettingsPage() {
             <dl className="space-y-4 text-sm">
               <div>
                 <dt className="text-xs text-muted-foreground">Email</dt>
-                <dd className="mt-1 break-all" dir="ltr">
+                <dd className="mt-1 break-all font-mono text-xs sm:text-sm" dir="ltr">
                   {user?.email}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Public link</dt>
-                <dd className="mt-2 flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2">
-                  <span className="min-w-0 flex-1 break-all text-sm" dir="ltr">
+                <dd className="mt-2 flex items-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2">
+                  <span className="min-w-0 flex-1 break-all font-mono text-xs sm:text-sm" dir="ltr">
                     {url}
                   </span>
                   <Tooltip>
@@ -162,11 +164,11 @@ function SettingsPage() {
 
         <section
           aria-labelledby="settings-language"
-          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[160px_minmax(0,1fr)] lg:gap-10"
+          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
         >
           <h2
             id="settings-language"
-            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-normal"
+            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
           >
             <Languages className="size-4 text-primary" />
             Language
@@ -179,7 +181,9 @@ function SettingsPage() {
                 variant={lang === code ? "default" : "ghost"}
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
-                className="h-auto min-h-11 min-w-0 gap-1.5 whitespace-normal rounded-md border border-border px-2 py-2 text-sm"
+                className={`h-auto min-h-11 min-w-0 gap-1.5 whitespace-normal rounded-lg border px-2 py-2 text-sm ${
+                  lang === code ? "border-primary" : "border-border bg-surface/50"
+                }`}
               >
                 <span className="size-4 shrink-0">
                   {lang === code ? <Check className="size-4" aria-hidden="true" /> : null}
@@ -192,11 +196,11 @@ function SettingsPage() {
 
         <section
           aria-labelledby="settings-public-page"
-          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[160px_minmax(0,1fr)] lg:gap-10"
+          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
         >
           <h2
             id="settings-public-page"
-            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-normal"
+            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
           >
             <QrCode className="size-4 text-primary" />
             Public page
@@ -212,7 +216,7 @@ function SettingsPage() {
                 key={s.to}
                 asChild
                 variant="ghost"
-                className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-4 text-start hover:bg-secondary/40"
+                className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-4 text-start hover:bg-surface/60"
               >
                 <Link to={s.to}>
                   <s.icon className="size-4 shrink-0 text-primary" />
@@ -231,11 +235,11 @@ function SettingsPage() {
 
         <section
           aria-labelledby="settings-security"
-          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[160px_minmax(0,1fr)] lg:gap-10"
+          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
         >
           <h2
             id="settings-security"
-            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-normal"
+            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
           >
             <ShieldCheck className="size-4 text-primary" />
             Account &amp; Security
@@ -244,7 +248,7 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-3 text-start"
+              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-3 text-start hover:bg-surface/60"
             >
               <Link to="/dashboard/informations">
                 <UserRound className="text-primary" />
@@ -255,7 +259,7 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-3 text-start"
+              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-3 text-start hover:bg-surface/60"
             >
               <Link to="/dashboard/informations" search={{ tab: "security" }}>
                 <ShieldCheck className="text-primary" />
@@ -268,7 +272,7 @@ function SettingsPage() {
 
         <section
           aria-labelledby="settings-deletion"
-          className="grid gap-5 py-8 sm:grid-cols-[160px_minmax(0,1fr)] lg:gap-10"
+          className="grid gap-5 py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
         >
           <h2
             id="settings-deletion"

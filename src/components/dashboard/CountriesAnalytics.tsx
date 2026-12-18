@@ -57,16 +57,16 @@ export function CountriesAnalytics({
   ];
 
   return (
-    <section className="panel p-6">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold">Views by Country</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-1 text-sm text-muted-foreground">
         Where the people visiting your page are located
       </p>
 
       {loading ? (
         <div className="mt-6 h-48 animate-pulse rounded-lg bg-muted" />
       ) : total === 0 ? (
-        <div className="mt-5 rounded-lg border border-dashed border-border px-4 py-10 text-center">
+        <div className="mt-5 rounded-lg border border-dashed border-border bg-background/40 px-4 py-10 text-center">
           <Globe2 className="mx-auto h-6 w-6 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             No country data yet. New visits will show up here with their country
@@ -76,7 +76,7 @@ export function CountriesAnalytics({
         <>
           <div className="mt-6 grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div
-              className="mx-auto h-56 w-full max-w-64"
+              className="mx-auto h-44 w-full max-w-60 sm:h-52"
               role="img"
               aria-label={`Views by country: ${slices.map((row) => `${row.name} ${percentage(row.views, total)}`).join(", ")}`}
             >
@@ -112,18 +112,18 @@ export function CountriesAnalytics({
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <ul className="space-y-3" aria-label="Country percentages">
+            <ul className="space-y-2.5" aria-label="Country percentages">
               {slices.map((row) => (
                 <li key={row.code} className="flex min-w-0 items-center gap-2 text-sm">
                   <span
-                    className="h-3 w-3 shrink-0 rounded-sm"
+                    className="h-2.5 w-2.5 shrink-0 rounded-xs"
                     style={{ backgroundColor: row.color }}
                     aria-hidden="true"
                   />
                   <span className="min-w-0 truncate" title={row.name}>
                     {row.name}
                   </span>
-                  <span className="ms-auto shrink-0 font-medium tabular-nums">
+                  <span className="ms-auto shrink-0 font-mono text-xs font-medium tabular-nums">
                     {percentage(row.views, total)}
                   </span>
                 </li>
@@ -137,7 +137,7 @@ export function CountriesAnalytics({
               return (
                 <li
                   key={row.code}
-                  className="relative overflow-hidden rounded-lg border border-border bg-secondary"
+                  className="relative overflow-hidden rounded-lg border border-border bg-background"
                 >
                   <div
                     className="absolute inset-y-0 start-0 bg-primary/10"
@@ -145,11 +145,13 @@ export function CountriesAnalytics({
                     aria-hidden
                   />
                   <div className="relative flex items-center gap-3 px-3 py-2">
-                    <span className="w-8 shrink-0 text-xs font-semibold uppercase text-muted-foreground">
+                    <span className="w-8 shrink-0 font-mono text-xs font-semibold uppercase text-muted-foreground">
                       {row.code}
                     </span>
                     <span className="truncate text-sm">{row.name}</span>
-                    <span className="ms-auto shrink-0 text-sm font-medium">{row.views}</span>
+                    <span className="ms-auto shrink-0 font-mono text-sm font-medium tabular-nums">
+                      {row.views}
+                    </span>
                   </div>
                 </li>
               );

@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Check,
   Download,
   Eye,
   Globe2,
@@ -8,7 +9,7 @@ import {
   QrCode as QrCodeIcon,
   Share2,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import demoProfileAvatar from "@/assets/demo-profile-avatar.jpg";
 import { ProfileCard, type ProfileCardData } from "@/components/ProfileCard";
@@ -23,6 +24,7 @@ import {
   LANDING_THEME_PRESETS,
   type LandingThemePreset,
 } from "@/lib/landing-content";
+import { renderQrPng } from "@/lib/qr-render";
 import type { QrSettings } from "@/lib/qr-settings";
 
 export const DEMO_URL = "https://tinki.app/sara.designs";
@@ -101,6 +103,7 @@ export function DemoPublicProfile({
   const activeTheme = theme ?? LANDING_THEME_PRESETS[0]!;
   const isGradientCard = activeTheme.cardBg.startsWith("linear-gradient");
   const gradientHexMatches = activeTheme.cardBg.match(/#[0-9a-f]{6}/gi) ?? [];
+  const isLightPageBg = activeTheme.id === "minimal";
 
   const styledProfile: ProfileCardData = {
     ...demoProfile,
@@ -127,7 +130,9 @@ export function DemoPublicProfile({
     <div
       inert
       className={`pointer-events-none relative flex w-full flex-col items-center justify-center overflow-hidden bg-background transition-[background] duration-300 select-none ${
-        compact ? "min-h-[470px] px-2 py-4" : "min-h-[540px] px-8 py-10"
+        compact
+          ? "min-h-[440px] px-2 py-4 sm:min-h-[470px]"
+          : "min-h-[480px] px-4 py-8 sm:min-h-[540px] sm:px-8 sm:py-10"
       }`}
       style={{ background: activeTheme.pageBg }}
     >
@@ -154,7 +159,11 @@ export function DemoPublicProfile({
             compact={compact}
           />
         </div>
-        <p className="mt-4 text-center text-xs text-white/80 drop-shadow-xs">
+        <p
+          className={`mt-4 text-center text-xs ${
+            isLightPageBg ? "text-zinc-700" : "text-white/80 drop-shadow-xs"
+          }`}
+        >
           {t("Powered by Tinki")}
         </p>
       </div>
@@ -171,13 +180,13 @@ export function PhoneFrame({
 }) {
   return (
     <div
-      className={`rounded-[2.25rem] border border-border bg-surface p-2 shadow-[var(--shadow-panel)] ${className}`}
+      className={`tactile-card rounded-[2.25rem] border border-white/[0.14] bg-surface p-2 shadow-2xl ${className}`}
     >
-      <div className="overflow-hidden rounded-[1.75rem] bg-background">
-        <div className="flex justify-center py-2">
-          <span className="h-1.5 w-16 rounded-full bg-secondary" />
+      <div className="overflow-hidden rounded-[1.75rem] border border-border/60 bg-background">
+        <div className="flex justify-center py-2.5">
+          <span className="h-1 w-14 rounded-full bg-white/15" />
         </div>
-        <div className="px-3 pb-4">{children}</div>
+        <div className="px-2.5 pb-3.5">{children}</div>
       </div>
     </div>
   );
@@ -193,14 +202,19 @@ export function BrowserFrame({
   className?: string;
 }) {
   return (
-    <div className={`liquid-glass overflow-hidden rounded-xl border border-white/10 ${className}`}>
-      <div className="flex items-center gap-3 border-b border-border px-4 py-2.5" dir="ltr">
+    <div
+      className={`tactile-card overflow-hidden rounded-xl border border-border bg-surface shadow-2xl ${className}`}
+    >
+      <div
+        className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2.5"
+        dir="ltr"
+      >
         <div className="flex gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-secondary" />
-          <span className="h-2.5 w-2.5 rounded-full bg-secondary" />
-          <span className="h-2.5 w-2.5 rounded-full bg-secondary" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
         </div>
-        <span className="min-w-0 flex-1 truncate rounded-md bg-background px-3 py-1 text-xs text-muted-foreground">
+        <span className="min-w-0 flex-1 truncate rounded-md border border-border bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
           {url}
         </span>
       </div>
@@ -209,18 +223,52 @@ export function BrowserFrame({
   );
 }
 
-/** Share strip that mirrors the "My Profile" link card. */
+/** Interactive share strip that mirrors the "My Profile" link card. */
 export function ShareStrip() {
   const { t } = useLanguage();
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(DEMO_URL);
+      setCopied(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-border bg-surface p-2 ps-3 text-sm">
+    <div className="flex items-center gap-2 rounded-lg border border-border bg-background p-1.5 ps-3 text-sm transition-colors hover:border-primary/35">
       <Link2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-      <span className="min-w-0 flex-1 truncate text-muted-foreground" dir="ltr">
+      <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground" dir="ltr">
         tinki.app/sara.designs
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">
-        <Share2 className="h-3.5 w-3.5" aria-hidden="true" /> {t("Share")}
-      </span>
+      <button
+        type="button"
+        onClick={() => void handleCopy()}
+        className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-primary-foreground transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-primary/90 active:scale-[0.97]"
+      >
+        {copied ? (
+          <>
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("Link copied!")}</span>
+          </>
+        ) : (
+          <>
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("Share")}</span>
+          </>
+        )}
+      </button>
     </div>
   );
 }
@@ -246,13 +294,39 @@ export function DemoQr({
   );
 }
 
-export function QrDownloadRow() {
+export function QrDownloadRow({ settings = brandQr }: { settings?: QrSettings }) {
   const { t } = useLanguage();
+  const [downloading, setDownloading] = useState(false);
+
+  async function handleDownload() {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const png = await renderQrPng(DEMO_URL, { ...settings, margin: settings.margin + 1 }, 1024, {
+        url: demoProfileAvatar,
+        fallback: "Sara Benali",
+      });
+      const link = document.createElement("a");
+      link.href = png;
+      link.download = "sara.designs-qr.png";
+      link.click();
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   return (
-    <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={downloading}
+      onClick={() => void handleDownload()}
+      className="h-8 gap-2 rounded-lg text-xs whitespace-nowrap"
+    >
       <Download className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-      <span>{t("Download as PNG")}</span>
-    </div>
+      <span>{downloading ? t("Preparing…") : t("Download as PNG")}</span>
+    </Button>
   );
 }
 
@@ -270,88 +344,97 @@ export function AnalyticsMock() {
   ];
 
   return (
-    <div className="liquid-glass rounded-xl p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-display font-semibold">
+    <div className="tactile-card overflow-hidden rounded-xl border border-border bg-surface shadow-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+        <p className="flex items-center gap-2 font-display text-sm font-semibold">
           <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" /> {t("Dashboard")}
         </p>
-        <span className="rounded-md border border-border px-2.5 py-0.5 text-[11px] tracking-wide text-muted-foreground uppercase">
-          {t("Sample data")}
-        </span>
+        <p className="font-mono text-xs text-muted-foreground">
+          {t("Sample data")} · {t("Owner visits excluded")}
+        </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 divide-y divide-border border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-lg border border-border bg-background p-3">
-            <s.icon className="h-4 w-4 text-primary" aria-hidden="true" />
-            <p className="mt-2 font-display text-xl font-semibold sm:text-2xl">{s.value}</p>
-            <p className="truncate text-xs text-muted-foreground">{t(s.label)}</p>
+          <div key={s.label} className="p-4 transition-colors hover:bg-background/40 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-muted-foreground">
+              <p className="truncate text-xs">{t(s.label)}</p>
+              <s.icon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+            </div>
+            <p className="mt-2 font-display text-2xl font-bold tabular-nums">{s.value}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-5 grid gap-5 md:grid-cols-2">
-        <div className="rounded-lg border border-border bg-background p-4">
+      <div className="grid divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
+        <div className="p-5 sm:p-6">
           <p className="text-xs font-medium text-muted-foreground">{t("Views this week")}</p>
-          <div className="mt-3 flex h-24 items-end gap-2" aria-hidden="true">
+          <div className="mt-4 flex h-24 items-end gap-2" aria-hidden="true">
             {weekly.map((v, i) => (
-              <div key={i} className="flex h-full flex-1 flex-col items-center gap-1.5">
+              <div key={i} className="group/bar flex h-full flex-1 flex-col items-center gap-1.5">
                 <div className="relative w-full flex-1">
                   <div
-                    className="absolute inset-x-0 bottom-0 rounded-t-md bg-primary/80"
-                    style={{ height: `${(v / max) * 100}%` }}
+                    className="absolute inset-x-0 bottom-0 rounded-t-sm bg-primary/80 transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/bar:scale-y-105 group-hover/bar:bg-primary"
+                    style={{ height: `${(v / max) * 100}%`, transformOrigin: "bottom" }}
                   />
                 </div>
-                <span className="text-[10px] text-muted-foreground">{"MTWTFSS"[i]}</span>
+                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                  {"MTWTFSS"[i]}
+                </span>
               </div>
             ))}
           </div>
 
-          <p className="mt-5 text-xs font-medium text-muted-foreground">
+          <p className="mt-6 text-xs font-medium text-muted-foreground">
             {t("Clicks by platform")}
           </p>
-          <ul className="mt-2.5 space-y-2">
+          <ul className="mt-3 space-y-2.5">
             {ANALYTICS_PLATFORM_MOCK.map((p) => (
-              <li key={p.key} className="flex items-center gap-2.5 text-xs">
+              <li
+                key={p.key}
+                className="flex items-center gap-2.5 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-background/50"
+              >
                 <SocialIcon platform={p.key} className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <span className="w-20 shrink-0 truncate">{p.label}</span>
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
+                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-background">
                   <span
                     className="block h-full rounded-full bg-primary"
                     style={{ width: `${(p.value / maxPlatform) * 100}%` }}
                   />
                 </span>
-                <span className="w-8 shrink-0 text-end font-medium tabular-nums">{p.value}</span>
+                <span className="w-8 shrink-0 text-end font-mono font-medium tabular-nums">
+                  {p.value}
+                </span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="rounded-lg border border-border bg-background p-4">
+        <div className="p-5 sm:p-6">
           <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <Globe2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             {t("Views by Country")}
           </p>
-          <ul className="mt-3 space-y-2.5">
+          <ul className="mt-4 space-y-2">
             {ANALYTICS_COUNTRY_MOCK.map((country) => (
               <li
                 key={country.code}
-                className="relative overflow-hidden rounded-lg border border-border bg-surface"
+                className="relative overflow-hidden rounded-md border border-border bg-background transition-colors hover:border-primary/40"
               >
                 <div
-                  className="absolute inset-y-0 start-0 bg-primary/12"
+                  className="absolute inset-y-0 start-0 bg-primary/10"
                   style={{ width: `${Math.max((country.views / maxCountry) * 100, 8)}%` }}
                   aria-hidden="true"
                 />
                 <div className="relative flex items-center gap-2.5 px-3 py-2 text-xs">
-                  <span className="w-6 shrink-0 font-semibold text-muted-foreground uppercase">
+                  <span className="w-6 shrink-0 font-mono font-semibold text-muted-foreground uppercase tabular-nums">
                     {country.code}
                   </span>
                   <span className="min-w-0 flex-1 truncate font-medium">{t(country.name)}</span>
-                  <span className="shrink-0 text-muted-foreground tabular-nums">
+                  <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
                     {country.share}
                   </span>
-                  <span className="w-9 shrink-0 text-end font-semibold tabular-nums">
+                  <span className="w-9 shrink-0 text-end font-mono font-semibold tabular-nums">
                     {country.views}
                   </span>
                 </div>

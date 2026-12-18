@@ -38,14 +38,18 @@ export function ShareProfileCard({ url, username }: { url: string; username: str
   }
 
   return (
-    <section className="panel p-6">
-      <h2 className="font-display text-lg font-semibold">Your Link</h2>
-      <p className="mt-3 truncate rounded-md border border-border bg-secondary px-3 py-2 text-sm">
+    <section className="tactile-card rounded-xl border border-border bg-surface p-5 sm:p-6">
+      <h2 className="font-display text-lg font-semibold tracking-tight">Your Link</h2>
+      <p
+        dir="ltr"
+        className="mt-3 truncate rounded-lg border border-border bg-background px-3.5 py-2.5 font-mono text-xs text-foreground sm:text-sm"
+      >
         {url}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button
           size="sm"
+          className="min-w-[7.5rem] flex-1 sm:flex-none"
           onClick={() => {
             copy().catch(() => toast.error("Couldn't copy the link"));
           }}
@@ -53,11 +57,16 @@ export function ShareProfileCard({ url, username }: { url: string; username: str
           {copied ? <Check className="me-2 h-4 w-4" /> : <Copy className="me-2 h-4 w-4" />}
           {copied ? "Link copied!" : "Copy Link"}
         </Button>
-        <Button variant="outline" size="sm" onClick={() => void share()}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="min-w-[7.5rem] flex-1 sm:flex-none"
+          onClick={() => void share()}
+        >
           <Share2 className="me-2 h-4 w-4" />
           Share Link
         </Button>
-        <Button asChild variant="ghost" size="sm">
+        <Button asChild variant="ghost" size="sm" className="min-w-[7.5rem] flex-1 sm:flex-none">
           <a href={url} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="me-2 h-4 w-4" />
             Open page

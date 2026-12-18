@@ -38,12 +38,20 @@ export function AmbientBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-background"
     >
-      {/* Subtle static top atmospheric wash that anchors contrast behind hero text */}
+      {/* Subtle architectural dot-grid & top atmospheric wash (static, zero GPU lag) */}
+      <div
+        className="bg-studio-grid absolute inset-0 opacity-35"
+        style={{
+          maskImage: "radial-gradient(ellipse 85% 60% at 50% 20%, black 35%, transparent 100%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 85% 60% at 50% 20%, black 35%, transparent 100%)",
+        }}
+      />
       <div
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(80% 55% at 50% 0%, color-mix(in oklab, var(--primary) 8%, transparent) 0%, transparent 70%), linear-gradient(180deg, oklch(0.14 0.018 265 / 40%) 0%, oklch(0.16 0.018 265 / 0%) 35%, oklch(0.13 0.016 265 / 55%) 100%)",
+            "radial-gradient(75% 48% at 50% 0%, color-mix(in oklab, var(--primary) 8%, transparent) 0%, transparent 70%), radial-gradient(45% 35% at 85% 15%, color-mix(in oklab, var(--verified) 4%, transparent) 0%, transparent 65%), linear-gradient(180deg, oklch(0.11 0.01 258 / 40%) 0%, oklch(0.118 0.01 258 / 0%) 35%, oklch(0.10 0.01 258 / 60%) 100%)",
         }}
       />
 
@@ -51,9 +59,9 @@ export function AmbientBackground() {
         <div
           key={layer.id}
           data-paused={animating ? "false" : "true"}
-          className={`absolute rounded-full will-change-transform ${layer.positionClass} ${layer.animationClass}`}
+          className={`absolute rounded-full ${animating ? "will-change-transform" : ""} ${layer.positionClass} ${layer.animationClass}`}
           style={{
-            opacity: layer.opacity,
+            opacity: layer.opacity * 0.6,
             backgroundImage: layer.backgroundImage,
           }}
         />

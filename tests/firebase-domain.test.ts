@@ -6,7 +6,9 @@ describe("Firebase authorized domain matching", () => {
     expect(isFirebaseAuthorizedDomain("tinki.lovable.app", ["tinki.lovable.app"])).toBe(true);
   });
   it("rejects Tinki when only a different hosting domain is configured", () => {
-    expect(isFirebaseAuthorizedDomain("tinki.lovable.app", ["example.firebaseapp.com"])).toBe(false);
+    expect(isFirebaseAuthorizedDomain("tinki.lovable.app", ["example.firebaseapp.com"])).toBe(
+      false,
+    );
   });
   it("accepts subdomains but rejects misleading suffixes", () => {
     expect(isFirebaseAuthorizedDomain("preview.example.com", ["example.com"])).toBe(true);

@@ -14,21 +14,22 @@ export function AnalyticsMetricCard({
   loading?: boolean;
 }) {
   return (
-    <div className="panel p-6">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-sm text-muted-foreground">{label}</p>
-          {loading ? (
-            <div className="mt-3 h-9 w-20 animate-pulse rounded-md bg-muted" />
-          ) : (
-            <p className="mt-2 font-display text-4xl font-semibold">{value.toLocaleString()}</p>
-          )}
-        </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary">
-          <Icon className="h-5 w-5 text-primary" />
-        </div>
+    <div className="group/metric p-5 transition-colors hover:bg-background/35 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+        <Icon
+          className="h-4 w-4 shrink-0 text-primary transition-transform duration-150 group-hover/metric:scale-110"
+          aria-hidden="true"
+        />
       </div>
-      {hint ? <p className="mt-3 text-xs text-muted-foreground">{hint}</p> : null}
+      {loading ? (
+        <div className="mt-3 h-9 w-24 animate-pulse rounded-md bg-muted" />
+      ) : (
+        <p className="mt-2 font-display text-4xl font-semibold tracking-tight tabular-nums">
+          {value.toLocaleString()}
+        </p>
+      )}
+      {hint ? <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

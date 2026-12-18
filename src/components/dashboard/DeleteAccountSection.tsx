@@ -49,10 +49,12 @@ export function DeleteAccountSection({ username }: { username: string }) {
   }
 
   return (
-    <section className="panel border-destructive/40 p-6">
+    <section className="rounded-xl border border-destructive/40 bg-surface p-6">
       <div className="flex min-w-0 items-center gap-3">
         <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
-        <h2 className="truncate font-display text-lg font-semibold">Delete Account</h2>
+        <h2 className="truncate font-display text-lg font-semibold tracking-tight">
+          Delete Account
+        </h2>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">
         Deleting your account is permanent. Your page at /{username}, your links and your picture

@@ -27,10 +27,18 @@ describe("private Firebase user data", () => {
   it("saves only the authenticated user's account at users/{uid}", async () => {
     await saveFirebaseUser(user, "myname");
     expect(mocks.doc).toHaveBeenCalledWith("db", "users", "owner-123");
-    expect(mocks.setDoc).toHaveBeenCalledWith("user-ref", {
-      uid: "owner-123", email: "owner@example.test", displayName: null,
-      username: "myname", createdAt: "timestamp", updatedAt: "timestamp",
-    }, { merge: true });
+    expect(mocks.setDoc).toHaveBeenCalledWith(
+      "user-ref",
+      {
+        uid: "owner-123",
+        email: "owner@example.test",
+        displayName: null,
+        username: "myname",
+        createdAt: "timestamp",
+        updatedAt: "timestamp",
+      },
+      { merge: true },
+    );
   });
   it("rejects writes to another user's account", async () => {
     mocks.auth.currentUser = { uid: "other-user" };

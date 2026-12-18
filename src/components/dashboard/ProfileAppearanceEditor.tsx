@@ -8,7 +8,7 @@ import {
   Image as ImageIcon,
   Loader2,
   Maximize2,
-  Sparkles,
+  Pencil,
   Square,
   Upload,
 } from "lucide-react";
@@ -229,7 +229,7 @@ function TypographyFields({
       </div>
       <ColorField id={`${idPrefix}-color`} label="Text color" value={color} onChange={onColor} />
       <p
-        className="rounded-xl border border-border bg-secondary/40 px-4 py-3 text-lg"
+        className="rounded-lg border border-border bg-background px-4 py-3 text-lg"
         style={textTypographyStyle({ family, weight, style, color })}
       >
         The quick brown fox
@@ -636,25 +636,38 @@ export function ProfileAppearanceEditor({
   }
 
   return (
-    <div className="space-y-8">
-      {/* Live preview — top of the page */}
-      <section aria-label="Page preview" className="min-w-0 space-y-4">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_440px] xl:items-start">
+      {/* Live preview — sticky right workbench column on desktop */}
+      <section
+        aria-label="Page preview"
+        className="min-w-0 space-y-4 xl:sticky xl:top-6 xl:order-2"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-lg font-semibold">Live preview</h2>
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            {dirty ? "Unsaved changes" : "Up to date"}
+          <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
+          <span
+            className={`inline-flex items-center gap-1.5 text-xs font-medium ${dirty ? "text-primary" : "text-muted-foreground"}`}
+          >
+            {dirty ? (
+              <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+            )}
+            <span>{dirty ? "Unsaved changes" : "Up to date"}</span>
           </span>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-wrap gap-1" role="group" aria-label="Page preview">
+          <div
+            className="flex min-w-0 flex-wrap gap-1 rounded-lg border border-border bg-surface p-1"
+            role="group"
+            aria-label="Page preview"
+          >
             <Button
               type="button"
               size="sm"
               variant={backgroundOnly ? "ghost" : "secondary"}
               aria-pressed={!backgroundOnly}
               onClick={() => setBackgroundOnly(false)}
-              className="h-auto min-h-9 whitespace-normal"
+              className="h-auto min-h-8 whitespace-normal"
             >
               <Square className="shrink-0" />
               Public page
@@ -665,7 +678,7 @@ export function ProfileAppearanceEditor({
               variant={backgroundOnly ? "secondary" : "ghost"}
               aria-pressed={backgroundOnly}
               onClick={() => setBackgroundOnly(true)}
-              className="h-auto min-h-9 whitespace-normal"
+              className="h-auto min-h-8 whitespace-normal"
             >
               <ImageIcon className="shrink-0" />
               Background
@@ -685,7 +698,7 @@ export function ProfileAppearanceEditor({
             </DialogTrigger>
             <DialogContent
               aria-describedby={undefined}
-              className="flex max-h-[94dvh] w-[96vw] max-w-6xl flex-col gap-0 overflow-hidden rounded-lg p-0"
+              className="flex max-h-[94dvh] w-[calc(100vw-1.5rem)] max-w-6xl flex-col gap-0 overflow-hidden rounded-xl p-0"
             >
               <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 pe-12">
                 <DialogTitle>Page preview</DialogTitle>
@@ -714,7 +727,7 @@ export function ProfileAppearanceEditor({
             </DialogContent>
           </Dialog>
         </div>
-        <div className="overflow-hidden rounded-lg border border-border">
+        <div className="overflow-hidden rounded-xl border border-border">
           <ProfilePreview
             profile={previewProfile}
             avatarUrl={avatarUrl}
@@ -724,461 +737,469 @@ export function ProfileAppearanceEditor({
         </div>
       </section>
 
-      <section className="panel p-6 sm:p-8">
-        <h2 className="font-display text-lg font-semibold">Ready-made themes</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          One tap sets background, card, icons and text colors
-        </p>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {PROFILE_THEMES.map((theme) => (
-            <button
-              key={theme.label}
-              type="button"
-              onClick={() => applyTheme(theme)}
-              className="group flex flex-col gap-2 rounded-xl border border-border p-2 text-start transition hover:border-primary/60"
-            >
-              <span
-                className="flex h-16 items-center justify-center rounded-lg"
-                style={{
-                  background: `linear-gradient(${theme.pageAngle}deg, ${theme.page[0]}, ${theme.page[1]})`,
-                }}
+      <div className="min-w-0 space-y-6 xl:order-1">
+        <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+          <h2 className="font-display text-lg font-semibold tracking-tight">Ready-made themes</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            One tap sets background, card, icons and text colors
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {PROFILE_THEMES.map((theme) => (
+              <button
+                key={theme.label}
+                type="button"
+                onClick={() => applyTheme(theme)}
+                className="group flex flex-col gap-2 rounded-xl border border-border bg-background p-2 text-start transition-colors hover:border-primary/60"
               >
                 <span
-                  className="h-9 w-14 rounded-md"
-                  style={{ background: theme.card[0], color: theme.name }}
+                  className="flex h-16 items-center justify-center rounded-lg"
+                  style={{
+                    background: `linear-gradient(${theme.pageAngle}deg, ${theme.page[0]}, ${theme.page[1]})`,
+                  }}
                 >
-                  <span className="block px-1.5 pt-1 text-[10px] font-semibold">Aa</span>
-                </span>
-              </span>
-              <span className="text-xs font-medium">{theme.label}</span>
-            </button>
-          ))}
-        </div>
-        {lowContrast && (
-          <div
-            role="status"
-            className="mt-5 flex flex-wrap items-center gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-3 text-sm"
-          >
-            <AlertTriangle className="h-4 w-4 text-destructive" />
-            <span className="flex-1">Your name or bio may be hard to read on this card color</span>
-            <Button size="sm" variant="secondary" onClick={fixContrast}>
-              Fix it for me
-            </Button>
-          </div>
-        )}
-      </section>
-
-      <section className="panel p-6 sm:p-8">
-        <h2 className="font-display text-lg font-semibold">Public page background</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Choose the background behind your profile card
-        </p>
-
-        <div
-          className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3"
-          role="group"
-          aria-label="Public page background style"
-        >
-          {MODES.map((mode) => {
-            const active = pageType === mode.value;
-            const Icon = mode.icon;
-            return (
-              <Button
-                key={mode.value}
-                type="button"
-                variant={active ? "default" : "outline"}
-                onClick={() => setPageType(mode.value)}
-                aria-pressed={active}
-                className="justify-start whitespace-normal"
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                {mode.label}
-                {active ? <Check className="ms-auto h-4 w-4 shrink-0" /> : null}
-              </Button>
-            );
-          })}
-        </div>
-
-        <div className="mt-7 grid gap-5 sm:grid-cols-2">
-          <ColorField
-            id="page-color-one"
-            label={pageType === "solid" ? "Page color" : "First color"}
-            value={pageFirstColor}
-            onChange={setPageFirstColor}
-          />
-          {pageType !== "solid" ? (
-            <ColorField
-              id="page-color-two"
-              label="Second color"
-              value={pageSecondColor}
-              onChange={setPageSecondColor}
-            />
-          ) : null}
-        </div>
-
-        {pageType === "linear" ? (
-          <div className="mt-7 space-y-3">
-            <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="page-gradient-angle">Gradient direction</Label>
-              <span className="text-sm text-muted-foreground">{pageAngle}°</span>
-            </div>
-            <Slider
-              id="page-gradient-angle"
-              min={0}
-              max={360}
-              step={1}
-              value={[pageAngle]}
-              onValueChange={(value) => setPageAngle(value[0] ?? 135)}
-              aria-label="Public page gradient direction"
-            />
-          </div>
-        ) : null}
-
-        <div className="mt-8 border-t border-border pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="font-display text-base font-semibold">Background photo or video</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Use a photo or a short video instead of the color behind your card
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant={imageEnabled ? "default" : "outline"}
-              size="sm"
-              onClick={() => setImageEnabled(!imageEnabled)}
-              aria-pressed={imageEnabled}
-            >
-              <ImageIcon className="h-4 w-4" />
-              {imageEnabled ? "Background on" : "Background off"}
-            </Button>
-          </div>
-
-          {imageEnabled ? (
-            <div className="mt-6 space-y-6">
-              <div
-                className="grid grid-cols-2 gap-2"
-                role="group"
-                aria-label="Background media type"
-              >
-                <Button
-                  type="button"
-                  variant={mediaType === "image" ? "default" : "outline"}
-                  onClick={() => setMediaType("image")}
-                  aria-pressed={mediaType === "image"}
-                >
-                  <ImageIcon className="h-4 w-4" />
-                  Photo
-                </Button>
-                <Button
-                  type="button"
-                  variant={mediaType === "video" ? "default" : "outline"}
-                  onClick={() => setMediaType("video")}
-                  aria-pressed={mediaType === "video"}
-                >
-                  <Film className="h-4 w-4" />
-                  Video
-                </Button>
-              </div>
-
-              {mediaType === "video" ? (
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-3">
-                      <Label>Upload a video from your device</Label>
-                      <input
-                        ref={videoInputRef}
-                        type="file"
-                        accept="video/mp4,video/webm,video/quicktime,video/*"
-                        className="hidden"
-                        onChange={(event) => {
-                          const file = event.target.files?.[0];
-                          event.target.value = "";
-                          if (file) void uploadBackgroundVideo(file);
-                        }}
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={uploadingVideo}
-                        onClick={() => videoInputRef.current?.click()}
-                        className="shrink-0"
-                      >
-                        {uploadingVideo ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Upload className="h-4 w-4" />
-                        )}
-                        {uploadingVideo
-                          ? "Uploading…"
-                          : videoUrl
-                            ? "Replace video"
-                            : "Choose a video"}
-                      </Button>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      MP4, WebM or MOV up to 5 MB. It plays muted and loops. Videos can only be
-                      uploaded from your device
-                    </p>
-                  </div>
-
-                  {videoUrl ? (
-                    <div className="space-y-3">
-                      <div className="overflow-hidden rounded-xl border border-border">
-                        <video
-                          src={displayUrl(videoUrl) ?? undefined}
-                          className="h-40 w-full bg-muted object-cover"
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                        />
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setVideoUrl("")}
-                      >
-                        Remove video
-                      </Button>
-                    </div>
-                  ) : null}
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-3 gap-3">
-                    {PAGE_BACKGROUND_PRESETS.map((preset) => {
-                      const active = imageUrl === preset.url;
-                      return (
-                        <button
-                          key={preset.url}
-                          type="button"
-                          onClick={() => setImageUrl(preset.url)}
-                          aria-pressed={active}
-                          aria-label={preset.label}
-                          className={`relative aspect-square overflow-hidden rounded-xl border-2 transition-colors ${active ? "border-primary" : "border-border hover:border-primary/50"}`}
-                        >
-                          <img
-                            src={preset.url}
-                            alt={preset.label}
-                            className="h-full w-full object-cover"
-                          />
-                          {active ? (
-                            <span className="absolute end-1.5 top-1.5 rounded-full bg-primary p-1 text-primary-foreground">
-                              <Check className="h-3 w-3" />
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-3">
-                      <Label>Or upload from your device</Label>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(event) => {
-                          const file = event.target.files?.[0];
-                          event.target.value = "";
-                          if (file) void uploadBackground(file);
-                        }}
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={uploading}
-                        onClick={() => fileInputRef.current?.click()}
-                        className="shrink-0"
-                      >
-                        {uploading ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Upload className="h-4 w-4" />
-                        )}
-                        {uploading ? "Uploading…" : "Choose a photo"}
-                      </Button>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      JPG, PNG, GIF or WebP up to 4 MB
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="page-image-url">Or paste a photo link</Label>
-                    <Input
-                      id="page-image-url"
-                      value={imageUrl}
-                      onChange={(event) => setImageUrl(event.target.value)}
-                      placeholder="https://…"
-                    />
-                  </div>
-
-                  <div
-                    className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-                    role="group"
-                    aria-label="Background photo layout"
+                  <span
+                    className="h-9 w-14 rounded-md"
+                    style={{ background: theme.card[0], color: theme.name }}
                   >
-                    {IMAGE_MODES.map((mode) => {
-                      const active = imageMode === mode.value;
-                      return (
-                        <Button
-                          key={mode.value}
-                          type="button"
-                          variant={active ? "default" : "outline"}
-                          onClick={() => setImageMode(mode.value)}
-                          aria-pressed={active}
-                          className="justify-start whitespace-normal"
-                        >
-                          {mode.label}
-                          {active ? <Check className="ms-auto h-4 w-4 shrink-0" /> : null}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : null}
-        </div>
-      </section>
-
-      {/* Controls */}
-      <section className="panel p-6 sm:p-8">
-        <h2 className="font-display text-lg font-semibold">Card background</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Pick a style, then tune the colors</p>
-
-        <div
-          className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3"
-          role="group"
-          aria-label="Background style"
-        >
-          {MODES.map((mode) => {
-            const active = type === mode.value;
-            const Icon = mode.icon;
-            return (
-              <Button
-                key={mode.value}
-                type="button"
-                variant={active ? "default" : "outline"}
-                onClick={() => setType(mode.value)}
-                aria-pressed={active}
-                className="justify-start whitespace-normal"
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                {mode.label}
-                {active ? <Check className="ms-auto h-4 w-4 shrink-0" /> : null}
+                    <span className="block px-1.5 pt-1 text-[10px] font-semibold">Aa</span>
+                  </span>
+                </span>
+                <span className="text-xs font-medium">{theme.label}</span>
+              </button>
+            ))}
+          </div>
+          {lowContrast && (
+            <div
+              role="status"
+              className="mt-5 flex flex-wrap items-center gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-3 text-sm"
+            >
+              <AlertTriangle className="h-4 w-4 text-destructive" />
+              <span className="flex-1">
+                Your name or bio may be hard to read on this card color
+              </span>
+              <Button size="sm" variant="secondary" onClick={fixContrast}>
+                Fix it for me
               </Button>
-            );
-          })}
-        </div>
-
-        <div className="mt-7 grid gap-5 sm:grid-cols-2">
-          <ColorField
-            id="card-color-one"
-            label={type === "solid" ? "Card color" : "First color"}
-            value={firstColor}
-            onChange={setFirstColor}
-          />
-          {type !== "solid" ? (
-            <ColorField
-              id="card-color-two"
-              label="Second color"
-              value={secondColor}
-              onChange={setSecondColor}
-            />
-          ) : null}
-        </div>
-
-        {type === "linear" ? (
-          <div className="mt-7 space-y-3">
-            <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="gradient-angle">Gradient direction</Label>
-              <span className="text-sm text-muted-foreground">{angle}°</span>
             </div>
-            <Slider
-              id="gradient-angle"
-              min={0}
-              max={360}
-              step={1}
-              value={[angle]}
-              onValueChange={(value) => setAngle(value[0] ?? 135)}
-              aria-label="Gradient direction"
+          )}
+        </section>
+
+        <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+          <h2 className="font-display text-lg font-semibold tracking-tight">
+            Public page background
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Choose the background behind your profile card
+          </p>
+
+          <div
+            className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3"
+            role="group"
+            aria-label="Public page background style"
+          >
+            {MODES.map((mode) => {
+              const active = pageType === mode.value;
+              const Icon = mode.icon;
+              return (
+                <Button
+                  key={mode.value}
+                  type="button"
+                  variant={active ? "default" : "outline"}
+                  onClick={() => setPageType(mode.value)}
+                  aria-pressed={active}
+                  className="justify-start whitespace-normal"
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {mode.label}
+                  {active ? <Check className="ms-auto h-4 w-4 shrink-0" /> : null}
+                </Button>
+              );
+            })}
+          </div>
+
+          <div className="mt-7 grid gap-5 sm:grid-cols-2">
+            <ColorField
+              id="page-color-one"
+              label={pageType === "solid" ? "Page color" : "First color"}
+              value={pageFirstColor}
+              onChange={setPageFirstColor}
+            />
+            {pageType !== "solid" ? (
+              <ColorField
+                id="page-color-two"
+                label="Second color"
+                value={pageSecondColor}
+                onChange={setPageSecondColor}
+              />
+            ) : null}
+          </div>
+
+          {pageType === "linear" ? (
+            <div className="mt-7 space-y-3">
+              <div className="flex items-center justify-between gap-4">
+                <Label htmlFor="page-gradient-angle">Gradient direction</Label>
+                <span className="text-sm text-muted-foreground">{pageAngle}°</span>
+              </div>
+              <Slider
+                id="page-gradient-angle"
+                min={0}
+                max={360}
+                step={1}
+                value={[pageAngle]}
+                onValueChange={(value) => setPageAngle(value[0] ?? 135)}
+                aria-label="Public page gradient direction"
+              />
+            </div>
+          ) : null}
+
+          <div className="mt-8 border-t border-border pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-base font-semibold">Background photo or video</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Use a photo or a short video instead of the color behind your card
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant={imageEnabled ? "default" : "outline"}
+                size="sm"
+                onClick={() => setImageEnabled(!imageEnabled)}
+                aria-pressed={imageEnabled}
+              >
+                <ImageIcon className="h-4 w-4" />
+                {imageEnabled ? "Background on" : "Background off"}
+              </Button>
+            </div>
+
+            {imageEnabled ? (
+              <div className="mt-6 space-y-6">
+                <div
+                  className="grid grid-cols-2 gap-2"
+                  role="group"
+                  aria-label="Background media type"
+                >
+                  <Button
+                    type="button"
+                    variant={mediaType === "image" ? "default" : "outline"}
+                    onClick={() => setMediaType("image")}
+                    aria-pressed={mediaType === "image"}
+                  >
+                    <ImageIcon className="h-4 w-4" />
+                    Photo
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={mediaType === "video" ? "default" : "outline"}
+                    onClick={() => setMediaType("video")}
+                    aria-pressed={mediaType === "video"}
+                  >
+                    <Film className="h-4 w-4" />
+                    Video
+                  </Button>
+                </div>
+
+                {mediaType === "video" ? (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <Label>Upload a video from your device</Label>
+                        <input
+                          ref={videoInputRef}
+                          type="file"
+                          accept="video/mp4,video/webm,video/quicktime,video/*"
+                          className="hidden"
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            event.target.value = "";
+                            if (file) void uploadBackgroundVideo(file);
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={uploadingVideo}
+                          onClick={() => videoInputRef.current?.click()}
+                          className="shrink-0"
+                        >
+                          {uploadingVideo ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Upload className="h-4 w-4" />
+                          )}
+                          {uploadingVideo
+                            ? "Uploading…"
+                            : videoUrl
+                              ? "Replace video"
+                              : "Choose a video"}
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        MP4, WebM or MOV up to 5 MB. It plays muted and loops. Videos can only be
+                        uploaded from your device
+                      </p>
+                    </div>
+
+                    {videoUrl ? (
+                      <div className="space-y-3">
+                        <div className="overflow-hidden rounded-xl border border-border">
+                          <video
+                            src={displayUrl(videoUrl) ?? undefined}
+                            className="h-40 w-full bg-muted object-cover"
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                          />
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setVideoUrl("")}
+                        >
+                          Remove video
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-3 gap-3">
+                      {PAGE_BACKGROUND_PRESETS.map((preset) => {
+                        const active = imageUrl === preset.url;
+                        return (
+                          <button
+                            key={preset.url}
+                            type="button"
+                            onClick={() => setImageUrl(preset.url)}
+                            aria-pressed={active}
+                            aria-label={preset.label}
+                            className={`tactile-card relative aspect-square overflow-hidden rounded-xl border-2 transition-colors ${active ? "border-primary" : "border-border hover:border-primary/50"}`}
+                          >
+                            <img
+                              src={preset.url}
+                              alt={preset.label}
+                              className="h-full w-full object-cover"
+                            />
+                            {active ? (
+                              <span className="absolute end-1.5 top-1.5 rounded-full bg-primary p-1 text-primary-foreground">
+                                <Check className="h-3 w-3" />
+                              </span>
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <Label>Or upload from your device</Label>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            event.target.value = "";
+                            if (file) void uploadBackground(file);
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={uploading}
+                          onClick={() => fileInputRef.current?.click()}
+                          className="shrink-0"
+                        >
+                          {uploading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Upload className="h-4 w-4" />
+                          )}
+                          {uploading ? "Uploading…" : "Choose a photo"}
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        JPG, PNG, GIF or WebP up to 4 MB
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="page-image-url">Or paste a photo link</Label>
+                      <Input
+                        id="page-image-url"
+                        value={imageUrl}
+                        onChange={(event) => setImageUrl(event.target.value)}
+                        placeholder="https://…"
+                      />
+                    </div>
+
+                    <div
+                      className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                      role="group"
+                      aria-label="Background photo layout"
+                    >
+                      {IMAGE_MODES.map((mode) => {
+                        const active = imageMode === mode.value;
+                        return (
+                          <Button
+                            key={mode.value}
+                            type="button"
+                            variant={active ? "default" : "outline"}
+                            onClick={() => setImageMode(mode.value)}
+                            aria-pressed={active}
+                            className="justify-start whitespace-normal"
+                          >
+                            {mode.label}
+                            {active ? <Check className="ms-auto h-4 w-4 shrink-0" /> : null}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </section>
+
+        {/* Controls */}
+        <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+          <h2 className="font-display text-lg font-semibold tracking-tight">Card background</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Pick a style, then tune the colors</p>
+
+          <div
+            className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3"
+            role="group"
+            aria-label="Background style"
+          >
+            {MODES.map((mode) => {
+              const active = type === mode.value;
+              const Icon = mode.icon;
+              return (
+                <Button
+                  key={mode.value}
+                  type="button"
+                  variant={active ? "default" : "outline"}
+                  onClick={() => setType(mode.value)}
+                  aria-pressed={active}
+                  className="justify-start whitespace-normal"
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {mode.label}
+                  {active ? <Check className="ms-auto h-4 w-4 shrink-0" /> : null}
+                </Button>
+              );
+            })}
+          </div>
+
+          <div className="mt-7 grid gap-5 sm:grid-cols-2">
+            <ColorField
+              id="card-color-one"
+              label={type === "solid" ? "Card color" : "First color"}
+              value={firstColor}
+              onChange={setFirstColor}
+            />
+            {type !== "solid" ? (
+              <ColorField
+                id="card-color-two"
+                label="Second color"
+                value={secondColor}
+                onChange={setSecondColor}
+              />
+            ) : null}
+          </div>
+
+          {type === "linear" ? (
+            <div className="mt-7 space-y-3">
+              <div className="flex items-center justify-between gap-4">
+                <Label htmlFor="gradient-angle">Gradient direction</Label>
+                <span className="text-sm text-muted-foreground">{angle}°</span>
+              </div>
+              <Slider
+                id="gradient-angle"
+                min={0}
+                max={360}
+                step={1}
+                value={[angle]}
+                onValueChange={(value) => setAngle(value[0] ?? 135)}
+                aria-label="Gradient direction"
+              />
+            </div>
+          ) : null}
+        </section>
+
+        <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+          <h2 className="font-display text-lg font-semibold tracking-tight">Link icons</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Choose the icon and circle colors for social and custom links
+          </p>
+
+          <div className="mt-7 grid gap-5 sm:grid-cols-2">
+            <ColorField
+              id="social-icon-color"
+              label="Icon color"
+              value={socialIconColor}
+              onChange={setSocialIconColor}
+            />
+            <ColorField
+              id="social-icon-background-color"
+              label="Circle color"
+              value={socialIconBgColor}
+              onChange={setSocialIconBgColor}
             />
           </div>
-        ) : null}
-      </section>
+        </section>
 
-      <section className="panel p-6 sm:p-8">
-        <h2 className="font-display text-lg font-semibold">Link icons</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Choose the icon and circle colors for social and custom links
-        </p>
+        <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+          <h2 className="font-display text-lg font-semibold tracking-tight">
+            Name & bio typography
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Pick the font family, weight, style and color for your full name and your bio
+          </p>
 
-        <div className="mt-7 grid gap-5 sm:grid-cols-2">
-          <ColorField
-            id="social-icon-color"
-            label="Icon color"
-            value={socialIconColor}
-            onChange={setSocialIconColor}
-          />
-          <ColorField
-            id="social-icon-background-color"
-            label="Circle color"
-            value={socialIconBgColor}
-            onChange={setSocialIconBgColor}
-          />
+          <div className="mt-7 grid gap-8 lg:grid-cols-2">
+            <TypographyFields
+              title="Full name"
+              idPrefix="name-font"
+              family={nameFontFamily}
+              weight={nameFontWeight}
+              style={nameFontStyle}
+              color={nameColor}
+              onFamily={setNameFontFamily}
+              onWeight={setNameFontWeight}
+              onStyle={setNameFontStyle}
+              onColor={setNameColor}
+            />
+            <TypographyFields
+              title="Bio"
+              idPrefix="bio-font"
+              family={bioFontFamily}
+              weight={bioFontWeight}
+              style={bioFontStyle}
+              color={bioColor}
+              onFamily={setBioFontFamily}
+              onWeight={setBioFontWeight}
+              onStyle={setBioFontStyle}
+              onColor={setBioColor}
+            />
+          </div>
+        </section>
+
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface px-5 py-4 sm:flex-row sm:items-center">
+          <Button type="button" onClick={save} disabled={saving || !canSave} className="sm:w-44">
+            {saving ? <Loader2 className="animate-spin" /> : <Check />}
+            {saving ? "Saving…" : "Save colors"}
+          </Button>
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {canSave
+              ? "Changes are visible in the preview before saving"
+              : "Enter a complete hex color like #1A2B3C to enable saving"}
+          </p>
         </div>
-      </section>
-
-      <section className="panel p-6 sm:p-8">
-        <h2 className="font-display text-lg font-semibold">Name & bio typography</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Pick the font family, weight, style and color for your full name and your bio
-        </p>
-
-        <div className="mt-7 grid gap-8 lg:grid-cols-2">
-          <TypographyFields
-            title="Full name"
-            idPrefix="name-font"
-            family={nameFontFamily}
-            weight={nameFontWeight}
-            style={nameFontStyle}
-            color={nameColor}
-            onFamily={setNameFontFamily}
-            onWeight={setNameFontWeight}
-            onStyle={setNameFontStyle}
-            onColor={setNameColor}
-          />
-          <TypographyFields
-            title="Bio"
-            idPrefix="bio-font"
-            family={bioFontFamily}
-            weight={bioFontWeight}
-            style={bioFontStyle}
-            color={bioColor}
-            onFamily={setBioFontFamily}
-            onWeight={setBioFontWeight}
-            onStyle={setBioFontStyle}
-            onColor={setBioColor}
-          />
-        </div>
-      </section>
-
-      <div className="flex flex-col gap-3 border-t border-border py-4 sm:flex-row sm:items-center">
-        <Button type="button" onClick={save} disabled={saving || !canSave} className="sm:w-44">
-          {saving ? <Loader2 className="animate-spin" /> : <Check />}
-          {saving ? "Saving…" : "Save colors"}
-        </Button>
-        <p className="text-xs text-muted-foreground" aria-live="polite">
-          {canSave
-            ? "Changes are visible in the preview before saving"
-            : "Enter a complete hex color like #1A2B3C to enable saving"}
-        </p>
       </div>
     </div>
   );

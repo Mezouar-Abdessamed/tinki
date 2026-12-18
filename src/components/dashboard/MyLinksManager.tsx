@@ -122,16 +122,18 @@ function LinkRow({
   onDelete?: () => void;
 }) {
   return (
-    <div className="grid min-h-16 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border bg-secondary/65 px-2 py-2.5 sm:gap-3 sm:px-3">
+    <div className="grid min-h-16 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-2.5 rounded-xl border border-border bg-surface px-3 py-3 transition-colors hover:border-border/80 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-3.5 sm:px-3.5 sm:py-2.5">
       {handle}
-      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border bg-background/55 text-primary">
+      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border bg-background text-primary">
         {icon}
       </div>
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{title}</p>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">{detail || "Not connected"}</p>
+        <p dir="ltr" className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
+          {detail || "Not connected"}
+        </p>
       </div>
-      <div className="flex shrink-0 items-center gap-0.5">
+      <div className="col-span-full flex shrink-0 items-center justify-end gap-1 border-t border-border/50 pt-2 sm:col-span-1 sm:border-t-0 sm:pt-0">
         <Switch
           checked={enabled}
           onCheckedChange={onToggle}
@@ -411,21 +413,30 @@ export function MyLinksManager({
 
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
         <header className="min-w-0">
-          <h1 className="font-display text-3xl font-semibold">My Links</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            My Links
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Manage, order, and control every link shown on your public profile
           </p>
         </header>
-        <Button type="button" onClick={() => setPickerOpen(true)}>
+        <Button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="w-full shrink-0 sm:w-auto"
+        >
           <Plus /> Add Link
         </Button>
       </div>
 
       <section aria-labelledby="social-links-heading">
         <div className="mb-4">
-          <h2 id="social-links-heading" className="font-display text-lg font-semibold">
+          <h2
+            id="social-links-heading"
+            className="font-display text-lg font-semibold tracking-tight"
+          >
             Social & platform links
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -439,7 +450,7 @@ export function MyLinksManager({
           >
             <div className="grid gap-2.5">
               {platforms.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
+                <div className="rounded-xl border border-dashed border-border bg-surface/40 px-5 py-8 text-center text-sm text-muted-foreground">
                   No social links yet. Use Add Link to add one
                 </div>
               ) : null}
@@ -481,7 +492,10 @@ export function MyLinksManager({
 
       <section aria-labelledby="custom-links-heading">
         <div className="mb-4">
-          <h2 id="custom-links-heading" className="font-display text-lg font-semibold">
+          <h2
+            id="custom-links-heading"
+            className="font-display text-lg font-semibold tracking-tight"
+          >
             Custom Links
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -490,7 +504,7 @@ export function MyLinksManager({
         </div>
         {customQuery.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
         {!customQuery.isLoading && customLinks.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border border-dashed border-border bg-surface/40 px-5 py-8 text-center text-sm text-muted-foreground">
             No custom links yet
           </div>
         ) : null}
@@ -525,7 +539,7 @@ export function MyLinksManager({
         </DndContext>
       </section>
 
-      <div className="rounded-lg border border-border bg-secondary/40 px-4 py-3 text-xs text-muted-foreground">
+      <div className="rounded-xl border border-border bg-surface/50 px-4 py-3 text-xs text-muted-foreground">
         Changes go live on your public profile immediately
       </div>
 
@@ -535,7 +549,7 @@ export function MyLinksManager({
             <DialogTitle>Add a new link</DialogTitle>
             <DialogDescription>Choose what you want to add to your profile</DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-2 rounded-lg bg-secondary p-1">
+          <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-border bg-background p-1">
             <Button
               type="button"
               variant={pickerMode === "social" ? "default" : "ghost"}
@@ -552,7 +566,7 @@ export function MyLinksManager({
             </Button>
           </div>
           {pickerMode === "social" ? (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 sm:grid-cols-3">
               {SOCIAL_PLATFORMS.map((platform) => (
                 <Button
                   key={platform.key}
@@ -569,7 +583,7 @@ export function MyLinksManager({
           ) : (
             <div className="grid gap-3">
               <p className="text-sm font-medium">Custom link type</p>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3">
                 {CUSTOM_LINK_TYPES.map((type) => (
                   <Button
                     key={type.key}
@@ -647,7 +661,7 @@ export function MyLinksManager({
             </DialogHeader>
             <div className="grid gap-2">
               <Label>Type</Label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3">
                 {CUSTOM_LINK_TYPES.map((type) => (
                   <Button
                     key={type.key}

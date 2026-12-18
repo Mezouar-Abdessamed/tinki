@@ -29,8 +29,10 @@ function CustomizeProfilePage() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="font-display text-3xl font-semibold">Customize profile</h1>
+      <header className="border-b border-border pb-6">
+        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          Customize profile
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Choose how your public page looks to visitors
         </p>

@@ -74,10 +74,7 @@ export function QrCode({
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div
-        className="rounded-xl bg-primary-foreground p-3"
-        style={{ boxShadow: "var(--shadow-glow)" }}
-      >
+      <div className="rounded-xl border border-border bg-surface p-3 shadow-sm">
         {svg ? (
           <div
             className="block"

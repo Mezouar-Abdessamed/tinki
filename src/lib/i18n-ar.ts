@@ -1,6 +1,11 @@
 // English -> Arabic dictionary. Keys are the exact English text shown on screen.
 // Keep brand names untranslated across language dictionaries.
 export const AR: Record<string, string> = {
+  "Error 404": "خطأ 404",
+  "Unable to load": "تعذر التحميل",
+  Connection: "الاتصال",
+  "Available handle": "اسم مستخدم متاح",
+  "Account setup": "إعداد الحساب",
   "This account's signup is incomplete. Email signup is temporarily unavailable":
     "لم يكتمل تسجيل هذا الحساب. التسجيل بالبريد الإلكتروني غير متاح مؤقتًا",
   "Page preview": "معاينة الصفحة",
@@ -836,4 +841,14 @@ export const AR: Record<string, string> = {
     "أنشئ صفحتك ونسّق رمز QR الخاص بك وشارك رابطًا واحدًا في كل مكان",
   "One personal page for social profiles, custom links, covers, analytics and QR codes":
     "صفحة شخصية واحدة لحسابات التواصل والروابط المخصصة والأغلفة والإحصائيات ورموز QR",
+  Minimal: "بسيط",
+  "Cover banner": "صورة الغلاف",
+  "Social platforms": "منصات التواصل",
+  "Custom link icons": "أيقونات الروابط المخصصة",
+  "Languages with Arabic RTL": "لغات مع دعم العربية RTL",
+  "Verified PNG QR export": "تصدير QR PNG مفحوص",
+  "Focal crop": "موضع التركيز",
+  "Owner visits excluded": "استبعاد زياراتك تلقائيًا",
+  "1-click fix": "إصلاح بضغطة واحدة",
+  "Back to top": "العودة للأعلى",
 };

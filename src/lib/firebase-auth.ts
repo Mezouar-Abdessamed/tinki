@@ -388,8 +388,11 @@ export function warmUpFirebaseAuth(): Promise<void> {
           { signal: AbortSignal.timeout(DIRECT_FETCH_TIMEOUT_MS) },
         );
         if (response.ok) {
-          const settings = await response.json() as { authorizedDomains?: unknown };
-          googleDomainAuthorized = isFirebaseAuthorizedDomain(window.location.hostname, settings.authorizedDomains);
+          const settings = (await response.json()) as { authorizedDomains?: unknown };
+          googleDomainAuthorized = isFirebaseAuthorizedDomain(
+            window.location.hostname,
+            settings.authorizedDomains,
+          );
         }
       } catch {
         // Unknown settings must not block Firebase's normal sign-in flow.
@@ -501,9 +504,15 @@ export async function signInWithEmailPasswordFirebase(
     if (err instanceof ApiError) {
       throw err;
     }
-    if (typeof err === "object" && err !== null && "code" in err &&
-        String(err.code).includes("permission-denied")) {
-      throw new Error("Your account signed in, but your information could not be saved. The site owner needs to publish the Firebase user access rules");
+    if (
+      typeof err === "object" &&
+      err !== null &&
+      "code" in err &&
+      String(err.code).includes("permission-denied")
+    ) {
+      throw new Error(
+        "Your account signed in, but your information could not be saved. The site owner needs to publish the Firebase user access rules",
+      );
     }
     const code =
       typeof err === "object" && err !== null && "code" in err
@@ -536,10 +545,17 @@ export async function signUpWithEmailPasswordFirebase(input: {
   username: string;
 }): Promise<AuthSession> {
   const auth = getFirebaseAuth();
-  const created = await createUserWithEmailAndPassword(auth, input.email.trim().toLowerCase(), input.password);
+  const created = await createUserWithEmailAndPassword(
+    auth,
+    input.email.trim().toLowerCase(),
+    input.password,
+  );
   await saveFirebaseUser(created.user, input.username.trim().toLowerCase());
   const session = await syncSessionFromFirebaseUser(created.user);
-  session.user.user_metadata = { ...session.user.user_metadata, username: input.username.trim().toLowerCase() };
+  session.user.user_metadata = {
+    ...session.user.user_metadata,
+    username: input.username.trim().toLowerCase(),
+  };
   notifyAuthListeners(session);
   return session;
 }
