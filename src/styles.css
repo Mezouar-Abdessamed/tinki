@@ -500,52 +500,52 @@ html.lenis body {
 
 .dark .nav-telegram-glass {
   background:
-    radial-gradient(55% 95% at 10% 100%, rgba(34, 211, 238, 0.08), transparent 72%),
-    radial-gradient(55% 95% at 90% 100%, rgba(56, 189, 248, 0.08), transparent 72%),
+    radial-gradient(45% 75% at 8% 100%, rgba(34, 211, 238, 0.06), transparent 72%),
+    radial-gradient(45% 75% at 92% 100%, rgba(56, 189, 248, 0.06), transparent 72%),
     linear-gradient(
       180deg,
-      rgba(120, 195, 255, 0.08) 0%,
-      rgba(22, 54, 102, 0.14) 38%,
+      rgba(148, 197, 255, 0.055) 0%,
+      rgba(20, 48, 92, 0.08) 42%,
       rgba(8, 20, 43, 0) 100%
     ),
     linear-gradient(
       135deg,
-      rgba(12, 30, 64, 0.74) 0%,
-      rgba(8, 20, 43, 0.72) 52%,
-      rgba(10, 29, 60, 0.76) 100%
+      rgba(10, 25, 52, 0.74) 0%,
+      rgba(8, 20, 43, 0.72) 50%,
+      rgba(12, 31, 63, 0.74) 100%
     );
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
   border: 1px solid rgba(80, 160, 255, 0.18);
   box-shadow:
-    0 14px 36px -12px rgba(2, 6, 18, 0.74),
-    0 10px 26px -14px rgba(34, 211, 238, 0.24),
-    inset 0 1px 0 rgba(165, 216, 255, 0.16),
-    inset 0 -1px 0 rgba(56, 189, 248, 0.12);
+    0 14px 36px -10px rgba(0, 4, 16, 0.78),
+    0 8px 22px -12px rgba(34, 211, 238, 0.18),
+    inset 0 1px 0 rgba(165, 216, 255, 0.12),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.1);
 }
 
 .dark .nav-telegram-glass[data-scrolled="true"] {
   background:
-    radial-gradient(55% 95% at 10% 100%, rgba(34, 211, 238, 0.11), transparent 72%),
-    radial-gradient(55% 95% at 90% 100%, rgba(56, 189, 248, 0.11), transparent 72%),
+    radial-gradient(45% 75% at 8% 100%, rgba(34, 211, 238, 0.08), transparent 72%),
+    radial-gradient(45% 75% at 92% 100%, rgba(56, 189, 248, 0.08), transparent 72%),
     linear-gradient(
       180deg,
-      rgba(130, 205, 255, 0.1) 0%,
-      rgba(24, 58, 110, 0.16) 40%,
+      rgba(148, 197, 255, 0.07) 0%,
+      rgba(20, 48, 92, 0.1) 42%,
       rgba(8, 20, 43, 0) 100%
     ),
     linear-gradient(
       135deg,
-      rgba(11, 28, 60, 0.84) 0%,
-      rgba(8, 20, 43, 0.82) 52%,
-      rgba(10, 28, 58, 0.85) 100%
+      rgba(10, 24, 50, 0.84) 0%,
+      rgba(8, 20, 43, 0.82) 50%,
+      rgba(11, 29, 60, 0.84) 100%
     );
-  -webkit-backdrop-filter: blur(24px) saturate(195%);
-  backdrop-filter: blur(24px) saturate(195%);
-  border-color: rgba(80, 160, 255, 0.25);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  backdrop-filter: blur(24px) saturate(175%);
+  border-color: rgba(80, 160, 255, 0.24);
   box-shadow:
-    0 18px 42px -12px rgba(2, 6, 18, 0.84),
-    0 12px 30px -14px rgba(34, 211, 238, 0.3),
-    inset 0 1px 0 rgba(175, 222, 255, 0.22),
-    inset 0 -1px 0 rgba(56, 189, 248, 0.16);
+    0 18px 42px -10px rgba(0, 4, 16, 0.86),
+    0 10px 26px -12px rgba(34, 211, 238, 0.22),
+    inset 0 1px 0 rgba(175, 222, 255, 0.16),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.13);
 }

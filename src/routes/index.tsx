@@ -272,10 +272,10 @@ function Landing() {
 
           <div className="flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2">
             <div className="hidden lg:block">{renderLanguageMenu("end")}</div>
-            <ThemeToggle className="h-10 w-10 rounded-xl border-white/55 bg-white/45 transition-colors hover:bg-white/75 dark:border-[rgba(80,160,255,0.2)] dark:bg-[rgba(16,38,74,0.45)] dark:hover:border-[rgba(100,195,255,0.34)] dark:hover:bg-[rgba(26,56,104,0.62)] lg:h-9 lg:w-9" />
+            <ThemeToggle className="h-10 w-10 rounded-xl border-white/55 bg-white/45 transition-colors hover:bg-white/75 dark:border-[rgba(80,160,255,0.18)] dark:bg-white/[0.04] dark:hover:border-[rgba(100,195,255,0.3)] dark:hover:bg-[rgba(80,160,255,0.12)] lg:h-9 lg:w-9" />
             <div className="hidden sm:block">
               {authActions(
-                "rounded-xl px-4 whitespace-nowrap shadow-xs transition-[background-color,box-shadow,filter] dark:shadow-[0_4px_16px_-4px_rgba(34,211,238,0.28)] dark:hover:brightness-110",
+                "rounded-xl px-4 whitespace-nowrap shadow-xs transition-[background-color,box-shadow,filter] dark:shadow-[0_4px_14px_-4px_rgba(34,211,238,0.2)] dark:hover:brightness-110",
               )}
             </div>
             <div className="lg:hidden">
@@ -286,7 +286,7 @@ function Landing() {
                     variant="ghost"
                     size="icon"
                     aria-label={t("Open menu")}
-                    className="h-10 w-10 rounded-xl border border-white/55 bg-white/45 text-foreground transition-colors hover:bg-white/75 dark:border-[rgba(80,160,255,0.2)] dark:bg-[rgba(16,38,74,0.45)] dark:text-slate-100 dark:hover:border-[rgba(100,195,255,0.34)] dark:hover:bg-[rgba(26,56,104,0.62)] sm:h-11 sm:w-11"
+                    className="h-10 w-10 rounded-xl border border-white/55 bg-white/45 text-foreground transition-colors hover:bg-white/75 dark:border-[rgba(80,160,255,0.18)] dark:bg-white/[0.04] dark:text-slate-100 dark:hover:border-[rgba(100,195,255,0.3)] dark:hover:bg-[rgba(80,160,255,0.12)] sm:h-11 sm:w-11"
                   >
                     <Menu className="h-4 w-4" aria-hidden="true" />
                   </Button>
