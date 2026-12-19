@@ -1,4 +1,6 @@
-import { useId } from "react";
+import { Fragment, useId } from "react";
+
+import { splitTinkiBrandTokens } from "@/lib/tinki-brand-tokens";
 
 /**
  * Geometric path from Tinki's signature QR-center mark (/public/assets/tinki-qr-logo.svg),
@@ -103,24 +105,79 @@ const TINKI_LOGO_PATH =
 /**
  * Full Tinki brand lockup (mark + wordmark SVG).
  */
-export function TinkiBrand({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
-  const logoHeight = size === "lg" ? "h-8 sm:h-10" : size === "sm" ? "h-6" : "h-[26px] sm:h-8";
+export function TinkiBrand({
+  size = "md",
+  inheritColor = false,
+  interactive = true,
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md" | "lg";
+  inheritColor?: boolean;
+  interactive?: boolean;
+  className?: string;
+}) {
+  const logoHeight =
+    size === "lg"
+      ? "h-8 sm:h-10"
+      : size === "sm"
+        ? "h-6"
+        : size === "xs"
+          ? "h-[1.02em]"
+          : "h-[26px] sm:h-8";
 
   return (
     <span
       dir="ltr"
-      className="group/brand inline-flex shrink-0 items-center whitespace-nowrap text-foreground select-none dark:text-slate-50"
+      className={`${interactive ? "group/brand " : ""}inline-flex shrink-0 items-center whitespace-nowrap select-none ${
+        inheritColor ? "text-current" : "text-foreground dark:text-slate-50"
+      } ${className}`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 4676 1283"
         fill="currentColor"
         aria-hidden="true"
-        className={`${logoHeight} w-auto shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/brand:scale-[1.03]`}
+        className={`${logoHeight} w-auto shrink-0 ${
+          interactive
+            ? "transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/brand:scale-[1.03]"
+            : ""
+        }`}
       >
         <path fillRule="evenodd" d={TINKI_LOGO_PATH} />
       </svg>
       <span className="sr-only">Tinki</span>
     </span>
+  );
+}
+
+/**
+ * Renders UI copy with every standalone "Tinki" word replaced inline by the SVG logo
+ * while inheriting the surrounding typography color and scale.
+ */
+export function TinkiInlineText({
+  text,
+  logoClassName = "",
+}: {
+  text: string;
+  logoClassName?: string;
+}) {
+  const tokens = splitTinkiBrandTokens(text);
+
+  return (
+    <>
+      {tokens.map((token, index) =>
+        token.type === "logo" ? (
+          <TinkiBrand
+            key={index}
+            size="xs"
+            inheritColor
+            interactive={false}
+            className={`align-[-0.14em] ${logoClassName}`}
+          />
+        ) : (
+          <Fragment key={index}>{token.value}</Fragment>
+        ),
+      )}
+    </>
   );
 }
