@@ -7,6 +7,7 @@ import { useEffect } from "react";
 
 import { PageBackgroundVideo } from "@/components/PageBackgroundVideo";
 import { ProfileCard } from "@/components/ProfileCard";
+import { TinkiInlineText } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
 import { trackCustomLinkClick, trackProfileView, trackSocialClick } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
@@ -123,12 +124,13 @@ function PublicProfilePage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
         <div
-          className="tactile-card w-full max-w-md rounded-xl border border-border bg-surface p-8 text-start"
+          className="tactile-card w-full max-w-md rounded-2xl border border-border bg-surface p-8 text-start shadow-sm"
           role="alert"
         >
-          <p className="font-mono text-xs font-semibold text-destructive">Connection</p>
-          <h1 className="mt-3 font-display text-2xl font-semibold">This page couldn't load</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          <h1 className="font-display text-2xl font-semibold text-foreground">
+            This page couldn't load
+          </h1>
+          <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
             We couldn't reach this profile right now. Please try again shortly
           </p>
           <div className="mt-7 border-t border-border pt-6">
@@ -144,10 +146,9 @@ function PublicProfilePage() {
   if (!profile) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
-        <div className="tactile-card w-full max-w-md rounded-xl border border-border bg-surface p-8 sm:p-10">
-          <p className="font-mono text-xs font-semibold text-primary">Available handle</p>
-          <h1 className="mt-3 font-display text-5xl font-bold">404</h1>
-          <h2 className="mt-4 font-display text-xl font-semibold">No page here</h2>
+        <div className="tactile-card w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-sm sm:p-10">
+          <p className="font-display text-5xl font-bold tracking-tight text-foreground">404</p>
+          <h1 className="mt-4 font-display text-xl font-semibold text-foreground">No page here</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Nobody has claimed /{username} yet. It could be yours
           </p>
@@ -193,23 +194,25 @@ function PublicProfilePage() {
           onCustomLinkClick={(linkId) => trackCustomLinkClick(profile.id, linkId, isOwner)}
         />
 
-        <div className="mt-7 flex flex-col items-center gap-4">
+        <div className="mt-7 flex flex-col items-center gap-3">
           <Button
             asChild
             variant="outline"
             size="sm"
-            className="h-auto min-h-10 max-w-full whitespace-normal border-border/80 bg-background/85 px-4 py-2 text-foreground backdrop-blur-md hover:bg-surface"
+            className="h-auto min-h-10 max-w-full whitespace-normal border-border/80 bg-surface/92 px-4 py-2 text-foreground shadow-sm backdrop-blur-md hover:bg-surface"
           >
             <Link to={registrationEntryPath()}>
-              <span>Create your Tinki page</span>
+              <span>
+                <TinkiInlineText text="Create your Tinki page" />
+              </span>
               <ArrowUpRight aria-hidden="true" className="rtl:-scale-x-100" />
             </Link>
           </Button>
           <Link
             to="/"
-            className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
+            className="rounded-md border border-border/60 bg-surface/85 px-2.5 py-1 text-xs font-medium text-foreground/85 shadow-2xs backdrop-blur-md transition-colors hover:text-primary"
           >
-            Powered by Tinki
+            <TinkiInlineText text="Powered by Tinki" />
           </Link>
         </div>
       </div>

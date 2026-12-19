@@ -96,9 +96,8 @@ export function ClaimUsernameForm({
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-7 sm:p-8">
-      <p className="font-mono text-xs font-semibold text-primary">Account setup</p>
-      <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight">
+    <div className="mx-auto max-w-md rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+      <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
         Pick your username
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

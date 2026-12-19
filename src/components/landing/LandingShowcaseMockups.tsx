@@ -15,6 +15,7 @@ import demoProfileAvatar from "@/assets/demo-profile-avatar.jpg";
 import { ProfileCard, type ProfileCardData } from "@/components/ProfileCard";
 import { QrCode } from "@/components/QrCode";
 import { SocialIcon } from "@/components/SocialIcon";
+import { TinkiInlineText } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
 import type { CustomLink } from "@/lib/custom-links";
 import { useLanguage } from "@/lib/i18n";
@@ -27,17 +28,17 @@ import {
 import { renderQrPng } from "@/lib/qr-render";
 import type { QrSettings } from "@/lib/qr-settings";
 
-export const DEMO_URL = "https://tinki.app/sara.designs";
+export const DEMO_URL = "https://tinki.app/abdessamed";
 
 export const demoProfile: ProfileCardData = {
-  username: "sara.designs",
-  display_name: "Sara Benali",
+  username: "abdessamed",
+  display_name: "MEZOUAR ABDESSAMED",
   bio: "Product designer in Algiers. Portfolio, shop and everything I post — right here",
-  instagram_url: "https://instagram.com/sara.designs",
-  tiktok_url: "https://tiktok.com/@sara.designs",
-  linkedin_url: "https://linkedin.com/in/sara",
-  github_url: "https://github.com/sara",
-  youtube_url: "https://youtube.com/@sara",
+  instagram_url: "https://instagram.com/abdessamed",
+  tiktok_url: "https://tiktok.com/@abdessamed",
+  linkedin_url: "https://linkedin.com/in/abdessamed",
+  github_url: "https://github.com/abdessamed",
+  youtube_url: "https://youtube.com/@abdessamed",
   cover_photo_x: 50,
   cover_photo_y: 48,
 };
@@ -92,7 +93,7 @@ export function DemoPublicProfile({
   compact = false,
   showQrButton = true,
   showCover = true,
-  theme = LANDING_THEME_PRESETS[0],
+  theme = LANDING_THEME_PRESETS[1],
 }: {
   compact?: boolean;
   showQrButton?: boolean;
@@ -100,7 +101,7 @@ export function DemoPublicProfile({
   theme?: LandingThemePreset | undefined;
 }) {
   const { t } = useLanguage();
-  const activeTheme = theme ?? LANDING_THEME_PRESETS[0]!;
+  const activeTheme = theme ?? LANDING_THEME_PRESETS[1]!;
   const isGradientCard = activeTheme.cardBg.startsWith("linear-gradient");
   const gradientHexMatches = activeTheme.cardBg.match(/#[0-9a-f]{6}/gi) ?? [];
   const isLightPageBg = activeTheme.id === "minimal";
@@ -144,14 +145,18 @@ export function DemoPublicProfile({
             size="icon"
             tabIndex={-1}
             aria-label={t("Show QR code")}
-            className={`absolute z-20 rounded-full bg-background/80 shadow-md backdrop-blur ${
+            className={`absolute z-20 rounded-full border-border/80 bg-surface/92 text-foreground shadow-md backdrop-blur-md ${
               compact ? "start-2 top-2 h-8 w-8" : "start-3 top-3"
             }`}
           >
             <QrCodeIcon className={compact ? "h-4 w-4" : "h-5 w-5"} />
           </Button>
         )}
-        <div className="rounded-xl [&_.panel]:border-white/10">
+        <div
+          className={`rounded-xl ${
+            isLightPageBg ? "[&_.panel]:border-black/10" : "[&_.panel]:border-white/15"
+          }`}
+        >
           <ProfileCard
             profile={styledProfile}
             avatarUrl={demoProfileAvatar}
@@ -162,10 +167,10 @@ export function DemoPublicProfile({
         </div>
         <p
           className={`mt-4 text-center text-xs ${
-            isLightPageBg ? "text-zinc-700" : "text-white/80 drop-shadow-xs"
+            isLightPageBg ? "text-zinc-700" : "text-white/85 drop-shadow-xs"
           }`}
         >
-          {t("Powered by Tinki")}
+          <TinkiInlineText text={t("Powered by Tinki")} />
         </p>
       </div>
     </div>
@@ -181,11 +186,11 @@ export function PhoneFrame({
 }) {
   return (
     <div
-      className={`tactile-card rounded-[2.25rem] border border-white/[0.14] bg-surface p-2 shadow-2xl ${className}`}
+      className={`tactile-card rounded-[2.25rem] border border-border bg-surface p-2 shadow-[0_24px_56px_-22px_rgba(15,23,42,0.18)] dark:shadow-[0_28px_64px_-22px_rgba(0,0,0,0.7)] ${className}`}
     >
-      <div className="overflow-hidden rounded-[1.75rem] border border-border/60 bg-background">
+      <div className="overflow-hidden rounded-[1.75rem] border border-border/80 bg-background">
         <div className="flex justify-center py-2.5">
-          <span className="h-1 w-14 rounded-full bg-white/15" />
+          <span className="h-1 w-14 rounded-full bg-foreground/15" />
         </div>
         <div className="px-2.5 pb-3.5">{children}</div>
       </div>
@@ -204,16 +209,16 @@ export function BrowserFrame({
 }) {
   return (
     <div
-      className={`tactile-card overflow-hidden rounded-xl border border-border bg-surface shadow-2xl ${className}`}
+      className={`tactile-card overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_24px_60px_-24px_rgba(15,23,42,0.16)] dark:shadow-[0_28px_64px_-24px_rgba(0,0,0,0.7)] ${className}`}
     >
       <div
         className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2.5"
         dir="ltr"
       >
         <div className="flex gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
         </div>
         <span className="min-w-0 flex-1 truncate rounded-md border border-border bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
           {url}
@@ -248,10 +253,10 @@ export function ShareStrip() {
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border bg-background p-1.5 ps-3 text-sm transition-colors hover:border-primary/35">
+    <div className="flex items-center gap-2 rounded-lg border border-border bg-background p-1.5 ps-3 text-sm transition-colors hover:border-primary/45">
       <Link2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground" dir="ltr">
-        tinki.app/sara.designs
+        tinki.app/abdessamed
       </span>
       <button
         type="button"
@@ -282,14 +287,14 @@ export function DemoQr({
   settings?: QrSettings;
 }) {
   return (
-    <div inert className="pointer-events-none">
+    <div inert className="pointer-events-none max-w-full">
       <QrCode
         value={DEMO_URL}
-        username="sara.designs"
+        username="abdessamed"
         size={size}
         showDownload={false}
         settings={settings}
-        avatar={{ url: demoProfileAvatar, fallback: "Sara Benali" }}
+        avatar={{ url: demoProfileAvatar, fallback: "MEZOUAR ABDESSAMED" }}
       />
     </div>
   );
@@ -305,11 +310,11 @@ export function QrDownloadRow({ settings = brandQr }: { settings?: QrSettings })
     try {
       const png = await renderQrPng(DEMO_URL, { ...settings, margin: settings.margin + 1 }, 1024, {
         url: demoProfileAvatar,
-        fallback: "Sara Benali",
+        fallback: "MEZOUAR ABDESSAMED",
       });
       const link = document.createElement("a");
       link.href = png;
-      link.download = "sara.designs-qr.png";
+      link.download = "abdessamed-qr.png";
       link.click();
     } finally {
       setDownloading(false);
@@ -345,19 +350,19 @@ export function AnalyticsMock() {
   ];
 
   return (
-    <div className="tactile-card overflow-hidden rounded-xl border border-border bg-surface shadow-2xl">
+    <div className="tactile-card overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_56px_-24px_rgba(0,0,0,0.65)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
         <p className="flex items-center gap-2 font-display text-sm font-semibold">
           <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" /> {t("Dashboard")}
         </p>
-        <p className="font-mono text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t("Sample data")} · {t("Owner visits excluded")}
         </p>
       </div>
 
       <div className="grid grid-cols-1 divide-y divide-border border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {stats.map((s) => (
-          <div key={s.label} className="p-4 transition-colors hover:bg-background/40 sm:p-5">
+          <div key={s.label} className="p-4 transition-colors hover:bg-secondary/45 sm:p-5">
             <div className="flex items-center justify-between gap-2 text-muted-foreground">
               <p className="truncate text-xs">{t(s.label)}</p>
               <s.icon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
@@ -368,7 +373,7 @@ export function AnalyticsMock() {
       </div>
 
       <div className="grid divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
-        <div className="p-5 sm:p-6">
+        <div className="min-w-0 p-4 sm:p-6">
           <p className="text-xs font-medium text-muted-foreground">{t("Views this week")}</p>
           <div className="mt-4 flex h-24 items-end gap-2" aria-hidden="true">
             {weekly.map((v, i) => (
@@ -393,11 +398,11 @@ export function AnalyticsMock() {
             {ANALYTICS_PLATFORM_MOCK.map((p) => (
               <li
                 key={p.key}
-                className="flex items-center gap-2.5 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-background/50"
+                className="flex items-center gap-2.5 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-secondary/50"
               >
                 <SocialIcon platform={p.key} className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span className="w-20 shrink-0 truncate">{p.label}</span>
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-background">
+                <span className="w-16 shrink-0 truncate sm:w-20">{p.label}</span>
+                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
                   <span
                     className="block h-full rounded-full bg-primary"
                     style={{ width: `${(p.value / maxPlatform) * 100}%` }}
@@ -411,7 +416,7 @@ export function AnalyticsMock() {
           </ul>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div className="min-w-0 p-4 sm:p-6">
           <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <Globe2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             {t("Views by Country")}
@@ -420,7 +425,7 @@ export function AnalyticsMock() {
             {ANALYTICS_COUNTRY_MOCK.map((country) => (
               <li
                 key={country.code}
-                className="relative overflow-hidden rounded-md border border-border bg-background transition-colors hover:border-primary/40"
+                className="relative overflow-hidden rounded-md border border-border bg-background/60 transition-colors hover:border-primary/40"
               >
                 <div
                   className="absolute inset-y-0 start-0 bg-primary/10"

@@ -222,7 +222,7 @@ function ReadabilityIssues({
   return (
     <div
       className={`space-y-3 rounded-lg border p-4 ${
-        blocked ? "border-destructive/60 bg-destructive/5" : "border-warning/50 bg-warning/5"
+        blocked ? "border-destructive/50 bg-destructive/8" : "border-warning/50 bg-warning/10"
       }`}
       role={blocked ? "alert" : "status"}
     >
@@ -310,7 +310,7 @@ function CustomizeQrCodePage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         {/* Preview stays in view on wide screens while editing. */}
-        <section className="tactile-card flex flex-col items-center gap-4 rounded-xl border border-border bg-surface p-5 sm:p-6 lg:sticky lg:top-6 lg:order-2">
+        <section className="tactile-card flex min-w-0 flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6 lg:sticky lg:top-6 lg:order-2">
           <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
           <div className="max-w-full overflow-hidden">
             <QrCode
@@ -337,7 +337,7 @@ function CustomizeQrCodePage() {
           </Button>
         </section>
 
-        <section className="space-y-6 rounded-xl border border-border bg-surface p-5 sm:p-6 lg:order-1">
+        <section className="min-w-0 space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6 lg:order-1">
           <div className="space-y-3">
             <Label>Quick styles</Label>
             <div className="flex flex-wrap gap-3">

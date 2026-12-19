@@ -52,9 +52,15 @@ export function ShareProfileCard({
       </Button>
     );
   return (
-    <div className="profile-address">
+    <div className="profile-address min-w-0">
       <Link2 />
-      <a dir="ltr" href={url} target="_blank" rel="noopener noreferrer">
+      <a
+        className="min-w-0 truncate"
+        dir="ltr"
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {url}
       </a>
       <Button

@@ -6,9 +6,12 @@ import {
   Copy,
   ExternalLink,
   Languages,
+  Monitor,
+  Moon,
   Palette,
   QrCode,
   ShieldCheck,
+  Sun,
   Trash2,
   UserRound,
 } from "lucide-react";
@@ -22,6 +25,7 @@ import { useAuth } from "@/lib/auth";
 import { profileUrl } from "@/lib/profiles";
 import { useMyProfile } from "@/hooks/use-my-profile";
 import { SUPPORTED_LANGUAGES, useLanguage } from "@/lib/i18n";
+import { useTheme, type ThemePreference } from "@/lib/theme";
 
 export const Route = createFileRoute("/dashboard/settings")({
   head: () => ({
@@ -62,9 +66,20 @@ function SettingsPage() {
   const { user } = useAuth();
   const { profile, avatarUrl, refetch } = useMyProfile();
   const { lang, setLang, t } = useLanguage();
+  const { theme, setTheme } = useTheme();
   const [copied, setCopied] = useState(false);
   if (!profile) return null;
   const url = profileUrl(profile.username);
+
+  const THEME_OPTIONS: ReadonlyArray<{
+    value: ThemePreference;
+    label: string;
+    icon: typeof Sun;
+  }> = [
+    { value: "light", label: "Light mode", icon: Sun },
+    { value: "dark", label: "Dark mode", icon: Moon },
+    { value: "system", label: "System", icon: Monitor },
+  ];
 
   async function copyLink() {
     try {
@@ -105,7 +120,7 @@ function SettingsPage() {
                   className="size-11 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <UserRound className="size-11 shrink-0 rounded-full bg-surface p-2.5 text-primary" />
+                <UserRound className="size-11 shrink-0 rounded-full border border-border bg-surface p-2.5 text-primary" />
               )}
               <dl className="min-w-0 text-sm">
                 <dt className="text-xs text-muted-foreground">Username</dt>
@@ -165,6 +180,45 @@ function SettingsPage() {
 
         <WebsiteAppearanceSettings />
         <section
+          aria-labelledby="settings-appearance"
+          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
+        >
+          <h2
+            id="settings-appearance"
+            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
+          >
+            <Sun className="size-4 text-primary" />
+            Appearance
+          </h2>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {THEME_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              const active = theme === option.value;
+              return (
+                <Button
+                  key={option.value}
+                  type="button"
+                  variant={active ? "default" : "ghost"}
+                  onClick={() => setTheme(option.value)}
+                  aria-pressed={active}
+                  className={`h-auto min-h-11 min-w-0 gap-2 whitespace-normal rounded-lg border px-3 py-2 text-sm ${
+                    active
+                      ? "border-primary shadow-2xs"
+                      : "border-border bg-surface hover:border-primary/40 hover:bg-secondary/40"
+                  }`}
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  <span>{option.label}</span>
+                  <span className="ms-auto size-4 shrink-0">
+                    {active ? <Check className="size-4" aria-hidden="true" /> : null}
+                  </span>
+                </Button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section
           aria-labelledby="settings-language"
           className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
         >
@@ -184,7 +238,9 @@ function SettingsPage() {
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
                 className={`h-auto min-h-11 min-w-0 gap-1.5 whitespace-normal rounded-lg border px-2 py-2 text-sm ${
-                  lang === code ? "border-primary" : "border-border bg-surface/50"
+                  lang === code
+                    ? "border-primary shadow-2xs"
+                    : "border-border bg-surface hover:border-primary/40 hover:bg-secondary/40"
                 }`}
               >
                 <span className="size-4 shrink-0">
@@ -218,7 +274,7 @@ function SettingsPage() {
                 key={s.to}
                 asChild
                 variant="ghost"
-                className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-4 text-start hover:bg-surface/60"
+                className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-2 py-4 text-start hover:bg-secondary/45"
               >
                 <Link to={s.to}>
                   <s.icon className="size-4 shrink-0 text-primary" />
@@ -250,7 +306,7 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-3 text-start hover:bg-surface/60"
+              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-2 py-3 text-start hover:bg-secondary/45"
             >
               <Link to="/dashboard/informations">
                 <UserRound className="text-primary" />
@@ -261,7 +317,7 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-3 text-start hover:bg-surface/60"
+              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-2 py-3 text-start hover:bg-secondary/45"
             >
               <Link to="/dashboard/informations" search={{ tab: "security" }}>
                 <ShieldCheck className="text-primary" />

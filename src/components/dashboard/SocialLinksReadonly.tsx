@@ -24,7 +24,7 @@ export function SocialLinksReadonly({
 }) {
   const styles = socialIconStyles(profile);
   return (
-    <section>
+    <section className="min-w-0">
       <h2>
         <Link2 /> My Social Links{" "}
         {owner && (
@@ -46,7 +46,7 @@ export function SocialLinksReadonly({
             <span className="rounded-xl p-2" style={styles.wrapper}>
               <SocialIcon platform={p.key} className="size-6" style={styles.icon} />
             </span>
-            {p.label}
+            <span className="truncate">{p.label}</span>
             <ChevronRight className="ms-auto rtl:rotate-180" />
           </a>
         ))}

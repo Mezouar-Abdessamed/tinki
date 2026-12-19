@@ -28,7 +28,7 @@ function MyProfilePage() {
   if (!profile) return null;
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       <header className="text-foreground">
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           My Profile

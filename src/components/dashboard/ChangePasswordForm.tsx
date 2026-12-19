@@ -54,7 +54,7 @@ export function ChangePasswordForm() {
 
   return (
     <div className="grid gap-6">
-      <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+      <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
         <h2 className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
           <KeyRound className="size-5 text-primary" />
           Change Password

@@ -85,7 +85,7 @@ function SortableRow({ id, children }: { id: string; children: (handle: ReactNod
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={isDragging ? "relative z-20 opacity-70" : undefined}
+      className={isDragging ? "relative z-20 min-w-0 opacity-70" : "min-w-0"}
     >
       {children(
         <button
@@ -122,14 +122,14 @@ function LinkRow({
   onDelete?: () => void;
 }) {
   return (
-    <div className="grid min-h-16 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-2.5 rounded-xl border border-border bg-surface px-3 py-3 transition-colors hover:border-border/80 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-3.5 sm:px-3.5 sm:py-2.5">
+    <div className="grid min-h-16 min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-2.5 overflow-hidden rounded-xl border border-border bg-surface px-3 py-3 shadow-2xs transition-colors hover:border-foreground/20 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-3.5 sm:px-3.5 sm:py-2.5">
       {handle}
       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border bg-background text-primary">
         {icon}
       </div>
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{title}</p>
-        <p dir="ltr" className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
+        <p dir="ltr" className="mt-0.5 min-w-0 truncate font-mono text-xs text-muted-foreground">
           {detail || "Not connected"}
         </p>
       </div>
@@ -431,7 +431,7 @@ export function MyLinksManager({
         </Button>
       </div>
 
-      <section aria-labelledby="social-links-heading">
+      <section aria-labelledby="social-links-heading" className="min-w-0">
         <div className="mb-4">
           <h2
             id="social-links-heading"
@@ -448,9 +448,9 @@ export function MyLinksManager({
             items={platforms.map((item) => item.key)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="grid gap-2.5">
+            <div className="grid min-w-0 gap-2.5">
               {platforms.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border bg-surface/40 px-5 py-8 text-center text-sm text-muted-foreground">
+                <div className="rounded-xl border border-dashed border-border bg-surface/65 px-5 py-8 text-center text-sm text-muted-foreground">
                   No social links yet. Use Add Link to add one
                 </div>
               ) : null}
@@ -490,7 +490,7 @@ export function MyLinksManager({
         </DndContext>
       </section>
 
-      <section aria-labelledby="custom-links-heading">
+      <section aria-labelledby="custom-links-heading" className="min-w-0">
         <div className="mb-4">
           <h2
             id="custom-links-heading"
@@ -504,7 +504,7 @@ export function MyLinksManager({
         </div>
         {customQuery.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
         {!customQuery.isLoading && customLinks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-surface/40 px-5 py-8 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border border-dashed border-border bg-surface/65 px-5 py-8 text-center text-sm text-muted-foreground">
             No custom links yet
           </div>
         ) : null}
@@ -517,7 +517,7 @@ export function MyLinksManager({
             items={customLinks.map((item) => item.id)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="grid gap-2.5">
+            <div className="grid min-w-0 gap-2.5">
               {customLinks.map((link) => (
                 <SortableRow key={link.id} id={link.id}>
                   {(handle) => (
@@ -539,7 +539,7 @@ export function MyLinksManager({
         </DndContext>
       </section>
 
-      <div className="rounded-xl border border-border bg-surface/50 px-4 py-3 text-xs text-muted-foreground">
+      <div className="rounded-xl border border-border bg-surface px-4 py-3 text-xs text-muted-foreground">
         Changes go live on your public profile immediately
       </div>
 
@@ -612,14 +612,14 @@ export function MyLinksManager({
         onOpenChange={(open) => !open && setSocialEditing(null)}
       >
         <DialogContent>
-          <form onSubmit={saveSocial} className="grid gap-5" noValidate>
+          <form onSubmit={saveSocial} className="grid min-w-0 gap-5" noValidate>
             <DialogHeader>
               <DialogTitle>
                 {socialEditing ? `Edit ${socialEditing.label}` : "Edit social link"}
               </DialogTitle>
               <DialogDescription>Paste the full profile URL visitors should open</DialogDescription>
             </DialogHeader>
-            <div className="grid gap-2">
+            <div className="grid min-w-0 gap-2">
               <Label htmlFor="social-url">Profile URL</Label>
               <Input
                 id="social-url"
@@ -652,14 +652,14 @@ export function MyLinksManager({
         }}
       >
         <DialogContent className="max-h-[90vh] overflow-y-auto">
-          <form onSubmit={saveCustom} className="grid gap-5" noValidate>
+          <form onSubmit={saveCustom} className="grid min-w-0 gap-5" noValidate>
             <DialogHeader>
               <DialogTitle>{customEditing ? "Edit custom link" : "Add custom link"}</DialogTitle>
               <DialogDescription>
                 Choose the destination, label, and icon visitors will see
               </DialogDescription>
             </DialogHeader>
-            <div className="grid gap-2">
+            <div className="grid min-w-0 gap-2">
               <Label>Type</Label>
               <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3">
                 {CUSTOM_LINK_TYPES.map((type) => (

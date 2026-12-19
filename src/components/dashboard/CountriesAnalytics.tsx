@@ -57,7 +57,7 @@ export function CountriesAnalytics({
   ];
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-5 sm:p-6">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
       <h2 className="font-display text-lg font-semibold">Views by Country</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Where the people visiting your page are located
@@ -66,7 +66,7 @@ export function CountriesAnalytics({
       {loading ? (
         <div className="mt-6 h-48 animate-pulse rounded-lg bg-muted" />
       ) : total === 0 ? (
-        <div className="mt-5 rounded-lg border border-dashed border-border bg-background/40 px-4 py-10 text-center">
+        <div className="mt-5 rounded-lg border border-dashed border-border bg-background/60 px-4 py-10 text-center">
           <Globe2 className="mx-auto h-6 w-6 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             No country data yet. New visits will show up here with their country
@@ -112,7 +112,7 @@ export function CountriesAnalytics({
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <ul className="space-y-2.5" aria-label="Country percentages">
+            <ul className="min-w-0 space-y-2.5" aria-label="Country percentages">
               {slices.map((row) => (
                 <li key={row.code} className="flex min-w-0 items-center gap-2 text-sm">
                   <span
