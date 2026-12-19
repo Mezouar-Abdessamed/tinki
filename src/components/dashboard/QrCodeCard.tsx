@@ -14,7 +14,7 @@ export function QrCodeCard({
   avatar: QrAvatar;
 }) {
   return (
-    <section className="tactile-card rounded-xl border border-border bg-surface p-6">
+    <section className="tactile-card min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">My QR Code</h2>
       <p className="mt-1.5 text-sm text-muted-foreground">
         Always points to your current link. Print it, post it, or show it on your phone

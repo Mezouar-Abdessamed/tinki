@@ -10,7 +10,7 @@ export function AccountSecurity() {
     <div className="space-y-6">
       <section
         aria-labelledby="account-security-title"
-        className="rounded-xl border border-border bg-surface p-6 sm:p-7"
+        className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7"
       >
         <h2
           id="account-security-title"
@@ -29,7 +29,7 @@ export function AccountSecurity() {
               {user?.email}
             </dd>
           </div>
-          <div className="rounded-lg border border-border bg-background p-4">
+          <div className="min-w-0 rounded-lg border border-border bg-background p-4">
             <dt className="text-xs text-muted-foreground">Connected sign-in methods</dt>
             <dd className="mt-1.5 flex flex-wrap gap-2 text-sm font-medium">
               {providers.map((provider) => (

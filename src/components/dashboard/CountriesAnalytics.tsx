@@ -112,7 +112,7 @@ export function CountriesAnalytics({
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <ul className="space-y-2.5" aria-label="Country percentages">
+            <ul className="min-w-0 space-y-2.5" aria-label="Country percentages">
               {slices.map((row) => (
                 <li key={row.code} className="flex min-w-0 items-center gap-2 text-sm">
                   <span

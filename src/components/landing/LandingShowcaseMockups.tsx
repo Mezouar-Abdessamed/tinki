@@ -281,7 +281,7 @@ export function DemoQr({
   settings?: QrSettings;
 }) {
   return (
-    <div inert className="pointer-events-none">
+    <div inert className="pointer-events-none max-w-full">
       <QrCode
         value={DEMO_URL}
         username="sara.designs"
@@ -367,7 +367,7 @@ export function AnalyticsMock() {
       </div>
 
       <div className="grid divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
-        <div className="p-5 sm:p-6">
+        <div className="min-w-0 p-4 sm:p-6">
           <p className="text-xs font-medium text-muted-foreground">{t("Views this week")}</p>
           <div className="mt-4 flex h-24 items-end gap-2" aria-hidden="true">
             {weekly.map((v, i) => (
@@ -395,7 +395,7 @@ export function AnalyticsMock() {
                 className="flex items-center gap-2.5 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-background/50"
               >
                 <SocialIcon platform={p.key} className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span className="w-20 shrink-0 truncate">{p.label}</span>
+                <span className="w-16 shrink-0 truncate sm:w-20">{p.label}</span>
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-background">
                   <span
                     className="block h-full rounded-full bg-primary"
@@ -410,7 +410,7 @@ export function AnalyticsMock() {
           </ul>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div className="min-w-0 p-4 sm:p-6">
           <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <Globe2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             {t("Views by Country")}

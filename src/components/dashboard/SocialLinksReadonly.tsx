@@ -15,7 +15,7 @@ export function SocialLinksReadonly({ profile }: Props) {
   });
 
   return (
-    <section className="tactile-card rounded-xl border border-border bg-surface p-6">
+    <section className="tactile-card min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">Your Social Links</h2>
 
       {links.length === 0 ? (
@@ -33,13 +33,13 @@ export function SocialLinksReadonly({ profile }: Props) {
           {links.map((platform) => (
             <li
               key={platform.key}
-              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border border-border bg-background px-3.5 py-2.5 transition-colors hover:border-primary/40 sm:grid-cols-[auto_auto_minmax(0,1fr)]"
+              className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border border-border bg-background px-3.5 py-2.5 transition-colors hover:border-primary/40 sm:grid-cols-[auto_auto_minmax(0,1fr)]"
             >
               <SocialIcon platform={platform.key} className="h-4 w-4 shrink-0 text-primary" />
               <span className="truncate text-sm font-medium">{platform.label}</span>
               <span
                 dir="ltr"
-                className="col-span-2 truncate font-mono text-xs text-muted-foreground sm:col-span-1 sm:text-end"
+                className="col-span-2 min-w-0 truncate font-mono text-xs text-muted-foreground sm:col-span-1 sm:text-end"
               >
                 {profile[platform.field]}
               </span>

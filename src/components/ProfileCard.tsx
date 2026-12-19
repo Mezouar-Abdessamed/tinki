@@ -102,7 +102,7 @@ export function ProfileCard({
 
   return (
     <div
-      className={`panel relative overflow-hidden text-center ${profile.cover_photo_path || coverUrl ? "" : compact ? "p-6" : "p-8 sm:p-10"}`}
+      className={`panel relative overflow-hidden text-center ${profile.cover_photo_path || coverUrl ? "" : compact ? "p-5 sm:p-6" : "p-5 sm:p-10"}`}
       style={background ? { background } : undefined}
     >
       {!background ? (
@@ -126,12 +126,12 @@ export function ProfileCard({
         ) : null}
       </div>
       <div
-        className={`relative flex flex-col items-center ${profile.cover_photo_path || coverUrl ? `${compact ? "px-6 pb-6" : "px-8 pb-8 sm:px-10 sm:pb-10"} ${hideAvatar ? "pt-6" : "-mt-10 sm:-mt-14"}` : ""}`}
+        className={`relative flex flex-col items-center ${profile.cover_photo_path || coverUrl ? `${compact ? "px-5 pb-6 sm:px-6" : "px-5 pb-6 sm:px-10 sm:pb-10"} ${hideAvatar ? "pt-6" : "-mt-10 sm:-mt-14"}` : ""}`}
       >
         {!hideAvatar && (
           <div
             className={`overflow-hidden rounded-full border-2 border-background/80 bg-muted shadow-lg ${
-              compact ? "h-20 w-20" : "h-28 w-28"
+              compact ? "h-20 w-20" : "h-24 w-24 sm:h-28 sm:w-28"
             }`}
           >
             {avatarUrl ? (

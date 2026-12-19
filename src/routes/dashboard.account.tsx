@@ -37,11 +37,11 @@ function AccountPage() {
       </header>
 
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <DeleteAccountSection username={profile.username} />
         </div>
 
-        <section className="space-y-3 lg:col-span-6">
+        <section className="min-w-0 space-y-3 lg:col-span-6">
           <h2 className="font-display text-base font-semibold tracking-tight">Live Preview</h2>
           <ProfilePreview profile={profile} avatarUrl={avatarUrl} />
         </section>
