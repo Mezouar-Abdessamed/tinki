@@ -19,12 +19,11 @@ import { isDynamicImportError, tryConsumeChunkReloadAllowance } from "@/lib/rout
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
-      <div className="w-full max-w-md rounded-xl border border-border bg-surface p-8 sm:p-10">
-        <p className="font-mono text-xs font-semibold text-primary">Error 404</p>
-        <h1 className="mt-3 font-display text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-sm sm:p-10">
+        <p className="font-display text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
           404
-        </h1>
-        <h2 className="mt-4 font-display text-xl font-semibold text-foreground">Page not found</h2>
+        </p>
+        <h1 className="mt-4 font-display text-xl font-semibold text-foreground">Page not found</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           The page you're looking for doesn't exist or has been moved
         </p>
@@ -57,12 +56,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
-      <div className="w-full max-w-md rounded-xl border border-border bg-surface p-8 sm:p-10">
-        <p className="font-mono text-xs font-semibold text-destructive">Unable to load</p>
-        <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-sm sm:p-10">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
           This page didn't load
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
           {isModuleFetchError
             ? "A newer version of the page is available or your connection dropped briefly. Reload to continue"
             : "Something went wrong on our end. You can try refreshing or head back home"}
@@ -83,7 +81,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           </button>
           <a
             href="/"
-            className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
           >
             Go home
           </a>
@@ -142,7 +140,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <HeadContent />
       </head>

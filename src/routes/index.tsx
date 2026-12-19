@@ -2,7 +2,6 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
   ArrowUp,
-  BarChart3,
   BriefcaseBusiness,
   Check,
   CheckCircle2,
@@ -11,24 +10,17 @@ import {
   GripVertical,
   Image as ImageIcon,
   Languages,
-  Link2,
   Mail,
   Menu,
-  Palette,
   Phone,
   QrCode as QrCodeIcon,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Type,
-  UserCircle,
-  UserCog,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
 import demoProfileAvatar from "@/assets/demo-profile-avatar.jpg";
-import { AmbientBackground } from "@/components/landing/AmbientBackground";
 import {
   AnalyticsMock,
   BrowserFrame,
@@ -61,7 +53,6 @@ import { useAuth } from "@/lib/auth";
 import { SUPPORTED_LANGUAGES, useLanguage } from "@/lib/i18n";
 import {
   BACKGROUND_MODES,
-  DASHBOARD_MODULES,
   DEMO_LINK_ROWS,
   FONT_SHOWCASE,
   HERO_SPECS,
@@ -96,24 +87,11 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-const MODULE_ICONS = {
-  dashboard: BarChart3,
-  profile: UserCircle,
-  links: Link2,
-  customize: Palette,
-  qr: QrCodeIcon,
-  info: ShieldCheck,
-  settings: SlidersHorizontal,
-  account: UserCog,
-} as const;
-
 function SectionHead({
-  eyebrow,
   title,
   body,
   center = false,
 }: {
-  eyebrow: string;
   title: string;
   body?: string;
   center?: boolean;
@@ -121,8 +99,7 @@ function SectionHead({
   const { t } = useLanguage();
   return (
     <ScrollReveal className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      <p className="font-mono text-xs font-semibold text-primary">{t(eyebrow)}</p>
-      <h2 className="mt-2.5 font-display text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+      <h2 className="font-display text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-4xl">
         {t(title)}
       </h2>
       {body ? (
@@ -135,13 +112,13 @@ function SectionHead({
 function Landing() {
   const { lang, setLang, t } = useLanguage();
   const { session } = useAuth();
-  const prefersReducedMotion = useReducedMotion();
   const signedIn = Boolean(session);
   const currentLanguage =
     SUPPORTED_LANGUAGES.find((item) => item.code === lang) ?? SUPPORTED_LANGUAGES[0]!;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [activeThemeId, setActiveThemeId] = useState<string>(LANDING_THEME_PRESETS[0]!.id);
+  const defaultLightTheme = LANDING_THEME_PRESETS[1] ?? LANDING_THEME_PRESETS[0]!;
+  const [activeThemeId, setActiveThemeId] = useState<string>(defaultLightTheme.id);
   const [previewCover, setPreviewCover] = useState(true);
   const [previewQrButton, setPreviewQrButton] = useState(true);
   const [selectedPlatformKey, setSelectedPlatformKey] = useState<string>(SOCIAL_PLATFORMS[0]!.key);
@@ -154,7 +131,7 @@ function Landing() {
   }));
 
   const activeTheme =
-    LANDING_THEME_PRESETS.find((item) => item.id === activeThemeId) ?? LANDING_THEME_PRESETS[0]!;
+    LANDING_THEME_PRESETS.find((item) => item.id === activeThemeId) ?? defaultLightTheme;
   const selectedPlatform =
     SOCIAL_PLATFORMS.find((item) => item.key === selectedPlatformKey) ?? SOCIAL_PLATFORMS[0]!;
   const activeFont =
@@ -244,10 +221,9 @@ function Landing() {
   return (
     <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
       <SmoothScroll />
-      <AmbientBackground />
 
-      {/* 1. Three-Zone Top Bar */}
-      <header className="nav-glass sticky top-0 z-40 border-b border-white/[0.12]">
+      {/* Top Navigation */}
+      <header className="nav-glass sticky top-0 z-40">
         <div
           dir="ltr"
           className="landing-enter-down relative grid h-16 w-full grid-cols-3 items-center gap-3 px-5 sm:px-8 lg:flex lg:justify-between lg:px-14 xl:px-20"
@@ -275,7 +251,7 @@ function Landing() {
                   ["--enter-dur" as string]: "450ms",
                   ["--enter-delay" as string]: `${100 + index * 45}ms`,
                 }}
-                className="landing-enter-down nav-link-glide shrink-0 py-1.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
+                className="landing-enter-down nav-link-glide shrink-0 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
               >
                 {t(n.label)}
               </a>
@@ -287,7 +263,7 @@ function Landing() {
           <div className="flex shrink-0 items-center gap-2 justify-self-end">
             <div className="hidden lg:block">{renderLanguageMenu("end")}</div>
             <div className="hidden sm:block">
-              {authActions("btn-nav rounded-lg px-4 whitespace-nowrap")}
+              {authActions("rounded-lg px-4 whitespace-nowrap shadow-xs")}
             </div>
             <div className="lg:hidden">
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -297,7 +273,7 @@ function Landing() {
                     variant="ghost"
                     size="icon"
                     aria-label={t("Open menu")}
-                    className="btn-menu h-11 w-11 rounded-lg border border-border bg-surface/60 text-muted-foreground hover:bg-surface hover:text-foreground"
+                    className="h-11 w-11 rounded-lg border border-border bg-surface text-foreground hover:bg-secondary"
                   >
                     <Menu className="h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -325,14 +301,14 @@ function Landing() {
                           event.preventDefault();
                           navigateFromSidebar(n.href);
                         }}
-                        className="btn-sheet flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2.5 text-center text-base font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
+                        className="flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2.5 text-center text-base font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                       >
                         {t(n.label)}
                       </a>
                     ))}
                   </nav>
                   <div className="border-t border-border pt-4">
-                    {authActions("btn-nav w-full rounded-lg justify-center")}
+                    {authActions("w-full rounded-lg justify-center")}
                   </div>
                 </SheetContent>
               </Sheet>
@@ -342,28 +318,17 @@ function Landing() {
       </header>
 
       <main className="relative z-10">
-        {/* 2. Hero Split + Full-Width Proof Specs */}
-        <section className="w-full px-5 pt-8 pb-12 sm:px-8 lg:flex lg:min-h-[calc(100svh-4rem)] lg:flex-col lg:justify-between lg:px-14 lg:py-12 xl:px-20">
+        {/* Hero Split + Full-Width Proof Specs */}
+        <section className="w-full px-5 pt-10 pb-12 sm:px-8 lg:flex lg:min-h-[calc(100svh-4rem)] lg:flex-col lg:justify-between lg:px-14 lg:py-12 xl:px-20">
           <div className="my-auto grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="flex flex-col items-center text-center lg:col-span-7 lg:items-start lg:text-start">
-              <p
-                style={{
-                  ["--enter-y" as string]: "10px",
-                  ["--enter-dur" as string]: "500ms",
-                  ["--enter-delay" as string]: "60ms",
-                }}
-                className="landing-enter-up font-mono text-xs font-semibold text-primary"
-              >
-                {t("Free personal link page")}
-              </p>
-
               <h1
                 style={{
                   ["--enter-y" as string]: "20px",
-                  ["--enter-dur" as string]: "700ms",
-                  ["--enter-delay" as string]: "120ms",
+                  ["--enter-dur" as string]: "650ms",
+                  ["--enter-delay" as string]: "80ms",
                 }}
-                className="landing-enter-up mt-3 max-w-3xl font-display text-[clamp(2.45rem,4.7vw,4.3rem)] leading-[1.03] font-bold tracking-tight text-balance"
+                className="landing-enter-up max-w-3xl font-display text-[clamp(2.45rem,4.7vw,4.35rem)] leading-[1.03] font-bold tracking-tight text-balance text-foreground"
               >
                 {t("Your links, style, and QR code")}
                 <br />
@@ -373,8 +338,8 @@ function Landing() {
               <p
                 style={{
                   ["--enter-y" as string]: "16px",
-                  ["--enter-dur" as string]: "650ms",
-                  ["--enter-delay" as string]: "240ms",
+                  ["--enter-dur" as string]: "600ms",
+                  ["--enter-delay" as string]: "180ms",
                 }}
                 className="landing-enter-up mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
               >
@@ -386,21 +351,21 @@ function Landing() {
               <div
                 style={{
                   ["--enter-y" as string]: "16px",
-                  ["--enter-dur" as string]: "650ms",
-                  ["--enter-delay" as string]: "360ms",
+                  ["--enter-dur" as string]: "600ms",
+                  ["--enter-delay" as string]: "280ms",
                 }}
                 className="landing-enter-up mt-8 flex w-full flex-col items-center gap-3.5 sm:w-auto sm:flex-row lg:items-center"
               >
                 <Button
                   asChild
                   size="lg"
-                  className="btn-hero group h-12 w-full rounded-lg bg-primary px-7 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-lg shadow-primary/15 hover:bg-primary/90 sm:w-auto"
+                  className="group h-12 w-full rounded-lg bg-primary px-7 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 sm:w-auto"
                 >
                   {primaryCta}
                 </Button>
                 <a
                   href="#features"
-                  className="tactile-card inline-flex h-12 w-full items-center justify-center rounded-lg border border-border bg-surface px-6 text-sm font-medium whitespace-nowrap text-foreground hover:bg-secondary sm:w-auto"
+                  className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-border bg-surface px-6 text-sm font-medium whitespace-nowrap text-foreground shadow-2xs transition-colors hover:bg-secondary sm:w-auto"
                 >
                   {t("Explore what's included")}
                 </a>
@@ -410,7 +375,7 @@ function Landing() {
                 style={{
                   ["--enter-y" as string]: "12px",
                   ["--enter-dur" as string]: "550ms",
-                  ["--enter-delay" as string]: "460ms",
+                  ["--enter-delay" as string]: "360ms",
                 }}
                 className="landing-enter-up mt-9 flex flex-wrap items-center justify-center gap-3.5 text-muted-foreground lg:justify-start"
                 aria-label={t("Supported platforms include")}
@@ -443,26 +408,26 @@ function Landing() {
 
             <div
               style={{
-                ["--enter-y" as string]: "36px",
-                ["--enter-dur" as string]: "750ms",
-                ["--enter-delay" as string]: "260ms",
+                ["--enter-y" as string]: "32px",
+                ["--enter-dur" as string]: "700ms",
+                ["--enter-delay" as string]: "200ms",
               }}
               className="landing-enter-up relative mx-auto w-full max-w-[330px] sm:max-w-[350px] lg:col-span-5"
             >
               <PhoneFrame>
-                <DemoPublicProfile compact showCover showQrButton />
+                <DemoPublicProfile compact showCover showQrButton theme={defaultLightTheme} />
               </PhoneFrame>
               <div
                 style={{
                   ["--enter-y" as string]: "16px",
                   ["--enter-dur" as string]: "600ms",
-                  ["--enter-delay" as string]: "480ms",
+                  ["--enter-delay" as string]: "400ms",
                 }}
-                className="landing-enter-up tactile-card absolute bottom-4 -start-3 z-20 hidden items-center gap-3 rounded-xl border border-border bg-surface p-3 text-start shadow-2xl sm:flex lg:-start-6"
+                className="landing-enter-up tactile-card absolute -bottom-4 -start-4 z-20 hidden items-center gap-3 rounded-xl border border-border bg-surface p-2.5 text-start shadow-[0_18px_40px_-20px_rgba(15,23,42,0.18)] sm:flex lg:-start-12 xl:-start-16"
               >
-                <DemoQr size={72} />
+                <DemoQr size={64} />
                 <div className="pe-2">
-                  <p className="text-sm font-medium">{t("Scan to open")}</p>
+                  <p className="text-sm font-medium text-foreground">{t("Scan to open")}</p>
                   <p className="font-mono text-xs text-muted-foreground" dir="ltr">
                     /sara.designs
                   </p>
@@ -482,7 +447,7 @@ function Landing() {
               >
                 <dt className="text-xs text-muted-foreground">{t(spec.label)}</dt>
                 <dd
-                  className="mt-1 font-display text-2xl font-bold tracking-tight tabular-nums sm:text-3xl"
+                  className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl"
                   dir="ltr"
                 >
                   {spec.value}
@@ -492,12 +457,11 @@ function Landing() {
           </dl>
         </section>
 
-        {/* 3. Live Interactive Showcase (BrowserFrame + DemoPublicProfile) */}
-        <section className="border-t border-border bg-surface/28">
+        {/* Live Interactive Showcase (BrowserFrame + DemoPublicProfile) */}
+        <section className="border-t border-border bg-secondary/35">
           <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
             <SectionHead
               center
-              eyebrow="Interactive preview"
               title="One profile. Live theme switching"
               body="Preview how the public page responds in real time — pick a ready-made theme below to update the background, card gradient, typography and icon colors"
             />
@@ -513,8 +477,8 @@ function Landing() {
                     aria-pressed={active}
                     className={`min-h-10 shrink-0 cursor-pointer rounded-lg border px-4 py-2 text-xs font-medium whitespace-nowrap transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] ${
                       active
-                        ? "border-primary bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                        : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                        : "border-border bg-surface text-muted-foreground hover:border-primary/45 hover:text-foreground"
                     }`}
                   >
                     {t(preset.label)}
@@ -526,22 +490,26 @@ function Landing() {
                 type="button"
                 onClick={() => setPreviewCover((current) => !current)}
                 aria-pressed={previewCover}
-                className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium whitespace-nowrap text-foreground transition-[transform,border-color] duration-150 hover:border-primary/50 active:scale-[0.97]"
+                className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium whitespace-nowrap text-foreground transition-[transform,border-color] duration-150 hover:border-primary/45 active:scale-[0.97]"
               >
                 <ImageIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>{t("Cover banner")}:</span>
-                <span className="text-primary">{t(previewCover ? "Visible" : "Hidden")}</span>
+                <span className="font-semibold text-primary">
+                  {t(previewCover ? "Visible" : "Hidden")}
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setPreviewQrButton((current) => !current)}
                 aria-pressed={previewQrButton}
-                className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium whitespace-nowrap text-foreground transition-[transform,border-color] duration-150 hover:border-primary/50 active:scale-[0.97]"
+                className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium whitespace-nowrap text-foreground transition-[transform,border-color] duration-150 hover:border-primary/45 active:scale-[0.97]"
               >
                 <QrCodeIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>{t("Public QR button")}:</span>
-                <span className="text-primary">{t(previewQrButton ? "Visible" : "Hidden")}</span>
+                <span className="font-semibold text-primary">
+                  {t(previewQrButton ? "Visible" : "Hidden")}
+                </span>
               </button>
             </div>
 
@@ -557,23 +525,19 @@ function Landing() {
           </div>
         </section>
 
-        {/* 4. Asymmetric Capabilities Bento */}
+        {/* Capabilities Bento */}
         <section id="features" className="scroll-mt-20 border-t border-border">
           <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
             <SectionHead
-              eyebrow="Everything your page can do"
               title="Built for every detail visitors see"
               body="From the cover banner and social icon order to QR scan checks and visitor countries, every tool works together in one workspace"
             />
 
-            <div className="mt-12 grid overflow-hidden rounded-xl border border-border bg-surface/45 lg:grid-cols-12">
-              {/* 01: 16 Socials + 19-Icon Custom Links + Drag Order + Visibility */}
-              <ScrollReveal className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-surface/65 sm:p-8 lg:col-span-7 lg:border-e">
+            <div className="mt-12 grid overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_12px_36px_-24px_rgba(15,23,42,0.12)] lg:grid-cols-12">
+              {/* Socials + Custom Links */}
+              <ScrollReveal className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-background/50 sm:p-8 lg:col-span-7 lg:border-e">
                 <div className="min-w-0">
-                  <span className="font-mono text-xs font-medium text-primary tabular-nums">
-                    01.
-                  </span>
-                  <h3 className="mt-2 font-display text-xl font-semibold sm:text-2xl">
+                  <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
                     {t("Social profiles & custom links")}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -601,8 +565,8 @@ function Landing() {
                           title={platform.label}
                           className={`grid h-10 w-10 cursor-pointer place-items-center rounded-lg border transition-[transform,border-color,background-color,color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-95 ${
                             active
-                              ? "border-primary bg-primary/15 text-primary shadow-xs"
-                              : "border-border bg-background text-muted-foreground hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary"
+                              ? "border-primary bg-primary/10 text-primary shadow-2xs"
+                              : "border-border bg-background text-muted-foreground hover:-translate-y-0.5 hover:border-primary/45 hover:text-primary"
                           }`}
                         >
                           <SocialIcon platform={platform.key} className="h-4 w-4" />
@@ -611,7 +575,7 @@ function Landing() {
                     })}
                   </div>
 
-                  <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border bg-background/80 px-3.5 py-2.5 text-xs">
+                  <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border bg-background/70 px-3.5 py-2.5 text-xs">
                     <div className="flex shrink-0 items-center gap-2">
                       <SocialIcon
                         platform={selectedPlatform.key}
@@ -626,7 +590,7 @@ function Landing() {
                     </span>
                   </div>
 
-                  <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background">
+                  <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background/50">
                     {DEMO_LINK_ROWS.map((row) => {
                       const RowIcon =
                         row.linkType === "email"
@@ -644,7 +608,9 @@ function Landing() {
                             <RowIcon className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium">{t(row.title)}</p>
+                            <p className="truncate text-sm font-medium text-foreground">
+                              {t(row.title)}
+                            </p>
                             <p
                               className="truncate font-mono text-xs text-muted-foreground"
                               dir="ltr"
@@ -662,16 +628,13 @@ function Landing() {
                 </div>
               </ScrollReveal>
 
-              {/* 02: Cover Banner Focal Crop + Avatar + Public QR Button */}
+              {/* Cover Banner Focal Crop + Public QR Button */}
               <ScrollReveal
                 delay={60}
-                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-surface/65 sm:p-8 lg:col-span-5"
+                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-background/50 sm:p-8 lg:col-span-5"
               >
                 <div className="min-w-0">
-                  <span className="font-mono text-xs font-medium text-primary tabular-nums">
-                    02.
-                  </span>
-                  <h3 className="mt-2 font-display text-xl font-semibold sm:text-2xl">
+                  <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
                     {t("Cover banners & public QR button")}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -684,14 +647,14 @@ function Landing() {
                   </p>
                 </div>
 
-                <div className="tactile-card mt-6 overflow-hidden rounded-lg border border-border bg-background">
+                <div className="tactile-card mt-6 overflow-hidden rounded-xl border border-border bg-background">
                   <div className="relative aspect-[851/315] overflow-hidden border-b border-border">
                     <img
                       src="/presets/geometric.svg"
                       alt=""
                       className="h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-105"
                     />
-                    <span className="absolute start-3 top-3 grid h-8 w-8 place-items-center rounded-lg border border-border bg-background/85 text-foreground backdrop-blur">
+                    <span className="absolute start-3 top-3 grid h-8 w-8 place-items-center rounded-lg border border-border/80 bg-surface/92 text-foreground shadow-xs backdrop-blur-md">
                       <QrCodeIcon className="h-4 w-4 text-primary" aria-hidden="true" />
                     </span>
                   </div>
@@ -699,7 +662,7 @@ function Landing() {
                     <img
                       src={demoProfileAvatar}
                       alt=""
-                      className="relative z-10 h-14 w-14 rounded-full border-2 border-background object-cover"
+                      className="relative z-10 h-14 w-14 rounded-full border-2 border-surface object-cover shadow-xs"
                     />
                     <span
                       className="font-mono text-xs text-muted-foreground tabular-nums"
@@ -715,19 +678,16 @@ function Landing() {
                 </div>
               </ScrollReveal>
 
-              {/* 03: Five Languages & Arabic RTL */}
+              {/* Five Languages & Arabic RTL */}
               <ScrollReveal
                 delay={90}
-                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-surface/65 sm:p-6 lg:col-span-4 lg:border-e lg:border-b-0"
+                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-background/50 sm:p-6 lg:col-span-4 lg:border-e lg:border-b-0"
               >
                 <div className="min-w-0">
-                  <span className="font-mono text-xs font-medium text-primary tabular-nums">
-                    03.
-                  </span>
-                  <h3 className="mt-2 font-display text-lg font-semibold">
+                  <h3 className="font-display text-lg font-semibold text-foreground">
                     {t("Five languages with Arabic RTL")}
                   </h3>
-                  <p className="mt-1 text-sm font-medium text-foreground/90">
+                  <p className="mt-1 text-sm font-medium text-foreground/85">
                     {t("Speak every visitor's language")}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -745,7 +705,7 @@ function Landing() {
                       aria-pressed={lang === item.code}
                       className={`min-h-10 shrink-0 cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-[transform,border-color,background-color,color] duration-150 active:scale-[0.97] ${
                         lang === item.code
-                          ? "border-primary bg-primary/15 text-primary"
+                          ? "border-primary bg-primary/10 text-primary"
                           : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
                       }`}
                     >
@@ -755,19 +715,16 @@ function Landing() {
                 </div>
               </ScrollReveal>
 
-              {/* 04: Safety Checks */}
+              {/* Safety Checks */}
               <ScrollReveal
                 delay={120}
-                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-surface/65 sm:p-6 lg:col-span-4 lg:border-e lg:border-b-0"
+                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-background/50 sm:p-6 lg:col-span-4 lg:border-e lg:border-b-0"
               >
                 <div className="min-w-0">
-                  <span className="font-mono text-xs font-medium text-primary tabular-nums">
-                    04.
-                  </span>
-                  <h3 className="mt-2 font-display text-lg font-semibold">
+                  <h3 className="font-display text-lg font-semibold text-foreground">
                     {t("Safety checks before you publish")}
                   </h3>
-                  <p className="mt-1 text-sm font-medium text-foreground/90">
+                  <p className="mt-1 text-sm font-medium text-foreground/85">
                     {t("Contrast & QR scan verification")}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -781,23 +738,20 @@ function Landing() {
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{t("Readable — scanned and verified")}</span>
                   </span>
-                  <span className="shrink-0 font-medium text-verified">{t("1-click fix")}</span>
+                  <span className="shrink-0 font-semibold text-verified">{t("1-click fix")}</span>
                 </div>
               </ScrollReveal>
 
-              {/* 05: Auth, Unsaved Exit Guards & Account Control */}
+              {/* Auth & Account Control */}
               <ScrollReveal
                 delay={150}
-                className="flex min-w-0 flex-col justify-between p-5 transition-colors hover:bg-surface/65 sm:p-6 lg:col-span-4"
+                className="flex min-w-0 flex-col justify-between p-5 transition-colors hover:bg-background/50 sm:p-6 lg:col-span-4"
               >
                 <div className="min-w-0">
-                  <span className="font-mono text-xs font-medium text-primary tabular-nums">
-                    05.
-                  </span>
-                  <h3 className="mt-2 font-display text-lg font-semibold">
+                  <h3 className="font-display text-lg font-semibold text-foreground">
                     {t("Account & security control")}
                   </h3>
-                  <p className="mt-1 text-sm font-medium text-foreground/90">
+                  <p className="mt-1 text-sm font-medium text-foreground/85">
                     {t("Stay signed in your way")}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -815,12 +769,11 @@ function Landing() {
           </div>
         </section>
 
-        {/* 5. Customization, Video Backgrounds & Interactive Typography Studio */}
-        <section id="customization" className="scroll-mt-20 border-t border-border bg-surface/28">
+        {/* Customization, Video Backgrounds & Interactive Typography Studio */}
+        <section id="customization" className="scroll-mt-20 border-t border-border bg-secondary/35">
           <div className="grid w-full items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:px-14 lg:py-24 xl:px-20">
             <div className="min-w-0">
               <SectionHead
-                eyebrow="Customization"
                 title="Make every screen feel like you"
                 body="Set ready-made themes in one tap or fine-tune page gradients, repeated pattern presets, uploaded looping videos, card colors and link icon palettes"
               />
@@ -832,14 +785,16 @@ function Landing() {
                   return (
                     <div
                       key={mode.key}
-                      className="flex items-start gap-4 rounded-sm px-2 py-4 transition-colors hover:bg-surface/40"
+                      className="flex items-start gap-4 rounded-sm px-2 py-4 transition-colors hover:bg-surface/60"
                     >
                       <ModeIcon
                         className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                         aria-hidden="true"
                       />
                       <div>
-                        <h3 className="font-display text-sm font-semibold">{t(mode.label)}</h3>
+                        <h3 className="font-display text-sm font-semibold text-foreground">
+                          {t(mode.label)}
+                        </h3>
                         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                           {t(mode.summary)}
                         </p>
@@ -849,9 +804,9 @@ function Landing() {
                 })}
               </div>
 
-              <div className="mt-8 rounded-xl border border-border bg-background p-5">
+              <div className="mt-8 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                     <Type className="h-4 w-4 text-primary" aria-hidden="true" />
                     <span>{t("Typography for name & bio")}</span>
                   </div>
@@ -889,8 +844,8 @@ function Landing() {
                         aria-pressed={active}
                         className={`min-h-8 cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                           active
-                            ? "border-primary bg-primary/15 text-primary"
-                            : "border-border bg-surface/50 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
                         }`}
                       >
                         {t(w.label)}
@@ -903,8 +858,8 @@ function Landing() {
                     aria-pressed={activeFontItalic}
                     className={`min-h-8 cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium italic transition-colors ${
                       activeFontItalic
-                        ? "border-primary bg-primary/15 text-primary"
-                        : "border-border bg-surface/50 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
                     }`}
                   >
                     {t("Italic")}
@@ -922,12 +877,12 @@ function Landing() {
                         aria-pressed={selected}
                         className={`min-h-11 cursor-pointer rounded-lg border px-3 py-2 text-start transition-[transform,border-color,background-color] duration-150 active:scale-[0.98] ${
                           selected
-                            ? "border-primary bg-primary/10"
-                            : "border-border bg-surface/50 hover:border-primary/40"
+                            ? "border-primary bg-primary/8 text-foreground"
+                            : "border-border bg-background hover:border-primary/40"
                         }`}
                       >
                         <p
-                          className="text-sm"
+                          className="text-sm text-foreground"
                           style={textTypographyStyle({
                             family: font.family,
                             weight: selected ? activeFontWeight : 600,
@@ -950,7 +905,7 @@ function Landing() {
             >
               {[
                 {
-                  bg: "linear-gradient(160deg, oklch(0.45 0.12 196), oklch(0.18 0.03 255))",
+                  bg: "linear-gradient(160deg, oklch(0.55 0.12 196), oklch(0.24 0.04 250))",
                   label: "Gradient",
                   isVideo: false,
                 },
@@ -960,7 +915,7 @@ function Landing() {
                   isVideo: false,
                 },
                 {
-                  bg: "radial-gradient(circle at top, oklch(0.62 0.14 70), oklch(0.18 0.03 260))",
+                  bg: "radial-gradient(circle at top, oklch(0.68 0.14 70), oklch(0.25 0.04 255))",
                   label: "Looping video",
                   isVideo: true,
                 },
@@ -970,23 +925,23 @@ function Landing() {
                   className={`mx-auto w-full max-w-[220px] sm:max-w-none ${i === 1 ? "sm:translate-y-6" : ""}`}
                 >
                   <div
-                    className="tactile-card relative aspect-[9/16] rounded-2xl border border-border p-2.5 sm:p-3"
+                    className="tactile-card relative aspect-[9/16] rounded-2xl border border-border p-2.5 shadow-sm sm:p-3"
                     style={{ background: card.bg }}
                   >
                     {card.isVideo && (
-                      <span className="absolute end-4 top-4 text-white/80" aria-hidden="true">
+                      <span className="absolute end-4 top-4 text-white/90" aria-hidden="true">
                         <Film className="h-3.5 w-3.5" />
                       </span>
                     )}
-                    <div className="flex h-full flex-col items-center rounded-xl bg-background/85 p-2.5 pt-4 sm:p-3 sm:pt-5">
-                      <span className="h-9 w-9 shrink-0 rounded-full bg-secondary ring-2 ring-primary/50 sm:h-10 sm:w-10" />
-                      <span className="mt-3 h-2 w-3/4 max-w-16 rounded-full bg-foreground/70" />
-                      <span className="mt-2 h-1.5 w-4/5 max-w-20 rounded-full bg-muted-foreground/40" />
+                    <div className="flex h-full flex-col items-center rounded-xl bg-surface/95 p-2.5 pt-4 shadow-xs sm:p-3 sm:pt-5">
+                      <span className="h-9 w-9 shrink-0 rounded-full bg-secondary ring-2 ring-primary/40 sm:h-10 sm:w-10" />
+                      <span className="mt-3 h-2 w-3/4 max-w-16 rounded-full bg-foreground/75" />
+                      <span className="mt-2 h-1.5 w-4/5 max-w-20 rounded-full bg-muted-foreground/35" />
                       <div className="mt-4 flex gap-1.5">
                         {[0, 1, 2].map((d) => (
                           <span
                             key={d}
-                            className="h-4 w-4 rounded-full bg-primary/70 sm:h-5 sm:w-5"
+                            className="h-4 w-4 rounded-full bg-primary/80 sm:h-5 sm:w-5"
                           />
                         ))}
                       </div>
@@ -994,7 +949,7 @@ function Landing() {
                       <span className="mt-2 h-4 w-full rounded-md bg-secondary sm:h-5" />
                     </div>
                   </div>
-                  <figcaption className="mt-2.5 text-center text-xs text-muted-foreground">
+                  <figcaption className="mt-2.5 text-center text-xs font-medium text-muted-foreground">
                     {t(card.label)}
                   </figcaption>
                 </figure>
@@ -1003,11 +958,11 @@ function Landing() {
           </div>
         </section>
 
-        {/* 6. Interactive Branded QR Studio */}
+        {/* Interactive Branded QR Studio */}
         <section id="qr-studio" className="scroll-mt-20 border-t border-border">
           <div className="grid w-full items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-14 lg:py-24 xl:px-20">
             <ScrollReveal className="flex min-w-0 flex-col items-center">
-              <div className="tactile-card flex w-full max-w-xs flex-col items-center gap-4 rounded-xl border border-border bg-surface p-5 shadow-xl sm:p-6">
+              <div className="tactile-card flex w-full max-w-xs flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-6 shadow-[0_20px_48px_-24px_rgba(15,23,42,0.14)]">
                 <DemoQr size={196} settings={qrSettings} />
                 <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1019,12 +974,11 @@ function Landing() {
 
             <div className="min-w-0">
               <SectionHead
-                eyebrow="QR Studio"
                 title="Your branded QR, verified to scan"
                 body="Click a preset, dot shape or corner eye below — the center Tinki logo automatically adapts to your chosen QR color inside a clean medallion"
               />
 
-              <div className="mt-8 space-y-5 rounded-xl border border-border bg-surface/55 p-5">
+              <div className="mt-8 space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">{t("Quick styles")}</p>
                   <div className="mt-2.5 flex flex-wrap gap-2">
@@ -1040,15 +994,20 @@ function Landing() {
                           aria-pressed={active}
                           className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-[transform,border-color,background-color,color] duration-150 active:scale-[0.97] ${
                             active
-                              ? "border-primary bg-primary/15 text-primary"
+                              ? "border-primary bg-primary/10 text-primary"
                               : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
                           }`}
                         >
                           <span
-                            className="h-3 w-3 rounded-xs border border-border"
-                            style={{ backgroundColor: preset.patch.foregroundColor }}
+                            className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-xs border border-foreground/20"
+                            style={{ backgroundColor: preset.patch.backgroundColor }}
                             aria-hidden="true"
-                          />
+                          >
+                            <span
+                              className="h-1.5 w-1.5 rounded-full"
+                              style={{ backgroundColor: preset.patch.foregroundColor }}
+                            />
+                          </span>
                           {t(preset.label)}
                         </button>
                       );
@@ -1126,11 +1085,10 @@ function Landing() {
           </div>
         </section>
 
-        {/* 7. Analytics */}
-        <section id="analytics" className="scroll-mt-20 border-t border-border bg-surface/28">
+        {/* Analytics */}
+        <section id="analytics" className="scroll-mt-20 border-t border-border bg-secondary/35">
           <div className="grid w-full items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:px-14 lg:py-24 xl:px-20">
             <SectionHead
-              eyebrow="Analytics"
               title="Know who visits and where from"
               body="See profile views, social icon taps, custom link clicks and visitor countries — while your own preview visits are never counted"
             />
@@ -1143,11 +1101,10 @@ function Landing() {
           </div>
         </section>
 
-        {/* 8. Three Steps & Eight-Module Workspace */}
+        {/* Three Steps */}
         <section id="how-it-works" className="scroll-mt-20 border-t border-border">
           <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
             <SectionHead
-              eyebrow="How it works"
               title="Live in three steps"
               body="Everything you manage after signing in lives in one clean workspace"
             />
@@ -1155,61 +1112,24 @@ function Landing() {
             <ol className="mt-12 grid gap-8 md:grid-cols-3">
               {WORKFLOW_STEPS.map((s, i) => (
                 <ScrollReveal key={s.title} delay={i * 70}>
-                  <li className="border-t border-border pt-6">
-                    <span className="font-display text-sm font-semibold text-primary tabular-nums">
-                      0{i + 1}.
-                    </span>
-                    <h3 className="mt-3 font-display text-xl font-semibold">{t(s.title)}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  <li className="border-t-2 border-border pt-6">
+                    <h3 className="font-display text-xl font-semibold text-foreground">
+                      {t(s.title)}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
                       {t(s.body)}
                     </p>
                   </li>
                 </ScrollReveal>
               ))}
             </ol>
-
-            <ScrollReveal className="mt-16">
-              <p className="font-mono text-xs font-semibold text-primary">
-                {t("Eight focused sections in one dashboard")}
-              </p>
-              <div className="mt-4 grid overflow-hidden rounded-xl border border-border bg-surface/40 sm:grid-cols-2 lg:grid-cols-4">
-                {DASHBOARD_MODULES.map((mod, idx) => {
-                  const Icon = MODULE_ICONS[mod.id as keyof typeof MODULE_ICONS];
-                  return (
-                    <motion.div
-                      key={mod.id}
-                      initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.15 }}
-                      transition={{
-                        duration: 0.45,
-                        delay: idx * 0.035,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="group/mod border-b border-border p-5 transition-colors hover:bg-surface/80 sm:border-e"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon
-                          className="h-4 w-4 shrink-0 text-primary transition-transform duration-150 group-hover/mod:scale-110"
-                          aria-hidden="true"
-                        />
-                        <h3 className="font-display text-sm font-semibold">{t(mod.title)}</h3>
-                      </div>
-                      <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
-                        {t(mod.body)}
-                      </p>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </ScrollReveal>
           </div>
         </section>
 
-        {/* 9. Interactive FAQ Accordion */}
-        <section id="faq" className="scroll-mt-20 border-t border-border bg-surface/28">
+        {/* FAQ Accordion */}
+        <section id="faq" className="scroll-mt-20 border-t border-border bg-secondary/35">
           <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
-            <SectionHead eyebrow="FAQ" title="Questions, answered" />
+            <SectionHead title="Questions, answered" />
             <ScrollReveal className="mt-12 grid gap-x-10 lg:grid-cols-2">
               {faqColumns.map((column, colIdx) => (
                 <Accordion
@@ -1220,7 +1140,7 @@ function Landing() {
                 >
                   {column.map(([q, a]) => (
                     <AccordionItem key={q} value={q} className="border-b border-border">
-                      <AccordionTrigger className="min-h-14 py-5 text-start font-display text-base font-semibold hover:text-primary hover:no-underline">
+                      <AccordionTrigger className="min-h-14 py-5 text-start font-display text-base font-semibold text-foreground hover:text-primary hover:no-underline">
                         {t(q)}
                       </AccordionTrigger>
                       <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
@@ -1234,12 +1154,12 @@ function Landing() {
           </div>
         </section>
 
-        {/* 10. Final CTA */}
+        {/* Final CTA */}
         <section className="border-t border-border">
           <ScrollReveal className="w-full px-5 py-20 sm:px-8 lg:px-14 xl:px-20">
-            <div className="tactile-card flex flex-col items-start justify-between gap-8 rounded-xl border border-border bg-surface p-6 sm:p-12 md:flex-row md:items-center">
+            <div className="tactile-card flex flex-col items-start justify-between gap-8 rounded-2xl border border-border bg-surface p-7 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.12)] sm:p-12 md:flex-row md:items-center">
               <div className="max-w-xl">
-                <h2 className="font-display text-3xl font-semibold text-balance sm:text-4xl">
+                <h2 className="font-display text-3xl font-semibold text-balance text-foreground sm:text-4xl">
                   {t("Ready to bring every link together?")}
                 </h2>
                 <p className="mt-3 text-muted-foreground">
@@ -1253,7 +1173,7 @@ function Landing() {
                 <Button
                   asChild
                   size="lg"
-                  className="btn-final group h-12 rounded-lg bg-primary px-7 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-lg shadow-primary/15 hover:bg-primary/90"
+                  className="group h-12 rounded-lg bg-primary px-7 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
                 >
                   {primaryCta}
                 </Button>
@@ -1263,8 +1183,8 @@ function Landing() {
         </section>
       </main>
 
-      {/* 11. Quiet Footer */}
-      <footer className="relative z-10 border-t border-border bg-background/95">
+      {/* Quiet Footer */}
+      <footer className="relative z-10 border-t border-border bg-background">
         <div className="grid w-full gap-10 px-5 py-14 sm:grid-cols-[1.5fr_1fr_1fr] sm:px-8 lg:px-14 xl:px-20">
           <div>
             <Link to="/" className="inline-flex items-center">
@@ -1277,7 +1197,7 @@ function Landing() {
             </p>
           </div>
           <div>
-            <p className="text-sm font-medium">{t("Product")}</p>
+            <p className="text-sm font-medium text-foreground">{t("Product")}</p>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               {LANDING_NAV.map((item) => (
                 <li key={item.href}>
@@ -1289,7 +1209,7 @@ function Landing() {
             </ul>
           </div>
           <div>
-            <p className="text-sm font-medium">{t("Account")}</p>
+            <p className="text-sm font-medium text-foreground">{t("Account")}</p>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               {signedIn ? (
                 <li>

@@ -44,10 +44,10 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               to={item.to}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`group/nav flex min-h-10 min-w-0 items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-[background-color,border-color,color] duration-150 ${
+              className={`group/nav flex min-h-10 min-w-0 items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-[background-color,border-color,color,box-shadow] duration-150 ${
                 active
-                  ? "border-primary/25 bg-primary/12 font-medium text-foreground"
-                  : "border-transparent text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                  ? "border-border bg-surface font-medium text-foreground shadow-2xs"
+                  : "border-transparent text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
               }`}
             >
               <item.icon
@@ -101,7 +101,7 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
           <Button
             variant="ghost"
             size="sm"
-            className="h-10 w-full justify-start text-muted-foreground hover:text-foreground"
+            className="h-10 w-full justify-start text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
             onClick={onLogout}
           >
             <LogOut className="me-2 h-4 w-4" />
@@ -111,7 +111,7 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
       </aside>
 
       {/* Mobile: top bar with a scrollable drawer */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-md lg:hidden">
+      <header className="nav-glass sticky top-0 z-30 flex h-14 items-center gap-3 px-4 lg:hidden">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="h-10 w-10" aria-label="Open menu">

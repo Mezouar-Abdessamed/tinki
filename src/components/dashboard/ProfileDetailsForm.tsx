@@ -340,7 +340,7 @@ export function ProfileDetailsForm({
       <form onSubmit={save} className="space-y-6" noValidate>
         <section
           aria-labelledby="edit-information-title"
-          className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7"
+          className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7"
         >
           <h2
             id="edit-information-title"
@@ -399,7 +399,7 @@ export function ProfileDetailsForm({
                 {username === "abdessamed" && (
                   <BadgeCheck
                     aria-label={t("Verified account")}
-                    className="absolute right-3 top-full z-10 mt-3 size-7 text-verified verified-spin"
+                    className="absolute end-3 top-full z-10 mt-3 size-7 text-verified verified-spin"
                   />
                 )}
               </div>
@@ -407,7 +407,7 @@ export function ProfileDetailsForm({
                 <div className="relative">
                   <div
                     data-profile-avatar
-                    className="size-24 overflow-hidden rounded-full border-2 border-background bg-muted shadow-lg sm:size-28"
+                    className="size-24 overflow-hidden rounded-full border-2 border-surface bg-muted shadow-md sm:size-28"
                   >
                     {shownAvatar ? (
                       <img

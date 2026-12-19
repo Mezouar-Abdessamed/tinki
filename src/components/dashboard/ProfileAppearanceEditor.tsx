@@ -727,7 +727,7 @@ export function ProfileAppearanceEditor({
             </DialogContent>
           </Dialog>
         </div>
-        <div className="overflow-hidden rounded-xl border border-border">
+        <div className="overflow-hidden rounded-2xl border border-border shadow-sm">
           <ProfilePreview
             profile={previewProfile}
             avatarUrl={avatarUrl}
@@ -738,7 +738,7 @@ export function ProfileAppearanceEditor({
       </section>
 
       <div className="min-w-0 space-y-6 xl:order-1">
-        <section className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7">
+        <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Ready-made themes</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             One tap sets background, card, icons and text colors
@@ -784,7 +784,7 @@ export function ProfileAppearanceEditor({
           )}
         </section>
 
-        <section className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7">
+        <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">
             Public page background
           </h2>
@@ -1066,7 +1066,7 @@ export function ProfileAppearanceEditor({
         </section>
 
         {/* Controls */}
-        <section className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7">
+        <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Card background</h2>
           <p className="mt-1 text-sm text-muted-foreground">Pick a style, then tune the colors</p>
 
@@ -1131,7 +1131,7 @@ export function ProfileAppearanceEditor({
           ) : null}
         </section>
 
-        <section className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7">
+        <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Link icons</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Choose the icon and circle colors for social and custom links
@@ -1153,7 +1153,7 @@ export function ProfileAppearanceEditor({
           </div>
         </section>
 
-        <section className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7">
+        <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">
             Name & bio typography
           </h2>
@@ -1189,7 +1189,7 @@ export function ProfileAppearanceEditor({
           </div>
         </section>
 
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface px-5 py-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface px-5 py-4 shadow-2xs sm:flex-row sm:items-center">
           <Button type="button" onClick={save} disabled={saving || !canSave} className="sm:w-44">
             {saving ? <Loader2 className="animate-spin" /> : <Check />}
             {saving ? "Saving…" : "Save colors"}

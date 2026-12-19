@@ -10,7 +10,7 @@ export function AccountSecurity() {
     <div className="space-y-6">
       <section
         aria-labelledby="account-security-title"
-        className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7"
+        className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7"
       >
         <h2
           id="account-security-title"

@@ -58,6 +58,36 @@ function initials(profile: ProfileCardData) {
     .join("");
 }
 
+function hexLuminance(hex: string | null | undefined): number | null {
+  if (!hex) return null;
+  const cleaned = hex.trim().replace(/^#/, "");
+  const expanded =
+    cleaned.length === 3
+      ? cleaned
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : cleaned;
+  if (!/^[0-9a-f]{6}$/i.test(expanded)) return null;
+  const r = parseInt(expanded.slice(0, 2), 16) / 255;
+  const g = parseInt(expanded.slice(2, 4), 16) / 255;
+  const b = parseInt(expanded.slice(4, 6), 16) / 255;
+  const linear = [r, g, b].map((v) =>
+    v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4),
+  );
+  return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!;
+}
+
+function isDarkCustomCard(profile: CardAppearance): boolean {
+  if (profile.card_background_type === "default" || !profile.card_background_type) return false;
+  const baseLum = hexLuminance(profile.card_background_color);
+  if (baseLum === null) return false;
+  if (profile.card_background_type === "solid") return baseLum <= 0.42;
+  const gradLum = hexLuminance(profile.card_gradient_color);
+  const avgLum = gradLum !== null ? (baseLum + gradLum) / 2 : baseLum;
+  return avgLum <= 0.42;
+}
+
 export function ProfileCard({
   profile,
   avatarUrl,
@@ -86,18 +116,19 @@ export function ProfileCard({
   const showVerifiedBadge = profile.username === "abdessamed";
   const hasCover = Boolean(profile.cover_photo_path || coverUrl);
   const background = profileCardBackground(profile);
+  const darkCard = Boolean(background) && isDarkCustomCard(profile);
   const iconStyles = socialIconStyles(profile);
   const nameStyle = textTypographyStyle({
     family: profile.name_font_family ?? "display",
     weight: profile.name_font_weight ?? 600,
     style: profile.name_font_style ?? "normal",
-    color: profile.name_color ?? null,
+    color: profile.name_color ?? (darkCard ? "#f8fafc" : null),
   });
   const bioStyle = textTypographyStyle({
     family: profile.bio_font_family ?? "sans",
     weight: profile.bio_font_weight ?? 400,
     style: profile.bio_font_style ?? "normal",
-    color: profile.bio_color ?? null,
+    color: profile.bio_color ?? (darkCard ? "#cbd5e1" : null),
   });
 
   return (
@@ -105,9 +136,6 @@ export function ProfileCard({
       className={`panel relative overflow-hidden text-center ${profile.cover_photo_path || coverUrl ? "" : compact ? "p-5 sm:p-6" : "p-5 sm:p-10"}`}
       style={background ? { background } : undefined}
     >
-      {!background ? (
-        <div className="bg-halo pointer-events-none absolute inset-x-0 top-0 h-32 opacity-70" />
-      ) : null}
       <div className={hasCover ? "relative" : "absolute inset-x-0 top-0"}>
         {hasCover && (
           <CoverBanner
@@ -120,7 +148,7 @@ export function ProfileCard({
         {showVerifiedBadge ? (
           <BadgeCheck
             aria-label="Verified account"
-            className={`absolute right-3 z-10 text-verified verified-spin ${hasCover ? "top-full mt-3" : "top-3"} ${compact ? "h-5 w-5" : "h-7 w-7"}`}
+            className={`absolute end-3 z-10 text-verified verified-spin ${hasCover ? "top-full mt-3" : "top-3"} ${compact ? "h-5 w-5" : "h-7 w-7"}`}
             style={{ filter: "drop-shadow(0 1px 2px rgb(0 0 0 / 0.25))" }}
           />
         ) : null}
@@ -130,7 +158,7 @@ export function ProfileCard({
       >
         {!hideAvatar && (
           <div
-            className={`overflow-hidden rounded-full border-2 border-background/80 bg-muted shadow-lg ${
+            className={`overflow-hidden rounded-full border-2 border-surface bg-muted shadow-md ${
               compact ? "h-20 w-20" : "h-24 w-24 sm:h-28 sm:w-28"
             }`}
           >
@@ -154,7 +182,11 @@ export function ProfileCard({
         >
           {profile.display_name || profile.username}
         </h2>
-        <p className="mt-1 max-w-full break-all font-mono text-xs tracking-wide text-primary">
+        <p
+          className={`mt-1 max-w-full break-all font-mono text-xs tracking-wide ${
+            darkCard ? "text-teal-300" : "text-primary"
+          }`}
+        >
           @{profile.username}
         </p>
 

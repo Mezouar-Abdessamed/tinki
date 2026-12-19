@@ -33,14 +33,14 @@ export function SocialAnalyticsChart({
   const total = data.reduce((sum, row) => sum + row.clicks, 0);
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-5 sm:p-6">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
       <h2 className="font-display text-lg font-semibold">Social Analytics</h2>
       <p className="mt-1 text-sm text-muted-foreground">Clicks broken down by platform</p>
 
       {loading ? (
         <div className="mt-6 h-64 animate-pulse rounded-lg bg-muted" />
       ) : total === 0 ? (
-        <div className="mt-5 rounded-lg border border-dashed border-border bg-background/40 px-4 py-10 text-center">
+        <div className="mt-5 rounded-lg border border-dashed border-border bg-background/60 px-4 py-10 text-center">
           <BarChart3 className="mx-auto h-6 w-6 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             {activePlatforms.length === 0

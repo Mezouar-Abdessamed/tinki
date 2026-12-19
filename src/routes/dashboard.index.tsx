@@ -82,7 +82,7 @@ function DashboardHome() {
         </p>
       ) : null}
 
-      <div className="grid overflow-hidden rounded-xl border border-border bg-surface divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <AnalyticsMetricCard
           label="Profile Views"
           value={analytics?.views ?? 0}

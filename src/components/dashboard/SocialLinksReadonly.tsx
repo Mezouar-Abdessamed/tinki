@@ -15,11 +15,11 @@ export function SocialLinksReadonly({ profile }: Props) {
   });
 
   return (
-    <section className="tactile-card min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-5 sm:p-6">
+    <section className="tactile-card min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">Your Social Links</h2>
 
       {links.length === 0 ? (
-        <div className="mt-4 rounded-lg border border-dashed border-border bg-background/50 px-4 py-8 text-center">
+        <div className="mt-4 rounded-lg border border-dashed border-border bg-background/60 px-4 py-8 text-center">
           <LinkIcon className="mx-auto h-5 w-5 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             You haven't added any social links yet
