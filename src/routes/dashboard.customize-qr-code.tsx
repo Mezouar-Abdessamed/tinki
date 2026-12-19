@@ -195,14 +195,14 @@ function ReadabilityStatus({ readability }: { readability: QrReadability }) {
   }
   if (readability.allIssues.length > 0) {
     return (
-      <p className="flex items-center gap-2 text-sm font-medium text-amber-500">
+      <p className="flex items-center gap-2 text-sm font-medium text-amber-700">
         <AlertTriangle className="h-4 w-4" />
         Scannable, with things to watch
       </p>
     );
   }
   return (
-    <p className="flex items-center gap-2 text-sm font-medium text-emerald-500">
+    <p className="flex items-center gap-2 text-sm font-medium text-emerald-700">
       <CheckCircle2 className="h-4 w-4" />
       Readable — scanned and verified
     </p>
@@ -221,12 +221,12 @@ function ReadabilityIssues({
   return (
     <div
       className={`space-y-3 rounded-lg border p-4 ${
-        blocked ? "border-destructive/60 bg-destructive/5" : "border-amber-500/50 bg-amber-500/5"
+        blocked ? "border-destructive/50 bg-destructive/8" : "border-amber-600/35 bg-amber-500/10"
       }`}
       role={blocked ? "alert" : "status"}
     >
       <p className="flex items-center gap-2 text-sm font-semibold">
-        <AlertTriangle className={`h-4 w-4 ${blocked ? "text-destructive" : "text-amber-500"}`} />
+        <AlertTriangle className={`h-4 w-4 ${blocked ? "text-destructive" : "text-amber-700"}`} />
         {blocked
           ? "This style can’t be saved yet — the code may not scan"
           : "This style scans, but could be better"}
@@ -308,7 +308,7 @@ function CustomizeQrCodePage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         {/* Preview stays in view on wide screens while editing. */}
-        <section className="tactile-card flex min-w-0 flex-col items-center gap-4 rounded-xl border border-border bg-surface p-5 sm:p-6 lg:sticky lg:top-6 lg:order-2">
+        <section className="tactile-card flex min-w-0 flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6 lg:sticky lg:top-6 lg:order-2">
           <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
           <div className="max-w-full overflow-hidden">
             <QrCode
@@ -335,7 +335,7 @@ function CustomizeQrCodePage() {
           </Button>
         </section>
 
-        <section className="min-w-0 space-y-6 rounded-xl border border-border bg-surface p-5 sm:p-6 lg:order-1">
+        <section className="min-w-0 space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6 lg:order-1">
           <div className="space-y-3">
             <Label>Quick styles</Label>
             <div className="flex flex-wrap gap-3">

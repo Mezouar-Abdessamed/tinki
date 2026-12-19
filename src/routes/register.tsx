@@ -166,7 +166,7 @@ function RegisterPage() {
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div className="space-y-2">
           <Label htmlFor="username">Username</Label>
-          <div className="flex items-center gap-2 rounded-md border border-input bg-background px-3">
+          <div className="flex h-11 items-center gap-2 rounded-md border border-input bg-surface px-3">
             <span className="text-sm text-muted-foreground">/</span>
             <Input
               id="username"
@@ -174,7 +174,7 @@ function RegisterPage() {
               onChange={(event) => setUsername(event.target.value.toLowerCase())}
               placeholder="yourname"
               autoComplete="username"
-              className="border-0 bg-transparent px-0 focus-visible:ring-0"
+              className="h-full border-0 bg-transparent px-0 focus-visible:ring-0"
             />
           </div>
           {errors.username ? <p className="text-xs text-destructive">{errors.username}</p> : null}
@@ -188,6 +188,7 @@ function RegisterPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
+            className="h-11 bg-surface"
           />
           {errors.email ? <p className="text-xs text-destructive">{errors.email}</p> : null}
         </div>
@@ -199,6 +200,7 @@ function RegisterPage() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="new-password"
+            className="h-11 bg-surface"
           />
           {errors.password ? <p className="text-xs text-destructive">{errors.password}</p> : null}
         </div>
@@ -210,6 +212,7 @@ function RegisterPage() {
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}
             autoComplete="new-password"
+            className="h-11 bg-surface"
           />
           {errors.confirm ? <p className="text-xs text-destructive">{errors.confirm}</p> : null}
         </div>
@@ -223,7 +226,11 @@ function RegisterPage() {
           </div>
         ) : null}
 
-        <Button type="submit" className="w-full" disabled={submitting || googleLoading}>
+        <Button
+          type="submit"
+          className="h-11 w-full font-semibold"
+          disabled={submitting || googleLoading}
+        >
           {submitting ? "Sending confirmation email…" : "Create my page"}
         </Button>
       </form>

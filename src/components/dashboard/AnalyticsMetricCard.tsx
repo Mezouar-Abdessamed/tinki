@@ -14,7 +14,7 @@ export function AnalyticsMetricCard({
   loading?: boolean;
 }) {
   return (
-    <div className="group/metric min-w-0 p-5 transition-colors hover:bg-background/35 sm:p-6">
+    <div className="group/metric min-w-0 p-5 transition-colors hover:bg-secondary/35 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
         <Icon

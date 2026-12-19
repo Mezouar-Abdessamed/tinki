@@ -122,7 +122,7 @@ function LinkRow({
   onDelete?: () => void;
 }) {
   return (
-    <div className="grid min-h-16 min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-2.5 overflow-hidden rounded-xl border border-border bg-surface px-3 py-3 transition-colors hover:border-border/80 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-3.5 sm:px-3.5 sm:py-2.5">
+    <div className="grid min-h-16 min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-2.5 overflow-hidden rounded-xl border border-border bg-surface px-3 py-3 shadow-2xs transition-colors hover:border-foreground/20 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-3.5 sm:px-3.5 sm:py-2.5">
       {handle}
       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border bg-background text-primary">
         {icon}
@@ -450,7 +450,7 @@ export function MyLinksManager({
           >
             <div className="grid min-w-0 gap-2.5">
               {platforms.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border bg-surface/40 px-5 py-8 text-center text-sm text-muted-foreground">
+                <div className="rounded-xl border border-dashed border-border bg-surface/65 px-5 py-8 text-center text-sm text-muted-foreground">
                   No social links yet. Use Add Link to add one
                 </div>
               ) : null}
@@ -504,7 +504,7 @@ export function MyLinksManager({
         </div>
         {customQuery.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
         {!customQuery.isLoading && customLinks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-surface/40 px-5 py-8 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border border-dashed border-border bg-surface/65 px-5 py-8 text-center text-sm text-muted-foreground">
             No custom links yet
           </div>
         ) : null}
@@ -539,7 +539,7 @@ export function MyLinksManager({
         </DndContext>
       </section>
 
-      <div className="rounded-xl border border-border bg-surface/50 px-4 py-3 text-xs text-muted-foreground">
+      <div className="rounded-xl border border-border bg-surface px-4 py-3 text-xs text-muted-foreground">
         Changes go live on your public profile immediately
       </div>
 

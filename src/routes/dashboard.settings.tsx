@@ -104,7 +104,7 @@ function SettingsPage() {
                   className="size-11 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <UserRound className="size-11 shrink-0 rounded-full bg-surface p-2.5 text-primary" />
+                <UserRound className="size-11 shrink-0 rounded-full border border-border bg-surface p-2.5 text-primary" />
               )}
               <dl className="min-w-0 text-sm">
                 <dt className="text-xs text-muted-foreground">Username</dt>
@@ -182,7 +182,9 @@ function SettingsPage() {
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
                 className={`h-auto min-h-11 min-w-0 gap-1.5 whitespace-normal rounded-lg border px-2 py-2 text-sm ${
-                  lang === code ? "border-primary" : "border-border bg-surface/50"
+                  lang === code
+                    ? "border-primary shadow-2xs"
+                    : "border-border bg-surface hover:border-primary/40 hover:bg-secondary/40"
                 }`}
               >
                 <span className="size-4 shrink-0">
@@ -216,7 +218,7 @@ function SettingsPage() {
                 key={s.to}
                 asChild
                 variant="ghost"
-                className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-4 text-start hover:bg-surface/60"
+                className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-2 py-4 text-start hover:bg-secondary/45"
               >
                 <Link to={s.to}>
                   <s.icon className="size-4 shrink-0 text-primary" />
@@ -248,7 +250,7 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-3 text-start hover:bg-surface/60"
+              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-2 py-3 text-start hover:bg-secondary/45"
             >
               <Link to="/dashboard/informations">
                 <UserRound className="text-primary" />
@@ -259,7 +261,7 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-3 text-start hover:bg-surface/60"
+              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-2 py-3 text-start hover:bg-secondary/45"
             >
               <Link to="/dashboard/informations" search={{ tab: "security" }}>
                 <ShieldCheck className="text-primary" />
