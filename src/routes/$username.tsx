@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { PageBackgroundVideo } from "@/components/PageBackgroundVideo";
 import { ProfileCard } from "@/components/ProfileCard";
 import { QrCode } from "@/components/QrCode";
+import { TinkiInlineText } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { trackCustomLinkClick, trackProfileView, trackSocialClick } from "@/lib/analytics";
@@ -230,7 +231,9 @@ function PublicProfilePage() {
             className="h-auto min-h-10 max-w-full whitespace-normal border-border/80 bg-surface/92 px-4 py-2 text-foreground shadow-sm backdrop-blur-md hover:bg-surface"
           >
             <Link to={registrationEntryPath()}>
-              <span>Create your Tinki page</span>
+              <span>
+                <TinkiInlineText text="Create your Tinki page" />
+              </span>
               <ArrowUpRight aria-hidden="true" className="rtl:-scale-x-100" />
             </Link>
           </Button>
@@ -238,7 +241,7 @@ function PublicProfilePage() {
             to="/"
             className="rounded-md border border-border/60 bg-surface/85 px-2.5 py-1 text-xs font-medium text-foreground/85 shadow-2xs backdrop-blur-md transition-colors hover:text-primary"
           >
-            Powered by Tinki
+            <TinkiInlineText text="Powered by Tinki" />
           </Link>
         </div>
       </div>

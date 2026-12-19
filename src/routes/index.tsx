@@ -35,7 +35,7 @@ import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
 import { SocialIcon } from "@/components/SocialIcon";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { TinkiBrand } from "@/components/TinkiBrand";
+import { TinkiBrand, TinkiInlineText } from "@/components/TinkiBrand";
 import {
   Accordion,
   AccordionContent,
@@ -101,10 +101,12 @@ function SectionHead({
   return (
     <ScrollReveal className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       <h2 className="font-display text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-4xl">
-        {t(title)}
+        <TinkiInlineText text={t(title)} />
       </h2>
       {body ? (
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground">{t(body)}</p>
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+          <TinkiInlineText text={t(body)} />
+        </p>
       ) : null}
     </ScrollReveal>
   );
@@ -495,7 +497,7 @@ function Landing() {
                         : "border-border bg-surface text-muted-foreground hover:border-primary/45 hover:text-foreground"
                     }`}
                   >
-                    {t(preset.label)}
+                    <TinkiInlineText text={t(preset.label)} />
                   </button>
                 );
               })}
@@ -1155,10 +1157,12 @@ function Landing() {
                   {column.map(([q, a]) => (
                     <AccordionItem key={q} value={q} className="border-b border-border">
                       <AccordionTrigger className="min-h-14 py-5 text-start font-display text-base font-semibold text-foreground hover:text-primary hover:no-underline">
-                        {t(q)}
+                        <span>
+                          <TinkiInlineText text={t(q)} />
+                        </span>
                       </AccordionTrigger>
                       <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
-                        {t(a)}
+                        <TinkiInlineText text={t(a)} />
                       </AccordionContent>
                     </AccordionItem>
                   ))}
@@ -1243,7 +1247,9 @@ function Landing() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-6 text-xs text-muted-foreground sm:px-8 lg:px-14 xl:px-20">
           <p>
-            © {new Date().getFullYear()} Tinki {t("All rights reserved")}
+            <TinkiInlineText
+              text={`© ${new Date().getFullYear()} Tinki ${t("All rights reserved")}`}
+            />
           </p>
           <button
             type="button"

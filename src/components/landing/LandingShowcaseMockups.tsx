@@ -15,6 +15,7 @@ import demoProfileAvatar from "@/assets/demo-profile-avatar.jpg";
 import { ProfileCard, type ProfileCardData } from "@/components/ProfileCard";
 import { QrCode } from "@/components/QrCode";
 import { SocialIcon } from "@/components/SocialIcon";
+import { TinkiInlineText } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
 import type { CustomLink } from "@/lib/custom-links";
 import { useLanguage } from "@/lib/i18n";
@@ -168,7 +169,7 @@ export function DemoPublicProfile({
             isLightPageBg ? "text-zinc-700" : "text-white/85 drop-shadow-xs"
           }`}
         >
-          {t("Powered by Tinki")}
+          <TinkiInlineText text={t("Powered by Tinki")} />
         </p>
       </div>
     </div>
