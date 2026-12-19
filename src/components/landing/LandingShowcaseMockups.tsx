@@ -27,17 +27,17 @@ import {
 import { renderQrPng } from "@/lib/qr-render";
 import type { QrSettings } from "@/lib/qr-settings";
 
-export const DEMO_URL = "https://tinki.app/sara.designs";
+export const DEMO_URL = "https://tinki.app/abdessamed";
 
 export const demoProfile: ProfileCardData = {
-  username: "sara.designs",
-  display_name: "Sara Benali",
+  username: "abdessamed",
+  display_name: "MEZOUAR ABDESSAMED",
   bio: "Product designer in Algiers. Portfolio, shop and everything I post — right here",
-  instagram_url: "https://instagram.com/sara.designs",
-  tiktok_url: "https://tiktok.com/@sara.designs",
-  linkedin_url: "https://linkedin.com/in/sara",
-  github_url: "https://github.com/sara",
-  youtube_url: "https://youtube.com/@sara",
+  instagram_url: "https://instagram.com/abdessamed",
+  tiktok_url: "https://tiktok.com/@abdessamed",
+  linkedin_url: "https://linkedin.com/in/abdessamed",
+  github_url: "https://github.com/abdessamed",
+  youtube_url: "https://youtube.com/@abdessamed",
   cover_photo_x: 50,
   cover_photo_y: 48,
 };
@@ -184,7 +184,7 @@ export function PhoneFrame({
 }) {
   return (
     <div
-      className={`tactile-card rounded-[2.25rem] border border-border bg-surface p-2 shadow-[0_24px_56px_-22px_rgba(15,23,42,0.18)] ${className}`}
+      className={`tactile-card rounded-[2.25rem] border border-border bg-surface p-2 shadow-[0_24px_56px_-22px_rgba(15,23,42,0.18)] dark:shadow-[0_28px_64px_-22px_rgba(0,0,0,0.7)] ${className}`}
     >
       <div className="overflow-hidden rounded-[1.75rem] border border-border/80 bg-background">
         <div className="flex justify-center py-2.5">
@@ -207,7 +207,7 @@ export function BrowserFrame({
 }) {
   return (
     <div
-      className={`tactile-card overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_24px_60px_-24px_rgba(15,23,42,0.16)] ${className}`}
+      className={`tactile-card overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_24px_60px_-24px_rgba(15,23,42,0.16)] dark:shadow-[0_28px_64px_-24px_rgba(0,0,0,0.7)] ${className}`}
     >
       <div
         className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2.5"
@@ -254,7 +254,7 @@ export function ShareStrip() {
     <div className="flex items-center gap-2 rounded-lg border border-border bg-background p-1.5 ps-3 text-sm transition-colors hover:border-primary/45">
       <Link2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground" dir="ltr">
-        tinki.app/sara.designs
+        tinki.app/abdessamed
       </span>
       <button
         type="button"
@@ -288,11 +288,11 @@ export function DemoQr({
     <div inert className="pointer-events-none max-w-full">
       <QrCode
         value={DEMO_URL}
-        username="sara.designs"
+        username="abdessamed"
         size={size}
         showDownload={false}
         settings={settings}
-        avatar={{ url: demoProfileAvatar, fallback: "Sara Benali" }}
+        avatar={{ url: demoProfileAvatar, fallback: "MEZOUAR ABDESSAMED" }}
       />
     </div>
   );
@@ -308,11 +308,11 @@ export function QrDownloadRow({ settings = brandQr }: { settings?: QrSettings })
     try {
       const png = await renderQrPng(DEMO_URL, { ...settings, margin: settings.margin + 1 }, 1024, {
         url: demoProfileAvatar,
-        fallback: "Sara Benali",
+        fallback: "MEZOUAR ABDESSAMED",
       });
       const link = document.createElement("a");
       link.href = png;
-      link.download = "sara.designs-qr.png";
+      link.download = "abdessamed-qr.png";
       link.click();
     } finally {
       setDownloading(false);
@@ -348,7 +348,7 @@ export function AnalyticsMock() {
   ];
 
   return (
-    <div className="tactile-card overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)]">
+    <div className="tactile-card overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_56px_-24px_rgba(0,0,0,0.65)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
         <p className="flex items-center gap-2 font-display text-sm font-semibold">
           <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" /> {t("Dashboard")}

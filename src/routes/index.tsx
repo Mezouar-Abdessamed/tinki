@@ -18,7 +18,7 @@ import {
   Sparkles,
   Type,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import demoProfileAvatar from "@/assets/demo-profile-avatar.jpg";
 import {
@@ -34,6 +34,7 @@ import {
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
 import { SocialIcon } from "@/components/SocialIcon";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { TinkiBrand } from "@/components/TinkiBrand";
 import {
   Accordion,
@@ -116,6 +117,14 @@ function Landing() {
   const currentLanguage =
     SUPPORTED_LANGUAGES.find((item) => item.code === lang) ?? SUPPORTED_LANGUAGES[0]!;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navScrolled, setNavScrolled] = useState(false);
+
+  useEffect(() => {
+    const updateScroll = () => setNavScrolled(window.scrollY > 16);
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
+  }, []);
 
   const defaultLightTheme = LANDING_THEME_PRESETS[1] ?? LANDING_THEME_PRESETS[0]!;
   const [activeThemeId, setActiveThemeId] = useState<string>(defaultLightTheme.id);
@@ -188,7 +197,7 @@ function Landing() {
           variant="ghost"
           size="sm"
           aria-label={t("Language")}
-          className="h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-muted-foreground hover:bg-surface hover:text-foreground"
+          className="h-8 gap-1.5 rounded-xl px-2.5 text-xs font-medium whitespace-nowrap text-foreground/75 transition-colors hover:bg-white/60 hover:text-foreground dark:text-slate-100/85 dark:hover:bg-[rgba(80,160,255,0.14)] dark:hover:text-white"
         >
           <Languages className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
           <span className="hidden sm:inline" lang={lang}>
@@ -223,15 +232,16 @@ function Landing() {
       <SmoothScroll />
 
       {/* Top Navigation */}
-      <header className="nav-glass sticky top-0 z-40">
+      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4 lg:px-10 xl:px-16">
         <div
           dir="ltr"
-          className="landing-enter-down relative grid h-16 w-full grid-cols-3 items-center gap-3 px-5 sm:px-8 lg:flex lg:justify-between lg:px-14 xl:px-20"
+          data-scrolled={navScrolled ? "true" : "false"}
+          className="nav-telegram-glass landing-enter-down pointer-events-auto relative mx-auto grid h-14 w-full max-w-[1360px] grid-cols-[auto_1fr_auto] items-center gap-2 rounded-[22px] px-3 sm:h-16 sm:gap-3 sm:rounded-[26px] sm:px-6 lg:flex lg:justify-between lg:px-7"
         >
           <div className="justify-self-start">
             <Link
               to="/"
-              className="inline-flex min-h-11 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-11 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <TinkiBrand size="md" />
             </Link>
@@ -251,7 +261,7 @@ function Landing() {
                   ["--enter-dur" as string]: "450ms",
                   ["--enter-delay" as string]: `${100 + index * 45}ms`,
                 }}
-                className="landing-enter-down nav-link-glide shrink-0 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
+                className="landing-enter-down nav-link-glide shrink-0 py-1.5 text-sm font-medium whitespace-nowrap text-foreground/75 transition-colors hover:text-foreground dark:text-slate-100/82 dark:hover:text-white"
               >
                 {t(n.label)}
               </a>
@@ -260,10 +270,13 @@ function Landing() {
 
           <div className="justify-self-center lg:hidden">{renderLanguageMenu("center")}</div>
 
-          <div className="flex shrink-0 items-center gap-2 justify-self-end">
+          <div className="flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2">
             <div className="hidden lg:block">{renderLanguageMenu("end")}</div>
+            <ThemeToggle className="h-10 w-10 rounded-xl border-white/55 bg-white/45 transition-colors hover:bg-white/75 dark:border-[rgba(80,160,255,0.2)] dark:bg-[rgba(16,38,74,0.45)] dark:hover:border-[rgba(100,195,255,0.34)] dark:hover:bg-[rgba(26,56,104,0.62)] lg:h-9 lg:w-9" />
             <div className="hidden sm:block">
-              {authActions("rounded-lg px-4 whitespace-nowrap shadow-xs")}
+              {authActions(
+                "rounded-xl px-4 whitespace-nowrap shadow-xs transition-[background-color,box-shadow,filter] dark:shadow-[0_4px_16px_-4px_rgba(34,211,238,0.28)] dark:hover:brightness-110",
+              )}
             </div>
             <div className="lg:hidden">
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -273,7 +286,7 @@ function Landing() {
                     variant="ghost"
                     size="icon"
                     aria-label={t("Open menu")}
-                    className="h-11 w-11 rounded-lg border border-border bg-surface text-foreground hover:bg-secondary"
+                    className="h-10 w-10 rounded-xl border border-white/55 bg-white/45 text-foreground transition-colors hover:bg-white/75 dark:border-[rgba(80,160,255,0.2)] dark:bg-[rgba(16,38,74,0.45)] dark:text-slate-100 dark:hover:border-[rgba(100,195,255,0.34)] dark:hover:bg-[rgba(26,56,104,0.62)] sm:h-11 sm:w-11"
                   >
                     <Menu className="h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -307,7 +320,8 @@ function Landing() {
                       </a>
                     ))}
                   </nav>
-                  <div className="border-t border-border pt-4">
+                  <div className="space-y-2 border-t border-border pt-4">
+                    <ThemeToggle showLabel />
                     {authActions("w-full rounded-lg justify-center")}
                   </div>
                 </SheetContent>
@@ -423,13 +437,13 @@ function Landing() {
                   ["--enter-dur" as string]: "600ms",
                   ["--enter-delay" as string]: "400ms",
                 }}
-                className="landing-enter-up tactile-card absolute -bottom-4 -start-4 z-20 hidden items-center gap-3 rounded-xl border border-border bg-surface p-2.5 text-start shadow-[0_18px_40px_-20px_rgba(15,23,42,0.18)] sm:flex lg:-start-12 xl:-start-16"
+                className="landing-enter-up tactile-card absolute -bottom-4 -start-4 z-20 hidden items-center gap-3 rounded-xl border border-border bg-surface p-2.5 text-start shadow-[0_18px_40px_-20px_rgba(15,23,42,0.18)] dark:shadow-[0_22px_48px_-20px_rgba(0,0,0,0.75)] sm:flex lg:-start-12 xl:-start-16"
               >
                 <DemoQr size={64} />
                 <div className="pe-2">
                   <p className="text-sm font-medium text-foreground">{t("Scan to open")}</p>
                   <p className="font-mono text-xs text-muted-foreground" dir="ltr">
-                    /sara.designs
+                    /abdessamed
                   </p>
                 </div>
               </div>
@@ -514,7 +528,7 @@ function Landing() {
             </div>
 
             <ScrollReveal className="relative mt-8">
-              <BrowserFrame url="tinki.app/sara.designs" className="mx-auto w-full max-w-6xl">
+              <BrowserFrame url="tinki.app/abdessamed" className="mx-auto w-full max-w-6xl">
                 <DemoPublicProfile
                   theme={activeTheme}
                   showCover={previewCover}
@@ -962,7 +976,7 @@ function Landing() {
         <section id="qr-studio" className="scroll-mt-20 border-t border-border">
           <div className="grid w-full items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-14 lg:py-24 xl:px-20">
             <ScrollReveal className="flex min-w-0 flex-col items-center">
-              <div className="tactile-card flex w-full max-w-xs flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-6 shadow-[0_20px_48px_-24px_rgba(15,23,42,0.14)]">
+              <div className="tactile-card flex w-full max-w-xs flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-6 shadow-[0_20px_48px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_54px_-24px_rgba(0,0,0,0.68)]">
                 <DemoQr size={196} settings={qrSettings} />
                 <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1157,7 +1171,7 @@ function Landing() {
         {/* Final CTA */}
         <section className="border-t border-border">
           <ScrollReveal className="w-full px-5 py-20 sm:px-8 lg:px-14 xl:px-20">
-            <div className="tactile-card flex flex-col items-start justify-between gap-8 rounded-2xl border border-border bg-surface p-7 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.12)] sm:p-12 md:flex-row md:items-center">
+            <div className="tactile-card flex flex-col items-start justify-between gap-8 rounded-2xl border border-border bg-surface p-7 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_52px_-26px_rgba(0,0,0,0.65)] sm:p-12 md:flex-row md:items-center">
               <div className="max-w-xl">
                 <h2 className="font-display text-3xl font-semibold text-balance text-foreground sm:text-4xl">
                   {t("Ready to bring every link together?")}

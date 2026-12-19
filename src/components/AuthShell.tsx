@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { TinkiBrand } from "@/components/TinkiBrand";
 
 export function AuthShell({
@@ -27,13 +28,16 @@ export function AuthShell({
           <Link to="/" className="inline-flex min-h-11 items-center">
             <TinkiBrand size="lg" />
           </Link>
-          <Link
-            to="/"
-            className="inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-            <span>Back to home</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+              <span>Back to home</span>
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="relative z-10 my-auto max-w-md space-y-4 py-12">
@@ -57,13 +61,16 @@ export function AuthShell({
           <Link to="/" className="inline-flex min-h-11 items-center">
             <TinkiBrand size="md" />
           </Link>
-          <Link
-            to="/"
-            className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-            <span>Back to home</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+              <span>Back to home</span>
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="mx-auto my-auto w-full max-w-[400px] py-10 lg:py-0">
