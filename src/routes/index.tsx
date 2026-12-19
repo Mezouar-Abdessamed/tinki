@@ -253,12 +253,7 @@ function Landing() {
           className="landing-enter-down relative grid h-16 w-full grid-cols-3 items-center gap-3 px-5 sm:px-8 lg:flex lg:justify-between lg:px-14 xl:px-20"
         >
           <div className="justify-self-start">
-            <Link
-              to="/"
-              className="inline-flex min-h-11 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <TinkiBrand size="md" />
-            </Link>
+            <TinkiBrand size="md" />
           </div>
 
           <nav
@@ -308,10 +303,8 @@ function Landing() {
                   className="flex w-72 flex-col justify-between p-6"
                 >
                   <SheetTitle className="sr-only">{t("Main")}</SheetTitle>
-                  <div className="flex justify-center" onClick={() => setMobileMenuOpen(false)}>
-                    <Link to="/" className="inline-flex min-h-11 items-center">
-                      <TinkiBrand size="md" />
-                    </Link>
+                  <div className="flex justify-center">
+                    <TinkiBrand onNavigate={() => setMobileMenuOpen(false)} size="md" />
                   </div>
                   <nav
                     aria-label={t("Main")}
@@ -860,7 +853,7 @@ function Landing() {
                     style={textTypographyStyle({
                       family: activeFont.family,
                       weight: activeFontWeight,
-                      italic: activeFontItalic,
+                      style: activeFontItalic ? "italic" : "normal",
                     })}
                   >
                     {activeFont.label}
@@ -931,7 +924,7 @@ function Landing() {
                           style={textTypographyStyle({
                             family: font.family,
                             weight: selected ? activeFontWeight : 600,
-                            italic: selected ? activeFontItalic : false,
+                            style: selected && activeFontItalic ? "italic" : "normal",
                           })}
                         >
                           {font.label}
@@ -1267,9 +1260,7 @@ function Landing() {
       <footer className="relative z-10 border-t border-border bg-background/95">
         <div className="grid w-full gap-10 px-5 py-14 sm:grid-cols-[1.5fr_1fr_1fr] sm:px-8 lg:px-14 xl:px-20">
           <div>
-            <Link to="/" className="inline-flex items-center">
-              <TinkiBrand size="lg" />
-            </Link>
+            <TinkiBrand size="lg" />
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
               {t(
                 "One personal page for social profiles, custom links, covers, analytics and QR codes",

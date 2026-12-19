@@ -1,3 +1,5 @@
+import { WebsiteAppearanceProvider } from "@/lib/website-appearance";
+import { websiteThemeBootstrap } from "@/lib/website-theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -142,8 +144,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: websiteThemeBootstrap }} />
         <HeadContent />
       </head>
       <body>
@@ -162,8 +165,10 @@ function RootComponent() {
       <LanguageProvider>
         <AuthProvider>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-          <Toaster />
+          <WebsiteAppearanceProvider>
+            <Outlet />
+            <Toaster />
+          </WebsiteAppearanceProvider>
         </AuthProvider>
       </LanguageProvider>
     </QueryClientProvider>

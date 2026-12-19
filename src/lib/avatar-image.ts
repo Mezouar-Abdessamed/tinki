@@ -1,10 +1,5 @@
-/**
- * Avatar files are limited to safe raster formats and re-encoded in the browser
- * through a canvas before upload. Decoding to pixels and re-encoding discards
- * any embedded scripts (SVG), EXIF metadata or trailing payloads, so the bytes
- * stored in the public `avatars` bucket are always plain raster image data.
- * The storage RLS policies enforce the same extension/MIME whitelist server-side.
- */
+import { validAvatarGif } from "./avatar-gif";
+/** Static photos are re-encoded. Validated avatar GIFs retain the original frames. */
 
 export const ALLOWED_AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const AVATAR_ACCEPT = ALLOWED_AVATAR_TYPES.join(",");
@@ -16,11 +11,13 @@ export function isAllowedAvatarType(type: string): boolean {
 }
 
 export function extensionForType(type: string): string {
-  return type.toLowerCase() === "image/png"
-    ? "png"
-    : type.toLowerCase() === "image/webp"
-      ? "webp"
-      : "jpg";
+  return type === "image/gif"
+    ? "gif"
+    : type.toLowerCase() === "image/png"
+      ? "png"
+      : type.toLowerCase() === "image/webp"
+        ? "webp"
+        : "jpg";
 }
 
 /** Decode + re-encode the picked file; throws when the bytes are not a real raster image. */
@@ -53,4 +50,13 @@ export async function reencodeAvatar(
   );
   if (!blob) throw new Error("Could not process that image");
   return { blob, contentType };
+}
+
+export async function prepareAvatar(file: File) {
+  if (file.type !== "image/gif") return reencodeAvatar(file);
+  if (!validAvatarGif(new Uint8Array(await file.arrayBuffer())))
+    throw new Error("Use a valid GIF up to 512 x 512, 120 frames and 3 MB");
+  const bitmap = await createImageBitmap(file);
+  bitmap.close();
+  return { blob: file, contentType: file.type };
 }

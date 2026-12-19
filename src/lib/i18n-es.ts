@@ -1,5 +1,18 @@
 // English -> Spanish dictionary. Keys are the exact English text shown on screen.
 export const ES: Record<string, string> = {
+  "Website appearance": "Apariencia del sitio",
+  "Select a theme to preview Tinki. Your public profile stays the same.":
+    "Selecciona un tema para ver cómo queda Tinki. Tu perfil público seguirá igual.",
+  "Apply theme": "Aplicar tema",
+  "Cancel preview": "Cancelar vista previa",
+  "Website appearance saved": "Apariencia guardada",
+  "Could not save the website theme. Please try again.":
+    "No se pudo guardar el tema. Inténtalo de nuevo.",
+  "Midnight Purple": "Morado medianoche",
+  Obsidian: "Obsidiana",
+  "Slate Blue": "Azul pizarra",
+  "Soft Light": "Luz suave",
+  Rosewood: "Palo de rosa",
   "Error 404": "Error 404",
   "Unable to load": "No se puede cargar",
   Connection: "Conexión",

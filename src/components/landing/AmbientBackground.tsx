@@ -3,8 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getAmbientLayerConfigs, shouldAnimateAmbientBackground } from "@/lib/landing-motion";
 
 /**
- * Lightweight, GPU-composited ambient motion background tuned to Tinki's
- * ink-and-mint palette. Uses pre-feathered radial gradients animated strictly via
+ * Lightweight ambient motion driven by the active website palette. Uses pre-feathered radial gradients animated strictly via
  * transform3d and pauses automatically when hidden or when reduced motion is active.
  */
 export function AmbientBackground() {
@@ -51,7 +50,7 @@ export function AmbientBackground() {
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(75% 48% at 50% 0%, color-mix(in oklab, var(--primary) 8%, transparent) 0%, transparent 70%), radial-gradient(45% 35% at 85% 15%, color-mix(in oklab, var(--verified) 4%, transparent) 0%, transparent 65%), linear-gradient(180deg, oklch(0.11 0.01 258 / 40%) 0%, oklch(0.118 0.01 258 / 0%) 35%, oklch(0.10 0.01 258 / 60%) 100%)",
+            "radial-gradient(75% 48% at 50% 0%, color-mix(in oklab, var(--primary) 8%, transparent) 0%, transparent 70%), radial-gradient(45% 35% at 85% 15%, color-mix(in oklab, var(--verified) 4%, transparent) 0%, transparent 65%)",
         }}
       />
 

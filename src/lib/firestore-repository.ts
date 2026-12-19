@@ -1,3 +1,7 @@
+import { validAvatarGif } from "./avatar-gif";
+import { websiteTheme, type WebsiteTheme } from "./website-theme";
+import { validBackgroundInput } from "./profiles";
+import { personalizationSchema } from "@/lib/personalization";
 import type { FirebaseApp } from "firebase/app";
 import {
   browserLocalPersistence,
@@ -44,7 +48,6 @@ import {
   hexOrFallback,
   hexOrNull,
   optStr,
-  utf8ByteLength,
 } from "@/lib/firestore-payloads";
 import {
   RESERVED_USERNAMES,
@@ -176,7 +179,7 @@ function docToProfile(id: string, data: DocumentData): Profile & { verified: boo
     ...(data as Partial<Profile & { verified: boolean }>),
     id,
     username: String(data["username"] ?? ""),
-    verified: Boolean(data["verified"] ?? data["username"] === "abdessamed"),
+    verified: data["verified"] === true,
     created_at: isoFromFirestoreTimestamp(data["created_at"]),
     updated_at: isoFromFirestoreTimestamp(data["updated_at"]),
   };
@@ -491,11 +494,21 @@ export async function updateMyProfileFirestore(patch: Partial<Profile>): Promise
 
   const sanitized: Record<string, unknown> = {};
 
+  if (patch.personalization !== undefined)
+    sanitized["personalization"] = personalizationSchema.parse(patch.personalization);
+  for (const path of [patch.avatar_path, patch.cover_photo_path]) {
+    if (
+      path != null &&
+      (!path.startsWith(uid + "/") ||
+        !/^[-a-zA-Z0-9_]+\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,127}$/.test(path))
+    )
+      throw new Error("Invalid media path");
+  }
   if (patch.bio !== undefined) {
-    if (patch.bio !== null && utf8ByteLength(patch.bio) > 50) {
-      throw new Error("Bio must be 50 characters or fewer");
+    if (patch.bio !== null && Array.from(patch.bio).length > 300) {
+      throw new Error("Bio must be 300 characters or fewer");
     }
-    sanitized["bio"] = optStr(patch.bio, 50);
+    sanitized["bio"] = patch.bio || null;
   }
   if (patch.display_name !== undefined) {
     sanitized["display_name"] = optStr(patch.display_name, 80);
@@ -582,6 +595,16 @@ export async function updateMyProfileFirestore(patch: Partial<Profile>): Promise
   if (patch.page_gradient_angle !== undefined) {
     sanitized["page_gradient_angle"] = clamp(patch.page_gradient_angle, 0, 360, 135);
   }
+  if (
+    patch.page_background_image_url &&
+    !validBackgroundInput(patch.page_background_image_url, uid, true)
+  )
+    throw new Error("Invalid background image");
+  if (
+    patch.page_background_video_url &&
+    !validBackgroundInput(patch.page_background_video_url, uid, false)
+  )
+    throw new Error("Invalid background video");
   if (patch.page_background_image_url !== undefined) {
     sanitized["page_background_image_url"] = optStr(patch.page_background_image_url, 500);
   }
@@ -687,7 +710,6 @@ export async function updateMyProfileFirestore(patch: Partial<Profile>): Promise
     const profileUpdatePayload = {
       ...sanitized,
       username: nextUsername,
-      verified: nextUsername === "abdessamed",
       updated_at: serverTimestamp(),
     };
 
@@ -1201,7 +1223,17 @@ export async function uploadMediaFirestore(
 
   const normalizedContentType = normalizeMediaContentType(contentType || body.type || "");
 
+  if (bucket === "avatars" && (!normalizedContentType.startsWith("image/") || body.size > 3145728))
+    throw new Error("Use an image up to 3 MB");
+  if (
+    bucket === "covers" &&
+    (body.size > 5242880 ||
+      !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(normalizedContentType))
+  )
+    throw new Error("Use an image up to 5 MB");
   const bytes = new Uint8Array(await body.arrayBuffer());
+  if (bucket === "avatars" && normalizedContentType === "image/gif" && !validAvatarGif(bytes))
+    throw new Error("Invalid avatar GIF");
   if (bytes.byteLength === 0 || bytes.byteLength > 6 * 1024 * 1024) {
     throw new Error("File size must be between 1 byte and 6 MB");
   }
@@ -1403,4 +1435,19 @@ export async function deleteAccountFirestore(): Promise<void> {
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `accounts/${uid}`);
   }
+}
+
+export async function readWebsiteTheme(uid: string): Promise<WebsiteTheme> {
+  if (auth.currentUser?.uid !== uid) throw new Error("Account changed");
+  const snapshot = await getDoc(doc(db, "accounts", uid));
+  return websiteTheme(snapshot.data()?.["website_theme"]);
+}
+
+export async function writeWebsiteTheme(uid: string, theme: WebsiteTheme) {
+  const user = auth.currentUser;
+  if (!user || user.uid !== uid || websiteTheme(theme) !== theme)
+    throw new Error("Invalid website preference");
+  const ref = doc(db, "accounts", uid);
+  if (!(await getDoc(ref)).exists()) await syncFirebaseAccountDoc(user);
+  await updateDoc(ref, { website_theme: theme, updated_at: serverTimestamp() });
 }

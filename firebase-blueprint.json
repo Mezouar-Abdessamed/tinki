@@ -35,6 +35,10 @@
           "type": "array",
           "description": "Connected authentication provider identifiers."
         },
+        "website_theme": {
+          "type": "string",
+          "enum": ["midnight-purple", "obsidian", "slate-blue", "soft-light", "rosewood"]
+        },
         "media_count": {
           "type": "integer",
           "description": "Number of media_objects currently owned by this user (max 20)."
@@ -73,9 +77,10 @@
           "type": "string",
           "maxLength": 80
         },
+        "personalization": { "type": "object", "description": "Optional theme, accent, status, frame, decoration and pattern settings validated by isPersonalization." },
         "bio": {
           "type": "string",
-          "maxLength": 50
+          "maxLength": 300
         },
         "avatar_path": {
           "type": "string",

@@ -199,6 +199,29 @@ describe("media_objects MIME type & per-owner quota limits", () => {
     expect(mockBatch.commit).not.toHaveBeenCalled();
   });
 
+  it("rejects malformed GIFs and new photos above the per-bucket limits before writing", async () => {
+    const path = "owner-uid-1/picture.gif";
+    await expect(
+      uploadMediaFirestore("avatars", path, makeBlob("bad"), "image/gif"),
+    ).rejects.toThrow("Invalid avatar GIF");
+    for (const [bucket, limit] of [
+      ["avatars", 3],
+      ["covers", 5],
+    ] as const) {
+      await expect(
+        uploadMediaFirestore(
+          bucket,
+          path,
+          new Blob([new Uint8Array(limit * 1024 * 1024 + 1)]),
+          "image/png",
+        ),
+      ).rejects.toThrow("up to " + limit + " MB");
+      await expect(
+        uploadMediaFirestore(bucket, path, makeBlob("movie"), "video/mp4"),
+      ).rejects.toThrow("image");
+    }
+    expect(mockBatch.commit).not.toHaveBeenCalled();
+  });
   it("uploadMediaFirestore allows all 6 MIME types and atomically updates media_count in the same batch", async () => {
     for (let i = 0; i < ALLOWED_MEDIA_CONTENT_TYPES.length; i += 1) {
       const mime = ALLOWED_MEDIA_CONTENT_TYPES[i]!;
@@ -206,7 +229,16 @@ describe("media_objects MIME type & per-owner quota limits", () => {
       await uploadMediaFirestore(
         mime.startsWith("video/") ? "backgrounds" : "avatars",
         objectPath,
-        makeBlob(`payload-${i}`),
+        mime === "image/gif"
+          ? new Blob([
+              Uint8Array.from(
+                Buffer.from(
+                  "47494638396101000100800000000000ffffff2c00000000010001000002024401003b",
+                  "hex",
+                ),
+              ),
+            ])
+          : makeBlob(`payload-${i}`),
         ` ${mime.toUpperCase()} `,
       );
 

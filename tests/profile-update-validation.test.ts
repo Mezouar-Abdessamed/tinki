@@ -1,3 +1,4 @@
+import { clean } from "../src/lib/personalization";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -74,10 +75,36 @@ describe("Profile update strict Zod validation (updateProfile & PATCH /api/profi
     return res!;
   }
 
+  it("persists personalization and rejects malformed references atomically", async () => {
+    const personalization = {
+      ...clean,
+      status: "Cat:120",
+      pattern: "Movie:100",
+      decoration: "Aesthetic:434",
+      text: "Ready",
+    };
+    const saved = await patchMe(JSON.stringify({ personalization, bio: "?".repeat(300) }));
+    expect(saved.status).toBe(200);
+    expect((await saved.json()).profile.personalization).toEqual(personalization);
+    for (const invalid of [
+      { frame: "https://example.com/a" },
+      { status: "Cat:121" },
+      { pattern: "../secret" },
+      { opacity: 16 },
+      { spacing: -1 },
+      { text: "x".repeat(49) },
+      { verified: true },
+    ]) {
+      expect(
+        (await patchMe(JSON.stringify({ personalization: { ...personalization, ...invalid } })))
+          .status,
+      ).toBe(400);
+    }
+  });
   it("accepts valid editable fields, own media paths, preset background, and https URLs", async () => {
     const validPayload = {
       display_name: "A".repeat(80),
-      bio: "B".repeat(50),
+      bio: "B".repeat(300),
       avatar_path: `${aliceId}/avatar-1.webp`,
       cover_photo_path: `${aliceId}/cover-1.jpg`,
       cover_photo_x: 25,
@@ -120,7 +147,7 @@ describe("Profile update strict Zod validation (updateProfile & PATCH /api/profi
     expect(res.status).toBe(200);
     const body = (await res.json()) as { profile: Record<string, unknown> };
     expect(body.profile["display_name"]).toBe("A".repeat(80));
-    expect(body.profile["bio"]).toBe("B".repeat(50));
+    expect(body.profile["bio"]).toBe("B".repeat(300));
     expect(body.profile["avatar_path"]).toBe(`${aliceId}/avatar-1.webp`);
     expect(body.profile["page_background_video_url"]).toBe(`${aliceId}/bg-video.mp4`);
 
@@ -191,7 +218,7 @@ describe("Profile update strict Zod validation (updateProfile & PATCH /api/profi
   it("rejects out-of-range lengths, invalid hex colors, invalid numeric bounds, and bad enums with 400", async () => {
     const invalidFieldCases: Array<Record<string, unknown>> = [
       { display_name: "A".repeat(81) },
-      { bio: "B".repeat(51) },
+      { bio: "B".repeat(301) },
       { card_background_color: "#fff" },
       { card_gradient_color: "red" },
       { page_background_color: "rgb(0,0,0)" },
@@ -273,7 +300,7 @@ describe("Profile update strict Zod validation (updateProfile & PATCH /api/profi
       JSON.stringify({
         username: "alice-atomic-fail",
         display_name: "Should Not Persist",
-        bio: "B".repeat(51),
+        bio: "B".repeat(301),
       }),
     );
     expect(failingRes1.status).toBe(400);

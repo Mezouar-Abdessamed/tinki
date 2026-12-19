@@ -1,9 +1,12 @@
+import type { Personalization } from "./personalization";
 import type { CSSProperties } from "react";
 
 import { apiFetch, storageApi } from "@/lib/api-client";
 import type { SocialField } from "@/lib/profile-validation";
 
 export type Profile = {
+  verified?: boolean;
+  personalization?: Personalization;
   id: string;
   username: string;
   display_name: string | null;
@@ -212,14 +215,30 @@ export function socialIconStyles(appearance: CardAppearance): {
   };
 }
 
-export async function getAvatarUrl(path: string | null | undefined): Promise<string | null> {
+// Older uploads may have short owner IDs, spaces or punctuation in the filename.
+function photoUrl(bucket: "avatars" | "covers", path: string | null | undefined) {
   if (!path) return null;
-  return storageApi.mediaUrl("avatars", path);
+  const [owner, name, extra] = path.split("/");
+  if (
+    !owner ||
+    !/^[a-zA-Z0-9_-]+$/.test(owner) ||
+    !name ||
+    extra !== undefined ||
+    name.startsWith(".") ||
+    name.includes("\\") ||
+    name.includes("\0") ||
+    /\.meta\.json$/i.test(name)
+  )
+    return null;
+  return storageApi.mediaUrl(bucket, owner + "/" + encodeURIComponent(name));
+}
+
+export async function getAvatarUrl(path: string | null | undefined): Promise<string | null> {
+  return photoUrl("avatars", path);
 }
 
 export async function getCoverUrl(path: string | null | undefined): Promise<string | null> {
-  if (!path) return null;
-  return storageApi.mediaUrl("covers", path);
+  return photoUrl("covers", path);
 }
 
 // Backgrounds we uploaded ourselves live in the "backgrounds" bucket as
@@ -232,6 +251,19 @@ export function isBackgroundStoragePath(value: string): boolean {
   return !value.split("/").some((part) => part === "." || part === "..");
 }
 
+export function validBackgroundInput(value: string, uid: string, image: boolean) {
+  const raw = value.trim();
+  if (!raw) return true;
+  if (image && PAGE_BACKGROUND_PRESETS.some((p) => p.url === raw)) return true;
+  if (raw.length > 500) return false;
+  if (isBackgroundStoragePath(raw)) return raw.startsWith(uid + "/");
+  if (!/^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/[^ "]+)?$/.test(raw)) return false;
+  try {
+    return !!new URL(raw).hostname;
+  } catch {
+    return false;
+  }
+}
 /**
  * Turns a stored background value into something the page can display: preset and
  * external links pass through untouched, our own uploads resolve to /media/backgrounds/...

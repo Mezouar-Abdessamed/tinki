@@ -1,5 +1,18 @@
 // English -> French dictionary. Keys are the exact English text shown on screen.
 export const FR: Record<string, string> = {
+  "Website appearance": "Apparence du site",
+  "Select a theme to preview Tinki. Your public profile stays the same.":
+    "Choisissez un thème pour prévisualiser Tinki. Votre profil public reste inchangé.",
+  "Apply theme": "Appliquer le thème",
+  "Cancel preview": "Annuler l’aperçu",
+  "Website appearance saved": "Apparence du site enregistrée",
+  "Could not save the website theme. Please try again.":
+    "Impossible d’enregistrer le thème. Veuillez réessayer.",
+  "Midnight Purple": "Violet de minuit",
+  Obsidian: "Obsidienne",
+  "Slate Blue": "Bleu ardoise",
+  "Soft Light": "Lumière douce",
+  Rosewood: "Bois de rose",
   "Error 404": "Erreur 404",
   "Unable to load": "Chargement impossible",
   Connection: "Connexion",

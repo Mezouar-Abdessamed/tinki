@@ -16,12 +16,9 @@ export function shouldAnimateAmbientBackground({
   return !reducedMotion && !pageHidden;
 }
 
-/**
- * Cohesive emerald-mint & warm-white shimmer for the hero subheadline without
- * CPU-heavy SVG noise filters.
- */
+/** Keep the landing headline legible in the active website palette. */
 export function getShinyHeadlineGradient(): string {
-  return "linear-gradient(110deg, #f0fdf9 0%, #6ee7b7 28%, #2dd4bf 52%, #a7f3d0 76%, #f0fdf9 100%)";
+  return "linear-gradient(110deg, var(--foreground) 0%, var(--primary-glow) 28%, var(--primary) 52%, var(--primary-glow) 76%, var(--foreground) 100%)";
 }
 
 /**

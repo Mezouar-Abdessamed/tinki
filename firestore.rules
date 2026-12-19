@@ -70,7 +70,7 @@ service cloud.firestore {
     }
 
     function isHexColor(val) {
-      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+      return val is string && val.matches('^#[0-9a-fA-F]{6}$');
     }
 
     function isOptHexColor(val) {
@@ -86,26 +86,27 @@ service cloud.firestore {
     }
 
     function isBgType(val) {
-      return val is string && val in ['default', 'solid', 'linear', 'radial'];
+      return val in ['default', 'solid', 'linear', 'radial'];
     }
 
     function isFontFamily(val) {
-      return val is string && val in ['display', 'sans', 'serif', 'mono', 'condensed'];
+      return val in ['display', 'sans', 'serif', 'mono', 'condensed'];
     }
 
     function isFontStyle(val) {
-      return val is string && val in ['normal', 'italic'];
+      return val in ['normal', 'italic'];
     }
 
     // --- Validation Blueprints (No existing()/diff() inside these helpers) ---
     function isValidAccount(data, userId) {
       return data.keys().hasAll(['id', 'email', 'providers', 'created_at', 'updated_at'])
-        && data.keys().hasOnly(['id', 'email', 'name', 'username', 'providers', 'media_count', 'created_at', 'updated_at'])
+        && data.keys().hasOnly(['id', 'email', 'name', 'username', 'providers', 'website_theme', 'media_count', 'created_at', 'updated_at'])
         && data.id == userId
         && data.id == request.auth.uid
         && data.email is string && data.email.size() >= 5 && data.email.size() <= 254
         && (!('name' in data) || isOptString(data.name, 80))
         && (!('username' in data) || data.username == null || isValidUsernameStr(data.username))
+        && (!('website_theme' in data) || data.website_theme in ['midnight-purple', 'obsidian', 'slate-blue', 'soft-light', 'rosewood'])
         && (!('media_count' in data) || (data.media_count is int && data.media_count >= 0 && data.media_count <= 20))
         && data.providers is list
         && data.providers.size() >= 1
@@ -117,22 +118,29 @@ service cloud.firestore {
     }
 
     function hasValidProfileSocials(data) {
-      return isOptString(data.instagram_url, 300)
-        && isOptString(data.facebook_url, 300)
-        && isOptString(data.tiktok_url, 300)
-        && isOptString(data.snapchat_url, 300)
-        && isOptString(data.linkedin_url, 300)
-        && isOptString(data.x_url, 300)
-        && isOptString(data.youtube_url, 300)
-        && isOptString(data.whatsapp_url, 300)
-        && isOptString(data.telegram_url, 300)
-        && isOptString(data.discord_url, 300)
-        && isOptString(data.github_url, 300)
-        && isOptString(data.steam_url, 300)
-        && isOptString(data.epicgames_url, 300)
-        && isOptString(data.threads_url, 300)
-        && isOptString(data.reddit_url, 300)
-        && isOptString(data.twitch_url, 300);
+      return (data.instagram_url == null || (data.instagram_url is string && data.instagram_url.size() <= 300))
+        && (data.facebook_url == null || (data.facebook_url is string && data.facebook_url.size() <= 300))
+        && (data.tiktok_url == null || (data.tiktok_url is string && data.tiktok_url.size() <= 300))
+        && (data.snapchat_url == null || (data.snapchat_url is string && data.snapchat_url.size() <= 300))
+        && (data.linkedin_url == null || (data.linkedin_url is string && data.linkedin_url.size() <= 300))
+        && (data.x_url == null || (data.x_url is string && data.x_url.size() <= 300))
+        && (data.youtube_url == null || (data.youtube_url is string && data.youtube_url.size() <= 300))
+        && (data.whatsapp_url == null || (data.whatsapp_url is string && data.whatsapp_url.size() <= 300))
+        && (data.telegram_url == null || (data.telegram_url is string && data.telegram_url.size() <= 300))
+        && (data.discord_url == null || (data.discord_url is string && data.discord_url.size() <= 300))
+        && (data.github_url == null || (data.github_url is string && data.github_url.size() <= 300))
+        && (data.steam_url == null || (data.steam_url is string && data.steam_url.size() <= 300))
+        && (data.epicgames_url == null || (data.epicgames_url is string && data.epicgames_url.size() <= 300))
+        && (data.threads_url == null || (data.threads_url is string && data.threads_url.size() <= 300))
+        && (data.reddit_url == null || (data.reddit_url is string && data.reddit_url.size() <= 300))
+        && (data.twitch_url == null || (data.twitch_url is string && data.twitch_url.size() <= 300));
+    }
+
+    function validBackground(value, image) {
+      return value == null || (value is string && value.size() <= 500 && (
+        (image && value in ['/presets/floral.svg', '/presets/clouds.svg', '/presets/geometric.svg'])
+        || value.matches('^https://[A-Za-z0-9.-]+(:[0-9]+)?(/[^ "]+)?$')
+        || ownedPhoto(value)));
     }
 
     function hasValidProfileAppearance(data) {
@@ -146,12 +154,10 @@ service cloud.firestore {
         && isHexColor(data.page_background_color)
         && isHexColor(data.page_gradient_color)
         && isAngle(data.page_gradient_angle)
-        && isOptString(data.page_background_image_url, 500)
-        && data.page_background_image_mode is string
+        && validBackground(data.page_background_image_url, true)
         && data.page_background_image_mode in ['cover', 'repeat']
         && data.page_background_use_image is bool
-        && isOptString(data.page_background_video_url, 500)
-        && data.page_background_media_type is string
+        && validBackground(data.page_background_video_url, false)
         && data.page_background_media_type in ['image', 'video']
         && isFontFamily(data.name_font_family)
         && data.name_font_weight is number
@@ -162,39 +168,120 @@ service cloud.firestore {
         && data.bio_font_weight >= 100 && data.bio_font_weight <= 900
         && isFontStyle(data.bio_font_style)
         && isOptHexColor(data.name_color)
-        && isOptHexColor(data.bio_color)
-        && isHexColor(data.qr_foreground_color)
+        && isOptHexColor(data.bio_color);
+    }
+
+    function hasValidQR(data) {
+      return isHexColor(data.qr_foreground_color)
         && isHexColor(data.qr_background_color)
         && data.qr_margin is number
         && data.qr_margin >= 0 && data.qr_margin <= 10
-        && data.qr_error_correction is string
         && data.qr_error_correction in ['L', 'M', 'Q', 'H']
-        && data.qr_module_shape is string
         && data.qr_module_shape in ['square', 'rounded', 'dots', 'classy', 'diamond']
-        && data.qr_eye_shape is string
         && data.qr_eye_shape in ['square', 'rounded', 'circle', 'leaf'];
+    }
+
+    function isIcon(value) {
+      return value == null || (value is string && value.matches('^(Movie:([1-9][0-9]?|100)|Cat:([1-9][0-9]?|1[01][0-9]|120)|Aesthetic:([1-9][0-9]?|[1-3][0-9]{2}|4[0-2][0-9]|43[0-4]))$'));
+    }
+
+    function isPersonalization(p) {
+      return p is map && p.keys().size() == 12
+        && p.theme in ['Custom','Minimal','Midnight Bloom','Cinema Noir','Kitty Dreams','Celestial Night']
+        && isHexColor(p.accent) && isIcon(p.status) && isIcon(p.pattern)
+        && isIcon(p.decoration) && isIcon(p.frame)
+        && p.text is string && p.text.size() <= 48
+        && p.visible is bool && p.decorated is bool
+        && p.size is int && p.size >= 16 && p.size <= 80
+        && p.spacing is int && p.spacing >= 8 && p.spacing <= 96
+        && p.opacity is int && p.opacity >= 1 && p.opacity <= 15;
+    }
+
+    function ownedPhoto(path) {
+      return path == null || (path is string && path.size() <= 256
+        && path.matches('^[-a-zA-Z0-9_]+/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,127}$')
+        && path.split('/')[0] == request.auth.uid);
     }
 
     function isValidProfile(data, profileId) {
       // All 57 required fields are read and validated below. An exact field
       // count rejects missing/extra fields without expensive key-list scans.
-      return data.keys().size() == 57
+      return (data.keys().size() == 57 || (data.keys().size() == 58 && isPersonalization(data.personalization)))
         && data.id == profileId
         && data.id == request.auth.uid
         && isValidUsernameStr(data.username)
         && isOptString(data.display_name, 80)
-        && isOptString(data.bio, 50)
-        && isOptString(data.avatar_path, 256)
-        && isOptString(data.cover_photo_path, 256)
+        && isOptString(data.bio, 300)
+        && ownedPhoto(data.avatar_path)
+        && ownedPhoto(data.cover_photo_path)
         && isPercent(data.cover_photo_x)
         && isPercent(data.cover_photo_y)
         && data.show_qr_button is bool
         && data.verified is bool
-        && data.verified == (data.username == 'abdessamed')
         && hasValidProfileSocials(data)
-        && hasValidProfileAppearance(data)
+        && hasValidProfileAppearance(data) && hasValidQR(data)
         && data.created_at is timestamp
         && data.updated_at is timestamp;
+    }
+
+    // Avoid the expression limit by validating only groups touched by this write.
+    // Previously validated keys must stay present. Only personalization can be added.
+    function validProfileUpdate(data, old) {
+      let changes = data.diff(old);
+      let keys = changes.affectedKeys();
+      let social = [
+          'instagram_url', 'facebook_url', 'tiktok_url',
+          'snapchat_url', 'linkedin_url', 'x_url',
+          'youtube_url', 'whatsapp_url', 'telegram_url',
+          'discord_url', 'github_url', 'steam_url',
+          'epicgames_url', 'threads_url', 'reddit_url',
+          'twitch_url'
+        ];
+      let appearance = [
+          'card_background_type', 'card_background_color', 'card_gradient_color',
+          'card_gradient_angle', 'social_icon_color', 'social_icon_bg_color',
+          'page_background_type', 'page_background_color', 'page_gradient_color',
+          'page_gradient_angle', 'page_background_image_url', 'page_background_image_mode',
+          'page_background_use_image', 'page_background_video_url', 'page_background_media_type',
+          'name_font_family', 'name_font_weight', 'name_font_style',
+          'bio_font_family', 'bio_font_weight', 'bio_font_style',
+          'name_color', 'bio_color'
+        ];
+      let qr = [
+          'qr_foreground_color', 'qr_background_color', 'qr_margin',
+          'qr_error_correction', 'qr_module_shape', 'qr_eye_shape'
+        ];
+      let identity = [
+          'username', 'display_name', 'bio',
+          'avatar_path', 'cover_photo_path', 'cover_photo_x',
+          'cover_photo_y', 'show_qr_button'
+        ];
+      let mutable = social.concat(appearance).concat(qr).concat(identity)
+        .concat(['personalization', 'updated_at']);
+      return keys.hasOnly(mutable)
+        && old.id == request.auth.uid && old.created_at is timestamp && old.verified is bool
+        && data.verified == old.verified
+        && data.updated_at == request.time
+        && (data.username == old.username
+          || getAfter(/databases/$(database)/documents/usernames/$(data.username)).data.owner_id == request.auth.uid)
+        && changes.removedKeys().size() == 0
+        && changes.addedKeys().hasOnly(['personalization'])
+        && (!keys.hasAny(['personalization']) || isPersonalization(data.personalization))
+        && (!keys.hasAny(social) || hasValidProfileSocials(data))
+        && (!keys.hasAny(appearance) || hasValidProfileAppearance(data))
+        && (!keys.hasAny(qr) || hasValidQR(data))
+        && (!keys.hasAny(identity) || validIdentity(data, keys));
+    }
+
+    function validIdentity(data, keys) {
+      return (!keys.hasAny(['username']) || isValidUsernameStr(data.username))
+        && isOptString(data.display_name, 80)
+        && isOptString(data.bio, 300)
+        && (!keys.hasAny(['avatar_path']) || ownedPhoto(data.avatar_path))
+        && (!keys.hasAny(['cover_photo_path']) || ownedPhoto(data.cover_photo_path))
+        && isPercent(data.cover_photo_x)
+        && isPercent(data.cover_photo_y)
+        && data.show_qr_button is bool;
     }
 
     function isValidUsernameClaim(data, username) {
@@ -285,6 +372,7 @@ service cloud.firestore {
         && data.id == mediaId
         && data.owner_id == request.auth.uid
         && isValidId(data.owner_id)
+        && data.name == data.object_path.split('/')[1]
         && data.bucket is string && data.bucket in ['avatars', 'covers', 'backgrounds']
         && data.object_path is string && data.object_path.size() >= 3 && data.object_path.size() <= 256
         && data.object_path.split('/').size() == 2
@@ -302,9 +390,20 @@ service cloud.firestore {
           'video/mp4',
           'video/webm'
         ]
+        && (data.bucket != 'avatars' || (data.content_type.matches('^image/.*') && data.byte_length <= 3145728 && data.chunk_count <= 7))
+        && (data.bucket != 'covers' || (data.content_type in ['image/jpeg','image/png','image/webp','image/gif'] && data.byte_length <= 5242880 && data.chunk_count <= 12))
         && data.byte_length is int && data.byte_length >= 1 && data.byte_length <= 6291456
         && data.chunk_count is int && data.chunk_count >= 1 && data.chunk_count <= 20
         && data.created_at is timestamp;
+    }
+
+    function validChunkOwner(mediaId, chunk) {
+      let media = getAfter(/databases/$(database)/documents/media_objects/$(mediaId)).data;
+      // 450,000 bytes per base64 chunk. Only 445,728 bytes remain in the seventh avatar chunk.
+      return media.owner_id == request.auth.uid && chunk.index < media.chunk_count
+        && chunk.data.size() <= 600000
+        && (media.bucket != 'avatars' || chunk.index < 6 || chunk.data.size() <= 594304)
+        && (media.bucket != 'covers' || chunk.index < 11 || chunk.data.size() <= 390508);
     }
 
     function isValidMediaChunk(data, chunkId) {
@@ -343,7 +442,7 @@ service cloud.firestore {
         && incoming().updated_at == request.time
         && (
           incoming().diff(existing()).affectedKeys().hasOnly([
-            'email', 'name', 'username', 'providers', 'updated_at'
+            'email', 'name', 'username', 'providers', 'website_theme', 'updated_at'
           ])
           || (
             incoming().diff(existing()).affectedKeys().hasOnly([
@@ -383,6 +482,7 @@ service cloud.firestore {
         && isValidId(profileId)
         && isOwner(profileId)
         && isValidProfile(incoming(), profileId)
+        && incoming().verified == false
         && incoming().created_at == request.time
         && incoming().updated_at == request.time
         && (
@@ -391,16 +491,7 @@ service cloud.firestore {
       allow update: if isVerifiedUser()
         && isValidId(profileId)
         && isOwner(profileId)
-        && isValidProfile(incoming(), profileId)
-        && incoming().id == existing().id
-        && incoming().created_at == existing().created_at
-        && incoming().updated_at == request.time
-        // isValidProfile already validates every mutable field. Re-scanning all
-        // fields with four separate diff() branches exceeds Firebase's limit.
-        && (
-          incoming().username == existing().username
-          || getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid
-        );
+        && validProfileUpdate(incoming(), existing());
       allow delete: if isVerifiedUser() && isValidId(profileId) && isOwner(profileId);
     }
 
@@ -495,12 +586,7 @@ service cloud.firestore {
           && isValidMediaId(mediaId)
           && isValidId(chunkId)
           && isValidMediaChunk(incoming(), chunkId)
-          && (
-            (exists(/databases/$(database)/documents/media_objects/$(mediaId))
-              && get(/databases/$(database)/documents/media_objects/$(mediaId)).data.owner_id == request.auth.uid)
-            || (existsAfter(/databases/$(database)/documents/media_objects/$(mediaId))
-              && getAfter(/databases/$(database)/documents/media_objects/$(mediaId)).data.owner_id == request.auth.uid)
-          );
+          && validChunkOwner(mediaId, incoming());
         allow update: if false;
         allow delete: if isVerifiedUser()
           && isValidMediaId(mediaId)

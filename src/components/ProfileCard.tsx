@@ -1,4 +1,13 @@
-import { BadgeCheck } from "lucide-react";
+import { useAvatarMedia } from "@/hooks/use-avatar-media";
+import { preferences, type Personalization } from "@/lib/personalization";
+import { Artwork, Pattern } from "./ProfileArtwork";
+import { Link } from "@tanstack/react-router";
+import { BadgeCheck, Pencil, Sparkles } from "lucide-react";
+import { ShareProfileCard } from "./dashboard/ShareProfileCard";
+import { SocialLinksReadonly } from "./dashboard/SocialLinksReadonly";
+import { QrCodeCard } from "./dashboard/QrCodeCard";
+import { qrSettingsFromProfile, type QrSettingsRow } from "@/lib/qr-settings";
+
 import { CoverBanner } from "@/components/CoverBanner";
 
 import { SocialIcon } from "@/components/SocialIcon";
@@ -7,6 +16,7 @@ import type { CustomLink } from "@/lib/custom-links";
 import { SOCIAL_PLATFORMS, type SocialField, type SocialKey } from "@/lib/profile-validation";
 import type { SocialLinkSetting } from "@/lib/social-link-settings";
 import {
+  profileUrl,
   profileCardBackground,
   socialIconStyles,
   textTypographyStyle,
@@ -16,7 +26,9 @@ import {
   type PageAppearance,
 } from "@/lib/profiles";
 
-export type ProfileCardData = {
+export type ProfileCardData = QrSettingsRow & {
+  show_qr_button?: boolean;
+  personalization?: Personalization;
   id?: string;
   username: string;
   display_name?: string | null;
@@ -38,11 +50,13 @@ export type ProfileCardData = {
   PageAppearance;
 
 type ProfileCardProps = {
+  layout?: "owner" | "visitor";
   profile: ProfileCardData;
   avatarUrl?: string | null | undefined;
   coverUrl?: string | null | undefined;
   compact?: boolean;
   hideAvatar?: boolean;
+  hideSocialLinks?: boolean;
   onSocialClick?: ((platform: SocialKey) => void) | undefined;
   onCustomLinkClick?: ((linkId: string) => void) | undefined;
   customLinks?: CustomLink[];
@@ -59,20 +73,24 @@ function initials(profile: ProfileCardData) {
 }
 
 export function ProfileCard({
+  layout,
   profile,
-  avatarUrl,
+  avatarUrl: rawAvatar,
   coverUrl,
   compact = false,
   hideAvatar = false,
+  hideSocialLinks = false,
   onSocialClick,
   onCustomLinkClick,
   customLinks = [],
   socialLinkSettings = [],
 }: ProfileCardProps) {
+  const { src: avatarUrl, poster } = useAvatarMedia(rawAvatar);
   const settings = new Map(socialLinkSettings.map((item) => [item.platform, item]));
   const links = SOCIAL_PLATFORMS.filter((platform) => {
     const value = profile[platform.field];
     return (
+      !hideSocialLinks &&
       typeof value === "string" &&
       value.trim().length > 0 &&
       (settings.get(platform.key)?.enabled ?? true)
@@ -82,8 +100,7 @@ export function ProfileCard({
       (settings.get(a.key)?.position ?? SOCIAL_PLATFORMS.indexOf(a)) -
       (settings.get(b.key)?.position ?? SOCIAL_PLATFORMS.indexOf(b)),
   );
-  // Verification is fixed to a single username by design; no admin system.
-  const showVerifiedBadge = profile.username === "abdessamed";
+  const showVerifiedBadge = profile.verified === true;
   const hasCover = Boolean(profile.cover_photo_path || coverUrl);
   const background = profileCardBackground(profile);
   const iconStyles = socialIconStyles(profile);
@@ -100,6 +117,117 @@ export function ProfileCard({
     color: profile.bio_color ?? null,
   });
 
+  if (layout) {
+    const prefs = preferences(profile.personalization);
+    const owner = layout === "owner";
+    const url = profileUrl(profile.username);
+    const showCode = owner || profile.show_qr_button !== false;
+    const name = profile.display_name || profile.username;
+    const status =
+      prefs.status || prefs.text ? (
+        <div className="status">
+          {prefs.status && <Artwork id={prefs.status} />}
+          {prefs.text}
+        </div>
+      ) : null;
+    const surface = background ? { background } : undefined;
+    return (
+      <article
+        className="tinki-profile"
+        aria-label={owner ? "My Profile" : "Public profile"}
+        style={
+          {
+            "--profile-accent": prefs.accent,
+            "--panel": background,
+            "--ink": profile.name_color ?? undefined,
+          } as React.CSSProperties
+        }
+      >
+        <section className="profile-hero" style={surface}>
+          {hasCover && (
+            <CoverBanner
+              url={coverUrl ?? null}
+              x={profile.cover_photo_x ?? 50}
+              y={profile.cover_photo_y ?? 50}
+              className="hero-cover"
+            />
+          )}
+          <Pattern value={prefs} />
+          <div className="hero-avatar">
+            {prefs.frame && (
+              <div className="avatar-frame">
+                <Artwork id={prefs.frame} />
+                <Artwork id={prefs.frame} />
+              </div>
+            )}
+            {avatarUrl ? (
+              <img src={avatarUrl} alt={name} className="size-full rounded-full object-cover" />
+            ) : (
+              initials(profile)
+            )}
+            {owner && (
+              <Link to="/dashboard/informations" hash="avatar-editor" aria-label="Change picture">
+                <Pencil />
+              </Link>
+            )}
+          </div>
+          <div className="hero-name">
+            <h1 style={nameStyle}>
+              {name}{" "}
+              {showVerifiedBadge && <BadgeCheck aria-label="Verified account" className="inline" />}
+            </h1>
+            <p dir="ltr">@{profile.username}</p>
+            {owner && status ? (
+              <Link
+                className="status-link"
+                to="/dashboard/customize"
+                hash="profile-status"
+                aria-label="Edit status"
+              >
+                {status}
+              </Link>
+            ) : (
+              status
+            )}
+          </div>
+          <div className="hero-actions">
+            {owner && (
+              <Link to="/dashboard/informations">
+                <Pencil size={18} /> Edit Profile
+              </Link>
+            )}
+            <ShareProfileCard action="share" url={url} username={profile.username} />
+          </div>
+        </section>
+        <section className="profile-about" style={surface}>
+          <h2>
+            <Sparkles />
+            About Me{" "}
+            {prefs.decorated && prefs.decoration && (
+              <span className="ms-auto">
+                <Artwork id={prefs.decoration} />
+              </span>
+            )}
+          </h2>
+          {profile.bio && <p style={bioStyle}>{profile.bio}</p>}
+          <ShareProfileCard action="link" url={url} username={profile.username} />
+        </section>
+        <div className={showCode ? "profile-pair" : "profile-single"}>
+          {showCode && (
+            <QrCodeCard
+              url={url}
+              username={profile.username}
+              settings={qrSettingsFromProfile(profile)}
+              avatar={{ url: poster, fallback: name }}
+            />
+          )}
+          <SocialLinksReadonly
+            {...{ profile, owner, links, customLinks, onSocialClick, onCustomLinkClick }}
+          />
+        </div>
+      </article>
+    );
+  }
   return (
     <div
       className={`panel relative overflow-hidden text-center ${profile.cover_photo_path || coverUrl ? "" : compact ? "p-6" : "p-8 sm:p-10"}`}

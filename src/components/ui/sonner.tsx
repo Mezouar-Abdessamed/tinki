@@ -1,10 +1,13 @@
+import { useWebsiteAppearance } from "@/lib/website-appearance";
 import { Toaster as Sonner } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  const { active } = useWebsiteAppearance();
   return (
     <Sonner
+      theme={active === "soft-light" ? "light" : "dark"}
       className="toaster group"
       toastOptions={{
         classNames: {

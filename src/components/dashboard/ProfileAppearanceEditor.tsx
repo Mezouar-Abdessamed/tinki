@@ -1,3 +1,6 @@
+import { Artwork } from "../ProfileArtwork";
+import { PersonalizationControls } from "./PersonalizationControls";
+import { preferences, clean, type Personalization } from "@/lib/personalization";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -33,6 +36,7 @@ import {
   FONT_STYLES,
   FONT_WEIGHTS,
   getBackgroundUrl,
+  validBackgroundInput,
   isBackgroundStoragePath,
   PAGE_BACKGROUND_PRESETS,
   textTypographyStyle,
@@ -50,6 +54,9 @@ import {
 const MAX_VIDEO_BYTES = 5 * 1024 * 1024;
 
 type ProfileTheme = {
+  preset?: Personalization["theme"];
+  pattern?: string;
+  decoration?: string;
   label: string;
   page: [string, string];
   pageAngle: number;
@@ -63,6 +70,68 @@ type ProfileTheme = {
 const PROFILE_THEMES: ProfileTheme[] = [
   {
     label: "Minimal",
+    preset: "Minimal",
+    page: ["#101114", "#1a1b20"],
+    card: ["#222328", "#222328"],
+    pageAngle: 150,
+    icon: "#c4c7d0",
+    iconBg: "#303138",
+    name: "#ffffff",
+    bio: "#d3d4dc",
+  },
+  {
+    label: "Midnight Bloom",
+    preset: "Midnight Bloom",
+    decoration: "Aesthetic:266",
+    pattern: "Aesthetic:267",
+    page: ["#0e0d19", "#21162e"],
+    card: ["#211a30", "#171424"],
+    pageAngle: 146,
+    icon: "#c18af8",
+    iconBg: "#352348",
+    name: "#faf6ff",
+    bio: "#decbee",
+  },
+  {
+    label: "Cinema Noir",
+    preset: "Cinema Noir",
+    decoration: "Movie:43",
+    pattern: "Movie:36",
+    page: ["#0e0d10", "#361521"],
+    card: ["#311c28", "#18151a"],
+    pageAngle: 154,
+    icon: "#df91a4",
+    iconBg: "#42232f",
+    name: "#fff7f8",
+    bio: "#e7c9d2",
+  },
+  {
+    label: "Kitty Dreams",
+    preset: "Kitty Dreams",
+    decoration: "Cat:12",
+    page: ["#251d31", "#493245"],
+    card: ["#423049", "#2d2538"],
+    pageAngle: 148,
+    icon: "#ffc1db",
+    iconBg: "#573b56",
+    name: "#fff7fa",
+    bio: "#edd9ff",
+  },
+  {
+    label: "Celestial Night",
+    preset: "Celestial Night",
+    pattern: "Aesthetic:193",
+    decoration: "Aesthetic:234",
+    page: ["#091225", "#1b1938"],
+    card: ["#1a2144", "#11172c"],
+    pageAngle: 140,
+    icon: "#b5a6ff",
+    iconBg: "#302f58",
+    name: "#f4f5ff",
+    bio: "#ced3fa",
+  },
+  {
+    label: "Minimal Light",
     page: ["#F4F4F5", "#E4E4E7"],
     pageAngle: 180,
     card: ["#FFFFFF", "#FFFFFF"],
@@ -290,6 +359,9 @@ export function ProfileAppearanceEditor({
   avatarUrl: string | null;
   onSaved: () => void;
 }) {
+  const [personalization, setPersonalization] = useState(() =>
+    preferences(profile.personalization),
+  );
   const [backgroundOnly, setBackgroundOnly] = useState(false);
   const initialType =
     profile.card_background_type === "default" ? "solid" : profile.card_background_type;
@@ -470,6 +542,7 @@ export function ProfileAppearanceEditor({
   const previewProfile = useMemo(
     () => ({
       ...profile,
+      personalization,
       name_color: nameColor,
       bio_color: bioColor,
       card_background_type: type,
@@ -483,7 +556,9 @@ export function ProfileAppearanceEditor({
       page_gradient_color: pageSecondColor,
       page_gradient_angle: pageAngle,
       page_background_use_image: imageEnabled,
-      page_background_image_url: displayUrl(imageUrl),
+      page_background_image_url: validBackgroundInput(imageUrl, profile.id, true)
+        ? displayUrl(imageUrl)
+        : null,
       page_background_image_mode: imageMode,
       page_background_media_type: mediaType,
       page_background_video_url: displayUrl(videoUrl),
@@ -496,6 +571,7 @@ export function ProfileAppearanceEditor({
     }),
     [
       profile,
+      personalization,
       type,
       firstColor,
       secondColor,
@@ -522,7 +598,9 @@ export function ProfileAppearanceEditor({
       displayUrl,
     ],
   );
+  const validImage = validBackgroundInput(imageUrl, profile.id, true);
   const canSave =
+    validImage &&
     /^#[0-9a-f]{6}$/i.test(firstColor) &&
     (type === "solid" || /^#[0-9a-f]{6}$/i.test(secondColor)) &&
     /^#[0-9a-f]{6}$/i.test(socialIconColor) &&
@@ -541,6 +619,7 @@ export function ProfileAppearanceEditor({
     nameColor !== (profile.name_color ?? DEFAULT_NAME_COLOR) ||
     bioColor !== (profile.bio_color ?? DEFAULT_BIO_COLOR);
   const dirty =
+    JSON.stringify(personalization) !== JSON.stringify(preferences(profile.personalization)) ||
     type !== initialType ||
     firstColor !== profile.card_background_color ||
     secondColor !== profile.card_gradient_color ||
@@ -559,6 +638,15 @@ export function ProfileAppearanceEditor({
     typographyDirty;
 
   function applyTheme(theme: ProfileTheme) {
+    setPersonalization({
+      ...clean,
+      theme: theme.preset ?? "Custom",
+      accent: theme.icon,
+      status: personalization.status,
+      text: personalization.text,
+      pattern: theme.pattern ?? null,
+      decoration: theme.decoration ?? null,
+    });
     setPageType("linear");
     setPageFirstColor(theme.page[0]);
     setPageSecondColor(theme.page[1]);
@@ -587,15 +675,26 @@ export function ProfileAppearanceEditor({
   async function save() {
     if (!canSave) return;
     setSaving(true);
-    // An uploaded file is only kept when it is the active background; otherwise its link is cleared so the file can be removed.
+    // Discard unused staged files while keeping previously saved uploads when switching presets.
     const nextImage = imageUrl.trim() === "" ? null : imageUrl.trim();
     const nextVideo = videoUrl.trim() === "" ? null : videoUrl.trim();
     const imageUpload = ownBackgroundPath(nextImage, profile.id);
     const videoUpload = ownBackgroundPath(nextVideo, profile.id);
-    const savedImage = imageUpload && !(imageEnabled && mediaType === "image") ? null : nextImage;
-    const savedVideo = videoUpload && !(imageEnabled && mediaType === "video") ? null : nextVideo;
+    const savedImage =
+      imageUpload &&
+      stagedPathsRef.current.has(imageUpload) &&
+      !(imageEnabled && mediaType === "image")
+        ? null
+        : nextImage;
+    const savedVideo =
+      videoUpload &&
+      stagedPathsRef.current.has(videoUpload) &&
+      !(imageEnabled && mediaType === "video")
+        ? null
+        : nextVideo;
     try {
       await updateMyProfile({
+        personalization,
         card_background_type: type,
         card_background_color: firstColor,
         card_gradient_color: secondColor,
@@ -640,7 +739,7 @@ export function ProfileAppearanceEditor({
       {/* Live preview — sticky right workbench column on desktop */}
       <section
         aria-label="Page preview"
-        className="min-w-0 space-y-4 xl:sticky xl:top-6 xl:order-2"
+        className="min-w-0 space-y-4 xl:max-h-[calc(100dvh-3rem)] xl:overflow-y-auto xl:sticky xl:top-6 xl:order-2"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
@@ -741,15 +840,17 @@ export function ProfileAppearanceEditor({
         <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Ready-made themes</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            One tap sets background, card, icons and text colors
+            Choose a theme, then adjust the colors and artwork. Your status stays the same.
           </p>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {PROFILE_THEMES.map((theme) => (
               <button
                 key={theme.label}
+                aria-label={theme.label}
+                aria-pressed={theme.preset === personalization.theme}
                 type="button"
                 onClick={() => applyTheme(theme)}
-                className="group flex flex-col gap-2 rounded-xl border border-border bg-background p-2 text-start transition-colors hover:border-primary/60"
+                className="group flex flex-col gap-2 rounded-xl border border-border bg-background p-2 text-start transition-colors hover:border-primary/60 aria-pressed:border-primary"
               >
                 <span
                   className="flex h-16 items-center justify-center rounded-lg"
@@ -761,13 +862,28 @@ export function ProfileAppearanceEditor({
                     className="h-9 w-14 rounded-md"
                     style={{ background: theme.card[0], color: theme.name }}
                   >
-                    <span className="block px-1.5 pt-1 text-[10px] font-semibold">Aa</span>
+                    {theme.decoration ? (
+                      <span
+                        className="grid size-full place-items-center"
+                        style={{ "--profile-accent": theme.icon } as React.CSSProperties}
+                      >
+                        <Artwork id={theme.decoration} />
+                      </span>
+                    ) : (
+                      <span className="block px-1.5 pt-1 text-[10px] font-semibold">Aa</span>
+                    )}
                   </span>
                 </span>
                 <span className="text-xs font-medium">{theme.label}</span>
+                {theme.decoration && (
+                  <span className="text-xs text-muted-foreground">
+                    {theme.decoration.split(":")[0]}
+                  </span>
+                )}
               </button>
             ))}
           </div>
+          <PersonalizationControls value={personalization} change={setPersonalization} />
           {lowContrast && (
             <div
               role="status"
@@ -1034,6 +1150,11 @@ export function ProfileAppearanceEditor({
                         onChange={(event) => setImageUrl(event.target.value)}
                         placeholder="https://…"
                       />
+                      {!validImage && (
+                        <p role="alert">
+                          Choose a preset, upload an image or enter a valid HTTPS photo URL.
+                        </p>
+                      )}
                     </div>
 
                     <div
@@ -1189,15 +1310,17 @@ export function ProfileAppearanceEditor({
           </div>
         </section>
 
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface px-5 py-4 sm:flex-row sm:items-center">
+        <div className="sticky bottom-2 z-10 flex flex-col gap-3 rounded-xl border border-border bg-surface px-5 py-4 sm:flex-row sm:items-center">
           <Button type="button" onClick={save} disabled={saving || !canSave} className="sm:w-44">
             {saving ? <Loader2 className="animate-spin" /> : <Check />}
-            {saving ? "Saving…" : "Save colors"}
+            {saving ? "Saving…" : "Save appearance"}
           </Button>
           <p className="text-xs text-muted-foreground" aria-live="polite">
-            {canSave
-              ? "Changes are visible in the preview before saving"
-              : "Enter a complete hex color like #1A2B3C to enable saving"}
+            {!validImage
+              ? "Check the background photo URL"
+              : canSave
+                ? "Changes are visible in the preview before saving"
+                : "Enter a complete hex color like #1A2B3C to enable saving"}
           </p>
         </div>
       </div>

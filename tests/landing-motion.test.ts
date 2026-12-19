@@ -26,10 +26,10 @@ describe("Landing motion helpers", () => {
     }
   });
 
-  it("provides a cohesive emerald-mint headline gradient without cobalt clashes", () => {
+  it("uses website colors for the headline gradient", () => {
     const gradient = getShinyHeadlineGradient();
-    expect(gradient).toContain("#6ee7b7");
-    expect(gradient).toContain("#2dd4bf");
-    expect(gradient).not.toContain("#00d2ff");
+    expect(gradient).toContain("var(--primary-glow)");
+    expect(gradient).toContain("var(--primary)");
+    expect(gradient).toContain("var(--foreground)");
   });
 });

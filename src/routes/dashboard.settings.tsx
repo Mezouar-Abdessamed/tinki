@@ -1,3 +1,4 @@
+import { WebsiteAppearanceSettings } from "@/components/dashboard/WebsiteAppearanceSettings";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   Check,
@@ -162,6 +163,7 @@ function SettingsPage() {
           </div>
         </section>
 
+        <WebsiteAppearanceSettings />
         <section
           aria-labelledby="settings-language"
           className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"

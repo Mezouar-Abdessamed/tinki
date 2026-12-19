@@ -1,4 +1,11 @@
-import { useId } from "react";
+import { Link } from "@tanstack/react-router";
+import { Check } from "lucide-react";
+import { toast } from "sonner";
+import { useLanguage } from "@/lib/i18n";
+import { useWebsiteAppearance } from "@/lib/website-appearance";
+import { websiteThemes } from "@/lib/website-theme";
+import { Popover, PopoverAnchor, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { useId, useRef, useState, useEffect } from "react";
 
 /**
  * Geometric path from Tinki's signature QR-center mark (/public/assets/tinki-qr-logo.svg),
@@ -100,25 +107,146 @@ export function TinkiEmblem({ className = "h-8 w-8" }: { className?: string }) {
 /**
  * Clean single-mark Tinki logo lockup: one emblem paired with the wordmark.
  */
-export function TinkiBrand({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+export function TinkiBrand({
+  size = "md",
+  to = "/",
+  onNavigate,
+}: {
+  size?: "sm" | "md" | "lg";
+  to?: "/" | "/dashboard";
+  onNavigate?: (() => void) | undefined;
+}) {
+  const { t } = useLanguage();
+  const { active, apply, saving } = useWebsiteAppearance();
+  const [open, setOpen] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const hovering = useRef(false);
+  function cancelClose() {
+    window.clearTimeout(timer.current);
+  }
+  useEffect(() => cancelClose, []);
+  function leave(event: React.PointerEvent) {
+    if (event.pointerType === "mouse" && hovering.current) {
+      cancelClose();
+      timer.current = window.setTimeout(() => setOpen(false), 180);
+    }
+  }
+  const label = t("Website appearance");
+
   const iconSize = size === "lg" ? "h-9 w-9" : size === "sm" ? "h-7 w-7" : "h-8 w-8";
   const textSize = size === "lg" ? "text-xl" : size === "sm" ? "text-base" : "text-lg";
 
   return (
-    <span className="group/brand inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap select-none">
-      <TinkiEmblem
-        className={`${iconSize} shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/brand:-rotate-6 group-hover/brand:scale-105`}
-      />
-
-      <span
-        dir="ltr"
-        className={`inline-flex items-baseline font-display ${textSize} font-bold tracking-tight text-foreground`}
-      >
-        <span>tin</span>
-        <span className="text-primary transition-colors duration-200 group-hover/brand:text-primary-glow">
-          ki
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        cancelClose();
+        hovering.current = false;
+        setOpen(next);
+      }}
+    >
+      <PopoverAnchor asChild>
+        <span
+          onPointerEnter={(event) => {
+            cancelClose();
+            if (event.pointerType === "mouse" && !open) {
+              hovering.current = true;
+              setOpen(true);
+            }
+          }}
+          onPointerLeave={leave}
+          className="group/brand inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap select-none"
+        >
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label={label}
+              className="brand-picker -m-1.5 inline-grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-xl focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <TinkiEmblem
+                className={`${iconSize} shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/brand:-rotate-6 group-hover/brand:scale-105`}
+              />
+            </button>
+          </PopoverTrigger>
+          <Link
+            activeOptions={{ exact: true }}
+            to={to}
+            onClick={() => {
+              setOpen(false);
+              onNavigate?.();
+            }}
+            className="inline-flex min-h-11 items-center rounded focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span
+              dir="ltr"
+              className={`inline-flex items-baseline font-display ${textSize} font-bold tracking-tight text-foreground`}
+            >
+              <span>tin</span>
+              <span className="text-primary transition-colors duration-200 group-hover/brand:text-primary-glow">
+                ki
+              </span>
+            </span>
+          </Link>
         </span>
-      </span>
-    </span>
+      </PopoverAnchor>
+      <PopoverContent
+        aria-label={label}
+        side={
+          typeof window !== "undefined" && window.innerWidth < 520
+            ? "bottom"
+            : typeof document !== "undefined" && document.documentElement.dir === "rtl"
+              ? "left"
+              : "right"
+        }
+        collisionPadding={8}
+        sideOffset={6}
+        onPointerEnter={cancelClose}
+        onPointerLeave={leave}
+        onOpenAutoFocus={(event) => {
+          if (hovering.current) event.preventDefault();
+        }}
+        onCloseAutoFocus={(event) => {
+          if (hovering.current) event.preventDefault();
+        }}
+        onKeyDown={() => {
+          hovering.current = false;
+          cancelClose();
+        }}
+        className="z-[100] flex w-fit rounded-full p-1 shadow-lg"
+      >
+        {websiteThemes.map(({ id, name }) => (
+          <button
+            type="button"
+            key={id}
+            aria-label={t(name)}
+            title={t(name)}
+            aria-pressed={active === id}
+            disabled={saving}
+            className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => {
+              setOpen(false);
+              apply(id).catch(() =>
+                toast.error(t("Could not save the website theme. Please try again.")),
+              );
+            }}
+          >
+            <span
+              className={
+                active === id
+                  ? "rounded-full ring-2 ring-foreground ring-offset-2 ring-offset-popover"
+                  : "rounded-full ring-1 ring-border"
+              }
+            >
+              <span
+                data-website-theme={id}
+                className="grid size-7 place-items-center rounded-full border-[5px] border-primary bg-background text-foreground"
+              >
+                {active === id && <Check className="size-3.5" strokeWidth={3} />}
+              </span>
+            </span>
+          </button>
+        ))}
+      </PopoverContent>
+    </Popover>
   );
 }

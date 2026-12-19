@@ -251,8 +251,11 @@ export async function readMediaFromFirestoreRest(
     buffers.push(Buffer.from(chunk["data"], "base64"));
   }
 
+  // Preserve the historical read ceiling. The media route checks signatures and MIME types.
+  const bytes = Buffer.concat(buffers);
+  if (bytes.length > 6 * 1024 * 1024) return null;
   return {
-    bytes: Buffer.concat(buffers),
+    bytes,
     contentType,
   };
 }

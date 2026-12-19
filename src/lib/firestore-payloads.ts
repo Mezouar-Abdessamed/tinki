@@ -1,3 +1,4 @@
+import { personalizationSchema } from "@/lib/personalization";
 import type { Profile } from "@/lib/profiles";
 import { RESERVED_USERNAMES, SOCIAL_PLATFORMS, usernameSchema } from "@/lib/profile-validation";
 
@@ -190,7 +191,10 @@ export function buildCreateProfilePayload<T>(params: {
     id: params.uid,
     username,
     display_name: optStr(seed?.display_name ?? params.displayName ?? null, 80),
-    bio: optStr(seed?.bio ?? null, 50),
+    bio: seed?.bio ? Array.from(seed.bio).slice(0, 300).join("") : null,
+    ...(seed?.personalization
+      ? { personalization: personalizationSchema.parse(seed.personalization) }
+      : {}),
     avatar_path: optStr(seed?.avatar_path ?? null, 256),
     cover_photo_path: optStr(seed?.cover_photo_path ?? null, 256),
     cover_photo_x: clamp(seed?.cover_photo_x, 0, 100, PROFILE_DEFAULTS.cover_photo_x),
@@ -199,7 +203,7 @@ export function buildCreateProfilePayload<T>(params: {
       typeof seed?.show_qr_button === "boolean"
         ? seed.show_qr_button
         : Boolean(PROFILE_DEFAULTS.show_qr_button),
-    verified: username === "abdessamed",
+    verified: false,
     instagram_url: optStr(seed?.instagram_url ?? null, 300),
     facebook_url: optStr(seed?.facebook_url ?? null, 300),
     tiktok_url: optStr(seed?.tiktok_url ?? null, 300),

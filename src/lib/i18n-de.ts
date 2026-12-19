@@ -1,5 +1,18 @@
 // English -> German dictionary. Keys are the exact English text shown on screen.
 export const DE: Record<string, string> = {
+  "Website appearance": "Darstellung der Website",
+  "Select a theme to preview Tinki. Your public profile stays the same.":
+    "Wähle ein Design für die Vorschau von Tinki. Dein öffentliches Profil bleibt unverändert.",
+  "Apply theme": "Design übernehmen",
+  "Cancel preview": "Vorschau beenden",
+  "Website appearance saved": "Design gespeichert",
+  "Could not save the website theme. Please try again.":
+    "Das Design konnte nicht gespeichert werden. Versuche es erneut.",
+  "Midnight Purple": "Mitternachtsviolett",
+  Obsidian: "Obsidian",
+  "Slate Blue": "Schieferblau",
+  "Soft Light": "Sanftes Licht",
+  Rosewood: "Rosenholz",
   "Error 404": "Fehler 404",
   "Unable to load": "Laden nicht möglich",
   Connection: "Verbindung",

@@ -1,6 +1,19 @@
 // English -> Arabic dictionary. Keys are the exact English text shown on screen.
 // Keep brand names untranslated across language dictionaries.
 export const AR: Record<string, string> = {
+  "Website appearance": "مظهر الموقع",
+  "Select a theme to preview Tinki. Your public profile stays the same.":
+    "اختر نسقًا لمعاينة مظهر تينكي. لن يتغير ملفك العام.",
+  "Apply theme": "تطبيق النسق",
+  "Cancel preview": "إلغاء المعاينة",
+  "Website appearance saved": "تم حفظ مظهر الموقع",
+  "Could not save the website theme. Please try again.":
+    "تعذر حفظ نسق الموقع. يرجى المحاولة مجددًا.",
+  "Midnight Purple": "بنفسجي ليلي",
+  Obsidian: "سبج",
+  "Slate Blue": "أزرق أردوازي",
+  "Soft Light": "ضوء ناعم",
+  Rosewood: "خشب الورد",
   "Error 404": "خطأ 404",
   "Unable to load": "تعذر التحميل",
   Connection: "الاتصال",

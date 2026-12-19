@@ -1,13 +1,13 @@
+import { Pattern } from "@/components/ProfileArtwork";
+import { preferences } from "@/lib/personalization";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, QrCode as QrCodeIcon, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowUpRight, RefreshCw } from "lucide-react";
+import { useEffect } from "react";
 
 import { PageBackgroundVideo } from "@/components/PageBackgroundVideo";
 import { ProfileCard } from "@/components/ProfileCard";
-import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { trackCustomLinkClick, trackProfileView, trackSocialClick } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
 import {
@@ -18,9 +18,7 @@ import {
   isBackgroundStoragePath,
   profilePageBackgroundStyle,
   profilePageVideoUrl,
-  profileUrl,
 } from "@/lib/profiles";
-import { qrSettingsFromProfile } from "@/lib/qr-settings";
 import { fetchCustomLinks } from "@/lib/custom-links";
 import { fetchSocialLinkSettings } from "@/lib/social-link-settings";
 import { registrationEntryPath } from "@/lib/signup-config";
@@ -59,7 +57,6 @@ function displayableBackground(value: string | null | undefined): string | null 
 function PublicProfilePage() {
   const { username } = Route.useParams();
   const { user, loading: authLoading } = useAuth();
-  const [showQr, setShowQr] = useState(false);
 
   const profileQuery = useQuery({
     queryKey: ["public-profile", username],
@@ -164,7 +161,6 @@ function PublicProfilePage() {
     );
   }
 
-  const url = profileUrl(profile.username);
   // The page is styled from resolved links only: a stored object path becomes a
   // short-lived signed URL, everything already usable arrives unchanged.
   const pageAppearance = {
@@ -178,46 +174,21 @@ function PublicProfilePage() {
   return (
     <main
       className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 sm:py-14"
+      data-profile-scope=""
       style={pageBackground}
     >
       {pageVideo ? <PageBackgroundVideo src={pageVideo} /> : null}
+      <Pattern page value={preferences(profile.personalization)} />
 
-      <div className="relative z-10 w-full max-w-md">
-        {profile.show_qr_button !== false && (
-          <Dialog open={showQr} onOpenChange={setShowQr}>
-            <DialogTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Show QR code"
-                className="absolute start-3 top-3 z-20 rounded-xl border-white/15 bg-background/75 shadow-sm backdrop-blur-md hover:border-primary/60"
-              >
-                <QrCodeIcon className="h-4.5 w-4.5" />
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="flex w-[calc(100vw-2rem)] max-w-xs flex-col items-center gap-4">
-              <div className="max-w-full overflow-hidden">
-                <QrCode
-                  value={url}
-                  username={profile.username}
-                  size={200}
-                  settings={qrSettingsFromProfile(profile)}
-                  avatar={{
-                    url: avatarQuery.data,
-                    fallback: profile.display_name || profile.username,
-                  }}
-                />
-              </div>
-            </DialogContent>
-          </Dialog>
-        )}
-
+      <div className="relative z-10 w-full max-w-[1344px]">
         <ProfileCard
+          layout="visitor"
           profile={profile}
           avatarUrl={avatarQuery.data}
           coverUrl={coverQuery.data}
           customLinks={customLinksQuery.data ?? []}
           socialLinkSettings={socialSettingsQuery.data ?? []}
+          hideSocialLinks={!socialSettingsQuery.data}
           onSocialClick={(platform) => trackSocialClick(profile.id, platform, isOwner)}
           onCustomLinkClick={(linkId) => trackCustomLinkClick(profile.id, linkId, isOwner)}
         />

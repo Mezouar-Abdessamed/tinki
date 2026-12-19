@@ -26,9 +26,7 @@ export function AuthShell({
           aria-hidden="true"
         />
         <div className="relative z-10 flex items-center justify-between gap-4">
-          <Link to="/" className="inline-flex min-h-11 items-center">
-            <TinkiBrand size="lg" />
-          </Link>
+          <TinkiBrand size="lg" />
           <Link
             to="/"
             className="inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
@@ -73,9 +71,7 @@ export function AuthShell({
       {/* Primary Form Canvas */}
       <section className="flex flex-col justify-between px-5 py-8 sm:px-10 lg:col-span-7 lg:px-16 xl:px-24">
         <div className="flex items-center justify-between gap-4 lg:hidden">
-          <Link to="/" className="inline-flex min-h-11 items-center">
-            <TinkiBrand size="md" />
-          </Link>
+          <TinkiBrand size="md" />
           <Link
             to="/"
             className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"

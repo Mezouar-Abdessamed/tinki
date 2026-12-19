@@ -1,3 +1,4 @@
+import { useAvatarMedia } from "@/hooks/use-avatar-media";
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, Copy, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -195,14 +196,14 @@ function ReadabilityStatus({ readability }: { readability: QrReadability }) {
   }
   if (readability.allIssues.length > 0) {
     return (
-      <p className="flex items-center gap-2 text-sm font-medium text-amber-500">
+      <p className="flex items-center gap-2 text-sm font-medium text-warning">
         <AlertTriangle className="h-4 w-4" />
         Scannable, with things to watch
       </p>
     );
   }
   return (
-    <p className="flex items-center gap-2 text-sm font-medium text-emerald-500">
+    <p className="flex items-center gap-2 text-sm font-medium text-success">
       <CheckCircle2 className="h-4 w-4" />
       Readable — scanned and verified
     </p>
@@ -221,12 +222,12 @@ function ReadabilityIssues({
   return (
     <div
       className={`space-y-3 rounded-lg border p-4 ${
-        blocked ? "border-destructive/60 bg-destructive/5" : "border-amber-500/50 bg-amber-500/5"
+        blocked ? "border-destructive/60 bg-destructive/5" : "border-warning/50 bg-warning/5"
       }`}
       role={blocked ? "alert" : "status"}
     >
       <p className="flex items-center gap-2 text-sm font-semibold">
-        <AlertTriangle className={`h-4 w-4 ${blocked ? "text-destructive" : "text-amber-500"}`} />
+        <AlertTriangle className={`h-4 w-4 ${blocked ? "text-destructive" : "text-warning"}`} />
         {blocked
           ? "This style can’t be saved yet — the code may not scan"
           : "This style scans, but could be better"}
@@ -247,7 +248,8 @@ function ReadabilityIssues({
 }
 
 function CustomizeQrCodePage() {
-  const { profile, avatarUrl, refetch } = useMyProfile();
+  const { profile, avatarUrl: rawAvatar, refetch } = useMyProfile();
+  const { poster: avatarUrl } = useAvatarMedia(rawAvatar);
   const [settings, setSettings] = useState<QrSettings>(DEFAULT_QR_SETTINGS);
   const [saving, setSaving] = useState(false);
 

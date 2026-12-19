@@ -1,3 +1,5 @@
+import { validAvatarGif } from "@/lib/avatar-gif";
+import { personalizationSchema } from "@/lib/personalization";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -435,7 +437,12 @@ function buildProfileUpdateSchema(userId: string) {
         .max(80, "Display name must be 80 characters or fewer")
         .nullable()
         .optional(),
-      bio: z.string().max(50, "Bio must be 50 characters or fewer").nullable().optional(),
+      personalization: personalizationSchema.optional(),
+      bio: z
+        .string()
+        .refine((v) => Array.from(v).length <= 300, "Bio must be 300 characters or fewer")
+        .nullable()
+        .optional(),
       avatar_path: ownMediaPathSchema("avatar_path"),
       cover_photo_path: ownMediaPathSchema("cover_photo_path"),
       cover_photo_x: percentSchema.optional(),
@@ -1199,7 +1206,7 @@ export class TinkiStore {
         id: userId,
         username: chosenUsername,
         display_name: input.name ? input.name.slice(0, 80) : null,
-        verified: chosenUsername === "abdessamed",
+        verified: false,
         created_at: now,
         updated_at: now,
       });
@@ -1274,7 +1281,7 @@ export class TinkiStore {
         ...PROFILE_DEFAULTS,
         id: userId,
         username: cleanUsername,
-        verified: cleanUsername === "abdessamed",
+        verified: false,
         created_at: now,
         updated_at: now,
       });
@@ -1605,7 +1612,7 @@ export class TinkiStore {
       id: userId,
       username,
       display_name: user?.name ? user.name.slice(0, 80) : null,
-      verified: username === "abdessamed",
+      verified: false,
       created_at: now,
       updated_at: now,
     };
@@ -1657,7 +1664,6 @@ export class TinkiStore {
         );
       }
       candidate.username = nextUsername;
-      candidate.verified = nextUsername === "abdessamed";
     }
 
     const mutableCandidate = candidate as Record<string, unknown>;
@@ -2051,6 +2057,13 @@ export class TinkiStore {
       );
     }
 
+    if (
+      bucket === "avatars" &&
+      (bytes.length > 3145728 || (detected === "image/gif" && !validAvatarGif(bytes)))
+    )
+      throw new StoreError("Invalid or oversized avatar", 400);
+    if (bucket === "covers" && bytes.length > 5242880)
+      throw new StoreError("Invalid or oversized cover", 400);
     if (detected !== declared) {
       throw new StoreError(
         "File content does not match declared Content-Type",

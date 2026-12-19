@@ -42,6 +42,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             {(index === 3 || index === 5) && <hr className="mx-2 my-2 border-border" />}
             <Link
               to={item.to}
+              activeOptions={{ exact: true }}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={`group/nav flex min-h-10 min-w-0 items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-[background-color,border-color,color] duration-150 ${
@@ -71,11 +72,7 @@ function Brand({
   size?: "sm" | "md" | "lg";
   onNavigate?: () => void;
 }) {
-  return (
-    <Link to="/dashboard" onClick={onNavigate} className="inline-flex min-h-10 items-center">
-      <TinkiBrand size={size} />
-    </Link>
-  );
+  return <TinkiBrand size={size} to="/dashboard" onNavigate={onNavigate} />;
 }
 
 export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
@@ -90,25 +87,27 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
   return (
     <>
       {/* Desktop: persistent sidebar */}
-      <aside className="hidden w-64 shrink-0 border-e border-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between lg:gap-5 lg:overflow-y-auto lg:px-4 lg:py-6">
-        <div className="space-y-6">
-          <div className="px-2">
-            <Brand size="md" />
+      <div className="hidden lg:block w-20 shrink-0">
+        <aside className="tinki-rail hidden shrink-0 border-e border-border bg-sidebar lg:fixed lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between lg:gap-5 lg:overflow-y-auto lg:px-3 lg:py-6">
+          <div className="space-y-6">
+            <div className="px-2">
+              <Brand size="md" />
+            </div>
+            <NavLinks />
           </div>
-          <NavLinks />
-        </div>
-        <div className="border-t border-border pt-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-10 w-full justify-start text-muted-foreground hover:text-foreground"
-            onClick={onLogout}
-          >
-            <LogOut className="me-2 h-4 w-4" />
-            Log out
-          </Button>
-        </div>
-      </aside>
+          <div className="border-t border-border pt-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="rail-logout h-10 w-full justify-start text-muted-foreground hover:text-foreground"
+              onClick={onLogout}
+            >
+              <LogOut className="me-2 h-4 w-4" />
+              <span>Log out</span>
+            </Button>
+          </div>
+        </aside>
+      </div>
 
       {/* Mobile: top bar with a scrollable drawer */}
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-md lg:hidden">

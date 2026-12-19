@@ -39,10 +39,12 @@ describe("Firestore security specification & cross-restart session persistence",
     );
     assert.match(rules, /match \/accounts\/\{userId\}[\s\S]*allow list:\s*if false;/);
 
-    assert.ok(rules.includes("data.verified == (data.username == 'abdessamed')"));
+    assert.ok(rules.includes("data.verified == old.verified"));
+    assert.ok(rules.includes("incoming().verified == false"));
+    assert.ok(rules.includes("keys.hasOnly(mutable)"));
     assert.ok(rules.includes("request.auth.token.email_verified == true"));
     assert.ok(rules.includes("affectedKeys().hasOnly"));
-    assert.ok(rules.includes("isOptString(data.bio, 50)"));
+    assert.ok(rules.includes("isOptString(data.bio, 300)"));
     assert.ok(rules.includes("resource.data.profile_id == request.auth.uid"));
     assert.ok(rules.includes("request.auth == null || request.auth.uid != incoming().profile_id"));
     assert.ok(

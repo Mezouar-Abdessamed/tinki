@@ -57,8 +57,8 @@ function DashboardLayout() {
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-background lg:flex-row">
       <DashboardSidebar onLogout={logout} />
-      <main className="min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-7 lg:px-12 lg:py-10">
-        <div className="mx-auto w-full max-w-6xl">
+      <main className="min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-7 lg:px-12 lg:py-7">
+        <div className="mx-auto w-full max-w-[1344px]">
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Loading your page…</p>
           ) : !profile ? (

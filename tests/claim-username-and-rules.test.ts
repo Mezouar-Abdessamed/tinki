@@ -238,7 +238,7 @@ describe("ClaimUsername flow & non-circular Firestore rules", () => {
     assert.equal(payload["qr_eye_shape"], "square");
     assert.equal(payload["qr_margin"], 10);
     assert.ok(utf8ByteLength(String(payload["display_name"] ?? "")) <= 80);
-    assert.ok(utf8ByteLength(String(payload["bio"] ?? "")) <= 50);
+    assert.ok(Array.from(String(payload["bio"] ?? "")).length <= 300);
   });
 
   it("TinkiStore.updatePassword persists across restarts on shared data dir and rejects unknown users on wiped dir", async () => {

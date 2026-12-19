@@ -1,3 +1,8 @@
+import { validAvatarGif } from "@/lib/avatar-gif";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ProfilePreview } from "./ProfilePreview";
+import { useAvatarMedia } from "@/hooks/use-avatar-media";
+import { prepareAvatar } from "@/lib/avatar-image";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "@tanstack/react-router";
 import { BadgeCheck, Camera, ImagePlus, Save, Trash2, X } from "lucide-react";
@@ -33,7 +38,7 @@ import { firstError, usernameSchema } from "@/lib/profile-validation";
 
 const MAX_AVATAR_BYTES = 3 * 1024 * 1024;
 const MAX_COVER_BYTES = 5 * 1024 * 1024;
-const BIO_MAX = 50;
+const BIO_MAX = 300;
 
 /** Names stay text-only: emoji, pictographs and zero-width joiners are removed. */
 function stripEmoji(value: string) {
@@ -127,7 +132,10 @@ export function ProfileDetailsForm({
   const [saving, setSaving] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const busy = saving || refreshing;
-  const shownAvatar = previewUrl ?? (removeAvatar ? null : avatarUrl);
+  const { src: shownAvatar } = useAvatarMedia(
+    previewUrl ?? (removeAvatar ? null : avatarUrl),
+    pickedFile ? pickedFile.type === "image/gif" : !!avatarUrl?.endsWith(".gif"),
+  );
   const shownCover = removeCover ? null : (coverPreview ?? savedCoverUrl);
   const hasCover = !removeCover && Boolean(coverFile || profile.cover_photo_path);
   const dirty = hasProfileEdits(
@@ -200,15 +208,25 @@ export function ProfileDetailsForm({
     return () => URL.revokeObjectURL(url);
   }, [coverFile]);
 
-  function pickFile(file: File | undefined) {
+  const selection = useRef(0);
+  async function pickFile(file: File | undefined) {
+    const request = ++selection.current;
     if (!file) return;
-    if (!isAllowedAvatarType(file.type)) {
-      setAvatarError("Choose a JPG, PNG or WebP image");
+    if (file.type !== "image/gif" && !isAllowedAvatarType(file.type)) {
+      setAvatarError("Choose a JPG, PNG, GIF or WebP image");
       return;
     }
     if (file.size > MAX_AVATAR_BYTES) {
       setAvatarError("That picture is larger than 3 MB");
       return;
+    }
+    if (file.type === "image/gif") {
+      const bytes = await file.arrayBuffer().catch(() => null);
+      if (selection.current !== request) return;
+      if (!bytes || !validAvatarGif(new Uint8Array(bytes))) {
+        setAvatarError("Use a valid GIF up to 512 x 512 and 120 frames");
+        return;
+      }
     }
     setAvatarError(null);
     setPickedFile(file);
@@ -236,6 +254,7 @@ export function ProfileDetailsForm({
     setUsername(profile.username);
     setDisplayName(profile.display_name ?? "");
     setBio(profile.bio ?? "");
+    selection.current++;
     setPickedFile(null);
     setRemoveAvatar(false);
     setCoverFile(null);
@@ -260,7 +279,7 @@ export function ProfileDetailsForm({
       setError("Full name must be 60 characters or fewer");
       return;
     }
-    if (bio.trim().length > BIO_MAX) {
+    if (Array.from(bio.trim()).length > BIO_MAX) {
       setError(t(`Bio must be ${BIO_MAX} characters or fewer`));
       return;
     }
@@ -274,7 +293,7 @@ export function ProfileDetailsForm({
         return;
       }
       if (pickedFile) {
-        const { blob, contentType } = await reencodeAvatar(pickedFile);
+        const { blob, contentType } = await prepareAvatar(pickedFile);
         const path = `${profile.id}/${crypto.randomUUID()}.${extensionForType(contentType)}`;
         uploadedAvatar = await storageApi.upload("avatars", path, blob, contentType);
       }
@@ -290,8 +309,8 @@ export function ProfileDetailsForm({
         username: parsed.data,
         display_name: displayName.trim() || null,
         bio: bio.trim() || null,
-        avatar_path: avatarPath,
-        cover_photo_path: coverPath,
+        ...(uploadedAvatar || removeAvatar ? { avatar_path: avatarPath } : {}),
+        ...(uploadedCover || removeCover ? { cover_photo_path: coverPath } : {}),
         cover_photo_x: coverPath ? coverX : 50,
         cover_photo_y: coverPath ? coverY : 50,
       });
@@ -309,6 +328,7 @@ export function ProfileDetailsForm({
       setUsername(parsed.data);
       setDisplayName(displayName.trim());
       setBio(bio.trim());
+      selection.current++;
       setPickedFile(null);
       setRemoveAvatar(false);
       setCoverFile(null);
@@ -342,12 +362,41 @@ export function ProfileDetailsForm({
           aria-labelledby="edit-information-title"
           className="rounded-xl border border-border bg-surface p-6 sm:p-7"
         >
-          <h2
-            id="edit-information-title"
-            className="font-display text-lg font-semibold tracking-tight"
-          >
-            Edit My Information
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2
+              id="edit-information-title"
+              className="font-display text-lg font-semibold tracking-tight"
+            >
+              Edit My Information
+            </h2>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button type="button" variant="outline">
+                  Live Preview
+                </Button>
+              </DialogTrigger>
+              <DialogContent
+                className="max-h-[94dvh] max-w-6xl overflow-y-auto p-0"
+                aria-describedby={undefined}
+              >
+                <DialogTitle className="sr-only">Live Preview</DialogTitle>
+                <ProfilePreview
+                  fullPage
+                  profile={{
+                    ...profile,
+                    username: usernameSchema.safeParse(username).data ?? profile.username,
+                    display_name: displayName,
+                    bio,
+                    cover_photo_path: removeCover ? null : profile.cover_photo_path,
+                    cover_photo_x: coverX,
+                    cover_photo_y: coverY,
+                  }}
+                  avatarUrl={shownAvatar}
+                  coverOverride={shownCover}
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
           <fieldset disabled={busy} className="mt-5 min-w-0 space-y-6">
             <div className="mx-auto max-w-xl">
               <div className="relative rounded-t-xl">
@@ -396,7 +445,7 @@ export function ProfileDetailsForm({
                     </Button>
                   )}
                 </div>
-                {username === "abdessamed" && (
+                {profile.verified === true && (
                   <BadgeCheck
                     aria-label={t("Verified account")}
                     className="absolute right-3 top-full z-10 mt-3 size-7 text-verified verified-spin"
@@ -431,6 +480,7 @@ export function ProfileDetailsForm({
                     variant="secondary"
                     size="icon"
                     className="absolute bottom-0 end-0 size-8 rounded-full border border-border"
+                    id="avatar-editor"
                     title={t(shownAvatar ? "Change picture" : "Add picture")}
                     aria-label={t(shownAvatar ? "Change picture" : "Add picture")}
                     onClick={() => fileInput.current?.click()}
@@ -459,6 +509,7 @@ export function ProfileDetailsForm({
                     size="sm"
                     className="mt-2 text-muted-foreground"
                     onClick={() => {
+                      selection.current++;
                       setPickedFile(null);
                       setRemoveAvatar(true);
                     }}
@@ -471,7 +522,7 @@ export function ProfileDetailsForm({
               <input
                 ref={fileInput}
                 type="file"
-                accept={AVATAR_ACCEPT}
+                accept={AVATAR_ACCEPT + ",image/gif"}
                 aria-label="Profile picture file"
                 className="hidden"
                 onChange={(e) => {
@@ -491,7 +542,8 @@ export function ProfileDetailsForm({
                 }}
               />
               <p className="mt-4 text-center text-xs text-muted-foreground">
-                JPG, PNG or WebP · picture up to 3 MB · cover up to 5 MB
+                JPG, PNG or WebP · picture up to 3 MB (also GIF up to 512 x 512 and 120 frames) ·
+                cover up to 5 MB
               </p>
               {avatarError && (
                 <p role="alert" className="mt-3 text-sm text-destructive">
@@ -577,13 +629,13 @@ export function ProfileDetailsForm({
                 <Textarea
                   id="bio"
                   rows={3}
-                  maxLength={BIO_MAX}
+
                   value={bio}
-                  onChange={(e) => setBio(e.target.value)}
+                  onChange={(e) => setBio(Array.from(e.target.value).slice(0, BIO_MAX).join(""))}
                   placeholder="Say something about yourself"
                 />
                 <p className="text-end text-xs tabular-nums text-muted-foreground">
-                  {bio.length}/{BIO_MAX}
+                  {Array.from(bio).length}/{BIO_MAX}
                 </p>
               </div>
             </div>

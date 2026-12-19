@@ -75,7 +75,7 @@ export const brandQr: QrSettings = {
 /** Real ProfileCard with demo data, rendered inert so the preview can't navigate. */
 export function DemoProfile({ compact = false }: { compact?: boolean }) {
   return (
-    <div inert className="pointer-events-none select-none">
+    <div inert data-profile-scope="" className="pointer-events-none select-none">
       <ProfileCard
         profile={demoProfile}
         avatarUrl={demoProfileAvatar}
@@ -129,6 +129,7 @@ export function DemoPublicProfile({
   return (
     <div
       inert
+      data-profile-scope=""
       className={`pointer-events-none relative flex w-full flex-col items-center justify-center overflow-hidden bg-background transition-[background] duration-300 select-none ${
         compact
           ? "min-h-[440px] px-2 py-4 sm:min-h-[470px]"
