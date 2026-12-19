@@ -893,4 +893,10 @@ export const DE: Record<string, string> = {
   "Owner visits excluded": "Eigene Besuche ausgeschlossen",
   "1-click fix": "1-Klick-Korrektur",
   "Back to top": "Nach oben",
+  Appearance: "Erscheinungsbild",
+  "Light mode": "Heller Modus",
+  "Dark mode": "Dunkler Modus",
+  System: "System",
+  "Switch to dark mode": "Zum dunklen Modus wechseln",
+  "Switch to light mode": "Zum hellen Modus wechseln",
 };

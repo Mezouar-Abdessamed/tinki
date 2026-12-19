@@ -888,4 +888,10 @@ export const ES: Record<string, string> = {
   "Owner visits excluded": "Visitas propias excluidas",
   "1-click fix": "Corrección en 1 clic",
   "Back to top": "Volver arriba",
+  Appearance: "Apariencia",
+  "Light mode": "Modo claro",
+  "Dark mode": "Modo oscuro",
+  System: "Sistema",
+  "Switch to dark mode": "Cambiar a modo oscuro",
+  "Switch to light mode": "Cambiar a modo claro",
 };

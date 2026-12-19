@@ -46,6 +46,11 @@ function MyProfilePage() {
       </header>
 
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+        <section className="min-w-0 space-y-3 lg:sticky lg:top-8 lg:col-span-6">
+          <h2 className="font-display text-base font-semibold tracking-tight">Live Preview</h2>
+          <ProfilePreview profile={profile} avatarUrl={avatarUrl} />
+        </section>
+
         <div className="min-w-0 space-y-6 lg:col-span-6">
           <ShareProfileCard url={url} username={profile.username} />
           <QrCodeCard
@@ -56,11 +61,6 @@ function MyProfilePage() {
           />
           <SocialLinksReadonly profile={profile} />
         </div>
-
-        <section className="min-w-0 space-y-3 lg:sticky lg:top-8 lg:col-span-6">
-          <h2 className="font-display text-base font-semibold tracking-tight">Live Preview</h2>
-          <ProfilePreview profile={profile} avatarUrl={avatarUrl} />
-        </section>
       </div>
     </div>
   );

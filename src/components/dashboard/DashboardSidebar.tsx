@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { TinkiBrand } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -97,7 +98,8 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
           </div>
           <NavLinks />
         </div>
-        <div className="border-t border-border pt-4">
+        <div className="space-y-1 border-t border-border pt-4">
+          <ThemeToggle showLabel />
           <Button
             variant="ghost"
             size="sm"
@@ -130,7 +132,8 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
                 </div>
                 <NavLinks onNavigate={() => setOpen(false)} />
               </div>
-              <div className="border-t border-border pt-4">
+              <div className="space-y-1 border-t border-border pt-4">
+                <ThemeToggle showLabel />
                 <Button
                   variant="ghost"
                   size="sm"
@@ -145,6 +148,7 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
           </SheetContent>
         </Sheet>
         <Brand size="sm" />
+        <ThemeToggle className="ms-auto" />
       </header>
     </>
   );

@@ -851,4 +851,10 @@ export const AR: Record<string, string> = {
   "Owner visits excluded": "استبعاد زياراتك تلقائيًا",
   "1-click fix": "إصلاح بضغطة واحدة",
   "Back to top": "العودة للأعلى",
+  Appearance: "المظهر",
+  "Light mode": "الوضع الفاتح",
+  "Dark mode": "الوضع الداكن",
+  System: "النظام",
+  "Switch to dark mode": "التبديل إلى الوضع الداكن",
+  "Switch to light mode": "التبديل إلى الوضع الفاتح",
 };

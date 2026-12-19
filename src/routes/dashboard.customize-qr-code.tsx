@@ -195,14 +195,14 @@ function ReadabilityStatus({ readability }: { readability: QrReadability }) {
   }
   if (readability.allIssues.length > 0) {
     return (
-      <p className="flex items-center gap-2 text-sm font-medium text-amber-700">
+      <p className="flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-400">
         <AlertTriangle className="h-4 w-4" />
         Scannable, with things to watch
       </p>
     );
   }
   return (
-    <p className="flex items-center gap-2 text-sm font-medium text-emerald-700">
+    <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
       <CheckCircle2 className="h-4 w-4" />
       Readable — scanned and verified
     </p>
@@ -226,7 +226,9 @@ function ReadabilityIssues({
       role={blocked ? "alert" : "status"}
     >
       <p className="flex items-center gap-2 text-sm font-semibold">
-        <AlertTriangle className={`h-4 w-4 ${blocked ? "text-destructive" : "text-amber-700"}`} />
+        <AlertTriangle
+          className={`h-4 w-4 ${blocked ? "text-destructive" : "text-amber-700 dark:text-amber-400"}`}
+        />
         {blocked
           ? "This style can’t be saved yet — the code may not scan"
           : "This style scans, but could be better"}

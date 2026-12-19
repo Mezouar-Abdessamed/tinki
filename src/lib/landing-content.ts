@@ -190,8 +190,8 @@ export const DEMO_LINK_ROWS: Array<{
   linkType: CustomLinkType;
   enabled: boolean;
 }> = [
-  { title: "Portfolio", detail: "sara.designs/work", linkType: "link", enabled: true },
-  { title: "Work with me", detail: "sara@tinki.app", linkType: "email", enabled: true },
+  { title: "Portfolio", detail: "abdessamed/work", linkType: "link", enabled: true },
+  { title: "Work with me", detail: "abdessamed@tinki.app", linkType: "email", enabled: true },
   { title: "Studio booking", detail: "+213 555 01 48", linkType: "phone", enabled: true },
 ];
 
