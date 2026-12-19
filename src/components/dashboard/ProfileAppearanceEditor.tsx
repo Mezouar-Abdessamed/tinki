@@ -229,7 +229,7 @@ function TypographyFields({
       </div>
       <ColorField id={`${idPrefix}-color`} label="Text color" value={color} onChange={onColor} />
       <p
-        className="rounded-lg border border-border bg-background px-4 py-3 text-lg"
+        className="break-words rounded-lg border border-border bg-background px-4 py-3 text-lg"
         style={textTypographyStyle({ family, weight, style, color })}
       >
         The quick brown fox
@@ -259,13 +259,13 @@ function ColorField({
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Input
           id={id}
           type="color"
           value={pickerValue}
           onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-14 cursor-pointer p-1"
+          className="h-11 w-14 shrink-0 cursor-pointer p-1"
         />
         <Input
           value={value.toUpperCase()}
@@ -274,7 +274,7 @@ function ColorField({
           }
           maxLength={7}
           aria-label={`${label} hex value`}
-          className="font-mono uppercase"
+          className="min-w-0 flex-1 font-mono uppercase"
         />
       </div>
     </div>
@@ -738,7 +738,7 @@ export function ProfileAppearanceEditor({
       </section>
 
       <div className="min-w-0 space-y-6 xl:order-1">
-        <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+        <section className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Ready-made themes</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             One tap sets background, card, icons and text colors
@@ -784,7 +784,7 @@ export function ProfileAppearanceEditor({
           )}
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+        <section className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">
             Public page background
           </h2>
@@ -1066,7 +1066,7 @@ export function ProfileAppearanceEditor({
         </section>
 
         {/* Controls */}
-        <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+        <section className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Card background</h2>
           <p className="mt-1 text-sm text-muted-foreground">Pick a style, then tune the colors</p>
 
@@ -1131,7 +1131,7 @@ export function ProfileAppearanceEditor({
           ) : null}
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+        <section className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Link icons</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Choose the icon and circle colors for social and custom links
@@ -1153,7 +1153,7 @@ export function ProfileAppearanceEditor({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-6 sm:p-7">
+        <section className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">
             Name & bio typography
           </h2>
@@ -1161,7 +1161,7 @@ export function ProfileAppearanceEditor({
             Pick the font family, weight, style and color for your full name and your bio
           </p>
 
-          <div className="mt-7 grid gap-8 lg:grid-cols-2">
+          <div className="mt-7 grid min-w-0 gap-8 lg:grid-cols-2">
             <TypographyFields
               title="Full name"
               idPrefix="name-font"

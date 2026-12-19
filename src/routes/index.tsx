@@ -568,8 +568,8 @@ function Landing() {
 
             <div className="mt-12 grid overflow-hidden rounded-xl border border-border bg-surface/45 lg:grid-cols-12">
               {/* 01: 16 Socials + 19-Icon Custom Links + Drag Order + Visibility */}
-              <ScrollReveal className="flex flex-col justify-between border-b border-border p-5 transition-colors hover:bg-surface/65 sm:p-8 lg:col-span-7 lg:border-e">
-                <div>
+              <ScrollReveal className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-surface/65 sm:p-8 lg:col-span-7 lg:border-e">
+                <div className="min-w-0">
                   <span className="font-mono text-xs font-medium text-primary tabular-nums">
                     01.
                   </span>
@@ -586,7 +586,7 @@ function Landing() {
                   </p>
                 </div>
 
-                <div className="mt-6 space-y-4">
+                <div className="mt-6 min-w-0 space-y-4">
                   <div className="flex flex-wrap gap-2">
                     {SOCIAL_PLATFORMS.map((platform) => {
                       const active = platform.key === selectedPlatform.key;
@@ -611,8 +611,8 @@ function Landing() {
                     })}
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background/80 px-3.5 py-2.5 text-xs">
-                    <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border bg-background/80 px-3.5 py-2.5 text-xs">
+                    <div className="flex shrink-0 items-center gap-2">
                       <SocialIcon
                         platform={selectedPlatform.key}
                         className="h-4 w-4 shrink-0 text-primary"
@@ -621,7 +621,7 @@ function Landing() {
                         {selectedPlatform.label}
                       </span>
                     </div>
-                    <span className="truncate font-mono text-muted-foreground" dir="ltr">
+                    <span className="min-w-0 truncate font-mono text-muted-foreground" dir="ltr">
                       {selectedPlatform.placeholder}
                     </span>
                   </div>
@@ -665,9 +665,9 @@ function Landing() {
               {/* 02: Cover Banner Focal Crop + Avatar + Public QR Button */}
               <ScrollReveal
                 delay={60}
-                className="flex flex-col justify-between border-b border-border p-5 transition-colors hover:bg-surface/65 sm:p-8 lg:col-span-5"
+                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-surface/65 sm:p-8 lg:col-span-5"
               >
-                <div>
+                <div className="min-w-0">
                   <span className="font-mono text-xs font-medium text-primary tabular-nums">
                     02.
                   </span>
@@ -695,7 +695,7 @@ function Landing() {
                       <QrCodeIcon className="h-4 w-4 text-primary" aria-hidden="true" />
                     </span>
                   </div>
-                  <div className="-mt-7 flex items-end justify-between px-4 pb-3">
+                  <div className="-mt-7 flex flex-wrap items-end justify-between gap-2 px-4 pb-3">
                     <img
                       src={demoProfileAvatar}
                       alt=""
@@ -708,7 +708,7 @@ function Landing() {
                       {t("Focal crop")} · 50% / 48%
                     </span>
                   </div>
-                  <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-xs text-muted-foreground">
                     <span>{t("Public QR button")}</span>
                     <span className="font-medium text-primary">{t("Visible")}</span>
                   </div>
@@ -718,9 +718,9 @@ function Landing() {
               {/* 03: Five Languages & Arabic RTL */}
               <ScrollReveal
                 delay={90}
-                className="flex flex-col justify-between border-b border-border p-6 transition-colors hover:bg-surface/65 lg:col-span-4 lg:border-e lg:border-b-0"
+                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-surface/65 sm:p-6 lg:col-span-4 lg:border-e lg:border-b-0"
               >
-                <div>
+                <div className="min-w-0">
                   <span className="font-mono text-xs font-medium text-primary tabular-nums">
                     03.
                   </span>
@@ -758,9 +758,9 @@ function Landing() {
               {/* 04: Safety Checks */}
               <ScrollReveal
                 delay={120}
-                className="flex flex-col justify-between border-b border-border p-6 transition-colors hover:bg-surface/65 lg:col-span-4 lg:border-e lg:border-b-0"
+                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-surface/65 sm:p-6 lg:col-span-4 lg:border-e lg:border-b-0"
               >
-                <div>
+                <div className="min-w-0">
                   <span className="font-mono text-xs font-medium text-primary tabular-nums">
                     04.
                   </span>
@@ -776,8 +776,8 @@ function Landing() {
                     )}
                   </p>
                 </div>
-                <div className="mt-5 flex items-center justify-between gap-2 border-t border-border pt-3 text-xs">
-                  <span className="flex items-center gap-2 font-medium text-primary">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
+                  <span className="flex min-w-0 items-center gap-2 font-medium text-primary">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{t("Readable — scanned and verified")}</span>
                   </span>
@@ -788,9 +788,9 @@ function Landing() {
               {/* 05: Auth, Unsaved Exit Guards & Account Control */}
               <ScrollReveal
                 delay={150}
-                className="flex flex-col justify-between p-6 transition-colors hover:bg-surface/65 lg:col-span-4"
+                className="flex min-w-0 flex-col justify-between p-5 transition-colors hover:bg-surface/65 sm:p-6 lg:col-span-4"
               >
-                <div>
+                <div className="min-w-0">
                   <span className="font-mono text-xs font-medium text-primary tabular-nums">
                     05.
                   </span>
@@ -818,7 +818,7 @@ function Landing() {
         {/* 5. Customization, Video Backgrounds & Interactive Typography Studio */}
         <section id="customization" className="scroll-mt-20 border-t border-border bg-surface/28">
           <div className="grid w-full items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:px-14 lg:py-24 xl:px-20">
-            <div>
+            <div className="min-w-0">
               <SectionHead
                 eyebrow="Customization"
                 title="Make every screen feel like you"
@@ -946,7 +946,7 @@ function Landing() {
 
             <ScrollReveal
               delay={100}
-              className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-3 min-[420px]:gap-3 sm:gap-4"
+              className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-4"
             >
               {[
                 {
@@ -967,7 +967,7 @@ function Landing() {
               ].map((card, i) => (
                 <figure
                   key={card.label}
-                  className={`mx-auto w-full max-w-[210px] min-[420px]:max-w-none ${i === 1 ? "min-[420px]:translate-y-6" : ""}`}
+                  className={`mx-auto w-full max-w-[220px] sm:max-w-none ${i === 1 ? "sm:translate-y-6" : ""}`}
                 >
                   <div
                     className="tactile-card relative aspect-[9/16] rounded-2xl border border-border p-2.5 sm:p-3"
@@ -1006,7 +1006,7 @@ function Landing() {
         {/* 6. Interactive Branded QR Studio */}
         <section id="qr-studio" className="scroll-mt-20 border-t border-border">
           <div className="grid w-full items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-14 lg:py-24 xl:px-20">
-            <ScrollReveal className="flex flex-col items-center">
+            <ScrollReveal className="flex min-w-0 flex-col items-center">
               <div className="tactile-card flex w-full max-w-xs flex-col items-center gap-4 rounded-xl border border-border bg-surface p-5 shadow-xl sm:p-6">
                 <DemoQr size={196} settings={qrSettings} />
                 <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
@@ -1017,7 +1017,7 @@ function Landing() {
               </div>
             </ScrollReveal>
 
-            <div>
+            <div className="min-w-0">
               <SectionHead
                 eyebrow="QR Studio"
                 title="Your branded QR, verified to scan"
@@ -1134,7 +1134,7 @@ function Landing() {
               title="Know who visits and where from"
               body="See profile views, social icon taps, custom link clicks and visitor countries — while your own preview visits are never counted"
             />
-            <ScrollReveal delay={100}>
+            <ScrollReveal delay={100} className="min-w-0">
               <AnalyticsMock />
               <p className="mt-3 text-xs text-muted-foreground">
                 {t("Illustration with sample numbers — not real user data")}

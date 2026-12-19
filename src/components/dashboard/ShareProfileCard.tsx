@@ -38,11 +38,11 @@ export function ShareProfileCard({ url, username }: { url: string; username: str
   }
 
   return (
-    <section className="tactile-card rounded-xl border border-border bg-surface p-5 sm:p-6">
+    <section className="tactile-card min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">Your Link</h2>
       <p
         dir="ltr"
-        className="mt-3 truncate rounded-lg border border-border bg-background px-3.5 py-2.5 font-mono text-xs text-foreground sm:text-sm"
+        className="mt-3 w-full truncate rounded-lg border border-border bg-background px-3.5 py-2.5 font-mono text-xs text-foreground sm:text-sm"
       >
         {url}
       </p>

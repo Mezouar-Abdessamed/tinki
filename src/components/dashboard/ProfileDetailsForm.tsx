@@ -340,7 +340,7 @@ export function ProfileDetailsForm({
       <form onSubmit={save} className="space-y-6" noValidate>
         <section
           aria-labelledby="edit-information-title"
-          className="rounded-xl border border-border bg-surface p-6 sm:p-7"
+          className="min-w-0 rounded-xl border border-border bg-surface p-5 sm:p-7"
         >
           <h2
             id="edit-information-title"
@@ -407,7 +407,7 @@ export function ProfileDetailsForm({
                 <div className="relative">
                   <div
                     data-profile-avatar
-                    className="size-28 overflow-hidden rounded-full border-2 border-background bg-muted shadow-lg"
+                    className="size-24 overflow-hidden rounded-full border-2 border-background bg-muted shadow-lg sm:size-28"
                   >
                     {shownAvatar ? (
                       <img
@@ -589,7 +589,7 @@ export function ProfileDetailsForm({
             </div>
           </fieldset>
         </section>
-        <div className="sticky bottom-3 z-20 flex flex-col gap-3 rounded-xl border border-border bg-surface/95 px-5 py-4 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+        <div className="sticky bottom-3 z-20 flex flex-col gap-3 rounded-xl border border-border bg-surface/95 px-4 py-3.5 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
           <div aria-live="polite" className="min-w-0 text-sm">
             <p className={dirty ? "text-primary" : "text-muted-foreground"}>
               {dirty ? "Unsaved changes" : "Up to date"}
