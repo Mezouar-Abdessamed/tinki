@@ -16,6 +16,7 @@ import {
   type GoogleTokenClaims,
 } from "./firebase-token-verifier.server";
 import { handleFirebaseProxyRequest } from "./firebase-proxy.server";
+import { extractCountryFromHeaders, resolveCountryFromIp } from "./ip-country.server";
 import {
   createProfileEventRest,
   deleteUserDataFromFirestoreRest,
@@ -204,27 +205,7 @@ export class SlidingWindowRateLimiter {
 
 const defaultRateLimiter = new SlidingWindowRateLimiter();
 
-const IGNORED_GEO_COUNTRY_CODES = new Set(["XX", "T1", "ZZ", "--"]);
-const GEO_COUNTRY_HEADERS = [
-  "cf-ipcountry",
-  "x-vercel-ip-country",
-  "x-appengine-country",
-  "cloudfront-viewer-country",
-  "x-country-code",
-];
-
-export function extractCountryFromHeaders(headers: Headers): string | null {
-  for (const headerName of GEO_COUNTRY_HEADERS) {
-    const raw = headers.get(headerName);
-    if (!raw) continue;
-    const candidate = raw.split(",")[0]?.trim().toUpperCase() ?? "";
-    if (!candidate || IGNORED_GEO_COUNTRY_CODES.has(candidate)) continue;
-    if (/^[A-Z]{2}$/.test(candidate)) {
-      return candidate;
-    }
-  }
-  return null;
-}
+export { extractCountryFromHeaders };
 
 /**
  * In-memory per-instance 1-hour view deduplicator keyed by (profileId, visitorId).
@@ -357,6 +338,7 @@ export type ApiHandlerOptions = {
   firestoreFetch?: typeof fetch | undefined;
   verifyFirebaseToken?: ((idToken: string) => Promise<GoogleTokenClaims>) | undefined;
   deleteFirebaseAuthUser?: ((idToken: string) => Promise<boolean>) | undefined;
+  resolveIpCountry?: ((ip: string) => Promise<string | null>) | undefined;
 };
 
 export async function handleApiOrMediaRequest(
@@ -522,8 +504,14 @@ export async function handleApiOrMediaRequest(
       }
 
       const data = parsed.data;
-      // Country is always derived server-side from platform geo headers; ignore client-supplied country.
-      const derivedCountry = extractCountryFromHeaders(request.headers);
+      // Country is derived server-side from trusted platform geo headers, with a cached
+      // public-IP lookup fallback when no proxy geo header is present; client-supplied
+      // country is always ignored.
+      const headerCountry = extractCountryFromHeaders(request.headers);
+      const resolveCountry = options.resolveIpCountry ?? resolveCountryFromIp;
+      const derivedCountry =
+        headerCountry ??
+        (data.event_type === "profile_view" ? await resolveCountry(clientIp) : null);
 
       if (localStoreEnabled) {
         const store = getStore();

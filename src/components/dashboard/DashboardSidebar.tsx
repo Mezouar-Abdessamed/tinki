@@ -1,14 +1,14 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
+  Eye,
   Link2,
   LogOut,
   Menu,
   Palette,
   QrCode,
   Settings,
-  ShieldCheck,
-  UserCircle,
+  ShieldUser,
   UserCog,
 } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
@@ -21,11 +21,11 @@ import { useLanguage } from "@/lib/i18n";
 
 export const DASHBOARD_NAV = [
   { to: "/dashboard", label: "Dashboard", icon: BarChart3 },
-  { to: "/dashboard/profile", label: "My Profile", icon: UserCircle },
+  { to: "/dashboard/informations", label: "Profile & Security", icon: ShieldUser },
   { to: "/dashboard/links", label: "My Links", icon: Link2 },
   { to: "/dashboard/customize", label: "Customize profile", icon: Palette },
   { to: "/dashboard/customize-qr-code", label: "Customize QR Code", icon: QrCode },
-  { to: "/dashboard/informations", label: "My Information & Security", icon: ShieldCheck },
+  { to: "/dashboard/profile", label: "Preview & Share", icon: Eye },
   { to: "/dashboard/settings", label: "Settings", icon: Settings },
   { to: "/dashboard/account", label: "Account & Deletion", icon: UserCog },
 ] as const;
@@ -41,7 +41,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         return (
           <Fragment key={item.to}>
             {(index === 3 || index === 5) && (
-              <hr className="mx-2 my-2 border-foreground/10 dark:border-[rgba(80,160,255,0.16)]" />
+              <hr className="mx-2 my-1.5 border-foreground/10 dark:border-[rgba(80,160,255,0.16)]" />
             )}
             <Link
               to={item.to}
@@ -110,9 +110,9 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
       {/* Desktop: persistent floating Telegram-glass sidebar */}
       <aside
         data-scrolled={navScrolled ? "true" : "false"}
-        className="nav-telegram-glass hidden w-64 shrink-0 rounded-[26px] lg:sticky lg:top-4 lg:my-4 lg:ms-4 lg:flex lg:h-[calc(100vh-2rem)] lg:flex-col lg:justify-between lg:gap-5 lg:overflow-y-auto lg:px-4 lg:py-6"
+        className="nav-telegram-glass hidden w-64 shrink-0 rounded-[26px] lg:sticky lg:top-4 lg:my-4 lg:ms-4 lg:flex lg:h-[calc(100vh-2rem)] lg:flex-col lg:justify-between lg:gap-4 lg:overflow-y-auto lg:px-4 lg:py-5 lg:[scrollbar-width:none] lg:[-ms-overflow-style:none] lg:[&::-webkit-scrollbar]:hidden"
       >
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div className="px-2">
             <Brand size="md" />
           </div>
