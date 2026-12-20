@@ -191,7 +191,7 @@ function PublicProfilePage() {
                 variant="outline"
                 size="icon"
                 aria-label="Show QR code"
-                className="absolute start-3 top-3 z-20 rounded-xl border-border/80 bg-surface/92 text-foreground shadow-md backdrop-blur-md hover:border-primary/60 hover:bg-surface"
+                className="absolute start-3 top-3 z-20 border-white/30 bg-surface/92 text-foreground shadow-md backdrop-blur-md hover:border-primary/45 hover:bg-surface dark:border-white/15 dark:bg-slate-900/85 dark:text-white dark:hover:bg-slate-900"
               >
                 <QrCodeIcon className="h-4.5 w-4.5" />
               </Button>
@@ -228,7 +228,7 @@ function PublicProfilePage() {
             asChild
             variant="outline"
             size="sm"
-            className="h-auto min-h-10 max-w-full whitespace-normal border-border/80 bg-surface/92 px-4 py-2 text-foreground shadow-sm backdrop-blur-md hover:bg-surface"
+            className="h-auto min-h-10 max-w-full whitespace-normal rounded-xl border-border/80 bg-surface/92 px-4 py-2 text-foreground shadow-sm backdrop-blur-md hover:bg-surface dark:border-white/15 dark:bg-slate-900/85 dark:text-white dark:hover:bg-slate-900"
           >
             <Link to={registrationEntryPath()}>
               <span>

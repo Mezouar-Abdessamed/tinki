@@ -47,9 +47,9 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               to={item.to}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`group/nav flex min-h-10 min-w-0 items-center gap-3 rounded-xl border px-3 py-2 text-sm transition-[background-color,border-color,color,box-shadow] duration-150 ${
+              className={`group/nav flex min-h-10 min-w-0 items-center gap-3 rounded-xl border px-3 py-2 text-sm transition-[background-color,border-color,color] duration-150 ${
                 active
-                  ? "border-white/85 bg-white/80 font-medium text-foreground shadow-xs dark:border-[rgba(100,195,255,0.28)] dark:bg-[rgba(80,160,255,0.14)] dark:text-white dark:shadow-[0_4px_14px_-4px_rgba(34,211,238,0.18)]"
+                  ? "border-white/85 bg-white/80 font-medium text-foreground shadow-xs dark:border-[rgba(100,195,255,0.28)] dark:bg-[rgba(80,160,255,0.14)] dark:text-white"
                   : "border-transparent text-foreground/75 hover:bg-white/55 hover:text-foreground dark:text-slate-100/80 dark:hover:bg-[rgba(80,160,255,0.1)] dark:hover:text-white"
               }`}
             >

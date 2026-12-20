@@ -89,7 +89,7 @@ export function QrCode({
         )}
       </div>
       {showDownload && (
-        <Button variant="outline" size="sm" onClick={download} disabled={downloading}>
+        <Button variant="tonal" size="sm" onClick={download} disabled={downloading}>
           <Download className="me-2 h-4 w-4" />
           {downloading ? "Preparing…" : "Download QR Code"}
         </Button>

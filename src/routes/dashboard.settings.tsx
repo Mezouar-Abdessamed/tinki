@@ -196,13 +196,11 @@ function SettingsPage() {
                 <Button
                   key={option.value}
                   type="button"
-                  variant={active ? "default" : "ghost"}
+                  variant={active ? "tonal" : "outline"}
                   onClick={() => setTheme(option.value)}
                   aria-pressed={active}
-                  className={`h-auto min-h-11 min-w-0 gap-2 whitespace-normal rounded-lg border px-3 py-2 text-sm ${
-                    active
-                      ? "border-primary shadow-2xs"
-                      : "border-border bg-surface hover:border-primary/40 hover:bg-secondary/40"
+                  className={`h-auto min-h-11 min-w-0 gap-2 whitespace-normal px-3 py-2 text-sm ${
+                    active ? "border-primary/35 font-medium" : ""
                   }`}
                 >
                   <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -232,13 +230,11 @@ function SettingsPage() {
               <Button
                 key={code}
                 type="button"
-                variant={lang === code ? "default" : "ghost"}
+                variant={lang === code ? "tonal" : "outline"}
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
-                className={`h-auto min-h-11 min-w-0 gap-1.5 whitespace-normal rounded-lg border px-2 py-2 text-sm ${
-                  lang === code
-                    ? "border-primary shadow-2xs"
-                    : "border-border bg-surface hover:border-primary/40 hover:bg-secondary/40"
+                className={`h-auto min-h-11 min-w-0 gap-1.5 whitespace-normal px-2 py-2 text-sm ${
+                  lang === code ? "border-primary/35 font-medium" : ""
                 }`}
               >
                 <span className="size-4 shrink-0">
@@ -272,7 +268,7 @@ function SettingsPage() {
                 key={s.to}
                 asChild
                 variant="ghost"
-                className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-2 py-4 text-start hover:bg-secondary/45"
+                className="h-auto w-full justify-start gap-3 whitespace-normal px-2.5 py-4 text-start text-foreground hover:text-foreground"
               >
                 <Link to={s.to}>
                   <s.icon className="size-4 shrink-0 text-primary" />
@@ -304,7 +300,7 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-2 py-3 text-start hover:bg-secondary/45"
+              className="h-auto w-full justify-start gap-3 whitespace-normal px-2.5 py-3 text-start text-foreground hover:text-foreground"
             >
               <Link to="/dashboard/informations">
                 <UserRound className="text-primary" />
@@ -315,7 +311,7 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-2 py-3 text-start hover:bg-secondary/45"
+              className="h-auto w-full justify-start gap-3 whitespace-normal px-2.5 py-3 text-start text-foreground hover:text-foreground"
             >
               <Link to="/dashboard/informations" search={{ tab: "security" }}>
                 <ShieldCheck className="text-primary" />
@@ -340,8 +336,8 @@ function SettingsPage() {
           <div className="min-w-0">
             <Button
               asChild
-              variant="outline"
-              className="h-auto min-h-10 max-w-full whitespace-normal border-destructive/30 py-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              variant="tonalDestructive"
+              className="h-auto min-h-10 max-w-full whitespace-normal py-2"
             >
               <Link to="/dashboard/account">
                 <Trash2 />

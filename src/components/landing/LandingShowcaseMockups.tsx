@@ -257,11 +257,7 @@ export function ShareStrip() {
       <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground" dir="ltr">
         tinki.app/abdessamed
       </span>
-      <button
-        type="button"
-        onClick={() => void handleCopy()}
-        className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-primary-foreground transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-primary/90 active:scale-[0.97]"
-      >
+      <Button type="button" size="sm" onClick={() => void handleCopy()} className="shrink-0">
         {copied ? (
           <>
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -273,7 +269,7 @@ export function ShareStrip() {
             <span>{t("Share")}</span>
           </>
         )}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -323,13 +319,13 @@ export function QrDownloadRow({ settings = brandQr }: { settings?: QrSettings })
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="tonal"
       size="sm"
       disabled={downloading}
       onClick={() => void handleDownload()}
-      className="h-8 gap-2 rounded-lg text-xs whitespace-nowrap"
+      className="gap-2 whitespace-nowrap"
     >
-      <Download className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+      <Download className="h-3.5 w-3.5" aria-hidden="true" />
       <span>{downloading ? t("Preparing…") : t("Download as PNG")}</span>
     </Button>
   );

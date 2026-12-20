@@ -291,7 +291,8 @@ function VerifyEmailPage() {
           <>
             <Button
               type="button"
-              className="h-11 w-full font-semibold"
+              size="lg"
+              className="w-full"
               disabled={manualChecking}
               onClick={() => void runVerificationCheck({ silent: false })}
             >
@@ -301,7 +302,8 @@ function VerifyEmailPage() {
             <Button
               type="button"
               variant="outline"
-              className="h-11 w-full"
+              size="lg"
+              className="w-full"
               disabled={resending || cooldownSeconds > 0}
               onClick={() => void handleResend()}
             >
@@ -313,7 +315,7 @@ function VerifyEmailPage() {
             </Button>
           </>
         ) : (
-          <Button asChild className="h-11 w-full font-semibold">
+          <Button asChild size="lg" className="w-full">
             <Link to="/login" search={resolvedEmail ? { email: resolvedEmail } : {}}>
               Already confirmed? Log in to your profile
             </Link>

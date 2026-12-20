@@ -179,6 +179,10 @@ export function profilePageVideoUrl(appearance: PageAppearance): string | null {
 /** Full CSS for the public page background: photo when chosen, otherwise the color/gradient. */
 export function profilePageBackgroundStyle(appearance: PageAppearance): CSSProperties | undefined {
   const color = profilePageBackground(appearance);
+  const fallbackColor =
+    appearance.page_background_color && HEX_COLOR.test(appearance.page_background_color)
+      ? appearance.page_background_color
+      : undefined;
   const image = appearance.page_background_image_url;
   const usesVideo = appearance.page_background_media_type === "video";
   if (
@@ -189,7 +193,7 @@ export function profilePageBackgroundStyle(appearance: PageAppearance): CSSPrope
   ) {
     const repeat = appearance.page_background_image_mode === "repeat";
     return {
-      backgroundColor: color,
+      ...(fallbackColor ? { backgroundColor: fallbackColor } : {}),
       backgroundImage: `url("${image}")`,
       backgroundRepeat: repeat ? "repeat" : "no-repeat",
       backgroundSize: repeat ? "auto" : "cover",
@@ -197,7 +201,8 @@ export function profilePageBackgroundStyle(appearance: PageAppearance): CSSPrope
       ...(repeat ? {} : { backgroundAttachment: "fixed" as const }),
     };
   }
-  return color ? { background: color } : undefined;
+  if (!color) return undefined;
+  return HEX_COLOR.test(color) ? { backgroundColor: color } : { backgroundImage: color };
 }
 
 export function socialIconStyles(appearance: CardAppearance): {

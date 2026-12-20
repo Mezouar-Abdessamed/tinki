@@ -14,7 +14,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { deleteMyAccount } from "@/lib/account-actions";
 import { useAuth } from "@/lib/auth";
@@ -96,6 +96,7 @@ export function DeleteAccountSection({ username }: { username: string }) {
           <AlertDialogFooter>
             <AlertDialogCancel>Keep my account</AlertDialogCancel>
             <AlertDialogAction
+              className={buttonVariants({ variant: "destructive" })}
               disabled={deleting || confirmName.trim().toLowerCase() !== username}
               onClick={(event) => {
                 event.preventDefault();

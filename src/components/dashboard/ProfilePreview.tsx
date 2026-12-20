@@ -52,7 +52,9 @@ export function ProfilePreview({
       )}
       style={
         background
-          ? { ...background, ...(fullPage ? { backgroundAttachment: "scroll" } : {}) }
+          ? fullPage && background.backgroundAttachment
+            ? { ...background, backgroundAttachment: "scroll" }
+            : background
           : undefined
       }
     >

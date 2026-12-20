@@ -159,10 +159,10 @@ function ShapePicker<T extends string>({
               type="button"
               onClick={() => onChange(option.value)}
               aria-pressed={active}
-              className={`tactile-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-2.5 active:scale-[0.97] ${
+              className={`tactile-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-2.5 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.97] ${
                 active
-                  ? "border-primary bg-primary/10 text-foreground"
-                  : "border-border bg-background hover:border-primary/50"
+                  ? "border-primary/45 bg-primary/12 text-foreground"
+                  : "border-border bg-background hover:border-primary/35 hover:bg-primary/[0.04]"
               }`}
             >
               <ShapeThumb settings={preview(option.value)} />
@@ -239,8 +239,8 @@ function ReadabilityIssues({
         ))}
       </ul>
       {blocked && (
-        <Button size="sm" variant="secondary" onClick={onFix}>
-          <ShieldCheck className="me-2 h-4 w-4" />
+        <Button size="sm" variant="tonal" onClick={onFix}>
+          <ShieldCheck className="h-4 w-4" />
           Fix it for me
         </Button>
       )}
@@ -346,7 +346,7 @@ function CustomizeQrCodePage() {
                   key={preset.label}
                   type="button"
                   onClick={() => update(preset.patch)}
-                  className="tactile-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-border bg-background p-2.5 hover:border-primary/50 active:scale-[0.97]"
+                  className="tactile-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-border bg-background p-2.5 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:border-primary/35 hover:bg-primary/[0.04] active:scale-[0.97]"
                 >
                   <ShapeThumb settings={{ ...settings, ...preset.patch, margin: 0 }} />
                   <span className="text-xs text-muted-foreground">{preset.label}</span>
@@ -401,7 +401,7 @@ function CustomizeQrCodePage() {
               Save QR style
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => setSettings(DEFAULT_QR_SETTINGS)}
               disabled={saving}
               className="w-full sm:w-auto"

@@ -58,7 +58,7 @@ export function ShareProfileCard({ url, username }: { url: string; username: str
           {copied ? "Link copied!" : "Copy Link"}
         </Button>
         <Button
-          variant="outline"
+          variant="tonal"
           size="sm"
           className="min-w-[7.5rem] flex-1 sm:flex-none"
           onClick={() => void share()}
@@ -66,7 +66,12 @@ export function ShareProfileCard({ url, username }: { url: string; username: str
           <Share2 className="me-2 h-4 w-4" />
           Share Link
         </Button>
-        <Button asChild variant="ghost" size="sm" className="min-w-[7.5rem] flex-1 sm:flex-none">
+        <Button
+          asChild
+          variant="secondary"
+          size="sm"
+          className="min-w-[7.5rem] flex-1 sm:flex-none"
+        >
           <a href={url} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="me-2 h-4 w-4" />
             Open page
