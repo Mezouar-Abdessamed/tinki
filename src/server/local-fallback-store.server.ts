@@ -1918,10 +1918,10 @@ export class TinkiStore {
         if (ev.visitor_id) {
           if (!seenVisitors.has(ev.visitor_id)) {
             seenVisitors.add(ev.visitor_id);
-            if (ev.country && !seenCountryVisitors.has(ev.visitor_id)) {
-              seenCountryVisitors.add(ev.visitor_id);
-              byCountry[ev.country] = (byCountry[ev.country] ?? 0) + 1;
-            }
+          }
+          if (ev.country && !seenCountryVisitors.has(ev.visitor_id)) {
+            seenCountryVisitors.add(ev.visitor_id);
+            byCountry[ev.country] = (byCountry[ev.country] ?? 0) + 1;
           }
         } else {
           anonymousViews += 1;

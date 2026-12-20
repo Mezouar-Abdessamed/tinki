@@ -1134,10 +1134,10 @@ export async function fetchAnalyticsFirestore(profileId: string): Promise<Profil
         if (visitorId) {
           if (!seenVisitors.has(visitorId)) {
             seenVisitors.add(visitorId);
-            if (country && !seenCountryVisitors.has(visitorId)) {
-              seenCountryVisitors.add(visitorId);
-              byCountry[country] = (byCountry[country] ?? 0) + 1;
-            }
+          }
+          if (country && !seenCountryVisitors.has(visitorId)) {
+            seenCountryVisitors.add(visitorId);
+            byCountry[country] = (byCountry[country] ?? 0) + 1;
           }
         } else {
           anonymousViews += 1;
