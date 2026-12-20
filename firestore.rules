@@ -197,6 +197,115 @@ service cloud.firestore {
         && data.updated_at is timestamp;
     }
 
+    // --- Update-only validation (keeps evaluation cost low) ---
+    // An update used to re-validate all 57 fields every time, which sits close to
+    // Firestore's 1,000-expression limit. Here each GROUP of fields is validated
+    // in full, but only when at least one field of that group is part of the
+    // change. Fields that are untouched keep the (already validated) stored value.
+    // Identity fields (id, created_at) can never change, and the exact 57-key
+    // count still rejects added/removed keys: a removed key counts as changed,
+    // so its group is validated and a missing field makes the evaluation fail.
+    function hasValidProfileCardAndPage(data) {
+      return isBgType(data.card_background_type)
+        && isHexColor(data.card_background_color)
+        && isHexColor(data.card_gradient_color)
+        && isAngle(data.card_gradient_angle)
+        && isOptHexColor(data.social_icon_color)
+        && isOptHexColor(data.social_icon_bg_color)
+        && isBgType(data.page_background_type)
+        && isHexColor(data.page_background_color)
+        && isHexColor(data.page_gradient_color)
+        && isAngle(data.page_gradient_angle)
+        && isOptString(data.page_background_image_url, 500)
+        && data.page_background_image_mode is string
+        && data.page_background_image_mode in ['cover', 'repeat']
+        && data.page_background_use_image is bool
+        && isOptString(data.page_background_video_url, 500)
+        && data.page_background_media_type is string
+        && data.page_background_media_type in ['image', 'video'];
+    }
+
+    function hasValidProfileTypography(data) {
+      return isFontFamily(data.name_font_family)
+        && data.name_font_weight is number
+        && data.name_font_weight >= 100 && data.name_font_weight <= 900
+        && isFontStyle(data.name_font_style)
+        && isFontFamily(data.bio_font_family)
+        && data.bio_font_weight is number
+        && data.bio_font_weight >= 100 && data.bio_font_weight <= 900
+        && isFontStyle(data.bio_font_style)
+        && isOptHexColor(data.name_color)
+        && isOptHexColor(data.bio_color);
+    }
+
+    function hasValidProfileQr(data) {
+      return isHexColor(data.qr_foreground_color)
+        && isHexColor(data.qr_background_color)
+        && data.qr_margin is number
+        && data.qr_margin >= 0 && data.qr_margin <= 10
+        && data.qr_error_correction is string
+        && data.qr_error_correction in ['L', 'M', 'Q', 'H']
+        && data.qr_module_shape is string
+        && data.qr_module_shape in ['square', 'rounded', 'dots', 'classy', 'diamond']
+        && data.qr_eye_shape is string
+        && data.qr_eye_shape in ['square', 'rounded', 'circle', 'leaf'];
+    }
+
+    function hasValidProfileDetails(data) {
+      return isOptString(data.display_name, 80)
+        && isOptString(data.bio, 50)
+        && isOptString(data.avatar_path, 256)
+        && isOptString(data.cover_photo_path, 256)
+        && isPercent(data.cover_photo_x)
+        && isPercent(data.cover_photo_y)
+        && data.show_qr_button is bool;
+    }
+
+    function isValidProfileUpdate(profileId) {
+      let data = request.resource.data;
+      let changed = data.diff(resource.data).affectedKeys();
+      return data.keys().size() == 57
+        && data.id == profileId
+        && !changed.hasAny(['id', 'created_at'])
+        && data.updated_at == request.time
+        && (!changed.hasAny(['username', 'verified'])
+          || (isValidUsernameStr(data.username)
+            && data.verified is bool
+            && data.verified == (data.username == 'abdessamed')))
+        && (!changed.hasAny([
+              'display_name', 'bio', 'avatar_path', 'cover_photo_path',
+              'cover_photo_x', 'cover_photo_y', 'show_qr_button'
+            ])
+          || hasValidProfileDetails(data))
+        && (!changed.hasAny([
+              'instagram_url', 'facebook_url', 'tiktok_url', 'snapchat_url',
+              'linkedin_url', 'x_url', 'youtube_url', 'whatsapp_url',
+              'telegram_url', 'discord_url', 'github_url', 'steam_url',
+              'epicgames_url', 'threads_url', 'reddit_url', 'twitch_url'
+            ])
+          || hasValidProfileSocials(data))
+        && (!changed.hasAny([
+              'card_background_type', 'card_background_color', 'card_gradient_color',
+              'card_gradient_angle', 'social_icon_color', 'social_icon_bg_color',
+              'page_background_type', 'page_background_color', 'page_gradient_color',
+              'page_gradient_angle', 'page_background_image_url',
+              'page_background_image_mode', 'page_background_use_image',
+              'page_background_video_url', 'page_background_media_type'
+            ])
+          || hasValidProfileCardAndPage(data))
+        && (!changed.hasAny([
+              'name_font_family', 'name_font_weight', 'name_font_style',
+              'bio_font_family', 'bio_font_weight', 'bio_font_style',
+              'name_color', 'bio_color'
+            ])
+          || hasValidProfileTypography(data))
+        && (!changed.hasAny([
+              'qr_foreground_color', 'qr_background_color', 'qr_margin',
+              'qr_error_correction', 'qr_module_shape', 'qr_eye_shape'
+            ])
+          || hasValidProfileQr(data));
+    }
+
     function isValidUsernameClaim(data, username) {
       return data.keys().hasAll(['username', 'owner_id', 'created_at'])
         && data.keys().hasOnly(['username', 'owner_id', 'created_at'])
@@ -391,12 +500,8 @@ service cloud.firestore {
       allow update: if isVerifiedUser()
         && isValidId(profileId)
         && isOwner(profileId)
-        && isValidProfile(incoming(), profileId)
-        && incoming().id == existing().id
-        && incoming().created_at == existing().created_at
-        && incoming().updated_at == request.time
-        // isValidProfile already validates every mutable field. Re-scanning all
-        // fields with four separate diff() branches exceeds Firebase's limit.
+        // Group-wise validation: see isValidProfileUpdate() for the exact semantics.
+        && isValidProfileUpdate(profileId)
         && (
           incoming().username == existing().username
           || getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid

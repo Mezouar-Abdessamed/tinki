@@ -299,16 +299,18 @@ describe("Customize Profile appearance save & PROFILE_DEFAULTS backfill (unit/co
   it("enforces owner-only profile updates, field validation, and rejects unrestricted rules in firestore.rules", () => {
     const rules = fs.readFileSync(path.resolve(process.cwd(), "firestore.rules"), "utf8");
     const profilesBlock = rules.match(/match \/profiles\/\{profileId\}[\s\S]*?\n {4}\}/)?.[0] ?? "";
+    const updateHelperBlock =
+      rules.match(/function isValidProfileUpdate\(profileId\)[\s\S]*?\n {4}\}/)?.[0] ?? "";
 
     expect(rules).not.toMatch(
       /allow\s+(write|update)\s*:\s*if\s*(true|request\.auth\s*!=\s*null)\s*;/,
     );
     expect(profilesBlock).toContain("allow update: if isVerifiedUser()");
     expect(profilesBlock).toContain("isOwner(profileId)");
-    expect(profilesBlock).toContain("isValidProfile(incoming(), profileId)");
-    expect(profilesBlock).toContain("incoming().id == existing().id");
-    expect(profilesBlock).toContain("incoming().created_at == existing().created_at");
-    expect(profilesBlock).toContain("incoming().updated_at == request.time");
-    expect(rules).toContain("data.keys().size() == 57");
+    expect(profilesBlock).toContain("isValidProfileUpdate(profileId)");
+    expect(updateHelperBlock).toContain("data.keys().size() == 57");
+    expect(updateHelperBlock).toContain("data.id == profileId");
+    expect(updateHelperBlock).toContain("!changed.hasAny(['id', 'created_at'])");
+    expect(updateHelperBlock).toContain("data.updated_at == request.time");
   });
 });
