@@ -29,7 +29,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -142,7 +142,7 @@ function LinkRow({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           onClick={onEdit}
           title="Edit"
           aria-label={`Edit ${title}`}
@@ -153,12 +153,13 @@ function LinkRow({
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             onClick={onDelete}
             title="Delete"
             aria-label={`Delete ${title}`}
+            className="text-destructive hover:bg-destructive/12 hover:text-destructive dark:text-[#f07171] dark:hover:bg-destructive/20 dark:hover:text-[#f07171]"
           >
-            <Trash2 className="text-destructive" />
+            <Trash2 />
           </Button>
         ) : null}
       </div>
@@ -549,17 +550,19 @@ export function MyLinksManager({
             <DialogTitle>Add a new link</DialogTitle>
             <DialogDescription>Choose what you want to add to your profile</DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-border bg-background p-1">
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-background p-1">
             <Button
               type="button"
-              variant={pickerMode === "social" ? "default" : "ghost"}
+              size="sm"
+              variant={pickerMode === "social" ? "tonal" : "ghost"}
               onClick={() => setPickerMode("social")}
             >
               Social / Platform
             </Button>
             <Button
               type="button"
-              variant={pickerMode === "custom" ? "default" : "ghost"}
+              size="sm"
+              variant={pickerMode === "custom" ? "tonal" : "ghost"}
               onClick={() => setPickerMode("custom")}
             >
               Custom Link
@@ -631,7 +634,7 @@ export function MyLinksManager({
             </div>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setSocialEditing(null)}>
+              <Button type="button" variant="secondary" onClick={() => setSocialEditing(null)}>
                 Cancel
               </Button>
               <Button type="submit" disabled={saving}>
@@ -745,7 +748,11 @@ export function MyLinksManager({
                     onClick={() => setCustomDraft((value) => ({ ...value, icon: item.key }))}
                     aria-label={item.label}
                     title={item.label}
-                    className={`grid aspect-square place-items-center rounded-md border transition-colors ${customDraft.icon === item.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-muted-foreground hover:text-foreground"}`}
+                    className={`grid aspect-square cursor-pointer place-items-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.95] ${
+                      customDraft.icon === item.key
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-surface text-muted-foreground hover:border-primary/35 hover:bg-primary/[0.06] hover:text-primary"
+                    }`}
                   >
                     <item.icon className="h-4 w-4" />
                   </button>
@@ -756,7 +763,7 @@ export function MyLinksManager({
             <DialogFooter>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 onClick={() => {
                   setCustomEditing(null);
                   setCustomDraft(EMPTY_CUSTOM);
@@ -797,7 +804,7 @@ export function MyLinksManager({
             <AlertDialogAction
               onClick={() => void confirmDelete()}
               disabled={deleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className={buttonVariants({ variant: "destructive" })}
             >
               {deleting ? "Deleting…" : "Delete"}
             </AlertDialogAction>

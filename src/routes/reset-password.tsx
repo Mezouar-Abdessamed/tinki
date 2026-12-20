@@ -169,7 +169,7 @@ function ResetPasswordPage() {
           />
         </div>
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
-        <Button type="submit" className="h-11 w-full font-semibold" disabled={submitting}>
+        <Button type="submit" size="lg" className="w-full" disabled={submitting}>
           {submitting ? "Saving…" : "Save new password"}
         </Button>
       </form>

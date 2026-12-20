@@ -5,23 +5,33 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium tracking-[-0.01em] select-none cursor-pointer transition-[transform,background-color,border-color,color,box-shadow,filter,opacity] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.97] disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-45 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+        default:
+          "bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(15,23,42,0.08)] hover:brightness-[1.06] active:brightness-[0.97] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3)] dark:hover:brightness-[0.93] dark:active:brightness-[0.88]",
+        secondary:
+          "border border-primary/18 bg-primary/[0.04] text-primary hover:border-primary/28 hover:bg-primary/10 active:bg-primary/15 dark:border-primary/22 dark:bg-primary/[0.06] dark:text-primary dark:hover:border-primary/32 dark:hover:bg-primary/14 dark:active:bg-primary/20",
+        tonal:
+          "border border-transparent bg-primary/12 text-primary hover:bg-primary/18 active:bg-primary/24 dark:bg-primary/14 dark:text-primary dark:hover:bg-primary/20 dark:active:bg-primary/26",
         outline:
-          "border border-input bg-surface shadow-2xs hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border border-border/80 bg-surface text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-primary/30 hover:bg-primary/[0.06] hover:text-primary active:bg-primary/[0.11] dark:border-white/10 dark:bg-white/[0.035] dark:text-slate-100 dark:shadow-none dark:hover:border-white/18 dark:hover:bg-white/[0.08] dark:hover:text-white dark:active:bg-white/[0.12]",
+        ghost:
+          "border border-transparent text-muted-foreground hover:bg-primary/[0.08] hover:text-primary active:bg-primary/[0.14] dark:text-slate-300 dark:hover:bg-white/[0.07] dark:hover:text-white dark:active:bg-white/[0.11]",
+        destructive:
+          "bg-[#d9383a] text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] hover:bg-[#c62e30] active:bg-[#b52729] dark:bg-[#c94a4a] dark:text-white dark:shadow-none dark:hover:bg-[#b83e3e] dark:active:bg-[#a63434]",
+        tonalDestructive:
+          "border border-transparent bg-destructive/10 text-destructive hover:bg-destructive/16 active:bg-destructive/22 dark:bg-destructive/14 dark:text-[#f07171] dark:hover:bg-destructive/22 dark:active:bg-destructive/28",
+        link: "text-primary underline-offset-4 hover:underline active:opacity-80 active:scale-100",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3 text-xs",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
+        default: "h-10 rounded-xl px-4.5 py-2 text-sm",
+        sm: "h-9 rounded-[10px] px-3.5 text-[13px]",
+        lg: "h-11 rounded-xl px-6 text-[15px]",
+        icon: "h-10 w-10 rounded-xl",
+        "icon-sm": "h-9 w-9 rounded-[10px]",
+        "icon-circle": "h-10 w-10 rounded-full",
       },
     },
     defaultVariants: {

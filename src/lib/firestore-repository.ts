@@ -369,12 +369,15 @@ export async function fetchProfileByUsernameFirestore(username: string): Promise
   }
 }
 
-async function ensureVerifiedAuthToken(user: FirebaseUser): Promise<void> {
+async function ensureVerifiedAuthToken(
+  user: FirebaseUser,
+  action = "claiming a username",
+): Promise<void> {
   if (!user.emailVerified) {
     await user.reload().catch(() => undefined);
   }
   if (!user.emailVerified) {
-    throw new Error("Please verify your email address before claiming a username");
+    throw new Error(`Please verify your email address before ${action}`);
   }
   const tokenResult = await user.getIdTokenResult();
   if (tokenResult.claims["email_verified"] !== true) {
@@ -483,11 +486,19 @@ export async function createProfileFirestore(
 export async function updateMyProfileFirestore(patch: Partial<Profile>): Promise<Profile> {
   const user = auth.currentUser;
   if (!user) throw new Error("Not signed in");
+  await ensureVerifiedAuthToken(user, "updating your profile");
   const uid = user.uid;
   const profileRef = doc(db, "profiles", uid);
 
-  const current = await fetchProfileByIdFirestore(uid);
-  if (!current) throw new Error("Profile not found");
+  let rawSnap;
+  try {
+    rawSnap = await getDoc(profileRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `profiles/${uid}`);
+  }
+  if (!rawSnap.exists()) throw new Error("Profile not found");
+  const rawData = rawSnap.data() ?? {};
+  const current = docToProfile(rawSnap.id, rawData);
 
   const sanitized: Record<string, unknown> = {};
 
@@ -658,6 +669,16 @@ export async function updateMyProfileFirestore(patch: Partial<Profile>): Promise
     );
   if (patch.qr_eye_shape !== undefined)
     sanitized["qr_eye_shape"] = enumOrFallback(patch.qr_eye_shape, qrEyeSet, current.qr_eye_shape);
+
+  // Backfill only fields genuinely absent from the stored Firestore document so legacy
+  // partial profiles satisfy the 57-field rule without overwriting existing values
+  // (including explicit nulls), id, username, verified, or created_at.
+  for (const [key, defaultValue] of Object.entries(PROFILE_DEFAULTS)) {
+    if (key === "verified") continue;
+    if (!Object.hasOwn(rawData, key) && !(key in sanitized)) {
+      sanitized[key] = defaultValue;
+    }
+  }
 
   const requestedUsername =
     patch.username !== undefined ? patch.username.trim().toLowerCase() : current.username;

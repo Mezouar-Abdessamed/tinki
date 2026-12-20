@@ -118,12 +118,12 @@ export function TinkiBrand({
 }) {
   const logoHeight =
     size === "lg"
-      ? "h-8 sm:h-10"
+      ? "h-7 sm:h-9"
       : size === "sm"
-        ? "h-6"
+        ? "h-5 sm:h-[22px]"
         : size === "xs"
           ? "h-[1.02em]"
-          : "h-[26px] sm:h-8";
+          : "h-[22px] sm:h-[26px]";
 
   return (
     <span

@@ -226,11 +226,7 @@ function RegisterPage() {
           </div>
         ) : null}
 
-        <Button
-          type="submit"
-          className="h-11 w-full font-semibold"
-          disabled={submitting || googleLoading}
-        >
+        <Button type="submit" size="lg" className="w-full" disabled={submitting || googleLoading}>
           {submitting ? "Sending confirmation email…" : "Create my page"}
         </Button>
       </form>

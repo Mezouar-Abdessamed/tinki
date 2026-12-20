@@ -160,11 +160,7 @@ function LoginPage() {
             required
           />
         </div>
-        <Button
-          type="submit"
-          className="h-11 w-full font-semibold"
-          disabled={submitting || googleLoading}
-        >
+        <Button type="submit" size="lg" className="w-full" disabled={submitting || googleLoading}>
           {submitting ? "Logging in…" : "Log in"}
         </Button>
 

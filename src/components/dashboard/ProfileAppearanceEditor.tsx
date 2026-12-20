@@ -664,7 +664,7 @@ export function ProfileAppearanceEditor({
             <Button
               type="button"
               size="sm"
-              variant={backgroundOnly ? "ghost" : "secondary"}
+              variant={backgroundOnly ? "ghost" : "tonal"}
               aria-pressed={!backgroundOnly}
               onClick={() => setBackgroundOnly(false)}
               className="h-auto min-h-8 whitespace-normal"
@@ -675,7 +675,7 @@ export function ProfileAppearanceEditor({
             <Button
               type="button"
               size="sm"
-              variant={backgroundOnly ? "secondary" : "ghost"}
+              variant={backgroundOnly ? "tonal" : "ghost"}
               aria-pressed={backgroundOnly}
               onClick={() => setBackgroundOnly(true)}
               className="h-auto min-h-8 whitespace-normal"
@@ -705,7 +705,7 @@ export function ProfileAppearanceEditor({
                 <Button
                   type="button"
                   size="sm"
-                  variant={backgroundOnly ? "secondary" : "ghost"}
+                  variant={backgroundOnly ? "tonal" : "ghost"}
                   aria-label="Background preview"
                   aria-pressed={backgroundOnly}
                   onClick={() => setBackgroundOnly(!backgroundOnly)}
@@ -777,7 +777,7 @@ export function ProfileAppearanceEditor({
               <span className="flex-1">
                 Your name or bio may be hard to read on this card color
               </span>
-              <Button size="sm" variant="secondary" onClick={fixContrast}>
+              <Button size="sm" variant="tonal" onClick={fixContrast}>
                 Fix it for me
               </Button>
             </div>
@@ -954,7 +954,7 @@ export function ProfileAppearanceEditor({
                         </div>
                         <Button
                           type="button"
-                          variant="outline"
+                          variant="tonalDestructive"
                           size="sm"
                           onClick={() => setVideoUrl("")}
                         >

@@ -25,10 +25,7 @@ export function ThemeToggle({
         size="sm"
         onClick={toggleTheme}
         aria-label={label}
-        className={cn(
-          "h-10 w-full justify-start gap-2.5 text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
-          className,
-        )}
+        className={cn("h-10 w-full justify-start gap-2.5 rounded-xl", className)}
       >
         <Sun className="hidden h-4 w-4 shrink-0 text-primary dark:block" aria-hidden="true" />
         <Moon className="block h-4 w-4 shrink-0 text-primary dark:hidden" aria-hidden="true" />
@@ -41,15 +38,12 @@ export function ThemeToggle({
   return (
     <Button
       type="button"
-      variant="ghost"
-      size="icon"
+      variant="outline"
+      size="icon-sm"
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className={cn(
-        "h-9 w-9 shrink-0 rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-secondary",
-        className,
-      )}
+      className={cn("shrink-0", className)}
     >
       <Sun className="hidden h-4 w-4 text-primary dark:block" aria-hidden="true" />
       <Moon className="block h-4 w-4 text-primary dark:hidden" aria-hidden="true" />

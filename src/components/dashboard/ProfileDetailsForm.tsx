@@ -368,9 +368,9 @@ export function ProfileDetailsForm({
                 <div className="absolute end-3 top-3 flex gap-2">
                   <Button
                     type="button"
-                    variant="secondary"
-                    size="icon"
-                    className="size-9"
+                    variant="outline"
+                    size="icon-sm"
+                    className="border-white/30 bg-surface/88 text-foreground shadow-sm backdrop-blur-md hover:border-primary/40 hover:bg-surface dark:border-white/15 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-900"
                     title={t(hasCover ? "Change Cover Photo" : "Upload Cover Photo")}
                     aria-label={t(hasCover ? "Change Cover Photo" : "Upload Cover Photo")}
                     onClick={() => coverInput.current?.click()}
@@ -380,9 +380,9 @@ export function ProfileDetailsForm({
                   {hasCover && (
                     <Button
                       type="button"
-                      variant="secondary"
-                      size="icon"
-                      className="size-9"
+                      variant="outline"
+                      size="icon-sm"
+                      className="border-white/30 bg-surface/88 text-foreground shadow-sm backdrop-blur-md hover:border-destructive/40 hover:bg-surface hover:text-destructive dark:border-white/15 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-900 dark:hover:text-rose-400"
                       title={t("Remove Cover Photo")}
                       aria-label={t("Remove Cover Photo")}
                       onClick={() => {
@@ -428,9 +428,9 @@ export function ProfileDetailsForm({
                   </div>
                   <Button
                     type="button"
-                    variant="secondary"
-                    size="icon"
-                    className="absolute bottom-0 end-0 size-8 rounded-full border border-border"
+                    variant="outline"
+                    size="icon-circle"
+                    className="absolute bottom-0 end-0 size-8 border-border bg-surface/95 text-foreground shadow-sm backdrop-blur-md hover:border-primary/40 hover:bg-surface dark:border-white/15 dark:bg-slate-900/90 dark:text-white dark:hover:bg-slate-900"
                     title={t(shownAvatar ? "Change picture" : "Add picture")}
                     aria-label={t(shownAvatar ? "Change picture" : "Add picture")}
                     onClick={() => fileInput.current?.click()}
@@ -455,15 +455,15 @@ export function ProfileDetailsForm({
                 {shownAvatar && (
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="tonalDestructive"
                     size="sm"
-                    className="mt-2 text-muted-foreground"
+                    className="mt-2"
                     onClick={() => {
                       setPickedFile(null);
                       setRemoveAvatar(true);
                     }}
                   >
-                    <Trash2 className="me-2 size-3.5" />
+                    <Trash2 className="size-3.5" />
                     Remove picture
                   </Button>
                 )}
@@ -603,12 +603,12 @@ export function ProfileDetailsForm({
           <div className="flex min-w-0 gap-2">
             <Button
               type="button"
-              variant="ghost"
+              variant="secondary"
               disabled={!dirty || busy}
               onClick={cancel}
               className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal py-2 sm:flex-none"
             >
-              <X className="me-2 size-4 shrink-0" />
+              <X className="size-4 shrink-0" />
               Cancel
             </Button>
             <Button
@@ -616,7 +616,7 @@ export function ProfileDetailsForm({
               disabled={!dirty || busy}
               className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal py-2 sm:flex-none"
             >
-              <Save className="me-2 size-4 shrink-0" />
+              <Save className="size-4 shrink-0" />
               {busy ? "Saving…" : "Save Changes"}
             </Button>
           </div>

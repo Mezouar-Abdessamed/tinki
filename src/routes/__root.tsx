@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { buttonVariants } from "@/components/ui/button";
 import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { LanguageProvider } from "@/lib/i18n";
@@ -29,10 +30,7 @@ function NotFoundComponent() {
           The page you're looking for doesn't exist or has been moved
         </p>
         <div className="mt-7 border-t border-border pt-6">
-          <Link
-            to="/"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
+          <Link to="/" className={buttonVariants()}>
             Go home
           </Link>
         </div>
@@ -68,6 +66,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         </p>
         <div className="mt-7 flex flex-wrap gap-2.5 border-t border-border pt-6">
           <button
+            type="button"
             onClick={() => {
               if (isModuleFetchError && typeof window !== "undefined") {
                 window.location.reload();
@@ -76,14 +75,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className={buttonVariants()}
           >
             {isModuleFetchError ? "Reload page" : "Try again"}
           </button>
-          <a
-            href="/"
-            className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
-          >
+          <a href="/" className={buttonVariants({ variant: "outline" })}>
             Go home
           </a>
         </div>

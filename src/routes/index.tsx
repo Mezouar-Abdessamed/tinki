@@ -199,7 +199,7 @@ function Landing() {
           variant="ghost"
           size="sm"
           aria-label={t("Language")}
-          className="h-8 gap-1.5 rounded-xl px-2.5 text-xs font-medium whitespace-nowrap text-foreground/75 transition-colors hover:bg-white/60 hover:text-foreground dark:text-slate-100/85 dark:hover:bg-[rgba(80,160,255,0.14)] dark:hover:text-white"
+          className="h-8.5 gap-1.5 rounded-xl px-2.5 text-xs font-medium whitespace-nowrap text-foreground/75 hover:bg-white/60 hover:text-foreground dark:text-slate-100/85 dark:hover:bg-[rgba(80,160,255,0.12)] dark:hover:text-white"
         >
           <Languages className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
           <span className="hidden sm:inline" lang={lang}>
@@ -274,11 +274,9 @@ function Landing() {
 
           <div className="flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2">
             <div className="hidden lg:block">{renderLanguageMenu("end")}</div>
-            <ThemeToggle className="h-10 w-10 rounded-xl border-white/55 bg-white/45 transition-colors hover:bg-white/75 dark:border-[rgba(80,160,255,0.18)] dark:bg-white/[0.04] dark:hover:border-[rgba(100,195,255,0.3)] dark:hover:bg-[rgba(80,160,255,0.12)] lg:h-9 lg:w-9" />
+            <ThemeToggle className="h-10 w-10 rounded-xl border-white/55 bg-white/45 text-foreground hover:bg-white/75 dark:border-[rgba(80,160,255,0.18)] dark:bg-white/[0.04] dark:text-slate-100 dark:hover:border-[rgba(100,195,255,0.28)] dark:hover:bg-[rgba(80,160,255,0.12)] lg:h-9 lg:w-9" />
             <div className="hidden sm:block">
-              {authActions(
-                "rounded-xl px-4 whitespace-nowrap shadow-xs transition-[background-color,box-shadow,filter] dark:shadow-[0_4px_14px_-4px_rgba(34,211,238,0.2)] dark:hover:brightness-110",
-              )}
+              {authActions("rounded-xl px-4 whitespace-nowrap")}
             </div>
             <div className="lg:hidden">
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -288,7 +286,7 @@ function Landing() {
                     variant="ghost"
                     size="icon"
                     aria-label={t("Open menu")}
-                    className="h-10 w-10 rounded-xl border border-white/55 bg-white/45 text-foreground transition-colors hover:bg-white/75 dark:border-[rgba(80,160,255,0.18)] dark:bg-white/[0.04] dark:text-slate-100 dark:hover:border-[rgba(100,195,255,0.3)] dark:hover:bg-[rgba(80,160,255,0.12)] sm:h-11 sm:w-11"
+                    className="h-10 w-10 rounded-xl border border-white/55 bg-white/45 text-foreground hover:bg-white/75 dark:border-[rgba(80,160,255,0.18)] dark:bg-white/[0.04] dark:text-slate-100 dark:hover:border-[rgba(100,195,255,0.28)] dark:hover:bg-[rgba(80,160,255,0.12)] sm:h-11 sm:w-11"
                   >
                     <Menu className="h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -324,7 +322,7 @@ function Landing() {
                   </nav>
                   <div className="space-y-2 border-t border-border pt-4">
                     <ThemeToggle showLabel />
-                    {authActions("w-full rounded-lg justify-center")}
+                    {authActions("w-full justify-center")}
                   </div>
                 </SheetContent>
               </Sheet>
@@ -375,16 +373,18 @@ function Landing() {
                 <Button
                   asChild
                   size="lg"
-                  className="group h-12 w-full rounded-lg bg-primary px-7 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 sm:w-auto"
+                  className="group h-12 w-full px-7 whitespace-nowrap sm:w-auto"
                 >
                   {primaryCta}
                 </Button>
-                <a
-                  href="#features"
-                  className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-border bg-surface px-6 text-sm font-medium whitespace-nowrap text-foreground shadow-2xs transition-colors hover:bg-secondary sm:w-auto"
+                <Button
+                  asChild
+                  variant="tonal"
+                  size="lg"
+                  className="h-12 w-full px-6 whitespace-nowrap sm:w-auto"
                 >
-                  {t("Explore what's included")}
-                </a>
+                  <a href="#features">{t("Explore what's included")}</a>
+                </Button>
               </div>
 
               <div
@@ -486,47 +486,49 @@ function Landing() {
               {LANDING_THEME_PRESETS.map((preset) => {
                 const active = preset.id === activeTheme.id;
                 return (
-                  <button
+                  <Button
                     key={preset.id}
                     type="button"
+                    size="sm"
+                    variant={active ? "default" : "outline"}
                     onClick={() => setActiveThemeId(preset.id)}
                     aria-pressed={active}
-                    className={`min-h-10 shrink-0 cursor-pointer rounded-lg border px-4 py-2 text-xs font-medium whitespace-nowrap transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] ${
-                      active
-                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                        : "border-border bg-surface text-muted-foreground hover:border-primary/45 hover:text-foreground"
-                    }`}
+                    className="min-h-10 px-4 text-xs"
                   >
                     <TinkiInlineText text={t(preset.label)} />
-                  </button>
+                  </Button>
                 );
               })}
 
-              <button
+              <Button
                 type="button"
+                size="sm"
+                variant="outline"
                 onClick={() => setPreviewCover((current) => !current)}
                 aria-pressed={previewCover}
-                className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium whitespace-nowrap text-foreground transition-[transform,border-color] duration-150 hover:border-primary/45 active:scale-[0.97]"
+                className="min-h-10 gap-1.5 px-4 text-xs"
               >
                 <ImageIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>{t("Cover banner")}:</span>
                 <span className="font-semibold text-primary">
                   {t(previewCover ? "Visible" : "Hidden")}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                size="sm"
+                variant="outline"
                 onClick={() => setPreviewQrButton((current) => !current)}
                 aria-pressed={previewQrButton}
-                className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium whitespace-nowrap text-foreground transition-[transform,border-color] duration-150 hover:border-primary/45 active:scale-[0.97]"
+                className="min-h-10 gap-1.5 px-4 text-xs"
               >
                 <QrCodeIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>{t("Public QR button")}:</span>
                 <span className="font-semibold text-primary">
                   {t(previewQrButton ? "Visible" : "Hidden")}
                 </span>
-              </button>
+              </Button>
             </div>
 
             <ScrollReveal className="relative mt-8">
@@ -571,22 +573,24 @@ function Landing() {
                     {SOCIAL_PLATFORMS.map((platform) => {
                       const active = platform.key === selectedPlatform.key;
                       return (
-                        <button
+                        <Button
                           key={platform.key}
                           type="button"
+                          size="icon"
+                          variant={active ? "tonal" : "outline"}
                           onClick={() => setSelectedPlatformKey(platform.key)}
                           onMouseEnter={() => setSelectedPlatformKey(platform.key)}
                           aria-pressed={active}
                           aria-label={platform.label}
                           title={platform.label}
-                          className={`grid h-10 w-10 cursor-pointer place-items-center rounded-lg border transition-[transform,border-color,background-color,color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-95 ${
+                          className={
                             active
-                              ? "border-primary bg-primary/10 text-primary shadow-2xs"
-                              : "border-border bg-background text-muted-foreground hover:-translate-y-0.5 hover:border-primary/45 hover:text-primary"
-                          }`}
+                              ? "border-primary/35"
+                              : "text-muted-foreground hover:text-primary"
+                          }
                         >
                           <SocialIcon platform={platform.key} className="h-4 w-4" />
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -714,19 +718,17 @@ function Landing() {
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
                   {SUPPORTED_LANGUAGES.map((item) => (
-                    <button
+                    <Button
                       key={item.code}
                       type="button"
+                      size="sm"
+                      variant={lang === item.code ? "tonal" : "outline"}
                       onClick={() => setLang(item.code)}
                       aria-pressed={lang === item.code}
-                      className={`min-h-10 shrink-0 cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-[transform,border-color,background-color,color] duration-150 active:scale-[0.97] ${
-                        lang === item.code
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                      }`}
+                      className="min-h-10 px-3 text-xs"
                     >
                       <span lang={item.code}>{item.label}</span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </ScrollReveal>
@@ -853,33 +855,29 @@ function Landing() {
                   ).map((w) => {
                     const active = activeFontWeight === w.weight;
                     return (
-                      <button
+                      <Button
                         key={w.weight}
                         type="button"
+                        size="sm"
+                        variant={active ? "tonal" : "outline"}
                         onClick={() => setActiveFontWeight(w.weight)}
                         aria-pressed={active}
-                        className={`min-h-8 cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                          active
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                        }`}
+                        className="h-8 px-3 text-xs"
                       >
                         {t(w.label)}
-                      </button>
+                      </Button>
                     );
                   })}
-                  <button
+                  <Button
                     type="button"
+                    size="sm"
+                    variant={activeFontItalic ? "tonal" : "outline"}
                     onClick={() => setActiveFontItalic((prev) => !prev)}
                     aria-pressed={activeFontItalic}
-                    className={`min-h-8 cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium italic transition-colors ${
-                      activeFontItalic
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                    }`}
+                    className="h-8 px-3 text-xs italic"
                   >
                     {t("Italic")}
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -891,10 +889,10 @@ function Landing() {
                         type="button"
                         onClick={() => setActiveFontFamily(font.family)}
                         aria-pressed={selected}
-                        className={`min-h-11 cursor-pointer rounded-lg border px-3 py-2 text-start transition-[transform,border-color,background-color] duration-150 active:scale-[0.98] ${
+                        className={`min-h-11 cursor-pointer rounded-xl border px-3 py-2 text-start transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98] ${
                           selected
-                            ? "border-primary bg-primary/8 text-foreground"
-                            : "border-border bg-background hover:border-primary/40"
+                            ? "border-primary/40 bg-primary/10 text-foreground"
+                            : "border-border bg-background hover:border-primary/35 hover:bg-primary/[0.04]"
                         }`}
                       >
                         <p
@@ -1001,18 +999,16 @@ function Landing() {
                     {LANDING_QR_PRESETS.map((preset) => {
                       const active = matchedQrPresetId === preset.id;
                       return (
-                        <button
+                        <Button
                           key={preset.id}
                           type="button"
+                          size="sm"
+                          variant={active ? "tonal" : "outline"}
                           onClick={() => {
                             setQrSettings((curr) => ({ ...curr, ...preset.patch }));
                           }}
                           aria-pressed={active}
-                          className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-[transform,border-color,background-color,color] duration-150 active:scale-[0.97] ${
-                            active
-                              ? "border-primary bg-primary/10 text-primary"
-                              : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                          }`}
+                          className="gap-2 px-3 text-xs"
                         >
                           <span
                             className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-xs border border-foreground/20"
@@ -1025,7 +1021,7 @@ function Landing() {
                             />
                           </span>
                           {t(preset.label)}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -1037,21 +1033,19 @@ function Landing() {
                     {LANDING_DOT_SHAPES.map((shape) => {
                       const active = qrSettings.moduleShape === shape.value;
                       return (
-                        <button
+                        <Button
                           key={shape.value}
                           type="button"
+                          size="sm"
+                          variant={active ? "default" : "outline"}
                           onClick={() =>
                             setQrSettings((curr) => ({ ...curr, moduleShape: shape.value }))
                           }
                           aria-pressed={active}
-                          className={`min-h-9 shrink-0 cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-[transform,border-color,background-color,color] duration-150 active:scale-[0.97] ${
-                            active
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                          }`}
+                          className="px-3 text-xs"
                         >
                           {t(shape.label)}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -1063,21 +1057,19 @@ function Landing() {
                     {LANDING_EYE_SHAPES.map((eye) => {
                       const active = qrSettings.eyeShape === eye.value;
                       return (
-                        <button
+                        <Button
                           key={eye.value}
                           type="button"
+                          size="sm"
+                          variant={active ? "default" : "outline"}
                           onClick={() =>
                             setQrSettings((curr) => ({ ...curr, eyeShape: eye.value }))
                           }
                           aria-pressed={active}
-                          className={`min-h-9 shrink-0 cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-[transform,border-color,background-color,color] duration-150 active:scale-[0.97] ${
-                            active
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                          }`}
+                          className="px-3 text-xs"
                         >
                           {t(eye.label)}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -1188,11 +1180,7 @@ function Landing() {
                 </div>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                <Button
-                  asChild
-                  size="lg"
-                  className="group h-12 rounded-lg bg-primary px-7 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-                >
+                <Button asChild size="lg" className="group h-12 px-7 whitespace-nowrap">
                   {primaryCta}
                 </Button>
               </div>
@@ -1251,14 +1239,16 @@ function Landing() {
               text={`© ${new Date().getFullYear()} Tinki ${t("All rights reserved")}`}
             />
           </p>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted-foreground transition-[transform,border-color,color] duration-150 hover:border-primary/45 hover:text-foreground active:scale-95"
+            className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
             <ArrowUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span>{t("Back to top")}</span>
-          </button>
+          </Button>
         </div>
       </footer>
     </div>

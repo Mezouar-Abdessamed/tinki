@@ -147,7 +147,7 @@ export function ClaimUsernameForm({
             </div>
           </>
         ) : null}
-        <Button type="submit" className="h-11 w-full font-semibold" disabled={saving}>
+        <Button type="submit" size="lg" className="w-full" disabled={saving}>
           {saving ? "Saving…" : "Claim it"}
         </Button>
       </form>
