@@ -510,6 +510,20 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(profileId) && isOwner(profileId);
     }
 
+    // Private per-user upload settings, readable only by their owner
+    match /upload_preferences/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create, update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && incoming().keys().hasAll(['watermark', 'updated_at'])
+        && incoming().keys().hasOnly(['watermark', 'updated_at'])
+        && incoming().watermark is bool
+        && incoming().updated_at == request.time;
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+    }
+
     // Custom link CTA buttons
     match /custom_links/{linkId} {
       allow get: if isValidId(linkId);

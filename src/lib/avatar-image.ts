@@ -11,13 +11,6 @@ export const AVATAR_ACCEPT = ALLOWED_AVATAR_TYPES.join(",");
 
 const MAX_DIMENSION = 512;
 
-/** Set to true to stamp "@username" across newly uploaded images (permanent on the stored file). */
-export const WATERMARK_UPLOADS: boolean = false;
-
-export function watermarkFor(username: string): string | undefined {
-  return WATERMARK_UPLOADS ? `@${username}` : undefined;
-}
-
 /** Tiled diagonal text, so cropping or the round avatar mask cannot remove it. */
 function drawWatermark(ctx: CanvasRenderingContext2D, width: number, height: number, text: string) {
   const size = Math.max(14, Math.round(Math.min(width, height) / 14));

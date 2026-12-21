@@ -1,5 +1,12 @@
 // English -> Spanish dictionary. Keys are the exact English text shown on screen.
 export const ES: Record<string, string> = {
+  "Photo watermark": "Marca de agua en las fotos",
+  "Adds your username to photos you upload from now on. GIFs are not changed":
+    "Añade tu nombre de usuario a las fotos que subas a partir de ahora. Los GIF no cambian",
+  "Add watermark to new photos": "Añadir marca de agua a las fotos nuevas",
+  "Watermark is on for new uploads": "Marca de agua activada para las nuevas subidas",
+  "Watermark is off for new uploads": "Marca de agua desactivada para las nuevas subidas",
+  "Couldn't load the watermark setting": "No se pudo cargar el ajuste de la marca de agua",
   "Error 404": "Error 404",
   "Unable to load": "No se puede cargar",
   Connection: "Conexión",

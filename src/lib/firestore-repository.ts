@@ -1411,6 +1411,7 @@ export async function deleteAccountFirestore(): Promise<void> {
       ...[...claimedUsernames].map((uname) => doc(db, "usernames", uname)),
       doc(db, "profiles", uid),
       doc(db, "accounts", uid),
+      doc(db, "upload_preferences", uid),
     ];
 
     await deleteDocRefsInBatches(refsToDelete);

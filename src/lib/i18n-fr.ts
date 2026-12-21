@@ -1,5 +1,12 @@
 // English -> French dictionary. Keys are the exact English text shown on screen.
 export const FR: Record<string, string> = {
+  "Photo watermark": "Filigrane sur les photos",
+  "Adds your username to photos you upload from now on. GIFs are not changed":
+    "Ajoute votre nom d’utilisateur aux photos importées désormais. Les GIF ne sont pas modifiés",
+  "Add watermark to new photos": "Ajouter un filigrane aux nouvelles photos",
+  "Watermark is on for new uploads": "Filigrane activé pour les nouveaux fichiers",
+  "Watermark is off for new uploads": "Filigrane désactivé pour les nouveaux fichiers",
+  "Couldn't load the watermark setting": "Impossible de charger le réglage du filigrane",
   "Error 404": "Erreur 404",
   "Unable to load": "Chargement impossible",
   Connection: "Connexion",

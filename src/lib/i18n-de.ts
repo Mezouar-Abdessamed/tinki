@@ -1,5 +1,13 @@
 // English -> German dictionary. Keys are the exact English text shown on screen.
 export const DE: Record<string, string> = {
+  "Photo watermark": "Foto-Wasserzeichen",
+  "Adds your username to photos you upload from now on. GIFs are not changed":
+    "Fügt neu hochgeladenen Fotos deinen Benutzernamen hinzu. GIFs bleiben unverändert",
+  "Add watermark to new photos": "Neuen Fotos ein Wasserzeichen hinzufügen",
+  "Watermark is on for new uploads": "Wasserzeichen für neue Uploads aktiviert",
+  "Watermark is off for new uploads": "Wasserzeichen für neue Uploads deaktiviert",
+  "Couldn't load the watermark setting":
+    "Die Wasserzeichen-Einstellung konnte nicht geladen werden",
   "Error 404": "Fehler 404",
   "Unable to load": "Laden nicht möglich",
   Connection: "Verbindung",
