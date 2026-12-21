@@ -41,4 +41,30 @@ describe("DashboardSidebar navigation and desktop scrollbar", () => {
     expect(source).toContain("lg:[-ms-overflow-style:none]");
     expect(source).toContain("lg:[&::-webkit-scrollbar]:hidden");
   });
+
+  it("applies dedicated light and dark glassmorphism materials with fallback and reduced-motion rules", () => {
+    const sidebarSource = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/dashboard/DashboardSidebar.tsx"),
+      "utf8",
+    );
+    const stylesSource = fs.readFileSync(path.resolve(process.cwd(), "src/styles.css"), "utf8");
+
+    expect(sidebarSource).toContain("sidebar-glass");
+    expect(sidebarSource).toContain("sidebar-glass-drawer");
+    expect(sidebarSource).toContain("sidebar-glass-item");
+    expect(sidebarSource).toContain('side={lang === "ar" ? "right" : "left"}');
+    expect(sidebarSource).toContain("min-h-11");
+    expect(sidebarSource).toContain("h-11 w-11");
+
+    expect(stylesSource).toContain(".sidebar-glass {");
+    expect(stylesSource).toContain(".dark .sidebar-glass {");
+    expect(stylesSource).toContain(".sidebar-glass-drawer {");
+    expect(stylesSource).toContain(".dark .sidebar-glass-drawer {");
+    expect(stylesSource).toContain("-webkit-backdrop-filter:");
+    expect(stylesSource).toContain("backdrop-filter:");
+    expect(stylesSource).toContain("@supports not");
+    expect(stylesSource).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.sidebar-glass/,
+    );
+  });
 });
