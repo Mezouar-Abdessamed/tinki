@@ -399,6 +399,12 @@ export async function handleApiOrMediaRequest(
       }
 
       const objectPath = `${userId}/${decodedFilename}`;
+      // File names are random UUIDs and never overwritten, so the path is a stable ETag.
+      const etag = `"${encodeURIComponent(`${bucket}/${objectPath}`)}"`;
+      const cacheHeaders = { etag, "cache-control": "private, no-cache" };
+      if (request.headers.get("if-none-match") === etag) {
+        return new Response(null, { status: 304, headers: cacheHeaders });
+      }
       let file: { bytes: Buffer; contentType: string } | null = null;
       if (localStoreEnabled) {
         file = getStore().readMediaFile(bucket, objectPath);
@@ -425,7 +431,7 @@ export async function handleApiOrMediaRequest(
         status: 200,
         headers: {
           "content-type": file.contentType,
-          "cache-control": "public, max-age=3600",
+          ...cacheHeaders,
           vary: "Sec-Fetch-Dest, Sec-Fetch-Site",
           "x-content-type-options": "nosniff",
           "content-security-policy": "default-src 'none'; sandbox",
