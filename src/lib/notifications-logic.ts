@@ -1,0 +1,231 @@
+import type { AppNotificationSeed, NotificationCategory } from "@/lib/notifications-feed";
+
+export const MAX_TRACKED_NOTIFICATION_IDS = 50;
+
+export interface NotificationRecord {
+  id: string;
+  title: string;
+  message: string;
+  category: NotificationCategory;
+  createdAtMs: number;
+  active: boolean;
+  source: "app" | "firestore";
+}
+
+export interface NotificationView extends NotificationRecord {
+  isUnread: boolean;
+}
+
+export interface UserNotificationState {
+  userId: string;
+  lastSeenAt: number;
+  clearedBefore: number;
+  seenIds: string[];
+  deletedIds: string[];
+}
+
+function clampNonNegativeInt(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return 0;
+  return Math.floor(value);
+}
+
+function sanitizeIdList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const entry of value) {
+    if (typeof entry !== "string") continue;
+    const trimmed = entry.trim();
+    if (!trimmed || trimmed.length > 128 || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    out.push(trimmed);
+  }
+  return out.slice(-MAX_TRACKED_NOTIFICATION_IDS);
+}
+
+export function normalizeCategory(raw: unknown): NotificationCategory {
+  return raw === "update" || raw === "issue" || raw === "info" ? raw : "info";
+}
+
+export function parseTimestampMs(raw: unknown): number {
+  if (typeof raw === "number" && Number.isFinite(raw)) {
+    return Math.max(0, Math.floor(raw));
+  }
+  if (typeof raw === "string") {
+    const parsed = Date.parse(raw);
+    return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+  }
+  if (raw && typeof raw === "object") {
+    const withToMillis = raw as { toMillis?: unknown; seconds?: unknown };
+    if (typeof withToMillis.toMillis === "function") {
+      const ms = (withToMillis.toMillis as () => number)();
+      if (Number.isFinite(ms)) return Math.max(0, Math.floor(ms));
+    }
+    if (typeof withToMillis.seconds === "number" && Number.isFinite(withToMillis.seconds)) {
+      return Math.max(0, Math.floor(withToMillis.seconds * 1000));
+    }
+  }
+  return 0;
+}
+
+export function seedToNotificationRecord(seed: AppNotificationSeed): NotificationRecord | null {
+  const id = seed.id.trim();
+  const title = seed.title.trim();
+  const message = seed.message.trim();
+  const createdAtMs = parseTimestampMs(seed.createdAt);
+  if (!id || !title || !message || createdAtMs <= 0) return null;
+  return {
+    id,
+    title: title.slice(0, 120),
+    message: message.slice(0, 800),
+    category: normalizeCategory(seed.category),
+    createdAtMs,
+    active: seed.active !== false,
+    source: "app",
+  };
+}
+
+export function normalizeNotificationState(
+  userId: string,
+  raw?: Partial<Record<string, unknown>> | null,
+): UserNotificationState {
+  return {
+    userId,
+    lastSeenAt: clampNonNegativeInt(raw?.["last_seen_at"] ?? raw?.["lastSeenAt"]),
+    clearedBefore: clampNonNegativeInt(raw?.["cleared_before"] ?? raw?.["clearedBefore"]),
+    seenIds: sanitizeIdList(raw?.["seen_ids"] ?? raw?.["seenIds"]),
+    deletedIds: sanitizeIdList(raw?.["deleted_ids"] ?? raw?.["deletedIds"]),
+  };
+}
+
+export function mergeNotifications(
+  appSeeds: readonly AppNotificationSeed[],
+  remoteRecords: readonly NotificationRecord[],
+): NotificationRecord[] {
+  const byId = new Map<string, NotificationRecord>();
+
+  for (const seed of appSeeds) {
+    const rec = seedToNotificationRecord(seed);
+    if (rec) byId.set(rec.id, rec);
+  }
+
+  for (const remote of remoteRecords) {
+    if (!remote.id || !remote.title || !remote.message) continue;
+    byId.set(remote.id, remote);
+  }
+
+  return [...byId.values()]
+    .filter((item) => item.active)
+    .sort((a, b) => {
+      if (b.createdAtMs !== a.createdAtMs) return b.createdAtMs - a.createdAtMs;
+      return a.id.localeCompare(b.id);
+    });
+}
+
+export function resolveVisibleNotifications(
+  allActive: readonly NotificationRecord[],
+  state: UserNotificationState,
+): NotificationView[] {
+  const deletedSet = new Set(state.deletedIds);
+  const seenSet = new Set(state.seenIds);
+
+  return allActive
+    .filter((item) => !deletedSet.has(item.id) && item.createdAtMs > state.clearedBefore)
+    .map((item) => ({
+      ...item,
+      isUnread: item.createdAtMs > state.lastSeenAt && !seenSet.has(item.id),
+    }));
+}
+
+export function countUnreadNotifications(items: readonly NotificationView[]): number {
+  let count = 0;
+  for (const item of items) {
+    if (item.isUnread) count += 1;
+  }
+  return count;
+}
+
+export function computeMarkSeenState(
+  visibleItems: readonly NotificationRecord[],
+  current: UserNotificationState,
+): UserNotificationState {
+  let maxSeenMs = current.lastSeenAt;
+  const mergedSeen = [...current.seenIds];
+  const seenSet = new Set(mergedSeen);
+
+  for (const item of visibleItems) {
+    if (item.createdAtMs > maxSeenMs) maxSeenMs = item.createdAtMs;
+    if (!seenSet.has(item.id)) {
+      seenSet.add(item.id);
+      mergedSeen.push(item.id);
+    }
+  }
+
+  return {
+    ...current,
+    lastSeenAt: maxSeenMs,
+    seenIds: mergedSeen.slice(-MAX_TRACKED_NOTIFICATION_IDS),
+  };
+}
+
+export function computeDeleteOneState(
+  notificationId: string,
+  createdAtMs: number,
+  current: UserNotificationState,
+): UserNotificationState {
+  const cleanId = notificationId.trim();
+  if (!cleanId) return current;
+
+  const deletedSet = new Set(current.deletedIds);
+  const nextDeleted = deletedSet.has(cleanId)
+    ? current.deletedIds
+    : [...current.deletedIds, cleanId].slice(-MAX_TRACKED_NOTIFICATION_IDS);
+
+  const seenSet = new Set(current.seenIds);
+  const nextSeen = seenSet.has(cleanId)
+    ? current.seenIds
+    : [...current.seenIds, cleanId].slice(-MAX_TRACKED_NOTIFICATION_IDS);
+
+  return {
+    ...current,
+    lastSeenAt: Math.max(current.lastSeenAt, createdAtMs),
+    deletedIds: nextDeleted,
+    seenIds: nextSeen,
+  };
+}
+
+export function computeDeleteAllState(
+  allActiveOrVisible: readonly NotificationRecord[],
+  current: UserNotificationState,
+): UserNotificationState {
+  let latestMs = current.clearedBefore;
+  for (const item of allActiveOrVisible) {
+    if (item.createdAtMs > latestMs) latestMs = item.createdAtMs;
+  }
+
+  return {
+    ...current,
+    clearedBefore: latestMs,
+    lastSeenAt: Math.max(current.lastSeenAt, latestMs),
+    deletedIds: [],
+  };
+}
+
+export function formatNotificationDateLabel(createdAtMs: number, locale = "en"): string {
+  if (!Number.isFinite(createdAtMs) || createdAtMs <= 0) return "";
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).format(new Date(createdAtMs));
+  } catch {
+    return new Date(createdAtMs).toISOString().slice(0, 10);
+  }
+}
+
+export function categoryLabel(category: NotificationCategory): string {
+  if (category === "update") return "Update";
+  if (category === "issue") return "Service notice";
+  return "Notice";
+}

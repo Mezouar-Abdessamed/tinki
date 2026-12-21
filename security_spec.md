@@ -27,3 +27,5 @@
 | 10  | `/profile_events/{eventId}` (create)        | Profile owner attempting to inflate own `profile_view` or target non-existent `profile_id`       | `PERMISSION_DENIED` |
 | 11  | `/profile_events/{eventId}` (list/get)      | Non-owner signed-in user trying to read another user's visitor analytics / country stats         | `PERMISSION_DENIED` |
 | 12  | `/media_objects/{mediaId}/chunks/{chunkId}` | Non-owner creating or deleting binary chunks under another user's `media_objects/{mediaId}`      | `PERMISSION_DENIED` |
+| 13  | `/notifications/{notificationId}`           | Client attempting to create, edit, or delete broadcast announcements, or read inactive drafts    | `PERMISSION_DENIED` |
+| 14  | `/notification_states/{userId}`             | Non-owner reading/writing another user's state, or overflowing bounded `seen_ids`/`deleted_ids` | `PERMISSION_DENIED` |

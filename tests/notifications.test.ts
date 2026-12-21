@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it } from "vitest";
+
+import type { AppNotificationSeed } from "../src/lib/notifications-feed";
+import {
+  computeDeleteAllState,
+  computeDeleteOneState,
+  computeMarkSeenState,
+  countUnreadNotifications,
+  mergeNotifications,
+  normalizeNotificationState,
+  resolveVisibleNotifications,
+  type NotificationRecord,
+} from "../src/lib/notifications-logic";
+
+const SEEDS: AppNotificationSeed[] = [
+  {
+    id: "n-1",
+    title: "New themes released",
+    message: "Fresh background gradients are available in Customize profile.",
+    category: "update",
+    createdAt: "2026-12-20T10:00:00Z",
+  },
+  {
+    id: "n-2",
+    title: "Upload notice",
+    message: "Image uploads were briefly slower earlier today and are now back to normal.",
+    category: "issue",
+    createdAt: "2026-12-21T08:00:00Z",
+  },
+];
+
+describe("Notification Center pure state & Firestore rules invariants", () => {
+  it("shows unread dot initially, clears it when seen, and re-shows it for newer notifications", () => {
+    const all = mergeNotifications(SEEDS, []);
+    assert.equal(all.length, 2);
+    assert.equal(all[0]?.id, "n-2");
+
+    const initial = normalizeNotificationState("user-1");
+    const visibleInitial = resolveVisibleNotifications(all, initial);
+    assert.equal(visibleInitial.length, 2);
+    assert.equal(countUnreadNotifications(visibleInitial), 2);
+
+    const seenState = computeMarkSeenState(visibleInitial, initial);
+    const visibleAfterSeen = resolveVisibleNotifications(all, seenState);
+    assert.equal(visibleAfterSeen.length, 2);
+    assert.equal(countUnreadNotifications(visibleAfterSeen), 0);
+
+    // Push a newer announcement (e.g. outage or release)
+    const remoteUpdate: NotificationRecord = {
+      id: "n-3",
+      title: "Scheduled maintenance complete",
+      message: "All links and analytics are operating normally.",
+      category: "update",
+      createdAtMs: Date.parse("2026-12-21T12:30:00Z"),
+      active: true,
+      source: "firestore",
+    };
+    const mergedWithNew = mergeNotifications(SEEDS, [remoteUpdate]);
+    const visibleWithNew = resolveVisibleNotifications(mergedWithNew, seenState);
+    assert.equal(visibleWithNew.length, 3);
+    assert.equal(countUnreadNotifications(visibleWithNew), 1);
+    assert.equal(visibleWithNew[0]?.id, "n-3");
+    assert.equal(visibleWithNew[0]?.isUnread, true);
+  });
+
+  it("supports deleting a single notification and Delete all while preserving future notifications", () => {
+    const all = mergeNotifications(SEEDS, []);
+    const initial = normalizeNotificationState("user-1");
+
+    const afterDeleteOne = computeDeleteOneState("n-2", all[0]!.createdAtMs, initial);
+    const visibleAfterOne = resolveVisibleNotifications(all, afterDeleteOne);
+    assert.equal(visibleAfterOne.length, 1);
+    assert.equal(visibleAfterOne[0]?.id, "n-1");
+
+    const afterDeleteAll = computeDeleteAllState(all, afterDeleteOne);
+    const visibleAfterAll = resolveVisibleNotifications(all, afterDeleteAll);
+    assert.equal(visibleAfterAll.length, 0);
+    assert.equal(countUnreadNotifications(visibleAfterAll), 0);
+    assert.equal(afterDeleteAll.deletedIds.length, 0);
+
+    // A future notification pushed after Delete all must appear unread with red dot
+    const futureSeed: AppNotificationSeed = {
+      id: "n-4",
+      title: "Important service notice",
+      message: "We fixed the Safari QR preview flicker.",
+      category: "issue",
+      createdAt: "2026-12-22T09:00:00Z",
+    };
+    const mergedFuture = mergeNotifications([...SEEDS, futureSeed], []);
+    const visibleFuture = resolveVisibleNotifications(mergedFuture, afterDeleteAll);
+    assert.equal(visibleFuture.length, 1);
+    assert.equal(visibleFuture[0]?.id, "n-4");
+    assert.equal(countUnreadNotifications(visibleFuture), 1);
+  });
+
+  it("caps tracked IDs to 50 to match Firestore security rule bounds", () => {
+    let state = normalizeNotificationState("user-1");
+    for (let i = 1; i <= 65; i += 1) {
+      state = computeDeleteOneState(`item-${i}`, i * 1000, state);
+    }
+    assert.equal(state.deletedIds.length, 50);
+    assert.equal(state.seenIds.length, 50);
+    assert.equal(state.deletedIds[0], "item-16");
+    assert.equal(state.deletedIds[49], "item-65");
+  });
+
+  it("keeps notification UI outside the sidebar navigation list and enforces owner-only rules", () => {
+    const sidebarSource = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/dashboard/DashboardSidebar.tsx"),
+      "utf8",
+    );
+    assert.ok(!sidebarSource.includes("/dashboard/notifications"));
+
+    const rules = fs.readFileSync(path.resolve(process.cwd(), "firestore.rules"), "utf8");
+    assert.match(
+      rules,
+      /match \/notification_states\/\{userId\}[\s\S]*allow get:\s*if isValidId\(userId\) && isOwner\(userId\);/,
+    );
+    assert.match(rules, /match \/notification_states\/\{userId\}[\s\S]*allow list:\s*if false;/);
+    assert.match(
+      rules,
+      /match \/notifications\/\{notificationId\}[\s\S]*allow create, update, delete:\s*if false;/,
+    );
+  });
+});

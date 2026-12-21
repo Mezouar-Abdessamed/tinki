@@ -503,6 +503,78 @@
         }
       },
       "required": ["index", "data"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Broadcast announcement, product update, or service issue notice shown to signed-in users.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "category": {
+          "type": "string",
+          "enum": ["update", "issue", "info"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "title", "message", "category", "active", "created_at"]
+    },
+    "NotificationState": {
+      "title": "NotificationState",
+      "description": "Owner-only per-user notification read and deletion tracking state.",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "last_seen_at": {
+          "type": "integer"
+        },
+        "cleared_before": {
+          "type": "integer"
+        },
+        "seen_ids": {
+          "type": "array"
+        },
+        "deleted_ids": {
+          "type": "array"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "user_id",
+        "last_seen_at",
+        "cleared_before",
+        "seen_ids",
+        "deleted_ids",
+        "updated_at"
+      ]
     }
   },
   "firestore": {
@@ -537,6 +609,14 @@
     "/media_objects/{mediaId}/chunks/{chunkId}": {
       "schema": "MediaChunk",
       "description": "Base64 binary chunks under a MediaObject document."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "NotificationItem",
+      "description": "Published product updates and service notices readable by signed-in users."
+    },
+    "/notification_states/{userId}": {
+      "schema": "NotificationState",
+      "description": "Per-user seen and deleted notification state, readable and writable only by its owner."
     }
   }
 }
