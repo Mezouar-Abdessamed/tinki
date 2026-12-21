@@ -18,6 +18,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { QrButtonVisibility } from "@/components/dashboard/QrButtonVisibility";
+import { WatermarkToggle } from "@/components/dashboard/WatermarkToggle";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/lib/auth";
@@ -263,6 +264,7 @@ function SettingsPage() {
               initial={profile.show_qr_button !== false}
               onSaved={() => void refetch()}
             />
+            <WatermarkToggle />
             {SECTIONS.map((s) => (
               <Button
                 key={s.to}

@@ -26,8 +26,8 @@ import {
   extensionForType,
   isAllowedAvatarType,
   reencodeAvatar,
-  watermarkFor,
 } from "@/lib/avatar-image";
+import { watermarkFor } from "@/lib/upload-preferences";
 import { getCoverUrl, isUsernameAvailable, updateMyProfile, type Profile } from "@/lib/profiles";
 import { useLanguage } from "@/lib/i18n";
 import { firstError, usernameSchema } from "@/lib/profile-validation";
@@ -278,7 +278,7 @@ export function ProfileDetailsForm({
         const { blob, contentType } = await reencodeAvatar(
           pickedFile,
           undefined,
-          watermarkFor(parsed.data),
+          await watermarkFor(parsed.data),
         );
         const path = `${profile.id}/${crypto.randomUUID()}.${extensionForType(contentType)}`;
         uploadedAvatar = await storageApi.upload("avatars", path, blob, contentType);
@@ -287,7 +287,7 @@ export function ProfileDetailsForm({
         const { blob, contentType } = await reencodeAvatar(
           coverFile,
           1600,
-          watermarkFor(parsed.data),
+          await watermarkFor(parsed.data),
         );
         if (blob.size > MAX_COVER_BYTES) throw new Error("Cover photo must be 5 MB or less");
         const path = `${profile.id}/${crypto.randomUUID()}.${extensionForType(contentType)}`;

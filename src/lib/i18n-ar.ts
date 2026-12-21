@@ -1,6 +1,13 @@
 // English -> Arabic dictionary. Keys are the exact English text shown on screen.
 // Keep brand names untranslated across language dictionaries.
 export const AR: Record<string, string> = {
+  "Photo watermark": "العلامة المائية على الصور",
+  "Adds your username to photos you upload from now on. GIFs are not changed":
+    "تضيف اسم المستخدم إلى الصور التي ترفعها من الآن. لا تتغير صور GIF",
+  "Add watermark to new photos": "إضافة علامة مائية إلى الصور الجديدة",
+  "Watermark is on for new uploads": "العلامة المائية مفعّلة للصور الجديدة",
+  "Watermark is off for new uploads": "العلامة المائية متوقفة للصور الجديدة",
+  "Couldn't load the watermark setting": "تعذر تحميل إعداد العلامة المائية",
   "Error 404": "خطأ 404",
   "Unable to load": "تعذر التحميل",
   Connection: "الاتصال",

@@ -28,7 +28,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { extensionForType, reencodeAvatar, watermarkFor } from "@/lib/avatar-image";
+import { extensionForType, reencodeAvatar } from "@/lib/avatar-image";
+import { watermarkFor } from "@/lib/upload-preferences";
 import { storageApi } from "@/lib/api-client";
 import {
   FONT_FAMILIES,
@@ -434,7 +435,7 @@ export function ProfileAppearanceEditor({
       const clean =
         file.type === "image/gif"
           ? { blob: file as Blob, contentType: file.type }
-          : await reencodeAvatar(file, 1920, watermarkFor(profile.username));
+          : await reencodeAvatar(file, 1920, await watermarkFor(profile.username));
       const ext = file.type === "image/gif" ? extension : extensionForType(clean.contentType);
       const path = `${profile.id}/${crypto.randomUUID()}.${ext}`;
       const savedPath = await storageApi.upload("backgrounds", path, clean.blob, clean.contentType);
