@@ -159,15 +159,6 @@ export async function getProfileByUsernameRest(
   if (claim?.owner_id) {
     return getProfileByIdRest(claim.owner_id, fetchImpl);
   }
-  const clean = username.trim().toLowerCase();
-  const matches = await runFirestoreStructuredQueryRest(
-    "profiles",
-    "username",
-    clean,
-    undefined,
-    fetchImpl,
-  );
-  if (matches[0]) return matches[0].data as unknown as Profile & { verified: boolean };
   return null;
 }
 

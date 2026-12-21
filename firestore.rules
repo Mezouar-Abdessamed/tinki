@@ -487,7 +487,8 @@ service cloud.firestore {
     // Public creator profiles (zero PII)
     match /profiles/{profileId} {
       allow get: if isValidId(profileId);
-      allow list: if resource.data.username is string;
+      // No listing: a public profile is looked up through usernames/{username}.
+      allow list: if false;
       allow create: if isVerifiedUser()
         && isValidId(profileId)
         && isOwner(profileId)

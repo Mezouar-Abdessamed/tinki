@@ -166,7 +166,9 @@ export function ProfileCard({
               <img
                 src={avatarUrl}
                 alt={`${profile.display_name || profile.username} profile picture`}
-                className="h-full w-full object-cover"
+                draggable={false}
+                onContextMenu={(event) => event.preventDefault()}
+                className="h-full w-full select-none object-cover [-webkit-touch-callout:none]"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center font-display text-2xl text-muted-foreground">

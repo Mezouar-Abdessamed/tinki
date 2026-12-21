@@ -89,8 +89,9 @@ export function CoverBanner({
           src={url}
           alt="Cover photo"
           draggable={false}
+          onContextMenu={(event) => event.preventDefault()}
           onLoad={() => setLoadedUrl(url)}
-          className={`h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${loadedUrl === url ? "opacity-100" : "opacity-0"}`}
+          className={`h-full w-full select-none [-webkit-touch-callout:none] object-cover transition-opacity duration-300 motion-reduce:transition-none ${loadedUrl === url ? "opacity-100" : "opacity-0"}`}
           style={{ objectPosition: `${x}% ${y}%` }}
         />
       )}
