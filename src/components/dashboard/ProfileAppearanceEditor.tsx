@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { extensionForType, reencodeAvatar, watermarkFor } from "@/lib/avatar-image";
 import { storageApi } from "@/lib/api-client";
 import {
   FONT_FAMILIES,
@@ -429,8 +430,14 @@ export function ProfileAppearanceEditor({
     }
     setUploading(true);
     try {
-      const path = `${profile.id}/${crypto.randomUUID()}.${extension}`;
-      const savedPath = await storageApi.upload("backgrounds", path, file, file.type);
+      // Re-encoding strips EXIF (including GPS). GIFs are kept as they are so they stay animated.
+      const clean =
+        file.type === "image/gif"
+          ? { blob: file as Blob, contentType: file.type }
+          : await reencodeAvatar(file, 1920, watermarkFor(profile.username));
+      const ext = file.type === "image/gif" ? extension : extensionForType(clean.contentType);
+      const path = `${profile.id}/${crypto.randomUUID()}.${ext}`;
+      const savedPath = await storageApi.upload("backgrounds", path, clean.blob, clean.contentType);
       stagedPathsRef.current.add(savedPath);
       setLocalPreview(savedPath, file);
       setImageUrl(savedPath);

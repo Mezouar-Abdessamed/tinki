@@ -361,6 +361,16 @@ export async function handleApiOrMediaRequest(
       if (request.method !== "GET" && request.method !== "HEAD") {
         return json({ error: "Method not allowed" }, 405);
       }
+      // Deterrent only: refuse opening the file as a page and hotlinking from other sites.
+      if (
+        request.headers.get("sec-fetch-dest") === "document" ||
+        request.headers.get("sec-fetch-site") === "cross-site"
+      ) {
+        return new Response("Forbidden", {
+          status: 403,
+          headers: { "cache-control": "no-store" },
+        });
+      }
       const rest = pathname.slice("/media/".length);
       const segments = rest.split("/");
       if (segments.length !== 3 || !segments[0] || !segments[1] || !segments[2]) {
@@ -416,6 +426,7 @@ export async function handleApiOrMediaRequest(
         headers: {
           "content-type": file.contentType,
           "cache-control": "public, max-age=3600",
+          vary: "Sec-Fetch-Dest, Sec-Fetch-Site",
           "x-content-type-options": "nosniff",
           "content-security-policy": "default-src 'none'; sandbox",
           ...(file.contentType.startsWith("image/") ? { "content-disposition": "inline" } : {}),

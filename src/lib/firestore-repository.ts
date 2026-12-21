@@ -359,14 +359,7 @@ export async function fetchProfileByUsernameFirestore(username: string): Promise
     handleFirestoreError(error, OperationType.GET, unamePath);
   }
 
-  try {
-    const q = query(collection(db, "profiles"), where("username", "==", clean));
-    const snaps = await getDocs(q);
-    const first = snaps.docs[0];
-    return first ? docToProfile(first.id, first.data()) : null;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, "profiles");
-  }
+  return null;
 }
 
 async function ensureVerifiedAuthToken(
