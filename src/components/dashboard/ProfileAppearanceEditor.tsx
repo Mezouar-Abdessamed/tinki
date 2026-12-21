@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -28,6 +36,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { storageApi } from "@/lib/api-client";
+import { computePreviewStageLayout, type PreviewStageLayout } from "@/lib/preview-stage-fit";
 import {
   FONT_FAMILIES,
   FONT_STYLES,
@@ -285,12 +294,51 @@ export function ProfileAppearanceEditor({
   profile,
   avatarUrl,
   onSaved,
+  header,
 }: {
   profile: Profile;
   avatarUrl: string | null;
   onSaved: () => void;
+  header?: ReactNode;
 }) {
   const [backgroundOnly, setBackgroundOnly] = useState(false);
+  const previewFrameRef = useRef<HTMLDivElement>(null);
+  const previewStageRef = useRef<HTMLDivElement>(null);
+  const [stageLayout, setStageLayout] = useState<PreviewStageLayout>({
+    scale: 1,
+    stageWidth: 528,
+    stageHeight: 680,
+  });
+
+  useLayoutEffect(() => {
+    const frameEl = previewFrameRef.current;
+    const stageEl = previewStageRef.current;
+    if (!frameEl || !stageEl) return;
+
+    const measure = () => {
+      const frameWidth = frameEl.clientWidth;
+      const frameHeight = frameEl.clientHeight;
+      const cardEl = stageEl.querySelector<HTMLElement>(".profile-page-preview-card");
+      const cardHeight = cardEl ? cardEl.scrollHeight : 600;
+      const next = computePreviewStageLayout({ frameWidth, frameHeight, cardHeight });
+      setStageLayout((prev) =>
+        Math.abs(prev.scale - next.scale) < 0.001 &&
+        prev.stageWidth === next.stageWidth &&
+        prev.stageHeight === next.stageHeight
+          ? prev
+          : next,
+      );
+    };
+
+    measure();
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(frameEl);
+    const cardEl = stageEl.querySelector<HTMLElement>(".profile-page-preview-card");
+    if (cardEl) observer.observe(cardEl);
+    return () => observer.disconnect();
+  }, []);
   const initialType =
     profile.card_background_type === "default" ? "solid" : profile.card_background_type;
   const [type, setType] = useState<CardBackgroundType>(initialType);
@@ -636,13 +684,15 @@ export function ProfileAppearanceEditor({
   }
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_440px] xl:items-start">
-      {/* Live preview — sticky right workbench column on desktop */}
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start 2xl:grid-cols-[minmax(0,1fr)_440px]">
+      {header ? <div className="min-w-0 xl:col-start-1 xl:row-start-1">{header}</div> : null}
+
+      {/* Live preview — fixed at viewport top from the beginning on desktop, scaled to show the full preview without scrolling */}
       <section
         aria-label="Page preview"
-        className="min-w-0 space-y-4 xl:sticky xl:top-6 xl:order-2"
+        className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-10 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:h-[calc(100dvh-5rem)]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
           <span
             className={`inline-flex items-center gap-1.5 text-xs font-medium ${dirty ? "text-primary" : "text-muted-foreground"}`}
@@ -655,7 +705,7 @@ export function ProfileAppearanceEditor({
             <span>{dirty ? "Unsaved changes" : "Up to date"}</span>
           </span>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <div
             className="flex min-w-0 flex-wrap gap-1 rounded-lg border border-border bg-surface p-1"
             role="group"
@@ -667,7 +717,7 @@ export function ProfileAppearanceEditor({
               variant={backgroundOnly ? "ghost" : "tonal"}
               aria-pressed={!backgroundOnly}
               onClick={() => setBackgroundOnly(false)}
-              className="h-auto min-h-8 whitespace-normal"
+              className="h-auto min-h-8 whitespace-nowrap"
             >
               <Square className="shrink-0" />
               Public page
@@ -678,7 +728,7 @@ export function ProfileAppearanceEditor({
               variant={backgroundOnly ? "tonal" : "ghost"}
               aria-pressed={backgroundOnly}
               onClick={() => setBackgroundOnly(true)}
-              className="h-auto min-h-8 whitespace-normal"
+              className="h-auto min-h-8 whitespace-nowrap"
             >
               <ImageIcon className="shrink-0" />
               Background
@@ -709,7 +759,7 @@ export function ProfileAppearanceEditor({
                   aria-label="Background preview"
                   aria-pressed={backgroundOnly}
                   onClick={() => setBackgroundOnly(!backgroundOnly)}
-                  className="h-auto min-h-9 whitespace-normal"
+                  className="h-auto min-h-9 whitespace-nowrap"
                 >
                   <ImageIcon className="shrink-0" />
                   Background
@@ -727,17 +777,34 @@ export function ProfileAppearanceEditor({
             </DialogContent>
           </Dialog>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-border shadow-sm">
-          <ProfilePreview
-            profile={previewProfile}
-            avatarUrl={avatarUrl}
-            fullPage
-            backgroundOnly={backgroundOnly}
-          />
+        <div
+          ref={previewFrameRef}
+          data-preview-stage="fit"
+          className="relative h-[480px] overflow-hidden rounded-2xl border border-border bg-background shadow-sm sm:h-[560px] xl:h-auto xl:min-h-0 xl:flex-1"
+        >
+          <div
+            ref={previewStageRef}
+            className="absolute top-0 left-0 origin-top-left"
+            style={{
+              width: `${stageLayout.stageWidth}px`,
+              height: `${stageLayout.stageHeight}px`,
+              transform: `scale(${stageLayout.scale})`,
+            }}
+          >
+            <ProfilePreview
+              profile={previewProfile}
+              avatarUrl={avatarUrl}
+              fullPage
+              backgroundOnly={backgroundOnly}
+              className="h-full min-h-0 px-8 py-8 sm:min-h-0 sm:px-8 sm:py-8 lg:min-h-0 lg:px-8 lg:py-8"
+            />
+          </div>
         </div>
       </section>
 
-      <div className="min-w-0 space-y-6 xl:order-1">
+      <div
+        className={`min-w-0 space-y-6 ${header ? "xl:col-start-1 xl:row-start-2" : "xl:col-start-1 xl:row-start-1"}`}
+      >
         <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Ready-made themes</h2>
           <p className="mt-1 text-sm text-muted-foreground">
