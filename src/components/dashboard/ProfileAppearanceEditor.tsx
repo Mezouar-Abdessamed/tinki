@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -22,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { FittedProfilePreview } from "@/components/dashboard/FittedProfilePreview";
 import { ProfilePreview } from "@/components/dashboard/ProfilePreview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -36,7 +29,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { storageApi } from "@/lib/api-client";
-import { computePreviewStageLayout, type PreviewStageLayout } from "@/lib/preview-stage-fit";
 import {
   FONT_FAMILIES,
   FONT_STYLES,
@@ -302,43 +294,6 @@ export function ProfileAppearanceEditor({
   header?: ReactNode;
 }) {
   const [backgroundOnly, setBackgroundOnly] = useState(false);
-  const previewFrameRef = useRef<HTMLDivElement>(null);
-  const previewStageRef = useRef<HTMLDivElement>(null);
-  const [stageLayout, setStageLayout] = useState<PreviewStageLayout>({
-    scale: 1,
-    stageWidth: 528,
-    stageHeight: 680,
-  });
-
-  useLayoutEffect(() => {
-    const frameEl = previewFrameRef.current;
-    const stageEl = previewStageRef.current;
-    if (!frameEl || !stageEl) return;
-
-    const measure = () => {
-      const frameWidth = frameEl.clientWidth;
-      const frameHeight = frameEl.clientHeight;
-      const cardEl = stageEl.querySelector<HTMLElement>(".profile-page-preview-card");
-      const cardHeight = cardEl ? cardEl.scrollHeight : 600;
-      const next = computePreviewStageLayout({ frameWidth, frameHeight, cardHeight });
-      setStageLayout((prev) =>
-        Math.abs(prev.scale - next.scale) < 0.001 &&
-        prev.stageWidth === next.stageWidth &&
-        prev.stageHeight === next.stageHeight
-          ? prev
-          : next,
-      );
-    };
-
-    measure();
-
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(frameEl);
-    const cardEl = stageEl.querySelector<HTMLElement>(".profile-page-preview-card");
-    if (cardEl) observer.observe(cardEl);
-    return () => observer.disconnect();
-  }, []);
   const initialType =
     profile.card_background_type === "default" ? "solid" : profile.card_background_type;
   const [type, setType] = useState<CardBackgroundType>(initialType);
@@ -777,29 +732,13 @@ export function ProfileAppearanceEditor({
             </DialogContent>
           </Dialog>
         </div>
-        <div
-          ref={previewFrameRef}
-          data-preview-stage="fit"
-          className="relative h-[480px] overflow-hidden rounded-2xl border border-border bg-background shadow-sm sm:h-[560px] xl:h-auto xl:min-h-0 xl:flex-1"
-        >
-          <div
-            ref={previewStageRef}
-            className="absolute top-0 left-0 origin-top-left"
-            style={{
-              width: `${stageLayout.stageWidth}px`,
-              height: `${stageLayout.stageHeight}px`,
-              transform: `scale(${stageLayout.scale})`,
-            }}
-          >
-            <ProfilePreview
-              profile={previewProfile}
-              avatarUrl={avatarUrl}
-              fullPage
-              backgroundOnly={backgroundOnly}
-              className="h-full min-h-0 px-8 py-8 sm:min-h-0 sm:px-8 sm:py-8 lg:min-h-0 lg:px-8 lg:py-8"
-            />
-          </div>
-        </div>
+        <FittedProfilePreview
+          profile={previewProfile}
+          avatarUrl={avatarUrl}
+          fullPage
+          backgroundOnly={backgroundOnly}
+          className="h-[480px] sm:h-[560px] xl:h-auto xl:min-h-0 xl:flex-1"
+        />
       </section>
 
       <div

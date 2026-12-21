@@ -298,8 +298,8 @@ function CustomizeQrCodePage() {
   }
 
   return (
-    <div className="space-y-8">
-      <header className="border-b border-border pb-6">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+      <header className="min-w-0 border-b border-border pb-6 lg:col-start-1 lg:row-start-1">
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           Customize QR Code
         </h1>
@@ -308,109 +308,110 @@ function CustomizeQrCodePage() {
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        {/* Preview stays in view on wide screens while editing. */}
-        <section className="tactile-card flex min-w-0 flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6 lg:sticky lg:top-6 lg:order-2">
-          <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
-          <div className="max-w-full overflow-hidden">
-            <QrCode
-              value={url}
-              username={profile.username}
-              size={220}
-              settings={settings}
-              {...(avatar ? { avatar } : {})}
-            />
+      {/* Live preview — fixed at viewport top from the beginning on desktop, full QR preview visible without scrolling */}
+      <section
+        aria-label="Live preview"
+        className="tactile-card flex min-w-0 flex-col items-center justify-center gap-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6 lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-5rem)] lg:overflow-hidden"
+      >
+        <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
+        <div className="max-w-full overflow-hidden">
+          <QrCode
+            value={url}
+            username={profile.username}
+            size={220}
+            settings={settings}
+            {...(avatar ? { avatar } : {})}
+          />
+        </div>
+        <ReadabilityStatus readability={readability} />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            void navigator.clipboard.writeText(url).then(
+              () => toast.success("Link copied"),
+              () => toast.error("Could not copy the link"),
+            );
+          }}
+        >
+          <Copy className="me-2 h-4 w-4" />
+          Copy page link
+        </Button>
+      </section>
+
+      <section className="min-w-0 space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6 lg:col-start-1 lg:row-start-2">
+        <div className="space-y-3">
+          <Label>Quick styles</Label>
+          <div className="flex flex-wrap gap-3">
+            {QR_PRESETS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => update(preset.patch)}
+                className="tactile-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-border bg-background p-2.5 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:border-primary/35 hover:bg-primary/[0.04] active:scale-[0.97]"
+              >
+                <ShapeThumb settings={{ ...settings, ...preset.patch, margin: 0 }} />
+                <span className="text-xs text-muted-foreground">{preset.label}</span>
+              </button>
+            ))}
           </div>
-          <ReadabilityStatus readability={readability} />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ColorField
+            id="qr-foreground"
+            label="QR color"
+            value={settings.foregroundColor}
+            onChange={(value) => update({ foregroundColor: value })}
+          />
+          <ColorField
+            id="qr-background"
+            label="Background color"
+            value={settings.backgroundColor}
+            onChange={(value) => update({ backgroundColor: value })}
+          />
+        </div>
+
+        <ShapePicker<QrModuleShape>
+          label="Dot shape"
+          options={QR_MODULE_SHAPES}
+          value={settings.moduleShape}
+          onChange={(value) => update({ moduleShape: value })}
+          preview={(option) => ({ ...settings, moduleShape: option, margin: 0 })}
+        />
+
+        <ShapePicker<QrEyeShape>
+          label="Corner shape"
+          options={QR_EYE_SHAPES}
+          value={settings.eyeShape}
+          onChange={(value) => update({ eyeShape: value })}
+          preview={(option) => ({ ...settings, eyeShape: option, margin: 0 })}
+        />
+
+        <ReadabilityIssues
+          readability={readability}
+          onFix={() => setSettings(readability.safeSettings)}
+        />
+
+        <div className="flex flex-col gap-3 pt-2 sm:flex-row">
           <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              void navigator.clipboard.writeText(url).then(
-                () => toast.success("Link copied"),
-                () => toast.error("Could not copy the link"),
-              );
-            }}
+            onClick={() => void save()}
+            disabled={saving || readability.unsafe || readability.decode === "checking"}
+            className="w-full sm:w-auto"
           >
-            <Copy className="me-2 h-4 w-4" />
-            Copy page link
+            {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+            Save QR style
           </Button>
-        </section>
-
-        <section className="min-w-0 space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6 lg:order-1">
-          <div className="space-y-3">
-            <Label>Quick styles</Label>
-            <div className="flex flex-wrap gap-3">
-              {QR_PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => update(preset.patch)}
-                  className="tactile-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-border bg-background p-2.5 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:border-primary/35 hover:bg-primary/[0.04] active:scale-[0.97]"
-                >
-                  <ShapeThumb settings={{ ...settings, ...preset.patch, margin: 0 }} />
-                  <span className="text-xs text-muted-foreground">{preset.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <ColorField
-              id="qr-foreground"
-              label="QR color"
-              value={settings.foregroundColor}
-              onChange={(value) => update({ foregroundColor: value })}
-            />
-            <ColorField
-              id="qr-background"
-              label="Background color"
-              value={settings.backgroundColor}
-              onChange={(value) => update({ backgroundColor: value })}
-            />
-          </div>
-
-          <ShapePicker<QrModuleShape>
-            label="Dot shape"
-            options={QR_MODULE_SHAPES}
-            value={settings.moduleShape}
-            onChange={(value) => update({ moduleShape: value })}
-            preview={(option) => ({ ...settings, moduleShape: option, margin: 0 })}
-          />
-
-          <ShapePicker<QrEyeShape>
-            label="Corner shape"
-            options={QR_EYE_SHAPES}
-            value={settings.eyeShape}
-            onChange={(value) => update({ eyeShape: value })}
-            preview={(option) => ({ ...settings, eyeShape: option, margin: 0 })}
-          />
-
-          <ReadabilityIssues
-            readability={readability}
-            onFix={() => setSettings(readability.safeSettings)}
-          />
-
-          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-            <Button
-              onClick={() => void save()}
-              disabled={saving || readability.unsafe || readability.decode === "checking"}
-              className="w-full sm:w-auto"
-            >
-              {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-              Save QR style
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => setSettings(DEFAULT_QR_SETTINGS)}
-              disabled={saving}
-              className="w-full sm:w-auto"
-            >
-              Reset to default
-            </Button>
-          </div>
-        </section>
-      </div>
+          <Button
+            variant="secondary"
+            onClick={() => setSettings(DEFAULT_QR_SETTINGS)}
+            disabled={saving}
+            className="w-full sm:w-auto"
+          >
+            Reset to default
+          </Button>
+        </div>
+      </section>
     </div>
   );
 }

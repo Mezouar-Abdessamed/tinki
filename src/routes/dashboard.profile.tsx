@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ShareProfileCard } from "@/components/dashboard/ShareProfileCard";
-import { ProfilePreview } from "@/components/dashboard/ProfilePreview";
+import { FittedProfilePreview } from "@/components/dashboard/FittedProfilePreview";
 import { QrCodeCard } from "@/components/dashboard/QrCodeCard";
 import { SocialLinksReadonly } from "@/components/dashboard/SocialLinksReadonly";
 import { profileUrl } from "@/lib/profiles";
@@ -35,8 +35,8 @@ function MyProfilePage() {
   const url = profileUrl(profile.username);
 
   return (
-    <div className="space-y-8">
-      <header className="border-b border-border pb-6">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
+      <header className="min-w-0 border-b border-border pb-6 lg:col-start-1 lg:row-start-1">
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           My Profile
         </h1>
@@ -45,22 +45,29 @@ function MyProfilePage() {
         </p>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-        <section className="min-w-0 space-y-3 lg:sticky lg:top-8 lg:col-span-6">
-          <h2 className="font-display text-base font-semibold tracking-tight">Live Preview</h2>
-          <ProfilePreview profile={profile} avatarUrl={avatarUrl} />
-        </section>
+      <section
+        aria-label="Live preview"
+        className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-5rem)]"
+      >
+        <h2 className="shrink-0 font-display text-base font-semibold tracking-tight">
+          Live Preview
+        </h2>
+        <FittedProfilePreview
+          profile={profile}
+          avatarUrl={avatarUrl}
+          className="h-[460px] sm:h-[540px] lg:h-auto lg:min-h-0 lg:flex-1"
+        />
+      </section>
 
-        <div className="min-w-0 space-y-6 lg:col-span-6">
-          <ShareProfileCard url={url} username={profile.username} />
-          <QrCodeCard
-            url={url}
-            username={profile.username}
-            settings={qrSettingsFromProfile(profile)}
-            avatar={{ url: avatarUrl, fallback: profile.display_name || profile.username }}
-          />
-          <SocialLinksReadonly profile={profile} />
-        </div>
+      <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
+        <ShareProfileCard url={url} username={profile.username} />
+        <QrCodeCard
+          url={url}
+          username={profile.username}
+          settings={qrSettingsFromProfile(profile)}
+          avatar={{ url: avatarUrl, fallback: profile.display_name || profile.username }}
+        />
+        <SocialLinksReadonly profile={profile} />
       </div>
     </div>
   );

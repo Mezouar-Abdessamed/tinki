@@ -60,6 +60,7 @@ export function ProfilePreview({
     >
       {video ? <PageBackgroundVideo src={video} /> : null}
       <div
+        data-preview-card="true"
         className={cn(
           "relative z-10 mx-auto w-full max-w-md",
           fullPage && "profile-page-preview-card",
