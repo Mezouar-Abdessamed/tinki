@@ -3,6 +3,7 @@ import { useEffect } from "react";
 
 import { ClaimUsernameForm } from "@/components/dashboard/ClaimUsernameForm";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import { NotificationCenter } from "@/components/dashboard/NotificationCenter";
 import { requiresInitialPasswordSetup } from "@/lib/account-helpers";
 import { authApi } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
@@ -57,8 +58,11 @@ function DashboardLayout() {
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-background lg:flex-row">
       <DashboardSidebar onLogout={logout} />
-      <main className="min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-7 lg:px-12 lg:py-10">
+      <main className="min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-7 lg:px-12 lg:pt-4 lg:pb-10">
         <div className="mx-auto w-full min-w-0 max-w-6xl">
+          <div className="hidden items-center justify-end pb-3 lg:flex">
+            <NotificationCenter className="sidebar-glass-icon-btn h-10 w-10 rounded-xl" />
+          </div>
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Loading your page…</p>
           ) : !profile ? (

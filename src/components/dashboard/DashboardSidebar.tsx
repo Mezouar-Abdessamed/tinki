@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 
+import { NotificationCenter } from "@/components/dashboard/NotificationCenter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TinkiBrand } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
@@ -183,7 +184,8 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
           <div className="justify-self-center">
             <Brand size="sm" />
           </div>
-          <div className="justify-self-end">
+          <div className="flex items-center gap-1.5 justify-self-end">
+            <NotificationCenter className={glassIconButtonClass} />
             <ThemeToggle className={glassIconButtonClass} />
           </div>
         </div>

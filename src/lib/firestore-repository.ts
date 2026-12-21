@@ -25,6 +25,12 @@ import {
 } from "firebase/firestore";
 
 import { app as sharedApp, auth as sharedAuth, db as sharedDb } from "@/lib/firebase";
+import {
+  getFirestoreDocumentViaRest,
+  isClientOfflineError,
+  probeFirestoreConnectionViaRest,
+  syncAccountDocumentViaRest,
+} from "@/lib/firestore-rest-fallback";
 import type { ProfileAnalytics } from "@/lib/analytics";
 import type { CustomLink, CustomLinkType } from "@/lib/custom-links";
 import type { Profile } from "@/lib/profiles";
@@ -124,6 +130,13 @@ async function testConnection() {
       error.message.includes("the client is offline") &&
       (typeof navigator === "undefined" || navigator.onLine !== false)
     ) {
+      const reachable = await probeFirestoreConnectionViaRest();
+      if (reachable) {
+        void import("firebase/firestore")
+          .then((mod) => mod.enableNetwork?.(db))
+          .catch(() => undefined);
+        return;
+      }
       console.error("Please check your Firebase configuration.");
     }
   }
@@ -273,6 +286,20 @@ export async function syncFirebaseAccountDoc(
       });
     }
   } catch (error) {
+    if (typeof window !== "undefined" && isClientOfflineError(error)) {
+      const bearerToken = await fbUser.getIdToken().catch(() => null);
+      if (bearerToken) {
+        const synced = await syncAccountDocumentViaRest({
+          uid: fbUser.uid,
+          email: fbUser.email,
+          displayName: optStr(fbUser.displayName, 80),
+          username: username ? username.trim().toLowerCase() : null,
+          providers,
+          bearerToken,
+        });
+        if (synced) return;
+      }
+    }
     handleFirestoreError(error, OperationType.WRITE, accountPath);
   }
 }
@@ -304,23 +331,39 @@ export async function checkUsernameAvailableFirestore(username: string): Promise
   if (RESERVED_USERNAMES.has(clean)) return false;
 
   const path = `usernames/${clean}`;
-  let snap;
+  let unameExists = false;
+  let unameData: Record<string, unknown> | undefined;
   try {
-    snap = await getDocFromServer(doc(db, "usernames", clean));
+    const snap = await getDocFromServer(doc(db, "usernames", clean));
+    unameExists = snap.exists();
+    unameData = unameExists ? (snap.data() as Record<string, unknown>) : undefined;
   } catch {
     try {
-      snap = await getDoc(doc(db, "usernames", clean));
+      const snap = await getDoc(doc(db, "usernames", clean));
+      unameExists = snap.exists();
+      unameData = unameExists ? (snap.data() as Record<string, unknown>) : undefined;
     } catch (error) {
-      handleFirestoreError(error, OperationType.GET, path);
+      let resolved = false;
+      if (typeof window !== "undefined" && isClientOfflineError(error)) {
+        const restRes = await getFirestoreDocumentViaRest("usernames", clean);
+        if (restRes.ok) {
+          unameExists = restRes.exists;
+          unameData = restRes.exists ? restRes.data : undefined;
+          resolved = true;
+        }
+      }
+      if (!resolved) {
+        handleFirestoreError(error, OperationType.GET, path);
+      }
     }
   }
 
-  if (!snap.exists()) return true;
+  if (!unameExists) return true;
 
   // If the current signed-in user already reserved this handle before their profile doc
   // was created (e.g. interrupted two-step claim), allow them to complete profile creation.
   const currentUid = auth.currentUser?.uid;
-  if (currentUid && snap.data()["owner_id"] === currentUid) {
+  if (currentUid && unameData?.["owner_id"] === currentUid) {
     const profileSnap = await getDocFromServer(doc(db, "profiles", currentUid)).catch(() => null);
     if (profileSnap && !profileSnap.exists()) {
       return true;
@@ -338,6 +381,12 @@ export async function fetchProfileByIdFirestore(uid: string): Promise<Profile | 
     if (!snap.exists()) return null;
     return docToProfile(snap.id, snap.data());
   } catch (error) {
+    if (typeof window !== "undefined" && isClientOfflineError(error)) {
+      const restRes = await getFirestoreDocumentViaRest("profiles", uid);
+      if (restRes.ok) {
+        return restRes.exists ? docToProfile(restRes.id, restRes.data) : null;
+      }
+    }
     handleFirestoreError(error, OperationType.GET, path);
   }
 }
@@ -356,6 +405,17 @@ export async function fetchProfileByUsernameFirestore(username: string): Promise
       }
     }
   } catch (error) {
+    if (typeof window !== "undefined" && isClientOfflineError(error)) {
+      const restRes = await getFirestoreDocumentViaRest("usernames", clean);
+      if (restRes.ok) {
+        if (!restRes.exists) return null;
+        const ownerId = restRes.data["owner_id"];
+        if (typeof ownerId === "string" && ownerId) {
+          return await fetchProfileByIdFirestore(ownerId);
+        }
+        return null;
+      }
+    }
     handleFirestoreError(error, OperationType.GET, unamePath);
   }
 
@@ -1412,6 +1472,7 @@ export async function deleteAccountFirestore(): Promise<void> {
       doc(db, "profiles", uid),
       doc(db, "accounts", uid),
       doc(db, "upload_preferences", uid),
+      doc(db, "notification_states", uid),
     ];
 
     await deleteDocRefsInBatches(refsToDelete);

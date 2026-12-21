@@ -907,4 +907,20 @@ export const DE: Record<string, string> = {
   System: "System",
   "Switch to dark mode": "Zum dunklen Modus wechseln",
   "Switch to light mode": "Zum hellen Modus wechseln",
+  Notifications: "Benachrichtigungen",
+  "Delete all": "Alle löschen",
+  "Delete notification": "Benachrichtigung löschen",
+  "Notification removed": "Benachrichtigung entfernt",
+  "All notifications cleared": "Alle Benachrichtigungen gelöscht",
+  "No notifications": "Keine Benachrichtigungen",
+  "Updates and service notices from Tinki will appear here.":
+    "Updates und Servicehinweise von Tinki erscheinen hier.",
+  "Could not load notifications": "Benachrichtigungen konnten nicht geladen werden",
+  "Please check your connection and try again.":
+    "Bitte überprüfe deine Verbindung und versuche es erneut.",
+  "Notification list": "Benachrichtigungsliste",
+  Update: "Update",
+  "Service notice": "Servicehinweis",
+  Notice: "Hinweis",
+  New: "Neu",
 };

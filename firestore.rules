@@ -424,6 +424,26 @@ service cloud.firestore {
         && data.data is string && data.data.size() >= 1 && data.data.size() <= 800000;
     }
 
+    function isValidNotificationState(data, userId) {
+      return data.keys().hasAll([
+          'user_id', 'last_seen_at', 'cleared_before', 'seen_ids', 'deleted_ids', 'updated_at'
+        ])
+        && data.keys().hasOnly([
+          'user_id', 'last_seen_at', 'cleared_before', 'seen_ids', 'deleted_ids', 'updated_at'
+        ])
+        && data.user_id == userId
+        && data.user_id == request.auth.uid
+        && data.last_seen_at is int && data.last_seen_at >= 0
+        && data.cleared_before is int && data.cleared_before >= 0
+        && data.seen_ids is list && data.seen_ids.size() <= 50
+        && (data.seen_ids.size() == 0
+          || (data.seen_ids[0] is string && data.seen_ids[0].size() >= 1 && data.seen_ids[0].size() <= 128))
+        && data.deleted_ids is list && data.deleted_ids.size() <= 50
+        && (data.deleted_ids.size() == 0
+          || (data.deleted_ids[0] is string && data.deleted_ids[0].size() >= 1 && data.deleted_ids[0].size() <= 128))
+        && data.updated_at is timestamp;
+    }
+
     // --- Collection Rules ---
 
     // Boot connection check document
@@ -628,6 +648,34 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/media_objects/$(mediaId))
           && get(/databases/$(database)/documents/media_objects/$(mediaId)).data.owner_id == request.auth.uid;
       }
+    }
+
+    // Published product updates and service notices (signed-in active reads only; console/admin authored)
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && existing().active == true;
+      allow list: if isSignedIn() && resource.data.active == true;
+      allow create, update, delete: if false;
+    }
+
+    // Owner-only per-user notification read and deletion tracking state
+    match /notification_states/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidNotificationState(incoming(), userId)
+        && incoming().updated_at == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidNotificationState(incoming(), userId)
+        && incoming().user_id == existing().user_id
+        && incoming().updated_at == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'last_seen_at', 'cleared_before', 'seen_ids', 'deleted_ids', 'updated_at'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
     }
   }
 }
