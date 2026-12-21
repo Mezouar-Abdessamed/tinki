@@ -35,30 +35,33 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const items = DASHBOARD_NAV;
 
   return (
-    <nav className="flex flex-col gap-1">
+    <nav aria-label="Dashboard navigation" className="flex flex-col gap-1">
       {items.map((item, index) => {
         const active = pathname === item.to;
         return (
           <Fragment key={item.to}>
             {(index === 3 || index === 5) && (
-              <hr className="mx-2 my-1.5 border-foreground/10 dark:border-[rgba(80,160,255,0.16)]" />
+              <hr className="mx-2 my-1.5 border-slate-900/[0.08] dark:border-white/[0.08]" />
             )}
             <Link
               to={item.to}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`group/nav flex min-h-10 min-w-0 items-center gap-3 rounded-xl border px-3 py-2 text-sm transition-[background-color,border-color,color] duration-150 ${
-                active
-                  ? "border-white/85 bg-white/80 font-medium text-foreground shadow-xs dark:border-[rgba(100,195,255,0.28)] dark:bg-[rgba(80,160,255,0.14)] dark:text-white"
-                  : "border-transparent text-foreground/75 hover:bg-white/55 hover:text-foreground dark:text-slate-100/80 dark:hover:bg-[rgba(80,160,255,0.1)] dark:hover:text-white"
+              data-active={active ? "true" : "false"}
+              className={`sidebar-glass-item group/nav flex min-h-11 min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-sm lg:min-h-10 ${
+                active ? "font-medium" : ""
               }`}
             >
               <item.icon
-                className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover/nav:scale-110 ${
+                className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover/nav:scale-105 ${
                   active ? "text-primary" : ""
                 }`}
+                aria-hidden="true"
               />
-              <span className="truncate">{item.label}</span>
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {active && (
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+              )}
             </Link>
           </Fragment>
         );
@@ -102,44 +105,37 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
-  const glassIconButtonClass =
-    "h-10 w-10 rounded-xl border border-white/55 bg-white/45 text-foreground transition-colors hover:bg-white/75 dark:border-[rgba(80,160,255,0.18)] dark:bg-white/[0.04] dark:text-slate-100 dark:hover:border-[rgba(100,195,255,0.3)] dark:hover:bg-[rgba(80,160,255,0.12)] sm:h-11 sm:w-11";
+  const glassIconButtonClass = "sidebar-glass-icon-btn h-11 w-11 rounded-xl";
+  const utilityActionClass =
+    "sidebar-glass-action h-11 w-full justify-start gap-3 rounded-xl px-3 text-sm font-normal lg:h-10";
 
   return (
     <>
-      {/* Desktop: persistent floating Telegram-glass sidebar */}
+      {/* Desktop: persistent floating frosted-glass sidebar */}
       <aside
         data-scrolled={navScrolled ? "true" : "false"}
-        className="nav-telegram-glass hidden w-64 shrink-0 rounded-[26px] lg:sticky lg:top-4 lg:my-4 lg:ms-4 lg:flex lg:h-[calc(100vh-2rem)] lg:flex-col lg:justify-between lg:gap-4 lg:overflow-y-auto lg:px-4 lg:py-5 lg:[scrollbar-width:none] lg:[-ms-overflow-style:none] lg:[&::-webkit-scrollbar]:hidden"
+        className="sidebar-glass hidden w-64 shrink-0 rounded-[24px] lg:sticky lg:top-4 lg:my-4 lg:ms-4 lg:flex lg:h-[calc(100vh-2rem)] lg:flex-col lg:justify-between lg:gap-4 lg:overflow-y-auto lg:px-3.5 lg:py-4 lg:[scrollbar-width:none] lg:[-ms-overflow-style:none] lg:[&::-webkit-scrollbar]:hidden"
       >
-        <div className="space-y-5">
-          <div className="px-2">
+        <div className="space-y-4">
+          <div className="px-2 pt-0.5">
             <Brand size="md" />
           </div>
           <NavLinks />
         </div>
-        <div className="space-y-1 border-t border-foreground/10 pt-4 dark:border-[rgba(80,160,255,0.16)]">
-          <ThemeToggle
-            showLabel
-            className="text-foreground/75 hover:bg-white/55 hover:text-foreground dark:text-slate-100/80 dark:hover:bg-[rgba(80,160,255,0.1)] dark:hover:text-white"
-          />
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-10 w-full justify-start rounded-xl text-foreground/75 hover:bg-white/55 hover:text-foreground dark:text-slate-100/80 dark:hover:bg-[rgba(80,160,255,0.1)] dark:hover:text-white"
-            onClick={onLogout}
-          >
-            <LogOut className="me-2 h-4 w-4" />
+        <div className="space-y-1 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.08]">
+          <ThemeToggle showLabel className={utilityActionClass} />
+          <Button variant="ghost" size="sm" className={utilityActionClass} onClick={onLogout}>
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
             Log out
           </Button>
         </div>
       </aside>
 
-      {/* Mobile: floating Telegram-glass navbar with scrollable drawer */}
+      {/* Mobile: floating frosted-glass top bar with slide-out drawer */}
       <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4 lg:hidden">
         <div
           data-scrolled={navScrolled ? "true" : "false"}
-          className="nav-telegram-glass pointer-events-auto relative mx-auto grid h-14 w-full grid-cols-[auto_1fr_auto] items-center gap-2 rounded-[22px] px-3 sm:h-16 sm:gap-3 sm:rounded-[26px] sm:px-5"
+          className="sidebar-glass pointer-events-auto relative mx-auto grid h-14 w-full grid-cols-[auto_1fr_auto] items-center gap-2 rounded-[20px] px-2.5 sm:h-16 sm:gap-3 sm:rounded-[24px] sm:px-4"
         >
           <div className="justify-self-start">
             <Sheet open={open} onOpenChange={setOpen}>
@@ -156,28 +152,27 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
               </SheetTrigger>
               <SheetContent
                 side={lang === "ar" ? "right" : "left"}
-                className="flex w-[min(18rem,85vw)] flex-col overflow-y-auto border-white/60 bg-white/88 p-5 backdrop-blur-2xl dark:border-[rgba(80,160,255,0.18)] dark:bg-[rgba(8,20,43,0.92)]"
+                overlayClassName="bg-slate-950/24 backdrop-blur-[6px] dark:bg-slate-950/60"
+                closeClassName="sidebar-glass-icon-btn end-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl opacity-100 data-[state=open]:bg-transparent"
+                className="sidebar-glass-drawer flex w-[min(18.5rem,86vw)] flex-col overflow-y-auto p-4 sm:p-5"
               >
                 <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
                 <div className="flex flex-1 flex-col justify-between gap-6">
-                  <div className="space-y-6">
-                    <div className="px-2">
+                  <div className="space-y-5">
+                    <div className="px-2 pe-12 pt-0.5">
                       <Brand size="md" onNavigate={() => setOpen(false)} />
                     </div>
                     <NavLinks onNavigate={() => setOpen(false)} />
                   </div>
-                  <div className="space-y-1 border-t border-foreground/10 pt-4 dark:border-[rgba(80,160,255,0.16)]">
-                    <ThemeToggle
-                      showLabel
-                      className="text-foreground/75 hover:bg-white/55 hover:text-foreground dark:text-slate-100/80 dark:hover:bg-[rgba(80,160,255,0.1)] dark:hover:text-white"
-                    />
+                  <div className="space-y-1 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.08]">
+                    <ThemeToggle showLabel className={utilityActionClass} />
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-10 w-full justify-start rounded-xl text-foreground/75 hover:bg-white/55 hover:text-foreground dark:text-slate-100/80 dark:hover:bg-[rgba(80,160,255,0.1)] dark:hover:text-white"
+                      className={utilityActionClass}
                       onClick={onLogout}
                     >
-                      <LogOut className="me-2 h-4 w-4" />
+                      <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                       Log out
                     </Button>
                   </div>
