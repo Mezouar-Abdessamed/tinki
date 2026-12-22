@@ -262,6 +262,31 @@ export async function fetchCustomLinkByIdRest(
   return data as unknown as AppTableRow<"custom_links">;
 }
 
+let serviceToken: { value: string; expiresAt: number } | null = null;
+
+export async function getServiceAccessToken(
+  fetchImpl: typeof fetch = fetch,
+): Promise<string | null> {
+  if (!process.env["K_SERVICE"]) return null;
+  if (serviceToken && Date.now() < serviceToken.expiresAt) return serviceToken.value;
+  try {
+    const res = await fetchImpl(
+      "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+      { headers: { "Metadata-Flavor": "Google" }, signal: AbortSignal.timeout(2_000) },
+    );
+    if (!res.ok) return null;
+    const body = (await res.json()) as { access_token?: string; expires_in?: number };
+    if (!body.access_token) return null;
+    serviceToken = {
+      value: body.access_token,
+      expiresAt: Date.now() + Math.max(0, (body.expires_in ?? 0) - 60) * 1000,
+    };
+    return serviceToken.value;
+  } catch {
+    return null;
+  }
+}
+
 export async function createProfileEventRest(
   input: {
     eventId: string;
@@ -278,46 +303,67 @@ export async function createProfileEventRest(
     val !== null ? { stringValue: val } : { nullValue: null };
 
   const docName = `projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/profile_events/${input.eventId}`;
-  const url = `${firestoreBaseUrl()}:commit?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
-
-  let res: Response;
-  try {
-    res = await fetchImpl(url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        writes: [
+  const serviceUrl = `${firestoreBaseUrl()}:commit`;
+  const anonUrl = `${serviceUrl}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+  const body = JSON.stringify({
+    writes: [
+      {
+        update: {
+          name: docName,
+          fields: {
+            id: { stringValue: input.eventId },
+            profile_id: { stringValue: input.profile_id },
+            event_type: { stringValue: input.event_type },
+            platform: stringOrNull(input.platform),
+            custom_link_id: stringOrNull(input.custom_link_id),
+            visitor_id: stringOrNull(input.visitor_id),
+            country: stringOrNull(input.country),
+          },
+        },
+        updateTransforms: [
           {
-            update: {
-              name: docName,
-              fields: {
-                id: { stringValue: input.eventId },
-                profile_id: { stringValue: input.profile_id },
-                event_type: { stringValue: input.event_type },
-                platform: stringOrNull(input.platform),
-                custom_link_id: stringOrNull(input.custom_link_id),
-                visitor_id: stringOrNull(input.visitor_id),
-                country: stringOrNull(input.country),
-              },
-            },
-            updateTransforms: [
-              {
-                fieldPath: "created_at",
-                setToServerValue: "REQUEST_TIME",
-              },
-            ],
-            currentDocument: {
-              exists: false,
-            },
+            fieldPath: "created_at",
+            setToServerValue: "REQUEST_TIME",
           },
         ],
-      }),
-      signal: AbortSignal.timeout(8_000),
-    });
+        currentDocument: {
+          exists: false,
+        },
+      },
+    ],
+  });
+
+  let writer: "service" | "anonymous" = "anonymous";
+  let res: Response | null = null;
+  try {
+    const token = await getServiceAccessToken(fetchImpl);
+    if (token) {
+      writer = "service";
+      res = await fetchImpl(serviceUrl, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body,
+        signal: AbortSignal.timeout(8_000),
+      });
+    }
+    if (!res || res.status === 401 || res.status === 403) {
+      writer = "anonymous";
+      res = await fetchImpl(anonUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+        signal: AbortSignal.timeout(8_000),
+      });
+    }
   } catch (err) {
     console.error("[FirestoreREST] Network error creating profile event:", err);
     throw new StoreError("Unable to reach Firestore", 502, "firestore_unavailable");
   }
+
+  console.log("[events] writer=%s status=%d", writer, res.status);
 
   if (res.status === 409) {
     return { created: false };

@@ -80,41 +80,43 @@ function DashboardHome() {
         <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           We couldn't load your statistics right now. Please refresh the page
         </p>
-      ) : null}
+      ) : (
+        <>
+          <div className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <AnalyticsMetricCard
+              label="Unique Visitors"
+              value={analytics?.views ?? 0}
+              hint="People who opened your page. Your own visits are never counted"
+              icon={Eye}
+              loading={loading}
+            />
+            <AnalyticsMetricCard
+              label="Social Clicks"
+              value={analytics?.clicks ?? 0}
+              hint="All-time taps on your social icons — including platforms you've since removed or turned off"
+              icon={MousePointerClick}
+              loading={loading}
+            />
+            <AnalyticsMetricCard
+              label="Custom Link Clicks"
+              value={analytics?.customLinkClicks ?? 0}
+              hint="Times a visitor tapped one of your custom links"
+              icon={Link2}
+              loading={loading}
+            />
+          </div>
 
-      <div className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <AnalyticsMetricCard
-          label="Profile Views"
-          value={analytics?.views ?? 0}
-          hint="People who opened your page. Your own visits are never counted"
-          icon={Eye}
-          loading={loading}
-        />
-        <AnalyticsMetricCard
-          label="Social Clicks"
-          value={analytics?.clicks ?? 0}
-          hint="All-time taps on your social icons — including platforms you've since removed or turned off"
-          icon={MousePointerClick}
-          loading={loading}
-        />
-        <AnalyticsMetricCard
-          label="Custom Link Clicks"
-          value={analytics?.customLinkClicks ?? 0}
-          hint="Times a visitor tapped one of your custom links"
-          icon={Link2}
-          loading={loading}
-        />
-      </div>
+          <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
+            <SocialAnalyticsChart
+              activePlatforms={activePlatforms.map((platform) => platform.key)}
+              byPlatform={analytics?.byPlatform ?? {}}
+              loading={loading}
+            />
 
-      <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
-        <SocialAnalyticsChart
-          activePlatforms={activePlatforms.map((platform) => platform.key)}
-          byPlatform={analytics?.byPlatform ?? {}}
-          loading={loading}
-        />
-
-        <CountriesAnalytics byCountry={analytics?.byCountry ?? {}} loading={loading} />
-      </div>
+            <CountriesAnalytics byCountry={analytics?.byCountry ?? {}} loading={loading} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

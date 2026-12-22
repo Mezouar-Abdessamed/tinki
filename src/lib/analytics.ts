@@ -177,33 +177,21 @@ export type ProfileAnalytics = {
 };
 
 export async function fetchMyAnalytics(profileId: string): Promise<ProfileAnalytics> {
-  try {
-    if (typeof window !== "undefined" && profileId) {
-      const { auth: fbAuth, fetchAnalyticsFirestore } = await import("@/lib/firestore-repository");
-      if (fbAuth.currentUser?.uid === profileId) {
-        return await fetchAnalyticsFirestore(profileId);
-      }
+  if (typeof window !== "undefined" && profileId) {
+    const { auth: fbAuth, fetchAnalyticsFirestore } = await import("@/lib/firestore-repository");
+    if (fbAuth.currentUser?.uid === profileId) {
+      return await fetchAnalyticsFirestore(profileId);
     }
-    const result = await apiFetch<Partial<ProfileAnalytics>>(
-      `/api/analytics?profileId=${encodeURIComponent(profileId)}`,
-    );
-    return {
-      views: Number(result.views ?? 0),
-      clicks: Number(result.clicks ?? 0),
-      byPlatform: result.byPlatform ?? {},
-      customLinkClicks: Number(result.customLinkClicks ?? 0),
-      byCustomLink: result.byCustomLink ?? {},
-      byCountry: result.byCountry ?? {},
-    };
-  } catch (error) {
-    console.warn("Analytics unavailable:", error instanceof Error ? error.message : String(error));
-    return {
-      views: 0,
-      clicks: 0,
-      byPlatform: {},
-      customLinkClicks: 0,
-      byCustomLink: {},
-      byCountry: {},
-    };
   }
+  const result = await apiFetch<Partial<ProfileAnalytics>>(
+    `/api/analytics?profileId=${encodeURIComponent(profileId)}`,
+  );
+  return {
+    views: Number(result.views ?? 0),
+    clicks: Number(result.clicks ?? 0),
+    byPlatform: result.byPlatform ?? {},
+    customLinkClicks: Number(result.customLinkClicks ?? 0),
+    byCustomLink: result.byCustomLink ?? {},
+    byCountry: result.byCountry ?? {},
+  };
 }
