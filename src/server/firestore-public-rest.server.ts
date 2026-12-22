@@ -333,12 +333,10 @@ export async function createProfileEventRest(
     ],
   });
 
-  let writer: "service" | "anonymous" = "anonymous";
   let res: Response | null = null;
   try {
     const token = await getServiceAccessToken(fetchImpl);
     if (token) {
-      writer = "service";
       res = await fetchImpl(serviceUrl, {
         method: "POST",
         headers: {
@@ -350,7 +348,6 @@ export async function createProfileEventRest(
       });
     }
     if (!res || res.status === 401 || res.status === 403) {
-      writer = "anonymous";
       res = await fetchImpl(anonUrl, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -362,8 +359,6 @@ export async function createProfileEventRest(
     console.error("[FirestoreREST] Network error creating profile event:", err);
     throw new StoreError("Unable to reach Firestore", 502, "firestore_unavailable");
   }
-
-  console.log("[events] writer=%s status=%d", writer, res.status);
 
   if (res.status === 409) {
     return { created: false };

@@ -35,6 +35,9 @@ function DashboardHome() {
     queryKey: ["analytics", profileId],
     queryFn: () => fetchMyAnalytics(profileId),
     enabled: Boolean(profileId),
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
   });
 
   const socialSettingsQuery = useQuery({
