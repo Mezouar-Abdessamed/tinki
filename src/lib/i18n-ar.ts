@@ -879,4 +879,7 @@ export const AR: Record<string, string> = {
   "Service notice": "إشعار خدمة",
   Notice: "إشعار",
   New: "جديد",
+  "Images reset for security": "تمت إعادة تعيين الصور لحمايتك",
+  "We deleted all previous profile pictures, cover photos, and backgrounds and updated image protection for your security. You can upload new images now.":
+    "لقد حذفنا جميع صور الملف الشخصي والغلاف والخلفيات السابقة وحدّثنا حماية الصور لسلامتك وأمانك. يمكنك الآن رفع صور جديدة.",
 };
