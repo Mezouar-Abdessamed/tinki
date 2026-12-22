@@ -44,7 +44,9 @@ describe("Firestore security specification & cross-restart session persistence",
     assert.ok(rules.includes("affectedKeys().hasOnly"));
     assert.ok(rules.includes("isOptString(data.bio, 50)"));
     assert.ok(rules.includes("resource.data.profile_id == request.auth.uid"));
-    assert.ok(rules.includes("request.auth == null || request.auth.uid != incoming().profile_id"));
+    const profileEventsMatch = rules.match(/match \/profile_events\/\{eventId\}[\s\S]*?\n {4}\}/);
+    assert.ok(profileEventsMatch, "Expected match /profile_events/{eventId} block");
+    assert.match(profileEventsMatch[0], /\ballow create:\s*if false;/);
     assert.ok(
       rules.includes(
         "getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid",
