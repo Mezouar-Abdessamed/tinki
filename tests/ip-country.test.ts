@@ -243,4 +243,63 @@ describe("server-side IP & header country resolution", () => {
     expect(analytics.views).toBe(1);
     expect(analytics.byCountry).toEqual({ DZ: 1 });
   });
+
+  it("ignores forged cf-ipcountry header when K_SERVICE is set", async () => {
+    const prevKService = process.env["K_SERVICE"];
+    process.env["K_SERVICE"] = "tinki-test";
+    const profileId = "88888888-8888-4888-8888-888888888888";
+    let capturedFields: Record<string, unknown> | undefined;
+
+    const firestoreFetch: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if (url.includes(`/documents/profiles/${profileId}`)) {
+        return new Response(
+          JSON.stringify({
+            fields: { id: { stringValue: profileId }, username: { stringValue: "cloudrunowner" } },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      if (url.includes(":commit")) {
+        const payload = JSON.parse(String(init?.body ?? "{}")) as {
+          writes?: Array<{ update?: { fields?: Record<string, unknown> } }>;
+        };
+        capturedFields = payload.writes?.[0]?.update?.fields;
+        return new Response(JSON.stringify({ writeResults: [{}] }), { status: 200 });
+      }
+      return new Response("Not found", { status: 404 });
+    };
+
+    try {
+      const res = await handleApiOrMediaRequest(
+        new Request("http://localhost:3000/api/events", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "cf-ipcountry": "JP",
+            "x-forwarded-for": "41.107.12.5",
+          },
+          body: JSON.stringify({
+            profile_id: profileId,
+            event_type: "profile_view",
+            visitor_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          }),
+        }),
+        {
+          useLocalStore: false,
+          firestoreFetch,
+          resolveIpCountry: async () => null,
+          rateLimiter: new SlidingWindowRateLimiter(),
+          viewDeduplicator: new HourlyViewDeduplicator(),
+        },
+      );
+
+      expect(res?.status).toBe(201);
+      expect(capturedFields?.["country"]).not.toEqual({ stringValue: "JP" });
+      expect(capturedFields?.["country"]).toEqual({ nullValue: null });
+    } finally {
+      if (prevKService === undefined) delete process.env["K_SERVICE"];
+      else process.env["K_SERVICE"] = prevKService;
+    }
+  });
 });

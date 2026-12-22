@@ -537,7 +537,10 @@ export async function handleApiOrMediaRequest(
       // Country is derived server-side from trusted platform geo headers, with a cached
       // public-IP lookup fallback when no proxy geo header is present; client-supplied
       // country is always ignored.
-      const headerCountry = extractCountryFromHeaders(request.headers);
+      // Cloud Run does not set or strip geo headers, so a client could forge them.
+      const headerCountry = process.env["K_SERVICE"]
+        ? null
+        : extractCountryFromHeaders(request.headers);
       const resolveCountry = options.resolveIpCountry ?? resolveCountryFromIp;
       const derivedCountry =
         headerCountry ??
