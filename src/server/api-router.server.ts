@@ -544,7 +544,7 @@ export async function handleApiOrMediaRequest(
         (data.event_type === "profile_view"
           ? await resolveCountry(getGeoIp(request, clientIp))
           : null);
-      console.log("[geo]", request.headers.get("x-forwarded-for"), clientIp, derivedCountry);
+      console.log("[proxy]", JSON.stringify(process.env["TRUSTED_PROXY_HEADER"] ?? null), clientIp === "127.0.0.1", derivedCountry);
 
       if (localStoreEnabled) {
         const store = getStore();
