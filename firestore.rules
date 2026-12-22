@@ -600,11 +600,7 @@ service cloud.firestore {
     match /profile_events/{eventId} {
       allow get: if isSignedIn() && isValidId(eventId) && existing().profile_id == request.auth.uid;
       allow list: if isSignedIn() && resource.data.profile_id == request.auth.uid;
-      allow create: if isValidId(eventId)
-        && isValidProfileEvent(incoming(), eventId)
-        && incoming().created_at == request.time
-        && (request.auth == null || request.auth.uid != incoming().profile_id)
-        && exists(/databases/$(database)/documents/profiles/$(incoming().profile_id));
+      allow create: if false;
       allow update: if false;
       allow delete: if isVerifiedUser() && isValidId(eventId) && existing().profile_id == request.auth.uid;
     }
