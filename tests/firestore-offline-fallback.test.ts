@@ -3,12 +3,15 @@ import path from "node:path";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import firebaseConfig from "../firebase-applet-config.json";
 import {
   decodeFirestoreRestFields,
   getFirestoreDocumentViaRest,
   isClientOfflineError,
   probeFirestoreConnectionViaRest,
+  resetFirestoreRestProxyPreference,
   syncAccountDocumentViaRest,
+  toFirestoreProxyUrl,
 } from "../src/lib/firestore-rest-fallback";
 
 describe("Firestore long-polling configuration and REST offline fallback", () => {
@@ -161,5 +164,53 @@ describe("Firestore long-polling configuration and REST offline fallback", () =>
 
     expect(ok).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("falls back to same-origin /api/firebase-proxy/firestore in the browser when direct requests fail", async () => {
+    resetFirestoreRestProxyPreference();
+    const docUrl = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/profiles/u1?key=${firebaseConfig.apiKey}`;
+    expect(toFirestoreProxyUrl(docUrl)).toBe(
+      `/api/firebase-proxy/firestore/v1/projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/profiles/u1?key=${firebaseConfig.apiKey}`,
+    );
+    expect(toFirestoreProxyUrl("https://evil.example/v1/projects/x")).toBeNull();
+
+    const hadWindow = "window" in globalThis;
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    (globalThis as { window?: unknown }).window = {};
+    const calledUrls: string[] = [];
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const target = String(input);
+      calledUrls.push(target);
+      if (target.startsWith("https://firestore.googleapis.com/")) {
+        throw new TypeError("Failed to fetch");
+      }
+      return new Response(
+        JSON.stringify({
+          name: `projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/profiles/u1`,
+          fields: { id: { stringValue: "u1" }, username: { stringValue: "abdessamed" } },
+        }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+
+    try {
+      const res = await getFirestoreDocumentViaRest("profiles", "u1", undefined, fetchMock);
+      expect(res).toEqual({
+        ok: true,
+        exists: true,
+        id: "u1",
+        data: { id: "u1", username: "abdessamed" },
+      });
+      expect(calledUrls).toHaveLength(2);
+      expect(calledUrls[0]).toMatch(/^https:\/\/firestore\.googleapis\.com\//);
+      expect(calledUrls[1]).toMatch(/^\/api\/firebase-proxy\/firestore\//);
+    } finally {
+      if (hadWindow) {
+        (globalThis as { window?: unknown }).window = prevWindow;
+      } else {
+        delete (globalThis as { window?: unknown }).window;
+      }
+      resetFirestoreRestProxyPreference();
+    }
   });
 });
