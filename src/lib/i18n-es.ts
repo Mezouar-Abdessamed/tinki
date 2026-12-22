@@ -916,4 +916,7 @@ export const ES: Record<string, string> = {
   "Service notice": "Aviso de servicio",
   Notice: "Aviso",
   New: "Nuevo",
+  "Images reset for security": "Imágenes restablecidas por seguridad",
+  "We deleted all previous profile pictures, cover photos, and backgrounds and updated image protection for your security. You can upload new images now.":
+    "Eliminamos todas las fotos de perfil, portadas y fondos anteriores y actualizamos la protección de imágenes por tu seguridad. Ya puedes subir nuevas imágenes.",
 };

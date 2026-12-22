@@ -923,4 +923,7 @@ export const DE: Record<string, string> = {
   "Service notice": "Servicehinweis",
   Notice: "Hinweis",
   New: "Neu",
+  "Images reset for security": "Bilder aus Sicherheitsgründen zurückgesetzt",
+  "We deleted all previous profile pictures, cover photos, and backgrounds and updated image protection for your security. You can upload new images now.":
+    "Wir haben alle bisherigen Profilbilder, Titelbilder und Hintergründe gelöscht und den Bildschutz zu deiner Sicherheit aktualisiert. Du kannst jetzt neue Bilder hochladen.",
 };

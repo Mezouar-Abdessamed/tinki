@@ -24,4 +24,13 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     createdAt: "2026-12-21T12:00:00Z",
     active: true,
   },
+  {
+    id: "tinki-2026-12-22-images-reset-security",
+    title: "Images reset for security",
+    message:
+      "We deleted all previous profile pictures, cover photos, and backgrounds and updated image protection for your security. You can upload new images now.",
+    category: "update",
+    createdAt: "2026-12-22T13:22:00Z",
+    active: true,
+  },
 ];

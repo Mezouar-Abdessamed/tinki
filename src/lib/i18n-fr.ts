@@ -920,4 +920,7 @@ export const FR: Record<string, string> = {
   "Service notice": "Avis de service",
   Notice: "Information",
   New: "Nouveau",
+  "Images reset for security": "Images réinitialisées par sécurité",
+  "We deleted all previous profile pictures, cover photos, and backgrounds and updated image protection for your security. You can upload new images now.":
+    "Nous avons supprimé toutes les anciennes photos de profil, couvertures et arrière-plans et mis à jour la protection des images pour votre sécurité. Vous pouvez maintenant importer de nouvelles images.",
 };
