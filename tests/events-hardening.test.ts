@@ -207,75 +207,84 @@ describe("POST /api/events and analytics.ts hardening", () => {
   });
 
   it("derives country exclusively from server geo headers and ignores client-supplied country", async () => {
-    expect(extractCountryFromHeaders(new Headers({ "cf-ipcountry": "fr" }))).toBe("FR");
-    expect(extractCountryFromHeaders(new Headers({ "x-vercel-ip-country": "de" }))).toBe("DE");
-    expect(
-      extractCountryFromHeaders(new Headers({ "cf-ipcountry": "XX", "x-vercel-ip-country": "jp" })),
-    ).toBe("JP");
-    expect(extractCountryFromHeaders(new Headers({ "cf-ipcountry": "T1" }))).toBeNull();
+    const prevKService = process.env["K_SERVICE"];
+    delete process.env["K_SERVICE"];
+    try {
+      expect(extractCountryFromHeaders(new Headers({ "cf-ipcountry": "fr" }))).toBe("FR");
+      expect(extractCountryFromHeaders(new Headers({ "x-vercel-ip-country": "de" }))).toBe("DE");
+      expect(
+        extractCountryFromHeaders(
+          new Headers({ "cf-ipcountry": "XX", "x-vercel-ip-country": "jp" }),
+        ),
+      ).toBe("JP");
+      expect(extractCountryFromHeaders(new Headers({ "cf-ipcountry": "T1" }))).toBeNull();
 
-    // Local store mode: client tries to spoof country: "DZ", server sees x-vercel-ip-country: "CA"
-    const v1 = "33333333-3333-4333-8333-333333333333";
-    const localRes = await handleApiOrMediaRequest(
-      new Request("http://localhost:3000/api/events", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-vercel-ip-country": "ca",
-        },
-        body: JSON.stringify({
-          profile_id: bobId,
-          event_type: "profile_view",
-          visitor_id: v1,
-          country: "DZ",
-        }),
-      }),
-    );
-    expect(localRes?.status).toBe(201);
-    const bobAnalytics = getStore().getAnalytics(bobId, bobId);
-    expect(bobAnalytics.byCountry).toEqual({ CA: 1 });
-
-    // Firestore mode: client tries to spoof country: "DZ" with no geo header -> null stored
-    let capturedFields: Record<string, unknown> | undefined;
-    const firestoreFetch: typeof fetch = async (input, init) => {
-      const url = String(input);
-      if (url.includes(`/documents/profiles/${bobId}`)) {
-        return new Response(
-          JSON.stringify({
-            fields: { id: { stringValue: bobId }, username: { stringValue: "bobev" } },
+      // Local store mode: client tries to spoof country: "DZ", server sees x-vercel-ip-country: "CA"
+      const v1 = "33333333-3333-4333-8333-333333333333";
+      const localRes = await handleApiOrMediaRequest(
+        new Request("http://localhost:3000/api/events", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-vercel-ip-country": "ca",
+          },
+          body: JSON.stringify({
+            profile_id: bobId,
+            event_type: "profile_view",
+            visitor_id: v1,
+            country: "DZ",
           }),
-          { status: 200, headers: { "content-type": "application/json" } },
-        );
-      }
-      if (url.includes(":commit")) {
-        const payload = JSON.parse(String(init?.body ?? "{}")) as {
-          writes?: Array<{ update?: { fields?: Record<string, unknown> } }>;
-        };
-        capturedFields = payload.writes?.[0]?.update?.fields;
-        return new Response(JSON.stringify({ writeResults: [{}] }), { status: 200 });
-      }
-      return new Response("Not found", { status: 404 });
-    };
-
-    const fsRes = await handleApiOrMediaRequest(
-      new Request("http://localhost:3000/api/events", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          profile_id: bobId,
-          event_type: "profile_view",
-          visitor_id: "44444444-4444-4444-8444-444444444444",
-          country: "DZ",
         }),
-      }),
-      {
-        useLocalStore: false,
-        firestoreFetch,
-        viewDeduplicator: new HourlyViewDeduplicator(),
-      },
-    );
-    expect(fsRes?.status).toBe(201);
-    expect(capturedFields?.["country"]).toEqual({ nullValue: null });
+      );
+      expect(localRes?.status).toBe(201);
+      const bobAnalytics = getStore().getAnalytics(bobId, bobId);
+      expect(bobAnalytics.byCountry).toEqual({ CA: 1 });
+
+      // Firestore mode: client tries to spoof country: "DZ" with no geo header -> null stored
+      let capturedFields: Record<string, unknown> | undefined;
+      const firestoreFetch: typeof fetch = async (input, init) => {
+        const url = String(input);
+        if (url.includes(`/documents/profiles/${bobId}`)) {
+          return new Response(
+            JSON.stringify({
+              fields: { id: { stringValue: bobId }, username: { stringValue: "bobev" } },
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        if (url.includes(":commit")) {
+          const payload = JSON.parse(String(init?.body ?? "{}")) as {
+            writes?: Array<{ update?: { fields?: Record<string, unknown> } }>;
+          };
+          capturedFields = payload.writes?.[0]?.update?.fields;
+          return new Response(JSON.stringify({ writeResults: [{}] }), { status: 200 });
+        }
+        return new Response("Not found", { status: 404 });
+      };
+
+      const fsRes = await handleApiOrMediaRequest(
+        new Request("http://localhost:3000/api/events", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            profile_id: bobId,
+            event_type: "profile_view",
+            visitor_id: "44444444-4444-4444-8444-444444444444",
+            country: "DZ",
+          }),
+        }),
+        {
+          useLocalStore: false,
+          firestoreFetch,
+          viewDeduplicator: new HourlyViewDeduplicator(),
+        },
+      );
+      expect(fsRes?.status).toBe(201);
+      expect(capturedFields?.["country"]).toEqual({ nullValue: null });
+    } finally {
+      if (prevKService === undefined) delete process.env["K_SERVICE"];
+      else process.env["K_SERVICE"] = prevKService;
+    }
   });
 
   it("removes cloudflare.com/cdn-cgi/trace from analytics.ts and posts events without client country", async () => {
