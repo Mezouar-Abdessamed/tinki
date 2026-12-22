@@ -16,7 +16,11 @@ import {
   type GoogleTokenClaims,
 } from "./firebase-token-verifier.server";
 import { handleFirebaseProxyRequest } from "./firebase-proxy.server";
-import { extractCountryFromHeaders, resolveCountryFromIp } from "./ip-country.server";
+import {
+  extractCountryFromHeaders,
+  normalizePublicIp,
+  resolveCountryFromIp,
+} from "./ip-country.server";
 import {
   createProfileEventRest,
   deleteUserDataFromFirestoreRest,
@@ -314,6 +318,15 @@ export function getClientIp(
   return extractRightmostIp(request.headers.get("x-forwarded-for")) ?? "127.0.0.1";
 }
 
+export function getGeoIp(request: Request, fallback: string): string {
+  const parts = (request.headers.get("x-forwarded-for") ?? "").split(",").reverse();
+  for (const part of parts) {
+    const ip = normalizePublicIp(normalizeIpCandidate(part));
+    if (ip) return ip;
+  }
+  return fallback;
+}
+
 function rateLimitedResponse(retryAfterSeconds: number): Response {
   const retryAfter = String(Math.max(1, Math.ceil(retryAfterSeconds)));
   return json(
@@ -528,7 +541,10 @@ export async function handleApiOrMediaRequest(
       const resolveCountry = options.resolveIpCountry ?? resolveCountryFromIp;
       const derivedCountry =
         headerCountry ??
-        (data.event_type === "profile_view" ? await resolveCountry(clientIp) : null);
+        (data.event_type === "profile_view"
+          ? await resolveCountry(getGeoIp(request, clientIp))
+          : null);
+      console.log("[geo]", request.headers.get("x-forwarded-for"), clientIp, derivedCountry);
 
       if (localStoreEnabled) {
         const store = getStore();
