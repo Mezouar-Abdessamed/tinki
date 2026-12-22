@@ -15,7 +15,13 @@ type FirestoreRestDocument = {
   fields?: Record<string, FirestoreRestValue>;
 };
 
+const DIRECT_REST_TIMEOUT_MS = 3_500;
 const REST_TIMEOUT_MS = 6_000;
+let preferFirestoreProxy = false;
+
+export function resetFirestoreRestProxyPreference(): void {
+  preferFirestoreProxy = false;
+}
 
 function firestoreDocumentsRoot(): string {
   return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseConfig.projectId)}/databases/${encodeURIComponent(firebaseConfig.firestoreDatabaseId)}/documents`;
@@ -23,6 +29,62 @@ function firestoreDocumentsRoot(): string {
 
 function firestoreCommitUrl(): string {
   return `${firestoreDocumentsRoot()}:commit?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+}
+
+export function toFirestoreProxyUrl(inputUrl: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(inputUrl);
+  } catch {
+    return null;
+  }
+  if (parsed.origin !== "https://firestore.googleapis.com") return null;
+  const rootPrefix = `/v1/projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents`;
+  if (parsed.pathname === `${rootPrefix}:commit`) {
+    return `/api/firebase-proxy/firestore${parsed.pathname}${parsed.search}`;
+  }
+  if (parsed.pathname.startsWith(`${rootPrefix}/`)) {
+    return `/api/firebase-proxy/firestore${parsed.pathname}${parsed.search}`;
+  }
+  return null;
+}
+
+async function fetchFirestoreRestWithProxyFallback(
+  url: string,
+  init: RequestInit,
+  fetchImpl: typeof fetch,
+): Promise<Response> {
+  const proxyUrl = typeof window !== "undefined" ? toFirestoreProxyUrl(url) : null;
+  if (!proxyUrl) {
+    return fetchImpl(url, {
+      ...init,
+      signal: AbortSignal.timeout(REST_TIMEOUT_MS),
+    });
+  }
+
+  const useStickyProxy = fetchImpl === fetch && preferFirestoreProxy;
+  if (!useStickyProxy) {
+    try {
+      const directRes = await fetchImpl(url, {
+        ...init,
+        signal: AbortSignal.timeout(DIRECT_REST_TIMEOUT_MS),
+      });
+      if (directRes.status < 500) {
+        return directRes;
+      }
+    } catch {
+      /* direct firestore.googleapis.com failed or timed out — fall back to same-origin proxy */
+    }
+    if (fetchImpl === fetch) {
+      preferFirestoreProxy = true;
+    }
+  }
+
+  return fetchImpl(proxyUrl, {
+    ...init,
+    credentials: "same-origin",
+    signal: AbortSignal.timeout(REST_TIMEOUT_MS),
+  });
 }
 
 function decodeRestValue(val: FirestoreRestValue | undefined): unknown {
@@ -99,10 +161,7 @@ export async function getFirestoreDocumentViaRest(
     const url = `${firestoreDocumentsRoot()}/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
     const headers: Record<string, string> = {};
     if (bearerToken) headers["Authorization"] = `Bearer ${bearerToken}`;
-    const res = await fetchImpl(url, {
-      headers,
-      signal: AbortSignal.timeout(REST_TIMEOUT_MS),
-    });
+    const res = await fetchFirestoreRestWithProxyFallback(url, { headers }, fetchImpl);
     if (res.status === 404) {
       const body = await res.text();
       return isMissingDocumentNotFoundBody(body) ? { ok: true, exists: false } : { ok: false };
@@ -148,36 +207,39 @@ export async function syncAccountDocumentViaRest(params: {
     const cleanProviders = params.providers.map((p) => String(p).slice(0, 32)).slice(0, 4);
 
     if (!existing.exists) {
-      const res = await fetchImpl(firestoreCommitUrl(), {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          Authorization: `Bearer ${params.bearerToken}`,
-        },
-        body: JSON.stringify({
-          writes: [
-            {
-              currentDocument: { exists: false },
-              update: {
-                name: docName,
-                fields: {
-                  id: encodeRestValue(params.uid),
-                  email: encodeRestValue(cleanEmail),
-                  name: encodeRestValue(params.displayName),
-                  username: encodeRestValue(params.username),
-                  providers: encodeRestValue(cleanProviders),
-                  media_count: encodeRestValue(0),
+      const res = await fetchFirestoreRestWithProxyFallback(
+        firestoreCommitUrl(),
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            Authorization: `Bearer ${params.bearerToken}`,
+          },
+          body: JSON.stringify({
+            writes: [
+              {
+                currentDocument: { exists: false },
+                update: {
+                  name: docName,
+                  fields: {
+                    id: encodeRestValue(params.uid),
+                    email: encodeRestValue(cleanEmail),
+                    name: encodeRestValue(params.displayName),
+                    username: encodeRestValue(params.username),
+                    providers: encodeRestValue(cleanProviders),
+                    media_count: encodeRestValue(0),
+                  },
                 },
+                updateTransforms: [
+                  { fieldPath: "created_at", setToServerValue: "REQUEST_TIME" },
+                  { fieldPath: "updated_at", setToServerValue: "REQUEST_TIME" },
+                ],
               },
-              updateTransforms: [
-                { fieldPath: "created_at", setToServerValue: "REQUEST_TIME" },
-                { fieldPath: "updated_at", setToServerValue: "REQUEST_TIME" },
-              ],
-            },
-          ],
-        }),
-        signal: AbortSignal.timeout(REST_TIMEOUT_MS),
-      });
+            ],
+          }),
+        },
+        fetchImpl,
+      );
       return res.ok;
     }
 
@@ -199,34 +261,37 @@ export async function syncAccountDocumentViaRest(params: {
       .map((p) => p.slice(0, 32))
       .slice(0, 4);
 
-    const res = await fetchImpl(firestoreCommitUrl(), {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        Authorization: `Bearer ${params.bearerToken}`,
-      },
-      body: JSON.stringify({
-        writes: [
-          {
-            currentDocument: { exists: true },
-            update: {
-              name: docName,
-              fields: {
-                email: encodeRestValue(cleanEmail),
-                name: encodeRestValue(nextName),
-                username: encodeRestValue(nextUsername),
-                providers: encodeRestValue(mergedProviders),
+    const res = await fetchFirestoreRestWithProxyFallback(
+      firestoreCommitUrl(),
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${params.bearerToken}`,
+        },
+        body: JSON.stringify({
+          writes: [
+            {
+              currentDocument: { exists: true },
+              update: {
+                name: docName,
+                fields: {
+                  email: encodeRestValue(cleanEmail),
+                  name: encodeRestValue(nextName),
+                  username: encodeRestValue(nextUsername),
+                  providers: encodeRestValue(mergedProviders),
+                },
               },
+              updateMask: {
+                fieldPaths: ["email", "name", "username", "providers"],
+              },
+              updateTransforms: [{ fieldPath: "updated_at", setToServerValue: "REQUEST_TIME" }],
             },
-            updateMask: {
-              fieldPaths: ["email", "name", "username", "providers"],
-            },
-            updateTransforms: [{ fieldPath: "updated_at", setToServerValue: "REQUEST_TIME" }],
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(REST_TIMEOUT_MS),
-    });
+          ],
+        }),
+      },
+      fetchImpl,
+    );
     return res.ok;
   } catch {
     return false;

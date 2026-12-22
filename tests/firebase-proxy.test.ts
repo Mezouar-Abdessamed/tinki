@@ -198,4 +198,96 @@ describe("Firebase Auth proxy & client error helpers", () => {
       "https://ais-dev.example.run.app/verify-email?email=dzwolf240%40gmail.com&username=myhandle",
     );
   });
+
+  it("scopes Firestore proxy strictly to configured project/database, allowed collections, and Bearer-authenticated commits", async () => {
+    const projectId = "proj-1";
+    const databaseId = "db-1";
+    const root = `/api/firebase-proxy/firestore/v1/projects/${projectId}/databases/${databaseId}/documents`;
+
+    const docTarget = resolveFirebaseProxyTarget(
+      `${root}/profiles/user_123`,
+      "?key=expected-key",
+      "expected-key",
+      { projectId, databaseId },
+    );
+    expect(docTarget).toEqual({
+      service: "firestore",
+      firestoreOp: "doc_get",
+      upstreamUrl: `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${databaseId}/documents/profiles/user_123?key=expected-key`,
+    });
+
+    const commitTarget = resolveFirebaseProxyTarget(
+      `${root}:commit`,
+      "?key=expected-key",
+      "expected-key",
+      { projectId, databaseId },
+    );
+    expect(commitTarget.firestoreOp).toBe("commit_post");
+
+    for (const [badPath, badSearch] of [
+      [
+        `/api/firebase-proxy/firestore/v1/projects/other/databases/${databaseId}/documents/profiles/u1`,
+        "?key=expected-key",
+      ],
+      [
+        `/api/firebase-proxy/firestore/v1/projects/${projectId}/databases/(default)/documents/profiles/u1`,
+        "?key=expected-key",
+      ],
+      [`${root}/profiles`, "?key=expected-key"],
+      [`${root}/profile_events/ev1`, "?key=expected-key"],
+      [`${root}/profiles/u1/sub/doc`, "?key=expected-key"],
+      [`${root}/profiles/u1`, "?key=expected-key&mask.fieldPaths=bio"],
+    ] as const) {
+      expect(() =>
+        resolveFirebaseProxyTarget(badPath, badSearch, "expected-key", { projectId, databaseId }),
+      ).toThrow();
+    }
+
+    // Unauthenticated commit is rejected with 401
+    const unauthCommit = await handleFirebaseProxyRequest(
+      new Request(`http://localhost:3000${root}:commit?key=expected-key`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ writes: [] }),
+      }),
+      { expectedApiKey: "expected-key", projectId, databaseId },
+    );
+    expect(unauthCommit.status).toBe(401);
+
+    // Wrong method on doc_get is rejected with 405
+    const badDocMethod = await handleFirebaseProxyRequest(
+      new Request(`http://localhost:3000${root}/profiles/u1?key=expected-key`, {
+        method: "POST",
+        body: "{}",
+      }),
+      { expectedApiKey: "expected-key", projectId, databaseId },
+    );
+    expect(badDocMethod.status).toBe(405);
+
+    // Authenticated commit forwards Bearer token but never cookies
+    let seenHeaders: Headers | undefined;
+    const okCommit = await handleFirebaseProxyRequest(
+      new Request(`http://localhost:3000${root}:commit?key=expected-key`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: "Bearer fb-id-token",
+          cookie: "tinki_session=secret",
+        },
+        body: JSON.stringify({ writes: [] }),
+      }),
+      {
+        expectedApiKey: "expected-key",
+        projectId,
+        databaseId,
+        fetchImpl: async (_input, init) => {
+          seenHeaders = new Headers(init?.headers);
+          return new Response("{}", { status: 200 });
+        },
+      },
+    );
+    expect(okCommit.status).toBe(200);
+    expect(seenHeaders?.get("authorization")).toBe("Bearer fb-id-token");
+    expect(seenHeaders?.get("cookie")).toBeNull();
+  });
 });
