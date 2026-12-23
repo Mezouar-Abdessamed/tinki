@@ -278,9 +278,7 @@ function VerifyEmailPage() {
               Open the email and click the confirmation link
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              As soon as you confirm your email{pendingUsername ? ` for /${pendingUsername}` : ""},
-              we&apos;ll continue automatically to your profile. Check your spam folder if you
-              don&apos;t see it within a minute.
+              {`As soon as you confirm your email${pendingUsername ? ` for /${pendingUsername}` : ""}, we'll continue automatically to your profile. Check your spam folder if you don't see it within a minute.`}
             </p>
           </div>
         </div>

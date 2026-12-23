@@ -11,8 +11,9 @@
  */
 
 @theme inline {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--app-font-display);
+  --font-subtitle: var(--app-font-subtitle);
+  --font-sans: var(--app-font-sans);
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -64,6 +65,9 @@
 
 :root {
   --radius: 0.75rem;
+  --app-font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --app-font-subtitle: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --app-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   --background: oklch(0.985 0.004 85);
   --foreground: oklch(0.185 0.012 250);
@@ -117,6 +121,37 @@
   --shadow-glow: 0 10px 26px -14px color-mix(in oklab, var(--primary) 32%, transparent);
   --shadow-panel: 0 1px 2px oklch(0.2 0.01 250 / 4%), 0 12px 28px -20px oklch(0.2 0.01 250 / 12%);
   --transition-smooth: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Language-specific curated font families (unlayered so they override :root cleanly) */
+html[lang="fr"] {
+  --app-font-display: "Fraunces", Georgia, serif;
+  --app-font-subtitle: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --app-font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+}
+
+html[lang="es"] {
+  --app-font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --app-font-subtitle: "Outfit", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --app-font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html[lang="de"] {
+  --app-font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --app-font-subtitle: "Schibsted Grotesk", "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --app-font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html[lang="ar"],
+html[dir="rtl"] {
+  --app-font-display: "Alexandria", "Readex Pro", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --app-font-subtitle: "Readex Pro", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --app-font-sans: "IBM Plex Sans Arabic", "Readex Pro", ui-sans-serif, system-ui, sans-serif;
+}
+
+h3.font-display,
+h4.font-display {
+  font-family: var(--app-font-subtitle);
 }
 
 .dark {
@@ -197,50 +232,82 @@
 
   h1,
   h2,
-  h3,
-  h4,
   .font-display {
-    font-family: var(--font-display);
+    font-family: var(--app-font-display);
     letter-spacing: -0.025em;
   }
 
+  h3,
+  h4 {
+    font-family: var(--app-font-subtitle);
+    letter-spacing: -0.015em;
+  }
+
   /* Language-specific optical typography tuning */
+
+  html[lang="fr"] body {
+    line-height: 1.62;
+  }
+
+  html[lang="fr"] h1,
+  html[lang="fr"] h2,
+  html[lang="fr"] .font-display {
+    letter-spacing: -0.02em;
+    font-optical-sizing: auto;
+  }
+
+  html[lang="fr"] h3,
+  html[lang="fr"] h4 {
+    font-family: var(--app-font-subtitle);
+    letter-spacing: -0.01em;
+  }
+
+  html[lang="es"] body {
+    line-height: 1.62;
+  }
+
+  html[lang="es"] h1,
+  html[lang="es"] h2,
+  html[lang="es"] h3,
+  html[lang="es"] h4,
+  html[lang="es"] .font-display {
+    letter-spacing: -0.02em;
+  }
+
+  html[lang="de"] body {
+    line-height: 1.6;
+  }
+
   html[lang="de"] h1,
   html[lang="de"] h2,
   html[lang="de"] h3,
+  html[lang="de"] h4,
   html[lang="de"] .font-display {
     letter-spacing: -0.02em;
     hyphens: auto;
   }
 
-  html[lang="es"] body,
-  html[lang="fr"] body {
-    line-height: 1.62;
-  }
-
-  html[lang="ar"],
-  html[dir="rtl"] {
-    --font-display: "Cairo", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-    --font-sans: "IBM Plex Sans Arabic", "Cairo", ui-sans-serif, system-ui, sans-serif;
-  }
-
   html[lang="ar"] body,
   html[dir="rtl"] body {
-    font-family: var(--font-sans);
-    line-height: 1.7;
+    font-family: var(--app-font-sans);
+    line-height: 1.72;
   }
 
   html[lang="ar"] h1,
   html[lang="ar"] h2,
-  html[lang="ar"] h3,
-  html[lang="ar"] h4,
   html[lang="ar"] .font-display,
   html[dir="rtl"] h1,
   html[dir="rtl"] h2,
-  html[dir="rtl"] h3,
-  html[dir="rtl"] h4,
   html[dir="rtl"] .font-display {
-    font-family: var(--font-display);
+    font-family: var(--app-font-display);
+    letter-spacing: 0;
+  }
+
+  html[lang="ar"] h3,
+  html[lang="ar"] h4,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] h4 {
+    font-family: var(--app-font-subtitle);
     letter-spacing: 0;
   }
 }

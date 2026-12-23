@@ -560,13 +560,14 @@ export function ProfileDetailsForm({
                 <Label htmlFor="username">Username</Label>
                 <Input
                   id="username"
+                  dir="ltr"
                   value={username}
                   onChange={(e) => setUsername(e.target.value.toLowerCase())}
                   placeholder="yourname"
                   autoComplete="username"
                 />
                 <p className="break-all text-xs text-muted-foreground">
-                  Your page lives at /{username || "…"}
+                  {`Your page lives at /${username || "…"}`}
                 </p>
               </div>
               <div className="space-y-2">

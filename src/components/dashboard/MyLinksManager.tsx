@@ -626,6 +626,7 @@ export function MyLinksManager({
               <Label htmlFor="social-url">Profile URL</Label>
               <Input
                 id="social-url"
+                dir="ltr"
                 value={socialValue}
                 onChange={(event) => setSocialValue(event.target.value)}
                 placeholder={socialEditing?.placeholder}
@@ -717,6 +718,7 @@ export function MyLinksManager({
               </Label>
               <Input
                 id="custom-destination"
+                dir="ltr"
                 type={
                   customDraft.linkType === "email"
                     ? "email"

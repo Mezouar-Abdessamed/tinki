@@ -1099,4 +1099,135 @@ export const FR: Record<string, string> = {
   "No clicks yet. Share your link to start seeing what resonates.":
     "Aucun clic pour le moment. Partagez votre lien pour voir ce qui attire le plus.",
   "All my links and socials in one place": "Tous mes liens et réseaux au même endroit",
+  // Missing UI, metadata, auth, and dashboard strings
+  "This page couldn't load": "Cette page n'a pas pu se charger",
+  "We couldn't reach this profile right now. Please try again shortly":
+    "Impossible d'afficher ce profil pour le moment. Réessayez dans un instant.",
+  "Tinki — Every social link, one personal page": "Tinki — Tous vos réseaux, une seule page",
+  "Tinki — One link for everywhere you show up": "Tinki — Un lien pour toute votre présence",
+  "Turn scattered profiles into one link and a scannable QR code that reflects your style — with live visitor insights built in.":
+    "Rassemblez vos profils en un seul lien et un QR code à votre image — avec statistiques en direct.",
+  "One memorable link and custom QR code for everywhere you show up online.":
+    "Un lien facile à retenir et un QR code personnalisé pour partout où vous apparaissez.",
+  "Reload page": "Recharger la page",
+  "Signing you in — Tinki": "Connexion en cours — Tinki",
+  "Sign in to continue": "Connectez-vous pour continuer",
+  "Use your email and password or sign in with Google":
+    "Utilisez votre e-mail et mot de passe ou connectez-vous avec Google",
+  "Finishing your sign-in and opening your dashboard":
+    "Finalisation de la connexion et ouverture du tableau de bord",
+  "Account & Deletion — Tinki": "Compte et suppression — Tinki",
+  "Review your live page and permanently delete your account and data.":
+    "Vérifiez votre page en ligne et supprimez définitivement votre compte et vos données.",
+  "Copy page link": "Copier le lien de la page",
+  "Customize QR Code — Tinki": "Personnaliser le QR code — Tinki",
+  "Link copied": "Lien copié",
+  "Could not copy the link": "Impossible de copier le lien",
+  "Design a branded QR code with custom shapes, colors, and live scan verification.":
+    "Créez un QR code à votre image avec formes, couleurs et vérification de scan en direct.",
+  "Customize Profile — Tinki": "Personnaliser le profil — Tinki",
+  "Style your public page with themes, cover media, gradients, looping video, fonts, and icon colors.":
+    "Personnalisez votre page avec des thèmes, bannières, dégradés, vidéos, polices et couleurs.",
+  "Dashboard — Tinki": "Tableau de bord — Tinki",
+  "Unique Visitors": "Visiteurs uniques",
+  "Track real visits, link clicks, top platforms, and audience countries on your Tinki page.":
+    "Suivez vos visites réelles, clics, plateformes favorites et pays d'audience sur Tinki.",
+  "My Information & Security — Tinki": "Informations et sécurité — Tinki",
+  "Update your avatar, cover framing, name, bio, sign-in methods, and password security.":
+    "Modifiez votre photo, cadrage de bannière, nom, bio, modes de connexion et mot de passe.",
+  "My Links — Tinki": "Mes liens — Tinki",
+  "Organize your social profiles, contact details, and custom links in one place.":
+    "Organisez vos réseaux sociaux, coordonnées et liens personnalisés au même endroit.",
+  "My Profile — Tinki": "Mon profil — Tinki",
+  "Preview your live page, copy your share link, and download your QR code.":
+    "Prévisualisez votre page, copiez votre lien de partage et téléchargez votre QR code.",
+  "Settings — Tinki": "Paramètres — Tinki",
+  "Control your language, theme, public page options, and account preferences.":
+    "Gérez votre langue, thème, options de page publique et préférences de compte.",
+  "Manage your Tinki profile and links": "Gérez votre profil Tinki et vos liens",
+  "If an account exists for that email, a password reset link has been sent to your inbox. The link works once and expires after an hour":
+    "Si un compte correspond à cet e-mail, un lien de réinitialisation a été envoyé. Il est à usage unique et expire au bout d'une heure.",
+  "Reset your Tinki password": "Réinitialiser votre mot de passe Tinki",
+  "Get a one-time reset link to set a new password for your Tinki account.":
+    "Recevez un lien unique pour définir un nouveau mot de passe Tinki.",
+  "Open confirmation status": "Voir le statut de confirmation",
+  "Log in to Tinki": "Connexion à Tinki",
+  "Signed in with Google": "Connecté avec Google",
+  "Sign in to update your links, page style, QR code, and visitor insights.":
+    "Connectez-vous pour modifier vos liens, votre style, votre QR code et vos statistiques.",
+  "Welcome to Tinki!": "Bienvenue sur Tinki !",
+  "Claim your personal Tinki link, bring every social account together, and share a custom QR code.":
+    "Réservez votre lien Tinki, réunissez tous vos réseaux et partagez un QR code unique.",
+  "Sending confirmation email…": "Envoi de l'e-mail de confirmation…",
+  "Request a fresh reset link and open it to set your new password":
+    "Demandez un nouveau lien et ouvrez-le pour définir votre nouveau mot de passe",
+  "Choose a new password — Tinki": "Nouveau mot de passe — Tinki",
+  "Checking reset link…": "Vérification du lien…",
+  "One moment while we verify your request": "Un instant pendant la vérification de votre demande",
+  "Pick a strong new password to regain access to your Tinki account.":
+    "Choisissez un nouveau mot de passe solide pour retrouver l'accès à votre compte.",
+  "Your email address is verified. Log in below to open your profile.":
+    "Votre adresse e-mail est vérifiée. Connectez-vous ci-dessous pour ouvrir votre profil.",
+  "Log in to open your profile": "Connectez-vous pour ouvrir votre profil",
+  "Sign up again": "S'inscrire à nouveau",
+  "Open the email and click the confirmation link":
+    "Ouvrez l'e-mail et cliquez sur le lien de confirmation",
+  "Already confirmed? Log in to your profile": "Déjà confirmé ? Connectez-vous à votre profil",
+  "Confirm your email — Tinki": "Confirmez votre e-mail — Tinki",
+  "Confirming your email…": "Confirmation de votre e-mail…",
+  "One moment while we check your confirmation status":
+    "Un instant pendant la vérification de votre confirmation",
+  "Email confirmed": "E-mail confirmé",
+  "Your email has been verified. Log in to continue to your profile":
+    "Votre e-mail est vérifié. Connectez-vous pour accéder à votre profil",
+  "Confirm your email": "Confirmez votre e-mail",
+  "Create a page or log in to continue to your profile":
+    "Créez une page ou connectez-vous pour accéder à votre profil",
+  "Check your email": "Vérifiez vos e-mails",
+  "Email confirmed! Taking you to your profile…":
+    "E-mail confirmé ! Redirection vers votre profil…",
+  "Log in with your email and password to continue":
+    "Connectez-vous avec votre e-mail et mot de passe pour continuer",
+  "Not confirmed yet — click the link in your email first":
+    "Pas encore confirmé — cliquez d'abord sur le lien dans votre e-mail",
+  "Confirm your email address to continue to your Tinki profile":
+    "Confirmez votre adresse e-mail pour accéder à votre profil Tinki",
+  "Unable to verify confirmation status": "Impossible de vérifier le statut de confirmation",
+  "Could not resend confirmation email": "Impossible de renvoyer l'e-mail de confirmation",
+  "Click the confirmation link in your inbox to continue":
+    "Cliquez sur le lien de confirmation dans votre boîte de réception pour continuer",
+  "I've confirmed my email — Continue": "J'ai confirmé mon e-mail — Continuer",
+  "Resend confirmation email": "Renvoyer l'e-mail de confirmation",
+  "Checking confirmation…": "Vérification en cours…",
+  "Sending email…": "Envoi de l'e-mail…",
+  "Cover photo": "Photo de couverture",
+  "Sign in with Google": "Se connecter avec Google",
+  "Signing in with Google…": "Connexion avec Google…",
+  "Your page is ready! You can set your email password in Account & Security.":
+    "Votre page est prête ! Vous pouvez définir votre mot de passe dans Compte et sécurité.",
+  "Your page is ready! Your account already has an email password.":
+    "Votre page est prête ! Votre compte a déjà un mot de passe.",
+  "We couldn't create your page. Please try again":
+    "Impossible de créer votre page. Veuillez réessayer.",
+  "Show less": "Afficher moins",
+  "Country percentages": "Pourcentages par pays",
+  Other: "Autre",
+  "Profile & Security": "Profil et sécurité",
+  "Preview & Share": "Aperçu et partage",
+  "Dashboard navigation": "Navigation du tableau de bord",
+  "Couldn't update social link": "Impossible de mettre à jour le lien social",
+  "Couldn't save custom link": "Impossible d'enregistrer le lien personnalisé",
+  "Ready-made themes": "Thèmes prêts à l'emploi",
+  "Your name or bio may be hard to read on this card color":
+    "Votre nom ou votre bio risque d'être peu lisible sur cette couleur",
+  Midnight: "Minuit",
+  "Please choose an MP4 or WebM video file from your device":
+    "Choisissez un fichier vidéo MP4 ou WebM depuis votre appareil",
+  "Please choose a JPEG, PNG, WebP, or GIF image file":
+    "Choisissez une image JPEG, PNG, WebP ou GIF",
+  "Couldn't save profile style": "Impossible d'enregistrer le style du profil",
+  Issue: "Problème",
+  Announcement: "Annonce",
+  "Bring 16 social networks, custom links, a custom QR code, and real visitor stats together on one page built around your style.":
+    "Rassemblez 16 réseaux sociaux, des liens personnalisés, un QR code sur mesure et de vraies statistiques de visites sur une seule page à votre image.",
 };

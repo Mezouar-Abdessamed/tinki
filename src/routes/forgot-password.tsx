@@ -72,6 +72,7 @@ function ForgotPasswordPage() {
             <Input
               id="email"
               type="email"
+              dir="ltr"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"

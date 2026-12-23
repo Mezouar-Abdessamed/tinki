@@ -185,6 +185,7 @@ export function ProfileCard({
           {profile.display_name || profile.username}
         </h2>
         <p
+          dir="ltr"
           className={`mt-1 max-w-full break-all font-mono text-xs tracking-wide ${
             darkCard ? "text-teal-300" : "text-primary"
           }`}

@@ -162,7 +162,7 @@ function PublicProfilePage() {
           <p className="font-display text-5xl font-bold tracking-tight text-foreground">404</p>
           <h1 className="mt-4 font-display text-xl font-semibold text-foreground">No page here</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Nobody has claimed /{username} yet. It could be yours
+            {`Nobody has claimed /${username} yet. It could be yours`}
           </p>
           <div className="mt-7 border-t border-border pt-6">
             <Button asChild>

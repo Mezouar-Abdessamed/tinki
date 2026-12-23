@@ -168,7 +168,10 @@ function RegisterPage() {
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div className="space-y-2">
           <Label htmlFor="username">Username</Label>
-          <div className="flex h-11 items-center gap-2 rounded-md border border-input bg-surface px-3">
+          <div
+            dir="ltr"
+            className="flex h-11 items-center gap-2 rounded-md border border-input bg-surface px-3"
+          >
             <span className="text-sm text-muted-foreground">/</span>
             <Input
               id="username"
@@ -187,6 +190,7 @@ function RegisterPage() {
           <Input
             id="email"
             type="email"
+            dir="ltr"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"

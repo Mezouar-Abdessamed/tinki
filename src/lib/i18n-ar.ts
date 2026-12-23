@@ -1057,4 +1057,128 @@ export const AR: Record<string, string> = {
   "No clicks yet. Share your link to start seeing what resonates.":
     "لا توجد نقرات بعد. شارك رابطك لتعرف ما يجذب جمهورك.",
   "All my links and socials in one place": "كل روابطي وحساباتي في مكان واحد",
+  // Missing UI, metadata, auth, and dashboard strings
+  "This page couldn't load": "تعذّر تحميل هذه الصفحة",
+  "We couldn't reach this profile right now. Please try again shortly":
+    "تعذّر الوصول إلى هذه الصفحة حاليًا. يُرجى المحاولة بعد قليل",
+  "Tinki — Every social link, one personal page": "Tinki — كل روابطك الاجتماعية في صفحة واحدة",
+  "Tinki — One link for everywhere you show up": "Tinki — رابط واحد لكل مكان تتواجد فيه",
+  "Turn scattered profiles into one link and a scannable QR code that reflects your style — with live visitor insights built in.":
+    "اجمع حساباتك المتفرقة في رابط واحد ورمز QR يعكس أسلوبك — مع إحصائيات مباشرة للزوار.",
+  "One memorable link and custom QR code for everywhere you show up online.":
+    "رابط واحد سهل التذكّر ورمز QR مخصّص لكل مكان تتواجد فيه على الإنترنت.",
+  "Reload page": "إعادة تحميل الصفحة",
+  "Signing you in — Tinki": "جارٍ تسجيل دخولك — Tinki",
+  "Sign in to continue": "سجّل الدخول للمتابعة",
+  "Use your email and password or sign in with Google":
+    "استخدم بريدك الإلكتروني وكلمة المرور أو سجّل الدخول عبر Google",
+  "Finishing your sign-in and opening your dashboard": "جارٍ إكمال تسجيل الدخول وفتح لوحة التحكم",
+  "Account & Deletion — Tinki": "الحساب والحذف — Tinki",
+  "Review your live page and permanently delete your account and data.":
+    "راجع صفحتك المباشرة واحذف حسابك وبياناتك نهائيًا.",
+  "Copy page link": "نسخ رابط الصفحة",
+  "Customize QR Code — Tinki": "تخصيص رمز QR — Tinki",
+  "Link copied": "تم نسخ الرابط",
+  "Could not copy the link": "تعذّر نسخ الرابط",
+  "Design a branded QR code with custom shapes, colors, and live scan verification.":
+    "صمّم رمز QR بهويتك بأشكال وألوان مخصّصة مع فحص مباشر لقابلية المسح.",
+  "Customize Profile — Tinki": "تخصيص الصفحة — Tinki",
+  "Style your public page with themes, cover media, gradients, looping video, fonts, and icon colors.":
+    "خصّص صفحتك العامة بالسمات وصور الغلاف والتدرّجات والفيديو المتكرر والخطوط وألوان الأيقونات.",
+  "Dashboard — Tinki": "لوحة التحكم — Tinki",
+  "Unique Visitors": "الزوار الفريدون",
+  "Track real visits, link clicks, top platforms, and audience countries on your Tinki page.":
+    "تابع الزيارات الحقيقية والنقرات وأهم المنصات ودول جمهورك على صفحة Tinki.",
+  "My Information & Security — Tinki": "معلوماتي والأمان — Tinki",
+  "Update your avatar, cover framing, name, bio, sign-in methods, and password security.":
+    "حدّث صورتك وإطار الغلاف والاسم والنبذة وطرق الدخول وأمان كلمة المرور.",
+  "My Links — Tinki": "روابطي — Tinki",
+  "Organize your social profiles, contact details, and custom links in one place.":
+    "رتّب حساباتك الاجتماعية ومعلومات التواصل وروابطك المخصّصة في مكان واحد.",
+  "My Profile — Tinki": "صفحتي — Tinki",
+  "Preview your live page, copy your share link, and download your QR code.":
+    "عاين صفحتك المباشرة وانسخ رابط المشاركة وحمّل رمز QR.",
+  "Settings — Tinki": "الإعدادات — Tinki",
+  "Control your language, theme, public page options, and account preferences.":
+    "تحكّم في اللغة والمظهر وخيارات صفحتك العامة وتفضيلات الحساب.",
+  "Manage your Tinki profile and links": "أدر صفحة Tinki وروابطك",
+  "If an account exists for that email, a password reset link has been sent to your inbox. The link works once and expires after an hour":
+    "إذا كان هناك حساب لهذا البريد الإلكتروني، فقد أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك. يعمل الرابط مرة واحدة وتنتهي صلاحيته بعد ساعة.",
+  "Reset your Tinki password": "إعادة تعيين كلمة مرور Tinki",
+  "Get a one-time reset link to set a new password for your Tinki account.":
+    "احصل على رابط لمرة واحدة لتعيين كلمة مرور جديدة لحساب Tinki.",
+  "Open confirmation status": "عرض حالة التأكيد",
+  "Log in to Tinki": "تسجيل الدخول إلى Tinki",
+  "Signed in with Google": "تم تسجيل الدخول عبر Google",
+  "Sign in to update your links, page style, QR code, and visitor insights.":
+    "سجّل الدخول لتحديث روابطك ومظهر صفحتك ورمز QR وإحصائيات الزوار.",
+  "Welcome to Tinki!": "مرحبًا بك في Tinki!",
+  "Claim your personal Tinki link, bring every social account together, and share a custom QR code.":
+    "احجز رابط Tinki الشخصي واجمع حساباتك الاجتماعية وشارك رمز QR مخصّصًا.",
+  "Sending confirmation email…": "جارٍ إرسال بريد التأكيد…",
+  "Request a fresh reset link and open it to set your new password":
+    "اطلب رابط إعادة تعيين جديدًا وافتحه لتعيين كلمة المرور الجديدة",
+  "Choose a new password — Tinki": "اختيار كلمة مرور جديدة — Tinki",
+  "Checking reset link…": "جارٍ التحقق من رابط إعادة التعيين…",
+  "One moment while we verify your request": "لحظة من فضلك بينما نتحقق من طلبك",
+  "Pick a strong new password to regain access to your Tinki account.":
+    "اختر كلمة مرور جديدة قوية لاستعادة الوصول إلى حساب Tinki.",
+  "Your email address is verified. Log in below to open your profile.":
+    "تم تأكيد بريدك الإلكتروني. سجّل الدخول أدناه لفتح صفحتك.",
+  "Log in to open your profile": "سجّل الدخول لفتح صفحتك",
+  "Sign up again": "التسجيل مجددًا",
+  "Open the email and click the confirmation link": "افتح الرسالة واضغط على رابط التأكيد",
+  "Already confirmed? Log in to your profile": "أكّدت بريدك بالفعل؟ سجّل الدخول لفتح صفحتك",
+  "Confirm your email — Tinki": "تأكيد بريدك الإلكتروني — Tinki",
+  "Confirming your email…": "جارٍ تأكيد بريدك الإلكتروني…",
+  "One moment while we check your confirmation status": "لحظة بينما نتحقق من حالة التأكيد",
+  "Email confirmed": "تم تأكيد البريد الإلكتروني",
+  "Your email has been verified. Log in to continue to your profile":
+    "تم التحقق من بريدك الإلكتروني. سجّل الدخول للمتابعة إلى صفحتك",
+  "Confirm your email": "أكّد بريدك الإلكتروني",
+  "Create a page or log in to continue to your profile": "أنشئ صفحة أو سجّل الدخول للمتابعة",
+  "Check your email": "تفقّد بريدك الإلكتروني",
+  "Email confirmed! Taking you to your profile…": "تم تأكيد البريد! جارٍ نقلك إلى صفحتك…",
+  "Log in with your email and password to continue": "سجّل الدخول ببريدك وكلمة المرور للمتابعة",
+  "Not confirmed yet — click the link in your email first":
+    "لم يتم التأكيد بعد — اضغط على الرابط في بريدك أولًا",
+  "Confirm your email address to continue to your Tinki profile":
+    "أكّد بريدك الإلكتروني للمتابعة إلى صفحة Tinki",
+  "Unable to verify confirmation status": "تعذّر التحقق من حالة التأكيد",
+  "Could not resend confirmation email": "تعذّر إعادة إرسال بريد التأكيد",
+  "Click the confirmation link in your inbox to continue":
+    "اضغط على رابط التأكيد في صندوق الوارد للمتابعة",
+  "I've confirmed my email — Continue": "أكّدت بريدي — متابعة",
+  "Resend confirmation email": "إعادة إرسال بريد التأكيد",
+  "Checking confirmation…": "جارٍ التحقق من التأكيد…",
+  "Sending email…": "جارٍ إرسال البريد…",
+  "Cover photo": "صورة الغلاف",
+  "Sign in with Google": "تسجيل الدخول عبر Google",
+  "Signing in with Google…": "جارٍ تسجيل الدخول عبر Google…",
+  "Your page is ready! You can set your email password in Account & Security.":
+    "صفحتك جاهزة! يمكنك تعيين كلمة مرور للبريد من قسم الحساب والأمان.",
+  "Your page is ready! Your account already has an email password.":
+    "صفحتك جاهزة! حسابك يمتلك كلمة مرور للبريد بالفعل.",
+  "We couldn't create your page. Please try again": "تعذّر إنشاء صفحتك. يُرجى المحاولة مجددًا",
+  "Show less": "عرض أقل",
+  "Country percentages": "نسب الدول",
+  Other: "أخرى",
+  "Profile & Security": "الملف والأمان",
+  "Preview & Share": "المعاينة والمشاركة",
+  "Dashboard navigation": "قائمة لوحة التحكم",
+  "Couldn't update social link": "تعذّر تحديث رابط التواصل",
+  "Couldn't save custom link": "تعذّر حفظ الرابط المخصّص",
+  "Ready-made themes": "سمات جاهزة",
+  "Your name or bio may be hard to read on this card color":
+    "قد يصعب قراءة الاسم أو النبذة على لون هذه البطاقة",
+  Midnight: "منتصف الليل",
+  "Please choose an MP4 or WebM video file from your device":
+    "يُرجى اختيار ملف فيديو MP4 أو WebM من جهازك",
+  "Please choose a JPEG, PNG, WebP, or GIF image file":
+    "يُرجى اختيار صورة بصيغة JPEG أو PNG أو WebP أو GIF",
+  "Couldn't save profile style": "تعذّر حفظ مظهر الصفحة",
+  Issue: "مشكلة",
+  Announcement: "إعلان",
+  "Bring 16 social networks, custom links, a custom QR code, and real visitor stats together on one page built around your style.":
+    "اجمع 16 شبكة اجتماعية وروابط مخصّصة ورمز QR بطابعك وإحصائيات زوار حقيقية في صفحة واحدة تعبّر عن أسلوبك.",
 };

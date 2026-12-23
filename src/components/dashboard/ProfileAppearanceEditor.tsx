@@ -1044,6 +1044,7 @@ export function ProfileAppearanceEditor({
                       <Label htmlFor="page-image-url">Or paste a photo link</Label>
                       <Input
                         id="page-image-url"
+                        dir="ltr"
                         value={imageUrl}
                         onChange={(event) => setImageUrl(event.target.value)}
                         placeholder="https://…"

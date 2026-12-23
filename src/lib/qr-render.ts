@@ -109,8 +109,13 @@ export function renderQrSvg(
   const logoSize = badgeMetrics.logoSize;
   const logoX = badgeCenter - logoSize / 2;
   const logoY = badgeCenter - logoSize / 2;
-  const logoColor = settings.foregroundColor;
-  const logoFilterId = `qr-logo-tint-${logoColor.replace(/[^0-9a-f]/gi, "").toLowerCase() || "fg"}`;
+  const logoColor = settings.backgroundColor;
+  const logoFilterId = `qr-logo-tint-${logoColor.replace(/[^0-9a-f]/gi, "").toLowerCase() || "bg"}`;
+  const badgeSize = count <= 21 ? 3.5 : 5.0;
+  const badgeRadius = Number((badgeSize * (16 / 60)).toFixed(2));
+  const badgeX = badgeCenter - badgeSize / 2;
+  const badgeY = badgeCenter - badgeSize / 2;
+  const haloStroke = count <= 21 ? 0.36 : 0.42;
 
   const modules: string[] = [];
   for (let row = 0; row < count; row += 1) {
@@ -150,8 +155,7 @@ export function renderQrSvg(
   const centerLogoMarkup = centerLogoUrl
     ? [
         `<defs><filter id="${logoFilterId}" color-interpolation-filters="sRGB"><feFlood flood-color="${escapeXml(logoColor)}" result="tint"/><feComposite in="tint" in2="SourceAlpha" operator="in"/></filter></defs>`,
-        `<circle cx="${badgeCenter}" cy="${badgeCenter}" r="${badgeMetrics.badgeRadius}" fill="${settings.backgroundColor}"/>`,
-        `<circle cx="${badgeCenter}" cy="${badgeCenter}" r="${badgeMetrics.badgeRadius}" fill="${settings.foregroundColor}" fill-opacity="0.05" stroke="${settings.foregroundColor}" stroke-opacity="0.18" stroke-width="${badgeMetrics.strokeWidth}"/>`,
+        `<rect x="${badgeX}" y="${badgeY}" width="${badgeSize}" height="${badgeSize}" rx="${badgeRadius}" ry="${badgeRadius}" fill="${settings.foregroundColor}" stroke="${settings.backgroundColor}" stroke-width="${haloStroke}" paint-order="stroke"/>`,
         `<image href="${escapeXml(centerLogoUrl)}" x="${logoX}" y="${logoY}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet" filter="url(#${logoFilterId})"/>`,
       ].join("")
     : "";

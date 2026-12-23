@@ -108,7 +108,10 @@ export function ClaimUsernameForm({
       <form onSubmit={save} className="mt-6 space-y-5">
         <div className="space-y-2">
           <Label htmlFor="claim-username">Username</Label>
-          <div className="flex items-center rounded-md border border-input bg-background px-3 focus-within:ring-1 focus-within:ring-ring">
+          <div
+            dir="ltr"
+            className="flex items-center rounded-md border border-input bg-background px-3 focus-within:ring-1 focus-within:ring-ring"
+          >
             <span className="font-mono text-sm text-muted-foreground">/</span>
             <Input
               id="claim-username"

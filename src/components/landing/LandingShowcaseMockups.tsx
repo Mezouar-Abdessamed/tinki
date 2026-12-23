@@ -355,7 +355,7 @@ export function AnalyticsMock() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 divide-y divide-border border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="grid grid-cols-1 divide-y divide-border border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
         {stats.map((s) => (
           <div key={s.label} className="p-4 transition-colors hover:bg-secondary/45 sm:p-5">
             <div className="flex items-center justify-between gap-2 text-muted-foreground">
@@ -367,7 +367,7 @@ export function AnalyticsMock() {
         ))}
       </div>
 
-      <div className="grid divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
+      <div className="grid divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse">
         <div className="min-w-0 p-4 sm:p-6">
           <p className="text-xs font-medium text-muted-foreground">{t("Views this week")}</p>
           <div className="mt-4 flex h-24 items-end gap-2" aria-hidden="true">
