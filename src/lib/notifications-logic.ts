@@ -145,6 +145,13 @@ export function countUnreadNotifications(items: readonly NotificationView[]): nu
   return count;
 }
 
+export function formatUnreadBadgeCount(count: number): string {
+  if (!Number.isFinite(count) || count <= 0) return "";
+  const whole = Math.floor(count);
+  if (whole <= 0) return "";
+  return whole > 99 ? "99+" : String(whole);
+}
+
 export function computeMarkSeenState(
   visibleItems: readonly NotificationRecord[],
   current: UserNotificationState,

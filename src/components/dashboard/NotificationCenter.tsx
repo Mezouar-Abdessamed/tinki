@@ -8,7 +8,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth";
 import { useLanguage } from "@/lib/i18n";
 import { useNotifications } from "@/lib/notifications";
-import { categoryLabel, formatNotificationDateLabel } from "@/lib/notifications-logic";
+import {
+  categoryLabel,
+  formatNotificationDateLabel,
+  formatUnreadBadgeCount,
+} from "@/lib/notifications-logic";
 import { cn } from "@/lib/utils";
 
 interface NotificationCenterProps {
@@ -67,6 +71,8 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
 
   if (!userId) return null;
 
+  const badgeLabel = formatUnreadBadgeCount(unreadCount);
+
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
@@ -77,6 +83,7 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
           aria-label={hasUnread ? `${t("Notifications")} (${unreadCount})` : t("Notifications")}
           aria-expanded={open}
           data-unread={hasUnread ? "true" : "false"}
+          data-unread-count={unreadCount}
           data-testid="notification-center-trigger"
           className={cn("relative shrink-0", className)}
         >
@@ -84,12 +91,17 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
             className={cn("h-4 w-4 transition-transform duration-150", open && "scale-105")}
             aria-hidden="true"
           />
-          {hasUnread ? (
+          {badgeLabel ? (
             <span
               data-testid="notifications-unread-dot"
               aria-hidden="true"
-              className="pointer-events-none absolute end-2 top-2 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-slate-900"
-            />
+              className={cn(
+                "pointer-events-none absolute -end-1 -top-1 flex h-[18px] min-w-[18px] select-none items-center justify-center whitespace-nowrap rounded-full bg-red-600 text-[10px] font-semibold leading-none tracking-tight text-white tabular-nums ring-2 ring-background",
+                badgeLabel.length > 1 && "px-1",
+              )}
+            >
+              {badgeLabel}
+            </span>
           ) : null}
         </Button>
       </PopoverTrigger>

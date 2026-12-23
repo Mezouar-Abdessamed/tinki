@@ -29,22 +29,59 @@ let writing = false;
 
 let activeLang: Lang = "en";
 
+function formatFromVisitorsTranslation(
+  dict: Record<string, string>,
+  trimmed: string,
+  lang: Lang,
+): string | null {
+  const match = trimmed.match(/^from (\d[\d.,\u00a0\u202f ]*) visitors?$/);
+  if (!match) return null;
+  const rawCount = match[1]!.trim();
+  const numeric = Number.parseInt(rawCount.replace(/\D+/g, ""), 10);
+  if (!Number.isFinite(numeric)) return null;
+
+  if (lang === "ar") {
+    const category = new Intl.PluralRules("ar").select(numeric);
+    const keyByCategory: Record<Intl.LDMLPluralRule, string> = {
+      zero: "from {count} visitors (other)",
+      one: "from {count} visitor",
+      two: "from {count} visitors (two)",
+      few: "from {count} visitors (few)",
+      many: "from {count} visitors (many)",
+      other: "from {count} visitors (other)",
+    };
+    const template = dict[keyByCategory[category]] ?? dict["from {count} visitors (other)"];
+    return template ? template.replace("{count}", rawCount) : null;
+  }
+
+  const template = numeric === 1 ? dict["from {count} visitor"] : dict["from {count} visitors"];
+  return template ? template.replace("{count}", rawCount) : null;
+}
+
+export function translateStringForLang(src: string, lang: Lang): string | null {
+  const prev = activeLang;
+  activeLang = lang;
+  const out = translateString(src);
+  activeLang = prev;
+  return out;
+}
+
 function translateString(src: string): string | null {
   const trimmed = src.trim();
   if (!trimmed) return null;
   if (activeLang === "fr") {
-    const fr = FR[trimmed];
+    const fr = FR[trimmed] ?? formatFromVisitorsTranslation(FR, trimmed, "fr");
     return fr ? src.replace(trimmed, fr) : null;
   }
   if (activeLang === "de") {
-    const de = DE[trimmed];
+    const de = DE[trimmed] ?? formatFromVisitorsTranslation(DE, trimmed, "de");
     return de ? src.replace(trimmed, de) : null;
   }
   if (activeLang === "es") {
-    const es = ES[trimmed];
+    const es = ES[trimmed] ?? formatFromVisitorsTranslation(ES, trimmed, "es");
     return es ? src.replace(trimmed, es) : null;
   }
-  const hit = AR[trimmed];
+  const hit = AR[trimmed] ?? formatFromVisitorsTranslation(AR, trimmed, "ar");
   if (hit) return src.replace(trimmed, hit);
   // Sentences with a user's name, email, or count retain those values.
   const patterns: Array<[RegExp, (matches: RegExpMatchArray) => string]> = [

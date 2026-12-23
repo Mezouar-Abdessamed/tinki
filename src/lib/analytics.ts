@@ -3,6 +3,7 @@ import type { SocialKey } from "@/lib/profile-validation";
 
 export const VISITOR_KEY = "tinki_visitor";
 export const VIEW_PREFIX = "tinki_viewed:";
+export const OWNER_PREFIX = "tinki_owner:";
 const LEGACY_VISITOR_KEY = "onelink_visitor";
 const LEGACY_VIEW_PREFIX = "onelink_viewed:";
 const STORAGE_MIGRATED_KEY = "tinki_storage_migrated_v1";
@@ -98,6 +99,33 @@ function markSeen(key: string) {
   }
 }
 
+function clearSeen(key: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(`${VIEW_PREFIX}${key}`);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function markOwnerBrowser(profileId: string): void {
+  if (!profileId || typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(`${OWNER_PREFIX}${profileId}`, "1");
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function isOwnerBrowser(profileId: string): boolean {
+  if (!profileId || typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(`${OWNER_PREFIX}${profileId}`) === "1";
+  } catch {
+    return false;
+  }
+}
+
 type ClickEvent = {
   profile_id: string;
   event_type: "social_click" | "custom_link_click";
@@ -106,8 +134,11 @@ type ClickEvent = {
   visitor_id: string | null;
 };
 
-function sendClick(event: ClickEvent) {
-  if (typeof fetch === "undefined") return;
+function sendClick(event: ClickEvent, seenKey: string) {
+  if (typeof fetch === "undefined") {
+    clearSeen(seenKey);
+    return;
+  }
 
   void fetch("/api/events", {
     method: "POST",
@@ -117,13 +148,20 @@ function sendClick(event: ClickEvent) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(event),
-  }).catch(() => {
-    /* a lost click is never worth interrupting the visitor */
-  });
+  })
+    .then((res) => {
+      if (!res.ok) {
+        clearSeen(seenKey);
+      }
+    })
+    .catch(() => {
+      clearSeen(seenKey);
+      /* a lost click is never worth interrupting the visitor */
+    });
 }
 
 export async function trackProfileView(profileId: string, isOwner: boolean) {
-  if (isOwner) return;
+  if (isOwner || isOwnerBrowser(profileId)) return;
   const visitorId = getVisitorId();
   if (!visitorId || seenRecently(profileId)) return;
   try {
@@ -142,29 +180,37 @@ export async function trackProfileView(profileId: string, isOwner: boolean) {
 }
 
 export function trackSocialClick(profileId: string, platform: SocialKey, isOwner: boolean) {
+  if (isOwner || isOwnerBrowser(profileId)) return;
   const key = `${profileId}:social:${platform}`;
   const visitorId = getVisitorId();
-  if (isOwner || !visitorId || seenRecently(key)) return;
+  if (!visitorId || seenRecently(key)) return;
   markSeen(key);
-  sendClick({
-    profile_id: profileId,
-    event_type: "social_click",
-    platform,
-    visitor_id: visitorId,
-  });
+  sendClick(
+    {
+      profile_id: profileId,
+      event_type: "social_click",
+      platform,
+      visitor_id: visitorId,
+    },
+    key,
+  );
 }
 
 export function trackCustomLinkClick(profileId: string, customLinkId: string, isOwner: boolean) {
+  if (isOwner || isOwnerBrowser(profileId)) return;
   const key = `${profileId}:link:${customLinkId}`;
   const visitorId = getVisitorId();
-  if (isOwner || !visitorId || seenRecently(key)) return;
+  if (!visitorId || seenRecently(key)) return;
   markSeen(key);
-  sendClick({
-    profile_id: profileId,
-    event_type: "custom_link_click",
-    custom_link_id: customLinkId,
-    visitor_id: visitorId,
-  });
+  sendClick(
+    {
+      profile_id: profileId,
+      event_type: "custom_link_click",
+      custom_link_id: customLinkId,
+      visitor_id: visitorId,
+    },
+    key,
+  );
 }
 
 export {

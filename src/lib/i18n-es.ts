@@ -489,6 +489,8 @@ export const ES: Record<string, string> = {
   "7 days": "7 días",
   "30 days": "30 días",
   "All time": "Todo el tiempo",
+  "from {count} visitor": "de 1 visitante",
+  "from {count} visitors": "de {count} visitantes",
   "Taps on your social icons — including platforms you've since removed or turned off":
     "Toques en tus iconos sociales, incluidas las plataformas que has eliminado o desactivado",
   "All-time taps on your social icons — including platforms you've since removed or turned off":
@@ -925,4 +927,10 @@ export const ES: Record<string, string> = {
   "Images reset for security": "Imágenes restablecidas por seguridad",
   "We deleted all previous profile pictures, cover photos, and backgrounds and updated image protection for your security. You can upload new images now.":
     "Eliminamos todas las fotos de perfil, portadas y fondos anteriores y actualizamos la protección de imágenes por tu seguridad. Ya puedes subir nuevas imágenes.",
+  "Stats reset": "Estadísticas restablecidas",
+  "We reset all stats to start from zero after fixing bugs in the counting system. New visits and clicks are now being counted cleanly.":
+    "Restablecimos todas las estadísticas para empezar desde cero después de corregir errores en el sistema de conteo. Las nuevas visitas y clics ahora se cuentan correctamente.",
+  "Views by country is now working": "Las vistas por país ya funcionan",
+  "The Views by Country chart is now working properly. New visits will appear with their visitor country on your dashboard.":
+    "El gráfico de vistas por país ya funciona correctamente. Las nuevas visitas aparecerán con el país del visitante en tu panel.",
 };

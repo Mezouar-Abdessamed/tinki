@@ -9,6 +9,7 @@ import {
   parseAnalyticsRange,
   type AnalyticsEventRecord,
 } from "../src/lib/analytics-aggregate";
+import { translateStringForLang } from "../src/lib/i18n";
 import { handleApiOrMediaRequest, resetApiRateLimits } from "../src/server/api-router.server";
 import { getStore, resetSharedStoreForTests } from "../src/server/local-fallback-store.server";
 
@@ -128,8 +129,10 @@ describe("analytics time-range aggregation", () => {
     expect(result).toEqual({
       views: 1,
       clicks: 1,
+      socialClickVisitors: 1,
       byPlatform: { github: 1 },
       customLinkClicks: 1,
+      customLinkClickVisitors: 1,
       byCustomLink: { "link-1": 1 },
       byCountry: { US: 1 },
     });
@@ -140,8 +143,10 @@ describe("analytics time-range aggregation", () => {
     expect(result).toEqual({
       views: 3,
       clicks: 2,
+      socialClickVisitors: 2,
       byPlatform: { github: 1, x: 1 },
       customLinkClicks: 2,
+      customLinkClickVisitors: 2,
       byCustomLink: { "link-1": 1, "link-2": 1 },
       byCountry: { US: 1, FR: 1, DE: 1 },
     });
@@ -152,11 +157,111 @@ describe("analytics time-range aggregation", () => {
     expect(result).toEqual({
       views: 5,
       clicks: 3,
+      socialClickVisitors: 3,
       byPlatform: { github: 2, x: 1 },
       customLinkClicks: 3,
+      customLinkClickVisitors: 3,
       byCustomLink: { "link-1": 2, "link-2": 1 },
       byCountry: { US: 1, FR: 1, DE: 1, DZ: 1, CA: 1 },
     });
+  });
+
+  it("counts repeat clicks by the same visitor once, separates different visitors, ignores null visitor_id, and respects range", () => {
+    const events: AnalyticsEventRecord[] = [
+      // Same visitor v1 clicks two social platforms within 7d -> 2 clicks, 1 visitor
+      {
+        event_type: "social_click",
+        visitor_id: "v1",
+        country: null,
+        platform: "github",
+        custom_link_id: null,
+        created_at: new Date(nowMs - 1 * DAY_MS).toISOString(),
+      },
+      {
+        event_type: "social_click",
+        visitor_id: "v1",
+        country: null,
+        platform: "x",
+        custom_link_id: null,
+        created_at: new Date(nowMs - 2 * DAY_MS).toISOString(),
+      },
+      // Anonymous social click (visitor_id: null) -> counts in clicks, NOT in socialClickVisitors
+      {
+        event_type: "social_click",
+        visitor_id: null,
+        country: null,
+        platform: "instagram",
+        custom_link_id: null,
+        created_at: new Date(nowMs - 2 * DAY_MS).toISOString(),
+      },
+      // Different visitor v2 clicks social 12 days ago -> in 30d & all, not 7d
+      {
+        event_type: "social_click",
+        visitor_id: "v2",
+        country: null,
+        platform: "github",
+        custom_link_id: null,
+        created_at: new Date(nowMs - 12 * DAY_MS).toISOString(),
+      },
+      // Same visitor v1 clicks custom links twice within 7d -> 2 clicks, 1 visitor
+      {
+        event_type: "custom_link_click",
+        visitor_id: "v1",
+        country: null,
+        platform: null,
+        custom_link_id: "l1",
+        created_at: new Date(nowMs - 1 * DAY_MS).toISOString(),
+      },
+      {
+        event_type: "custom_link_click",
+        visitor_id: "v1",
+        country: null,
+        platform: null,
+        custom_link_id: "l2",
+        created_at: new Date(nowMs - 3 * DAY_MS).toISOString(),
+      },
+      // Visitor v3 clicks custom link 45 days ago -> only in all
+      {
+        event_type: "custom_link_click",
+        visitor_id: "v3",
+        country: null,
+        platform: null,
+        custom_link_id: "l1",
+        created_at: new Date(nowMs - 45 * DAY_MS).toISOString(),
+      },
+    ];
+
+    const r7 = aggregateAnalyticsEvents(events, "7d", nowMs);
+    expect(r7.clicks).toBe(3);
+    expect(r7.socialClickVisitors).toBe(1);
+    expect(r7.customLinkClicks).toBe(2);
+    expect(r7.customLinkClickVisitors).toBe(1);
+
+    const r30 = aggregateAnalyticsEvents(events, "30d", nowMs);
+    expect(r30.clicks).toBe(4);
+    expect(r30.socialClickVisitors).toBe(2);
+    expect(r30.customLinkClicks).toBe(2);
+    expect(r30.customLinkClickVisitors).toBe(1);
+
+    const rAll = aggregateAnalyticsEvents(events, "all", nowMs);
+    expect(rAll.clicks).toBe(4);
+    expect(rAll.socialClickVisitors).toBe(2);
+    expect(rAll.customLinkClicks).toBe(3);
+    expect(rAll.customLinkClickVisitors).toBe(2);
+  });
+
+  it("translates click visitor plural forms across fr, es, de, and ar", () => {
+    expect(translateStringForLang("from 1 visitor", "fr")).toBe("de 1 visiteur");
+    expect(translateStringForLang("from 5 visitors", "fr")).toBe("de 5 visiteurs");
+    expect(translateStringForLang("from 1 visitor", "es")).toBe("de 1 visitante");
+    expect(translateStringForLang("from 5 visitors", "es")).toBe("de 5 visitantes");
+    expect(translateStringForLang("from 1 visitor", "de")).toBe("von 1 Besucher");
+    expect(translateStringForLang("from 5 visitors", "de")).toBe("von 5 Besuchern");
+    expect(translateStringForLang("from 1 visitor", "ar")).toBe("من زائر واحد");
+    expect(translateStringForLang("from 2 visitors", "ar")).toBe("من زائرَين");
+    expect(translateStringForLang("from 5 visitors", "ar")).toBe("من 5 زوار");
+    expect(translateStringForLang("from 12 visitors", "ar")).toBe("من 12 زائرًا");
+    expect(translateStringForLang("from 100 visitors", "ar")).toBe("من 100 زائر");
   });
 
   it("normalizes string, number, Date, and Firestore Timestamp-like created_at values", () => {
@@ -288,8 +393,10 @@ describe("GET /api/analytics fallback parity", () => {
       return (await res?.json()) as {
         views: number;
         clicks: number;
+        socialClickVisitors: number;
         byPlatform: Record<string, number>;
         customLinkClicks: number;
+        customLinkClickVisitors: number;
         byCustomLink: Record<string, number>;
         byCountry: Record<string, number>;
         events: AnalyticsEventRecord[];
@@ -310,38 +417,50 @@ describe("GET /api/analytics fallback parity", () => {
     expect({
       views: allRes.views,
       clicks: allRes.clicks,
+      socialClickVisitors: allRes.socialClickVisitors,
       byPlatform: allRes.byPlatform,
       customLinkClicks: allRes.customLinkClicks,
+      customLinkClickVisitors: allRes.customLinkClickVisitors,
       byCustomLink: allRes.byCustomLink,
       byCountry: allRes.byCountry,
     }).toEqual(expectedAll);
     expect(allRes.views).toBe(1);
     expect(allRes.clicks).toBe(1);
+    expect(allRes.socialClickVisitors).toBe(1);
     expect(allRes.customLinkClicks).toBe(1);
+    expect(allRes.customLinkClickVisitors).toBe(1);
 
     expect({
       views: d30Res.views,
       clicks: d30Res.clicks,
+      socialClickVisitors: d30Res.socialClickVisitors,
       byPlatform: d30Res.byPlatform,
       customLinkClicks: d30Res.customLinkClicks,
+      customLinkClickVisitors: d30Res.customLinkClickVisitors,
       byCustomLink: d30Res.byCustomLink,
       byCountry: d30Res.byCountry,
     }).toEqual(expected30);
     expect(d30Res.views).toBe(1);
     expect(d30Res.clicks).toBe(1);
+    expect(d30Res.socialClickVisitors).toBe(1);
     expect(d30Res.customLinkClicks).toBe(0);
+    expect(d30Res.customLinkClickVisitors).toBe(0);
 
     expect({
       views: d7Res.views,
       clicks: d7Res.clicks,
+      socialClickVisitors: d7Res.socialClickVisitors,
       byPlatform: d7Res.byPlatform,
       customLinkClicks: d7Res.customLinkClicks,
+      customLinkClickVisitors: d7Res.customLinkClickVisitors,
       byCustomLink: d7Res.byCustomLink,
       byCountry: d7Res.byCountry,
     }).toEqual(expected7);
     expect(d7Res.views).toBe(1);
     expect(d7Res.clicks).toBe(0);
+    expect(d7Res.socialClickVisitors).toBe(0);
     expect(d7Res.customLinkClicks).toBe(0);
+    expect(d7Res.customLinkClickVisitors).toBe(0);
     expect(d7Res.byCountry).toEqual({ US: 1 });
   });
 });
