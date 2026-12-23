@@ -52,7 +52,7 @@ export function SocialAnalyticsChart({
         </div>
       ) : (
         <>
-          <div className="mt-6 h-56 w-full sm:h-64">
+          <div className="mt-6 h-56 w-full sm:h-64" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}

@@ -126,7 +126,7 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
         <div className="space-y-1 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.08]">
           <ThemeToggle showLabel className={utilityActionClass} />
           <Button variant="ghost" size="sm" className={utilityActionClass} onClick={onLogout}>
-            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <LogOut className="h-4 w-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
             Log out
           </Button>
         </div>
@@ -173,7 +173,7 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
                       className={utilityActionClass}
                       onClick={onLogout}
                     >
-                      <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <LogOut className="h-4 w-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
                       Log out
                     </Button>
                   </div>

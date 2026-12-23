@@ -76,6 +76,7 @@ export function CountriesAnalytics({
         <>
           <div className="mt-6 grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div
+              dir="ltr"
               className="mx-auto h-44 w-full max-w-60 sm:h-52"
               role="img"
               aria-label={`Views by country: ${slices.map((row) => `${row.name} ${percentage(row.views, total)}`).join(", ")}`}
@@ -145,7 +146,10 @@ export function CountriesAnalytics({
                     aria-hidden
                   />
                   <div className="relative flex items-center gap-3 px-3 py-2">
-                    <span className="w-8 shrink-0 font-mono text-xs font-semibold uppercase text-muted-foreground">
+                    <span
+                      dir="ltr"
+                      className="w-8 shrink-0 font-mono text-xs font-semibold uppercase text-muted-foreground"
+                    >
                       {row.code}
                     </span>
                     <span className="truncate text-sm">{row.name}</span>
@@ -171,7 +175,7 @@ export function CountriesAnalytics({
                 </>
               ) : (
                 <>
-                  See all ({entries.length} countries) <ChevronDown className="ms-1 h-4 w-4" />
+                  {`See all (${entries.length} countries)`} <ChevronDown className="ms-1 h-4 w-4" />
                 </>
               )}
             </Button>

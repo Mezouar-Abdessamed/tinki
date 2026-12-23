@@ -92,7 +92,7 @@ function DashboardHome() {
             Dashboard
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Live performance for /{profile.username} — your own visits excluded.
+            {`Live performance for /${profile.username} — your own visits excluded.`}
           </p>
         </div>
 
@@ -128,7 +128,7 @@ function DashboardHome() {
         </p>
       ) : (
         <>
-          <div className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
             <AnalyticsMetricCard
               label="Unique Visitors"
               value={analytics?.views ?? 0}

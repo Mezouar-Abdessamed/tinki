@@ -50,7 +50,7 @@ export function AuthShell({
           </p>
         </div>
 
-        <p className="relative z-10 text-xs text-muted-foreground">
+        <p dir="ltr" className="relative z-10 w-fit text-xs text-muted-foreground">
           <TinkiInlineText text={`© ${new Date().getFullYear()} Tinki`} />
         </p>
       </aside>

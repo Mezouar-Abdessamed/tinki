@@ -10,7 +10,7 @@ import {
 } from "../src/lib/qr-validation";
 
 describe("QR center logo rendering", () => {
-  it("embeds the uploaded Tinki SVG logo inside a circular medallion with matching foreground color and border", () => {
+  it("embeds the uploaded Tinki SVG logo inside a solid inverted squircle badge matching QR colors", () => {
     expect(QR_CENTER_LOGO_URL).toBe("/assets/tinki-qr-logo.svg");
     const svg = renderQrSvg(
       "https://tinki.app/sara.designs",
@@ -23,12 +23,13 @@ describe("QR center logo rendering", () => {
       { fallback: "Sara" },
     );
     expect(svg).toContain('href="/assets/tinki-qr-logo.svg"');
-    expect(svg).toContain('flood-color="#0f766e"');
-    expect(svg).toContain('filter="url(#qr-logo-tint-0f766e)"');
-    expect(svg).toContain('stroke="#0f766e" stroke-opacity="0.18"');
+    expect(svg).toContain('flood-color="#ffffff"');
+    expect(svg).toContain('filter="url(#qr-logo-tint-ffffff)"');
+    expect(svg).toContain('fill="#0f766e" stroke="#ffffff"');
+    expect(svg).toContain('paint-order="stroke"');
   });
 
-  it("uses the light foreground color and dark background medallion without an opaque white box", () => {
+  it("uses a high-contrast light squircle badge and dark mark on dark QR backgrounds without hardcoded white fills", () => {
     const svg = renderQrSvg(
       "https://tinki.app/sara.designs",
       {
@@ -39,8 +40,8 @@ describe("QR center logo rendering", () => {
       220,
     );
     expect(svg).toContain('href="/assets/tinki-qr-logo.svg"');
-    expect(svg).toContain('flood-color="#f8fafc"');
-    expect(svg).toContain('stroke="#f8fafc" stroke-opacity="0.18"');
+    expect(svg).toContain('flood-color="#0d1117"');
+    expect(svg).toContain('fill="#f8fafc" stroke="#0d1117"');
     expect(svg).not.toContain('fill="#ffffff"');
   });
 

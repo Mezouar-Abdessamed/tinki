@@ -86,7 +86,7 @@ export function CustomLinksList({
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-secondary-foreground">
               {link.name}
             </span>
-            <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary" />
+            <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
           </a>
         );
       })}

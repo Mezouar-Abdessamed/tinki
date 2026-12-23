@@ -342,7 +342,7 @@ function Landing() {
                   ["--enter-dur" as string]: "650ms",
                   ["--enter-delay" as string]: "80ms",
                 }}
-                className="landing-enter-up max-w-3xl font-display text-[clamp(2.45rem,4.7vw,4.35rem)] leading-[1.03] font-bold tracking-tight text-balance text-foreground"
+                className="landing-enter-up max-w-3xl font-display text-[clamp(2.45rem,4.7vw,4.35rem)] leading-[1.03] font-bold tracking-tight text-balance text-foreground rtl:leading-[1.38] rtl:tracking-normal"
               >
                 {t("One link for everything you share.")}
                 <br />

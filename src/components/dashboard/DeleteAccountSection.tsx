@@ -57,8 +57,7 @@ export function DeleteAccountSection({ username }: { username: string }) {
         </h2>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">
-        Deleting your account is permanent. Your page at /{username}, your links, photos, and
-        analytics will be removed for good.
+        {`Deleting your account is permanent. Your page at /${username}, your links, photos, and analytics will be removed for good.`}
       </p>
 
       <AlertDialog>
@@ -71,10 +70,9 @@ export function DeleteAccountSection({ username }: { username: string }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete your account?</AlertDialogTitle>
             <AlertDialogDescription>
-              This can't be undone. Your page at /{username} will stop working immediately
-              {!hasPassword
-                ? ". You may be asked to re-confirm your Google sign-in before deletion."
-                : ""}
+              {hasPassword
+                ? `This can't be undone. Your page at /${username} will stop working immediately`
+                : `This can't be undone. Your page at /${username} will stop working immediately. You may be asked to re-confirm your Google sign-in before deletion.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-3">
