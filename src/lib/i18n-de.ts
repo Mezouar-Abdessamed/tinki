@@ -201,7 +201,6 @@ export const DE: Record<string, string> = {
   "Name & bio typography": "Typografie für Name & Bio",
   "Card background": "Kartenhintergrund",
   "Public page background": "Hintergrund der öffentlichen Seite",
-  "Link icons": "Link-Icons",
   "Gradient direction": "Verlauf-Richtung",
   "Live preview of links": "Live-Vorschau der Links",
   "Font style": "Schriftstil",
@@ -867,7 +866,6 @@ export const DE: Record<string, string> = {
     "Schalter für öffentlichen QR-Button, 5-Sprachen-Auswahl mit Arabisch RTL und Direktlinks",
   "Preview your live page and permanently delete your account and data whenever you choose":
     "Prüfe deine Live-Seite und lösche dein Konto samt Daten jederzeit endgültig",
-  "What is Tinki?": "Was ist Tinki?",
   "Tinki gives you one customizable personal page for your social accounts, custom links, cover banner, and branded QR code":
     "Tinki bietet dir eine vollständig anpassbare persönliche Seite für deine Social-Konten, eigene Links, Titelbild und deinen gebrandeten QR-Code",
   "Which social platforms are supported?": "Welche sozialen Plattformen werden unterstützt?",
@@ -940,4 +938,168 @@ export const DE: Record<string, string> = {
   "Views by country is now working": "Aufrufe nach Land funktioniert jetzt",
   "The Views by Country chart is now working properly. New visits will appear with their visitor country on your dashboard.":
     "Das Diagramm „Aufrufe nach Land“ funktioniert jetzt einwandfrei. Neue Besuche werden in deinem Dashboard mit dem jeweiligen Land angezeigt.",
+  // Upgraded copy (EN -> DE)
+  "That address doesn't lead anywhere — check the link or head back home.":
+    "Diese Adresse führt ins Leere — prüfe den Link oder geh zurück zur Startseite.",
+  "A newer version just rolled out or your connection blinked. Reload to pick up where you left off.":
+    "Eine neue Version ist online oder deine Verbindung war kurz weg. Lade die Seite neu, um weiterzumachen.",
+  "Something tripped on our side. Refresh the page or return home to continue.":
+    "Bei uns ist etwas schiefgelaufen. Lade die Seite neu oder kehre zur Startseite zurück.",
+  "Every link you share, in one place": "Jeder Link, den du teilst, an einem Ort",
+  "One memorable address and scannable QR code so people find you, follow you, and reach out effortlessly.":
+    "Eine einprägsame Adresse und ein scanbarer QR-Code, damit man dich leicht findet, dir folgt und dich direkt erreicht.",
+  "Sign in to update your page and check your stats.":
+    "Melde dich an, um deine Seite zu aktualisieren und deine Statistiken zu prüfen.",
+  "Enter your account email and we'll send a one-time reset link.":
+    "Gib deine Konto-E-Mail ein und wir senden dir einen einmaligen Link zum Zurücksetzen.",
+  "After saving, you'll sign back in with your new password.":
+    "Nach dem Speichern meldest du dich mit deinem neuen Passwort wieder an.",
+  "This becomes your public link. Add a password too so you can sign in with email anytime.":
+    "Das wird dein öffentlicher Link. Lege auch ein Passwort fest, damit du dich jederzeit per E-Mail anmelden kannst.",
+  "This becomes your public link — pick a name people will remember.":
+    "Das wird dein öffentlicher Link — wähle einen Namen, den man sich merkt.",
+  "Product designer in Algiers — portfolio, shop, and every link worth knowing.":
+    "Produktdesigner in Algier — Portfolio, Shop und alle wichtigen Links.",
+  "Social networks": "Netzwerke",
+  "Link icons": "Link-Symbole",
+  "Languages (incl. RTL)": "Sprachen (inkl. RTL)",
+  "Print-ready QR export": "Druckfertiger QR-Export",
+  "One clean tone or smooth linear and radial blends.":
+    "Ein klarer Farbton oder weiche lineare und radiale Verläufe.",
+  "Curated textures, full-bleed photos, or repeating tiles.":
+    "Ausgewählte Muster, formatfüllende Fotos oder wiederholte Kacheln.",
+  "Subtle motion with MP4, WebM, or MOV clips up to 5 MB.":
+    "Dezente Bewegung mit MP4-, WebM- oder MOV-Clips bis 5 MB.",
+  "Claim your personal link": "Sichere dir deinen persönlichen Link",
+  "Sign in with Google or email and lock in the username you'll share everywhere.":
+    "Melde dich mit Google oder E-Mail an und reserviere den Nutzernamen, den du überall teilst.",
+  "Shape your page": "Gestalte deine Seite",
+  "Add your socials, contact links, cover banner, colors, and typeface so it reflects your work.":
+    "Füge Netzwerke, Kontaktlinks, Titelbild, Farben und Schrift hinzu, passend zu deiner Arbeit.",
+  "Share and track results": "Teilen und Wirkung verfolgen",
+  "Post one link or print your verified QR code, then watch real clicks and countries roll in.":
+    "Teile einen Link oder drucke deinen geprüften QR-Code und verfolge echte Klicks und Länder.",
+  "Real-time visits, link clicks, top platforms, and audience countries with flexible date ranges":
+    "Besuche in Echtzeit, Klicks, Top-Plattformen und Länder mit flexiblen Zeiträumen",
+  "Preview your live page, copy your share link, and download your QR code in one place":
+    "Sieh dir deine Live-Seite an, kopiere deinen Link und lade deinen QR-Code an einem Ort herunter",
+  "16 social profiles plus direct website, phone, and email links with drag order and visibility toggles":
+    "16 Profile plus Website-, Telefon- und E-Mail-Links mit Drag-&-Drop und Sichtbarkeitsschaltern",
+  "Themes, card surfaces, 5 typefaces, icon palettes, and photo or looping video backgrounds":
+    "Themes, Kartenstile, 5 Schriften, Symbolpaletten sowie Foto- oder Video-Hintergründe",
+  "Presets, colors, 5 dot shapes, 4 corner eyes, adaptive center emblem, and live scan checks":
+    "Vorlagen, Farben, 5 Punktformen, 4 Ecken, adaptives Logo in der Mitte und Live-Scan-Check",
+  "Avatar, cover framing, name, bio, sign-in methods, and password recovery":
+    "Profilbild, Titelbild-Ausschnitt, Name, Bio, Anmeldearten und Passwort-Wiederherstellung",
+  "Quick QR button toggle, 5-language switcher with Arabic RTL, theme mode, and page shortcuts":
+    "QR-Schnellschaltfläche, 5 Sprachen inkl. Arabisch RTL, Designmodus und Schnellzugriffe",
+  "Inspect your live page and permanently remove your account and data whenever you choose":
+    "Prüfe deine Live-Seite und lösche Konto und Daten dauerhaft, wann immer du möchtest",
+  "What is Tinki?": "Was ist Tinki?",
+  "Tinki turns your scattered profiles, direct links, and custom QR code into one personal page that actually looks like you.":
+    "Tinki vereint verstreute Profile, direkte Links und deinen QR-Code auf einer persönlichen Seite, die wirklich nach dir aussieht.",
+  "Connect 16 networks including Instagram, TikTok, Facebook, Snapchat, LinkedIn, X, YouTube, WhatsApp, Telegram, Discord, GitHub, Steam, Epic Games, Threads, Reddit, and Twitch.":
+    "Verbinde 16 Netzwerke: Instagram, TikTok, Facebook, Snapchat, LinkedIn, X, YouTube, WhatsApp, Telegram, Discord, GitHub, Steam, Epic Games, Threads, Reddit und Twitch.",
+  "Add websites, phone numbers, and email addresses with 19 clean icons. Drag to reorder and pause any link without losing your details.":
+    "Füge Websites, Telefonnummern und E-Mail-Adressen mit 19 klaren Symbolen hinzu. Per Ziehen sortieren und jederzeit pausieren, ohne Daten zu verlieren.",
+  "Yes. Frame your cover banner, switch curated themes, choose from 5 typefaces, and style the canvas with solid tones, gradients, photos, or looping video.":
+    "Ja. Richte dein Titelbild aus, wechsle Themes, wähle aus 5 Schriften und gestalte den Hintergrund mit Farben, Verläufen, Fotos oder Looping-Video.",
+  "Pick a preset, colors, dot shapes, and corner eyes. The center Tinki emblem adapts automatically, and a live scan check verifies readability before you save.":
+    "Wähle Vorlage, Farben, Punktform und Ecken. Das Tinki-Emblem in der Mitte passt sich automatisch an, und ein Live-Test prüft die Lesbarkeit vor dem Speichern.",
+  "See unique visitors, social icon clicks, custom link clicks, top platforms, and views by country — with your own browser visits automatically excluded.":
+    "Sieh eindeutige Besucher, Social-Klicks, benutzerdefinierte Links, Top-Plattformen und Länder — deine eigenen Besuche werden automatisch ausgeschlossen.",
+  "Yes. English, French, Spanish, German, and Arabic work across both the landing page and dashboard, including complete right-to-left Arabic mirroring.":
+    "Ja. Englisch, Französisch, Spanisch, Deutsch und Arabisch funktionieren überall samt vollständiger Rechts-nach-links-Spiegelung für Arabisch.",
+  "Yes. Update your profile, manage sign-in methods, recover your password by email, or permanently delete your account right from your dashboard.":
+    "Ja. Aktualisiere dein Profil, verwalte Anmeldearten, setze dein Passwort per E-Mail zurück oder lösche dein Konto direkt im Dashboard.",
+  "See what it does": "Entdecken",
+  "One link for everything you share.": "Ein Link für alles, was du teilst.",
+  "Designed to look like you": "Gemacht für deinen Stil",
+  "Put your 16 social accounts, direct contact links, and custom QR code on a single page — with real stats showing what clicks and where visitors come from.":
+    "Packe deine 16 Netzwerke, direkten Kontaktlinks und deinen QR-Code auf eine Seite — mit echten Zahlen dazu, was geklickt wird und woher Besucher kommen.",
+  "Every detail visitors notice, built in": "Jedes Detail, das auffällt, direkt drin",
+  "From link order and cover framing to readable QR codes and country insights, every piece works in harmony so your page feels finished.":
+    "Von der Link-Reihenfolge und dem Bildausschnitt bis zu lesbaren QR-Codes und Länderdaten greift alles sauber ineinander.",
+  "One home for every link": "Ein Zuhause für jeden Link",
+  "Connect 16 social platforms alongside websites, email, and phone.":
+    "Verbinde 16 Plattformen zusammen mit Website, E-Mail und Telefon.",
+  "Drag to prioritize what visitors see first, choose from 19 clean icons, and pause any link without losing what you saved.":
+    "Sortiere per Drag-&-Drop nach Wichtigkeit, wähle aus 19 Symbolen und pausiere Links, ohne Eingaben zu verlieren.",
+  "Make a strong first impression": "Ein starker erster Eindruck",
+  "Your header sets the tone before anyone scrolls.":
+    "Dein Kopfbereich setzt den Ton, noch bevor jemand scrollt.",
+  "Frame your cover banner and avatar exactly where you want them, and keep a quick-share QR button within reach on every visit.":
+    "Setze Titelbild und Profilbild genau in den Fokus und biete bei jedem Besuch einen schnellen QR-Button an.",
+  "Built for a global audience": "Für ein globales Publikum",
+  "Five languages, native right-to-left.": "Fünf Sprachen, natives RTL.",
+  "Switch seamlessly between English, Français, Español, Deutsch, and العربية — with full Arabic layout mirroring built right into every screen.":
+    "Wechsle direkt zwischen Englisch, Französisch, Spanisch, Deutsch und Arabisch — mit vollständiger RTL-Spiegelung auf jedem Bildschirm.",
+  "Confidence before you share": "Sicherheit vor dem Teilen",
+  "Readable text and verified QR scans.": "Klarer Text und geprüfte QR-Codes.",
+  "Tinki flags low contrast or hard-to-scan QR colors before you publish and fixes legibility with one click.":
+    "Tinki warnt vor schwachem Kontrast oder schwer lesbaren QR-Farben und behebt die Lesbarkeit mit einem Klick.",
+  "Your page, on your terms": "Deine Seite, deine Regeln",
+  "Simple sign-in, full ownership.": "Einfach anmelden, voll besitzen.",
+  "Sign in with Google or email, never lose edits by accident, reset passwords securely, or remove your account permanently anytime.":
+    "Melde dich per Google oder E-Mail an, schütze ungespeicherte Änderungen, setze Passwörter sicher zurück oder lösche dein Konto jederzeit endgültig.",
+  "See your page adapt in real time": "Sieh deine Seite live in Aktion",
+  "Switch between themes below to watch the background, card surface, typography, and icons update together — no guesswork before you publish.":
+    "Wechsle unten zwischen den Themes und sieh, wie Hintergrund, Karte, Schrift und Symbole gemeinsam reagieren.",
+  "Give your page a voice of its own": "Gib deiner Seite eine eigene Handschrift",
+  "Start with a curated theme or shape every surface yourself — gradients, patterns, looping video, typefaces, and icon palettes.":
+    "Starte mit einem fertigen Theme oder gestalte jedes Detail selbst — Verläufe, Muster, Looping-Video, Schriften und Symbolfarben.",
+  "A QR code people actually scan": "Ein QR-Code, der wirklich gescannt wird",
+  "Customize colors, dot geometry, and corner shapes — the center emblem adapts automatically while keeping every scan fast and reliable.":
+    "Passe Farben, Punkte und Ecken an — das mittlere Emblem passt sich automatisch an und der Code bleibt schnell scanbar.",
+  "Know what connects with your audience": "Erkenne, was bei deinem Publikum ankommt",
+  "See who opened your page, which links earned clicks, and which countries tuned in — with your own visits automatically excluded.":
+    "Sieh, wer deine Seite öffnet, welche Links geklickt werden und aus welchen Ländern — deine eigenen Besuche bleiben automatisch außen vor.",
+  "From blank page to live link in minutes": "In Minuten vom Entwurf zum Live-Link",
+  "No clutter, no complicated builders — just three clear steps from signup to sharing.":
+    "Kein Ballast, kein komplizierter Editor — drei klare Schritte bis zum fertigen Link.",
+  "Straight answers": "Klare Antworten",
+  "Give your audience one link worth clicking": "Gib deinem Publikum einen Link, der sich lohnt",
+  "Build your page, style your QR code, and share everywhere you show up.":
+    "Erstelle deine Seite, gestalte deinen QR-Code und teile sie überall.",
+  "One personal page for your links, your look, your QR code, and your audience.":
+    "Eine persönliche Seite für deine Links, deinen Look, deinen QR-Code und dein Publikum.",
+  "Unique people who opened your page — your own browser is never counted.":
+    "Einzelne Besucher, die deine Seite geöffnet haben — dein eigener Browser zählt nie mit.",
+  "Total taps across your social icons, including platforms you've hidden or removed.":
+    "Alle Klicks auf deine Social-Symbole, inklusive ausgeblendeter oder entfernter Plattformen.",
+  "Times visitors opened your websites, phone numbers, emails, or custom buttons.":
+    "Wie oft Besucher deine Websites, Telefonnummern, E-Mails oder Buttons geöffnet haben.",
+  "This is what visitors see — copy your link or share your QR code straight from here.":
+    "Genau das sehen deine Besucher — kopiere deinen Link oder teile deinen QR-Code direkt hier.",
+  "Shape the colors, typography, and background behind your card.":
+    "Gestalte Farben, Schrift und Hintergrund rund um deine Karte.",
+  "Style the look — every scan still leads straight to your page and passes a live readability check.":
+    "Passe den Look an — jeder Scan führt direkt zu deiner Seite und durchläuft einen Live-Lesbarkeitstest.",
+  "Everything shown here is permanently removed if you delete your account.":
+    "Alles, was hier zu sehen ist, wird bei der Kontolöschung dauerhaft entfernt.",
+  "Arrange your social icons and custom links exactly how visitors should see them.":
+    "Ordne Social-Symbole und eigene Links genau so an, wie Besucher sie sehen sollen.",
+  "Drag rows to prioritize which icons appear first on your card.":
+    "Ziehe Zeilen, um festzulegen, welche Symbole zuerst auf deiner Karte erscheinen.",
+  "Direct links to your site, portfolio, inbox, phone, or store.":
+    "Direkte Links zu Website, Portfolio, E-Mail, Telefon oder Shop.",
+  "Apply a complete color palette across background, card, icons, and text in one tap.":
+    "Übertrage mit einem Klick eine abgestimmte Palette auf Hintergrund, Karte, Symbole und Text.",
+  "Set the canvas behind your profile card — color, photo, pattern, or looping video.":
+    "Wähle die Fläche hinter deiner Karte — Farbe, Foto, Muster oder Looping-Video.",
+  "Pick a solid tone or gradient blend, then dial in exact colors.":
+    "Wähle einen Vollton oder Verlauf und stimme die Farben genau ab.",
+  "Always linked to your current address — ready to print, post, or show on screen.":
+    "Immer mit deiner aktuellen Adresse verknüpft — bereit zum Drucken, Posten oder Vorzeigen.",
+  "Countries where your visitors opened your page.":
+    "Länder, aus denen deine Besucher deine Seite geöffnet haben.",
+  "No country breakdown yet. New visits will appear here automatically.":
+    "Noch keine Länderverteilung. Neue Besuche erscheinen hier automatisch.",
+  "Clicks split across your active social icons.":
+    "Klicks aufgeteilt auf deine aktiven Social-Symbole.",
+  "Add or enable a social icon to track clicks here.":
+    "Füge ein Social-Symbol hinzu oder aktiviere es, um hier Klicks zu erfassen.",
+  "No clicks yet. Share your link to start seeing what resonates.":
+    "Noch keine Klicks. Teile deinen Link, um zu sehen, was am besten ankommt.",
+  "All my links and socials in one place": "Alle meine Links und Netzwerke an einem Ort",
 };

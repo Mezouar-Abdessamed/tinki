@@ -7,11 +7,14 @@ export const Route = createFileRoute("/dashboard/links")({
   head: () => ({
     meta: [
       { title: "My Links — Tinki" },
-      { name: "description", content: "Add, edit and remove the social links on your page" },
+      {
+        name: "description",
+        content: "Organize your social profiles, contact details, and custom links in one place.",
+      },
       { property: "og:title", content: "My Links — Tinki" },
       {
         property: "og:description",
-        content: "Add, edit and remove the social links on your page",
+        content: "Organize your social profiles, contact details, and custom links in one place.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

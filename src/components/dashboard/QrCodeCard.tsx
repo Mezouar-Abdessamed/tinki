@@ -17,7 +17,7 @@ export function QrCodeCard({
     <section className="tactile-card min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">My QR Code</h2>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Always points to your current link. Print it, post it, or show it on your phone
+        Always linked to your current address — ready to print, post, or show on screen.
       </p>
       <div className="mt-6 flex justify-center">
         {/* Regenerated from the live profile URL, so a username change updates it. */}

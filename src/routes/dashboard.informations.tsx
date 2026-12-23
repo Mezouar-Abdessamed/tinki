@@ -25,12 +25,14 @@ export const Route = createFileRoute("/dashboard/informations")({
       { title: "My Information & Security — Tinki" },
       {
         name: "description",
-        content: "Manage your Tinki profile photos, name, bio and account security",
+        content:
+          "Update your avatar, cover framing, name, bio, sign-in methods, and password security.",
       },
       { property: "og:title", content: "My Information & Security — Tinki" },
       {
         property: "og:description",
-        content: "Manage your Tinki profile photos, name, bio and account security",
+        content:
+          "Update your avatar, cover framing, name, bio, sign-in methods, and password security.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

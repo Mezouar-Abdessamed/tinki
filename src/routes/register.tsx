@@ -28,14 +28,16 @@ export const Route = createFileRoute("/register")({
       { title: "Create your Tinki page" },
       {
         name: "description",
-        content: "Sign up free, pick your username, and start sharing one link to all your socials",
+        content:
+          "Claim your personal Tinki link, bring every social account together, and share a custom QR code.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Create your Tinki page" },
       {
         property: "og:description",
-        content: "Sign up free, pick your username, and start sharing one link to all your socials",
+        content:
+          "Claim your personal Tinki link, bring every social account together, and share a custom QR code.",
       },
     ],
   }),

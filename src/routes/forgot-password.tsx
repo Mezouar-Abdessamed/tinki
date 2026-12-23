@@ -12,9 +12,15 @@ export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
       { title: "Reset your Tinki password" },
-      { name: "description", content: "Send yourself a link to choose a new password" },
+      {
+        name: "description",
+        content: "Get a one-time reset link to set a new password for your Tinki account.",
+      },
       { property: "og:title", content: "Reset your Tinki password" },
-      { property: "og:description", content: "Send yourself a link to choose a new password" },
+      {
+        property: "og:description",
+        content: "Get a one-time reset link to set a new password for your Tinki account.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -45,7 +51,7 @@ function ForgotPasswordPage() {
   return (
     <AuthShell
       title="Forgot your password?"
-      subtitle="Enter your email and we'll send you a reset link"
+      subtitle="Enter your account email and we'll send a one-time reset link."
       footer={
         <Link to="/login" className="text-primary hover:underline">
           Back to log in

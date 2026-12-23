@@ -70,9 +70,9 @@ import { SOCIAL_PLATFORMS } from "@/lib/profile-validation";
 import type { QrSettings } from "@/lib/qr-settings";
 import { registrationEntryPath } from "@/lib/signup-config";
 
-const TITLE = "Tinki — Your links, style, and QR code. All in one personal page";
+const TITLE = "Tinki — One link for everywhere you show up";
 const DESCRIPTION =
-  "Collect 16 social profiles and custom links, style your card with covers and video backgrounds, share a custom QR code, and see every visit by link and country";
+  "Bring 16 social networks, custom links, a custom QR code, and real visitor stats together on one page built around your style.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -344,9 +344,9 @@ function Landing() {
                 }}
                 className="landing-enter-up max-w-3xl font-display text-[clamp(2.45rem,4.7vw,4.35rem)] leading-[1.03] font-bold tracking-tight text-balance text-foreground"
               >
-                {t("Your links, style, and QR code")}
+                {t("One link for everything you share.")}
                 <br />
-                <span className="text-primary">{t("All in one personal page")}</span>
+                <span className="text-primary">{t("Designed to look like you")}</span>
               </h1>
 
               <p
@@ -358,7 +358,7 @@ function Landing() {
                 className="landing-enter-up mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
               >
                 {t(
-                  "Collect 16 social profiles and custom links, style your card with covers and video backgrounds, share a custom QR code, and see every visit by link and country",
+                  "Put your 16 social accounts, direct contact links, and custom QR code on a single page — with real stats showing what clicks and where visitors come from.",
                 )}
               </p>
 
@@ -383,7 +383,7 @@ function Landing() {
                   size="lg"
                   className="h-12 w-full px-6 whitespace-nowrap sm:w-auto"
                 >
-                  <a href="#features">{t("Explore what's included")}</a>
+                  <a href="#features">{t("See what it does")}</a>
                 </Button>
               </div>
 
@@ -478,8 +478,8 @@ function Landing() {
           <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
             <SectionHead
               center
-              title="One profile. Live theme switching"
-              body="Preview how the public page responds in real time — pick a ready-made theme below to update the background, card gradient, typography and icon colors"
+              title="See your page adapt in real time"
+              body="Switch between themes below to watch the background, card surface, typography, and icons update together — no guesswork before you publish."
             />
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
@@ -547,8 +547,8 @@ function Landing() {
         <section id="features" className="scroll-mt-20 border-t border-border">
           <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
             <SectionHead
-              title="Built for every detail visitors see"
-              body="From the cover banner and social icon order to QR scan checks and visitor countries, every tool works together in one workspace"
+              title="Every detail visitors notice, built in"
+              body="From link order and cover framing to readable QR codes and country insights, every piece works in harmony so your page feels finished."
             />
 
             <div className="mt-12 grid overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_12px_36px_-24px_rgba(15,23,42,0.12)] lg:grid-cols-12">
@@ -556,14 +556,14 @@ function Landing() {
               <ScrollReveal className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-background/50 sm:p-8 lg:col-span-7 lg:border-e">
                 <div className="min-w-0">
                   <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
-                    {t("Social profiles & custom links")}
+                    {t("One home for every link")}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {t("Connect 16 social networks plus website, phone and email links")}
+                    {t("Connect 16 social platforms alongside websites, email, and phone.")}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {t(
-                      "Drag rows to set your icon order, pick from 19 link icons, and flip individual links on or off without losing saved details",
+                      "Drag to prioritize what visitors see first, choose from 19 clean icons, and pause any link without losing what you saved.",
                     )}
                   </p>
                 </div>
@@ -655,14 +655,14 @@ function Landing() {
               >
                 <div className="min-w-0">
                   <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
-                    {t("Cover banners & public QR button")}
+                    {t("Make a strong first impression")}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {t("Stand out before visitors scroll")}
+                    {t("Your header sets the tone before anyone scrolls.")}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {t(
-                      "Upload a profile picture and cover banner with adjustable horizontal and vertical focus, and toggle the quick-share QR button right on your public page",
+                      "Frame your cover banner and avatar exactly where you want them, and keep a quick-share QR button within reach on every visit.",
                     )}
                   </p>
                 </div>
@@ -705,14 +705,14 @@ function Landing() {
               >
                 <div className="min-w-0">
                   <h3 className="font-display text-lg font-semibold text-foreground">
-                    {t("Five languages with Arabic RTL")}
+                    {t("Built for a global audience")}
                   </h3>
                   <p className="mt-1 text-sm font-medium text-foreground/85">
-                    {t("Speak every visitor's language")}
+                    {t("Five languages, native right-to-left.")}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {t(
-                      "Switch instantly between English, Français, Español, Deutsch and العربية in the header or Settings with automatic right-to-left layout support",
+                      "Switch seamlessly between English, Français, Español, Deutsch, and العربية — with full Arabic layout mirroring built right into every screen.",
                     )}
                   </p>
                 </div>
@@ -740,14 +740,14 @@ function Landing() {
               >
                 <div className="min-w-0">
                   <h3 className="font-display text-lg font-semibold text-foreground">
-                    {t("Safety checks before you publish")}
+                    {t("Confidence before you share")}
                   </h3>
                   <p className="mt-1 text-sm font-medium text-foreground/85">
-                    {t("Contrast & QR scan verification")}
+                    {t("Readable text and verified QR scans.")}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {t(
-                      "Get warned when text contrast is too low or a styled QR loses contrast, then fix readability in one click",
+                      "Tinki flags low contrast or hard-to-scan QR colors before you publish and fixes legibility with one click.",
                     )}
                   </p>
                 </div>
@@ -767,14 +767,14 @@ function Landing() {
               >
                 <div className="min-w-0">
                   <h3 className="font-display text-lg font-semibold text-foreground">
-                    {t("Account & security control")}
+                    {t("Your page, on your terms")}
                   </h3>
                   <p className="mt-1 text-sm font-medium text-foreground/85">
-                    {t("Stay signed in your way")}
+                    {t("Simple sign-in, full ownership.")}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {t(
-                      "Sign in with Google or email, protect unsaved edits with exit guards, recover your password by email, or delete your account cleanly anytime",
+                      "Sign in with Google or email, never lose edits by accident, reset passwords securely, or remove your account permanently anytime.",
                     )}
                   </p>
                 </div>
@@ -792,8 +792,8 @@ function Landing() {
           <div className="grid w-full items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:px-14 lg:py-24 xl:px-20">
             <div className="min-w-0">
               <SectionHead
-                title="Make every screen feel like you"
-                body="Set ready-made themes in one tap or fine-tune page gradients, repeated pattern presets, uploaded looping videos, card colors and link icon palettes"
+                title="Give your page a voice of its own"
+                body="Start with a curated theme or shape every surface yourself — gradients, patterns, looping video, typefaces, and icon palettes."
               />
 
               <div className="mt-8 divide-y divide-border border-y border-border">
@@ -988,8 +988,8 @@ function Landing() {
 
             <div className="min-w-0">
               <SectionHead
-                title="Your branded QR, verified to scan"
-                body="Click a preset, dot shape or corner eye below — the center Tinki logo automatically adapts to your chosen QR color inside a clean medallion"
+                title="A QR code people actually scan"
+                body="Customize colors, dot geometry, and corner shapes — the center emblem adapts automatically while keeping every scan fast and reliable."
               />
 
               <div className="mt-8 space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
@@ -1097,8 +1097,8 @@ function Landing() {
         <section id="analytics" className="scroll-mt-20 border-t border-border bg-secondary/35">
           <div className="grid w-full items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:px-14 lg:py-24 xl:px-20">
             <SectionHead
-              title="Know who visits and where from"
-              body="See profile views, social icon taps, custom link clicks and visitor countries — while your own preview visits are never counted"
+              title="Know what connects with your audience"
+              body="See who opened your page, which links earned clicks, and which countries tuned in — with your own visits automatically excluded."
             />
             <ScrollReveal delay={100} className="min-w-0">
               <AnalyticsMock />
@@ -1113,8 +1113,8 @@ function Landing() {
         <section id="how-it-works" className="scroll-mt-20 border-t border-border">
           <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
             <SectionHead
-              title="Live in three steps"
-              body="Everything you manage after signing in lives in one clean workspace"
+              title="From blank page to live link in minutes"
+              body="No clutter, no complicated builders — just three clear steps from signup to sharing."
             />
 
             <ol className="mt-12 grid gap-8 md:grid-cols-3">
@@ -1137,7 +1137,7 @@ function Landing() {
         {/* FAQ Accordion */}
         <section id="faq" className="scroll-mt-20 border-t border-border bg-secondary/35">
           <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
-            <SectionHead title="Questions, answered" />
+            <SectionHead title="Straight answers" />
             <ScrollReveal className="mt-12 grid gap-x-10 lg:grid-cols-2">
               {faqColumns.map((column, colIdx) => (
                 <Accordion
@@ -1170,10 +1170,10 @@ function Landing() {
             <div className="tactile-card flex flex-col items-start justify-between gap-8 rounded-2xl border border-border bg-surface p-7 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_52px_-26px_rgba(0,0,0,0.65)] sm:p-12 md:flex-row md:items-center">
               <div className="max-w-xl">
                 <h2 className="font-display text-3xl font-semibold text-balance text-foreground sm:text-4xl">
-                  {t("Ready to bring every link together?")}
+                  {t("Give your audience one link worth clicking")}
                 </h2>
                 <p className="mt-3 text-muted-foreground">
-                  {t("Set up your page, style your QR code and share one link everywhere")}
+                  {t("Build your page, style your QR code, and share everywhere you show up.")}
                 </p>
                 <div className="mt-6 hidden max-w-sm sm:block">
                   <ShareStrip />
@@ -1197,9 +1197,7 @@ function Landing() {
               <TinkiBrand size="lg" />
             </Link>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              {t(
-                "One personal page for social profiles, custom links, covers, analytics and QR codes",
-              )}
+              {t("One personal page for your links, your look, your QR code, and your audience.")}
             </p>
           </div>
           <div>

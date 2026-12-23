@@ -60,7 +60,7 @@ export function CountriesAnalytics({
     <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
       <h2 className="font-display text-lg font-semibold">Views by Country</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Where the people visiting your page are located
+        Countries where your visitors opened your page.
       </p>
 
       {loading ? (
@@ -69,7 +69,7 @@ export function CountriesAnalytics({
         <div className="mt-5 rounded-lg border border-dashed border-border bg-background/60 px-4 py-10 text-center">
           <Globe2 className="mx-auto h-6 w-6 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
-            No country data yet. New visits will show up here with their country
+            No country breakdown yet. New visits will appear here automatically.
           </p>
         </div>
       ) : (

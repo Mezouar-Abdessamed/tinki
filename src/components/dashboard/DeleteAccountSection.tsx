@@ -57,8 +57,8 @@ export function DeleteAccountSection({ username }: { username: string }) {
         </h2>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">
-        Deleting your account is permanent. Your page at /{username}, your links and your picture
-        are removed for good and cannot be recovered
+        Deleting your account is permanent. Your page at /{username}, your links, photos, and
+        analytics will be removed for good.
       </p>
 
       <AlertDialog>
