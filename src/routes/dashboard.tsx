@@ -1,6 +1,7 @@
 import { Outlet, createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { AccountHelpChat } from "@/components/dashboard/AccountHelpChat";
 import { ClaimUsernameForm } from "@/components/dashboard/ClaimUsernameForm";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { NotificationCenter } from "@/components/dashboard/NotificationCenter";
@@ -65,7 +66,7 @@ function DashboardLayout() {
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-background lg:flex-row">
       <DashboardSidebar onLogout={logout} />
-      <main className="min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-7 lg:px-12 lg:pt-4 lg:pb-10">
+      <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-8 sm:pt-7 lg:px-12 lg:pt-4 lg:pb-24">
         <div className="mx-auto w-full min-w-0 max-w-6xl">
           <div className="hidden items-center justify-end pb-3 lg:flex">
             <NotificationCenter className="sidebar-glass-icon-btn h-10 w-10 rounded-xl" />
@@ -83,6 +84,7 @@ function DashboardLayout() {
           )}
         </div>
       </main>
+      <AccountHelpChat />
     </div>
   );
 }

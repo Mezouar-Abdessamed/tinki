@@ -18,6 +18,12 @@ import {
 } from "./firebase-token-verifier.server";
 import { handleFirebaseProxyRequest } from "./firebase-proxy.server";
 import {
+  helpChatBodySchema,
+  runHelpChat as defaultRunHelpChat,
+  type HelpChatInput,
+  type HelpChatResult,
+} from "./help-chat.server";
+import {
   extractCountryFromHeaders,
   normalizePublicIp,
   resolveCountryFromIp,
@@ -353,6 +359,7 @@ export type ApiHandlerOptions = {
   verifyFirebaseToken?: ((idToken: string) => Promise<GoogleTokenClaims>) | undefined;
   deleteFirebaseAuthUser?: ((idToken: string) => Promise<boolean>) | undefined;
   resolveIpCountry?: ((ip: string) => Promise<string | null>) | undefined;
+  runHelpChat?: ((input: HelpChatInput) => Promise<HelpChatResult>) | undefined;
 };
 
 export async function handleApiOrMediaRequest(
@@ -674,6 +681,58 @@ export async function handleApiOrMediaRequest(
       }
 
       return json({ ok: true });
+    }
+
+    if (pathname === "/api/help-chat" && method === "POST") {
+      let actorId: string | null = null;
+      const authHeader = request.headers.get("authorization");
+      const bearerToken =
+        authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+
+      if (localStoreEnabled) {
+        const cookieToken = extractToken(request);
+        if (cookieToken) {
+          actorId = getStore().verifySessionToken(cookieToken)?.id ?? null;
+        }
+        if (!actorId && bearerToken) {
+          try {
+            const claims = await verifyToken(bearerToken);
+            actorId = claims.uid;
+          } catch {
+            actorId = null;
+          }
+        }
+      } else if (bearerToken) {
+        try {
+          const claims = await verifyToken(bearerToken);
+          actorId = claims.uid;
+        } catch {
+          actorId = null;
+        }
+      }
+
+      if (!actorId) {
+        return json({ error: "Please sign in to use the help chat.", code: "unauthorized" }, 401);
+      }
+
+      const userLimit = limiter.consume(`help-chat:${actorId}`, 20, MINUTE_MS, now);
+      if (!userLimit.allowed) {
+        return rateLimitedResponse(userLimit.retryAfterSeconds);
+      }
+      const ipLimit = limiter.consume(`help-chat-ip:${clientIp}`, 40, MINUTE_MS, now);
+      if (!ipLimit.allowed) {
+        return rateLimitedResponse(ipLimit.retryAfterSeconds);
+      }
+
+      const rawBody = await readJson<unknown>(request);
+      const parsed = helpChatBodySchema.safeParse(rawBody);
+      if (!parsed.success) {
+        return json({ error: firstError(parsed.error), code: "invalid_help_chat" }, 400);
+      }
+
+      const executeHelpChat = options.runHelpChat ?? defaultRunHelpChat;
+      const result = await executeHelpChat(parsed.data);
+      return json(result, 200);
     }
 
     // --- Single-source-of-truth Firestore mode (default & production) ---

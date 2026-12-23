@@ -1232,4 +1232,25 @@ export const DE: Record<string, string> = {
   Announcement: "Ankündigung",
   "Bring 16 social networks, custom links, a custom QR code, and real visitor stats together on one page built around your style.":
     "Vereine 16 soziale Netzwerke, eigene Links, einen individuellen QR-Code und echte Besucherstatistiken auf einer Seite in deinem Stil.",
+  "Tinki Help": "Tinki-Hilfe",
+  "Questions about using Tinki": "Fragen zur Nutzung von Tinki",
+  "Start a new conversation": "Neues Gespräch starten",
+  "New chat": "Neuer Chat",
+  "Close help chat": "Hilfe-Chat schließen",
+  "Open help chat": "Hilfe-Chat öffnen",
+  "How can I help with Tinki?": "Wie kann ich dir bei Tinki helfen?",
+  "Ask about your dashboard, links, page background, QR code, settings, or account.":
+    "Frag zu deinem Dashboard, Links, Seitenhintergrund, QR-Code, Einstellungen oder Konto.",
+  "Quick questions": "Schnellfragen",
+  "How do I change my background?": "Wie ändere ich meinen Hintergrund?",
+  "How do I delete my account?": "Wie lösche ich mein Konto?",
+  "What does the Dashboard page show?": "Was zeigt die Dashboard-Seite?",
+  "How do I customize my QR code?": "Wie passe ich meinen QR-Code an?",
+  "Thinking…": "Überlege…",
+  "Ask how to use Tinki…": "Frag, wie du Tinki nutzt…",
+  "Ask how to use Tinki": "Fragen, wie man Tinki nutzt",
+  "Send message": "Nachricht senden",
+  "Only answers questions about Tinki.": "Beantwortet nur Fragen zu Tinki.",
+  "Couldn't reach the help assistant right now. Please try again.":
+    "Der Hilfe-Assistent ist gerade nicht erreichbar. Bitte versuche es erneut.",
 };
