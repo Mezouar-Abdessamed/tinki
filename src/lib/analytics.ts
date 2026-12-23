@@ -167,31 +167,38 @@ export function trackCustomLinkClick(profileId: string, customLinkId: string, is
   });
 }
 
-export type ProfileAnalytics = {
-  views: number;
-  clicks: number;
-  byPlatform: Record<string, number>;
-  customLinkClicks: number;
-  byCustomLink: Record<string, number>;
-  byCountry: Record<string, number>;
-};
+export {
+  ANALYTICS_RANGE_OPTIONS,
+  aggregateAnalyticsEvents,
+  type AnalyticsEventRecord,
+  type AnalyticsRange,
+  type ProfileAnalytics,
+} from "@/lib/analytics-aggregate";
+import {
+  aggregateAnalyticsEvents,
+  type AnalyticsEventRecord,
+  type AnalyticsRange,
+  type ProfileAnalytics,
+} from "@/lib/analytics-aggregate";
 
-export async function fetchMyAnalytics(profileId: string): Promise<ProfileAnalytics> {
+export async function fetchMyAnalyticsEvents(profileId: string): Promise<AnalyticsEventRecord[]> {
   if (typeof window !== "undefined" && profileId) {
-    const { auth: fbAuth, fetchAnalyticsFirestore } = await import("@/lib/firestore-repository");
+    const { auth: fbAuth, fetchAnalyticsEventsFirestore } =
+      await import("@/lib/firestore-repository");
     if (fbAuth.currentUser?.uid === profileId) {
-      return await fetchAnalyticsFirestore(profileId);
+      return await fetchAnalyticsEventsFirestore(profileId);
     }
   }
-  const result = await apiFetch<Partial<ProfileAnalytics>>(
+  const result = await apiFetch<{ events?: AnalyticsEventRecord[] }>(
     `/api/analytics?profileId=${encodeURIComponent(profileId)}`,
   );
-  return {
-    views: Number(result.views ?? 0),
-    clicks: Number(result.clicks ?? 0),
-    byPlatform: result.byPlatform ?? {},
-    customLinkClicks: Number(result.customLinkClicks ?? 0),
-    byCustomLink: result.byCustomLink ?? {},
-    byCountry: result.byCountry ?? {},
-  };
+  return Array.isArray(result.events) ? result.events : [];
+}
+
+export async function fetchMyAnalytics(
+  profileId: string,
+  range: AnalyticsRange = "all",
+): Promise<ProfileAnalytics> {
+  const events = await fetchMyAnalyticsEvents(profileId);
+  return aggregateAnalyticsEvents(events, range);
 }

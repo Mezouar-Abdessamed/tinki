@@ -3,6 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
+import {
+  aggregateAnalyticsEvents,
+  normalizeEventTimestamp,
+  type AnalyticsEventRecord,
+  type AnalyticsRange,
+} from "@/lib/analytics-aggregate";
 import type { AppTableRow } from "@/lib/database-types";
 import { PAGE_BACKGROUND_PRESETS, type Profile } from "@/lib/profiles";
 import {
@@ -1899,57 +1905,29 @@ export class TinkiStore {
     return { recorded: true, deduplicated: false };
   }
 
-  getAnalytics(userId: string, targetProfileId: string) {
+  getAnalyticsEvents(userId: string, targetProfileId: string): AnalyticsEventRecord[] {
     if (userId !== targetProfileId) {
       throw new StoreError("Forbidden", 403);
     }
-    const events = this.data.profileEvents.filter((e) => e.profile_id === targetProfileId);
-    const seenVisitors = new Set<string>();
-    let anonymousViews = 0;
-    let clicks = 0;
-    let customLinkClicks = 0;
-    const byPlatform: Record<string, number> = {};
-    const byCustomLink: Record<string, number> = {};
-    const byCountry: Record<string, number> = {};
-    const seenCountryVisitors = new Set<string>();
+    return this.data.profileEvents
+      .filter((e) => e.profile_id === targetProfileId)
+      .map((ev) => ({
+        event_type: ev.event_type,
+        visitor_id: ev.visitor_id ?? null,
+        country: ev.country ?? null,
+        platform: ev.platform ?? null,
+        custom_link_id: ev.custom_link_id ?? null,
+        created_at: normalizeEventTimestamp(ev.created_at),
+      }));
+  }
 
-    for (const ev of events) {
-      if (ev.event_type === "profile_view") {
-        if (ev.visitor_id) {
-          if (!seenVisitors.has(ev.visitor_id)) {
-            seenVisitors.add(ev.visitor_id);
-          }
-          if (ev.country && !seenCountryVisitors.has(ev.visitor_id)) {
-            seenCountryVisitors.add(ev.visitor_id);
-            byCountry[ev.country] = (byCountry[ev.country] ?? 0) + 1;
-          }
-        } else {
-          anonymousViews += 1;
-          if (ev.country) {
-            byCountry[ev.country] = (byCountry[ev.country] ?? 0) + 1;
-          }
-        }
-      } else if (ev.event_type === "social_click") {
-        clicks += 1;
-        if (ev.platform) {
-          byPlatform[ev.platform] = (byPlatform[ev.platform] ?? 0) + 1;
-        }
-      } else if (ev.event_type === "custom_link_click") {
-        customLinkClicks += 1;
-        if (ev.custom_link_id) {
-          byCustomLink[ev.custom_link_id] = (byCustomLink[ev.custom_link_id] ?? 0) + 1;
-        }
-      }
-    }
-
-    return {
-      views: seenVisitors.size + anonymousViews,
-      clicks,
-      byPlatform,
-      customLinkClicks,
-      byCustomLink,
-      byCountry,
-    };
+  getAnalytics(
+    userId: string,
+    targetProfileId: string,
+    range: AnalyticsRange = "all",
+    nowMs?: number,
+  ) {
+    return aggregateAnalyticsEvents(this.getAnalyticsEvents(userId, targetProfileId), range, nowMs);
   }
 
   private assertSafeMediaPath(bucket: string, objectPath: string, ownerId?: string) {

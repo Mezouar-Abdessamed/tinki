@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import net from "node:net";
 
+import { aggregateAnalyticsEvents, parseAnalyticsRange } from "@/lib/analytics-aggregate";
 import {
   firstError,
   profileEventBodySchema,
@@ -1097,7 +1098,10 @@ export async function handleApiOrMediaRequest(
     if (pathname === "/api/analytics" && method === "GET") {
       const user = requireUser(request);
       const profileId = url.searchParams.get("profileId") ?? user.id;
-      return withSlidingSession(json(store.getAnalytics(user.id, profileId)));
+      const range = parseAnalyticsRange(url.searchParams.get("range"));
+      const events = store.getAnalyticsEvents(user.id, profileId);
+      const analytics = aggregateAnalyticsEvents(events, range, now);
+      return withSlidingSession(json({ ...analytics, events }));
     }
 
     // --- Media Storage ---

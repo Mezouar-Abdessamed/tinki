@@ -31,7 +31,12 @@ import {
   probeFirestoreConnectionViaRest,
   syncAccountDocumentViaRest,
 } from "@/lib/firestore-rest-fallback";
-import type { ProfileAnalytics } from "@/lib/analytics";
+import {
+  aggregateAnalyticsEvents,
+  normalizeEventTimestamp,
+  type AnalyticsEventRecord,
+  type ProfileAnalytics,
+} from "@/lib/analytics-aggregate";
 import type { CustomLink, CustomLinkType } from "@/lib/custom-links";
 import type { Profile } from "@/lib/profiles";
 import type { SocialLinkSetting } from "@/lib/social-link-settings";
@@ -1146,7 +1151,9 @@ export async function recordProfileEventFirestore(input: {
   }
 }
 
-export async function fetchAnalyticsFirestore(profileId: string): Promise<ProfileAnalytics> {
+export async function fetchAnalyticsEventsFirestore(
+  profileId: string,
+): Promise<AnalyticsEventRecord[]> {
   const user = auth.currentUser;
   if (!user || user.uid !== profileId) {
     throw new Error("Forbidden");
@@ -1166,56 +1173,25 @@ export async function fetchAnalyticsFirestore(profileId: string): Promise<Profil
       );
     }
 
-    const seenVisitors = new Set<string>();
-    let anonymousViews = 0;
-    let clicks = 0;
-    let customLinkClicks = 0;
-    const byPlatform: Record<string, number> = {};
-    const byCustomLink: Record<string, number> = {};
-    const byCountry: Record<string, number> = {};
-    const seenCountryVisitors = new Set<string>();
-
-    for (const d of snap.docs) {
+    return snap.docs.map((d) => {
       const ev = d.data();
-      const eventType = String(ev["event_type"] ?? "");
-      const visitorId = typeof ev["visitor_id"] === "string" ? ev["visitor_id"] : null;
-      const country = typeof ev["country"] === "string" ? ev["country"] : null;
-      const platform = typeof ev["platform"] === "string" ? ev["platform"] : null;
-      const customLinkId = typeof ev["custom_link_id"] === "string" ? ev["custom_link_id"] : null;
-
-      if (eventType === "profile_view") {
-        if (visitorId) {
-          if (!seenVisitors.has(visitorId)) {
-            seenVisitors.add(visitorId);
-          }
-          if (country && !seenCountryVisitors.has(visitorId)) {
-            seenCountryVisitors.add(visitorId);
-            byCountry[country] = (byCountry[country] ?? 0) + 1;
-          }
-        } else {
-          anonymousViews += 1;
-          if (country) byCountry[country] = (byCountry[country] ?? 0) + 1;
-        }
-      } else if (eventType === "social_click") {
-        clicks += 1;
-        if (platform) byPlatform[platform] = (byPlatform[platform] ?? 0) + 1;
-      } else if (eventType === "custom_link_click") {
-        customLinkClicks += 1;
-        if (customLinkId) byCustomLink[customLinkId] = (byCustomLink[customLinkId] ?? 0) + 1;
-      }
-    }
-
-    return {
-      views: seenVisitors.size + anonymousViews,
-      clicks,
-      byPlatform,
-      customLinkClicks,
-      byCustomLink,
-      byCountry,
-    };
+      return {
+        event_type: String(ev["event_type"] ?? ""),
+        visitor_id: typeof ev["visitor_id"] === "string" ? ev["visitor_id"] : null,
+        country: typeof ev["country"] === "string" ? ev["country"] : null,
+        platform: typeof ev["platform"] === "string" ? ev["platform"] : null,
+        custom_link_id: typeof ev["custom_link_id"] === "string" ? ev["custom_link_id"] : null,
+        created_at: normalizeEventTimestamp(ev["created_at"]),
+      };
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, "profile_events");
   }
+}
+
+export async function fetchAnalyticsFirestore(profileId: string): Promise<ProfileAnalytics> {
+  const events = await fetchAnalyticsEventsFirestore(profileId);
+  return aggregateAnalyticsEvents(events, "all");
 }
 
 // --- Chunked Persistent Media Storage ---

@@ -492,6 +492,12 @@ export const DE: Record<string, string> = {
     "Deine E-Mail ist bestätigt und dein Konto ist aktiv",
   "This is what disappears if you delete your account":
     "Das ist es, was verschwindet, wenn du dein Konto löschst",
+  "Time range": "Zeitraum",
+  "7 days": "7 Tage",
+  "30 days": "30 Tage",
+  "All time": "Gesamte Zeit",
+  "Taps on your social icons — including platforms you've since removed or turned off":
+    "Klicks auf deine sozialen Icons – einschließlich Plattformen, die du seitdem entfernt oder deaktiviert hast",
   "All-time taps on your social icons — including platforms you've since removed or turned off":
     "Alle Klicks auf deine sozialen Icons – einschließlich Plattformen, die du seitdem entfernt oder deaktiviert hast",
   "Share it": "Teile es",
