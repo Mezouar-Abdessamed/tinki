@@ -429,7 +429,14 @@ function translateString(src: string): string | null {
   return hit ? src.replace(trimmed, hit) : null;
 }
 
+function isInsideNoTranslate(node: Node | null): boolean {
+  const el =
+    node?.nodeType === Node.ELEMENT_NODE ? (node as Element) : (node?.parentElement ?? null);
+  return Boolean(el?.closest('[translate="no"], [data-no-i18n]'));
+}
+
 function translateTextNode(node: Text, lang: Lang) {
+  if (isInsideNoTranslate(node)) return;
   const current = node.nodeValue ?? "";
   const stored = textOriginals.get(node);
 
@@ -458,6 +465,7 @@ function translateTextNode(node: Text, lang: Lang) {
 
 function translateElement(el: Element, lang: Lang) {
   if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
+  if (isInsideNoTranslate(el)) return;
   for (const attr of ATTRS) {
     const value = el.getAttribute(attr);
     if (value == null) continue;
