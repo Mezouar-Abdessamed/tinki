@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Eye, Link2, MousePointerClick } from "lucide-react";
@@ -5,7 +6,12 @@ import { Eye, Link2, MousePointerClick } from "lucide-react";
 import { CountriesAnalytics } from "@/components/dashboard/CountriesAnalytics";
 import { SocialAnalyticsChart } from "@/components/dashboard/SocialAnalyticsChart";
 import { AnalyticsMetricCard } from "@/components/dashboard/AnalyticsMetricCard";
-import { fetchMyAnalytics } from "@/lib/analytics";
+import {
+  ANALYTICS_RANGE_OPTIONS,
+  aggregateAnalyticsEvents,
+  fetchMyAnalyticsEvents,
+  type AnalyticsRange,
+} from "@/lib/analytics";
 import { fetchSocialLinkSettings } from "@/lib/social-link-settings";
 import { SOCIAL_PLATFORMS } from "@/lib/profile-validation";
 import { useMyProfile } from "@/hooks/use-my-profile";
@@ -30,10 +36,11 @@ export const Route = createFileRoute("/dashboard/")({
 function DashboardHome() {
   const { profile } = useMyProfile();
   const profileId = profile?.id ?? "";
+  const [range, setRange] = useState<AnalyticsRange>("all");
 
   const analyticsQuery = useQuery({
     queryKey: ["analytics", profileId],
-    queryFn: () => fetchMyAnalytics(profileId),
+    queryFn: () => fetchMyAnalyticsEvents(profileId),
     enabled: Boolean(profileId),
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
@@ -46,9 +53,13 @@ function DashboardHome() {
     enabled: Boolean(profileId),
   });
 
+  const analytics = useMemo(
+    () => (analyticsQuery.data ? aggregateAnalyticsEvents(analyticsQuery.data, range) : undefined),
+    [analyticsQuery.data, range],
+  );
+
   if (!profile) return null;
 
-  const analytics = analyticsQuery.data;
   const loading = analyticsQuery.isLoading;
 
   // "Active" icons: the platform has a link and its toggle is on — the same
@@ -62,7 +73,7 @@ function DashboardHome() {
       profile[platform.field]!.trim().length > 0 &&
       (enabledByPlatform.get(platform.key) ?? true),
   );
-  // "Social Clicks" intentionally shows ALL-TIME clicks (analytics.clicks),
+  // "Social Clicks" shows all clicks in the selected time range (analytics.clicks),
   // not a sum over currently-active platforms. Filtering by active state here
   // made the number silently drop when a link was removed or toggled off,
   // even though those clicks are still recorded. Active-platform filtering
@@ -70,13 +81,40 @@ function DashboardHome() {
 
   return (
     <div className="space-y-8">
-      <header className="border-b border-border pb-6">
-        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-          Dashboard
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Real numbers from your public page at /{profile.username}.
-        </p>
+      <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            Dashboard
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Real numbers from your public page at /{profile.username}.
+          </p>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Time range"
+          className="inline-flex shrink-0 self-start items-center gap-1 rounded-lg border border-border bg-secondary/60 p-1 sm:self-auto"
+        >
+          {ANALYTICS_RANGE_OPTIONS.map((option) => {
+            const active = range === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setRange(option.value)}
+                className={`min-h-10 shrink-0 rounded-sm px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background sm:min-h-9 ${
+                  active
+                    ? "bg-surface text-foreground shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
       </header>
 
       {analyticsQuery.isError ? (
@@ -96,7 +134,7 @@ function DashboardHome() {
             <AnalyticsMetricCard
               label="Social Clicks"
               value={analytics?.clicks ?? 0}
-              hint="All-time taps on your social icons — including platforms you've since removed or turned off"
+              hint="Taps on your social icons — including platforms you've since removed or turned off"
               icon={MousePointerClick}
               loading={loading}
             />

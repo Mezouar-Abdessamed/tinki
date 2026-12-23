@@ -459,6 +459,12 @@ export const AR: Record<string, string> = {
   "Real numbers from your public page at /": "أرقام حقيقية من صفحتك العامة على /",
   "People who opened your page. Your own visits are never counted":
     "الأشخاص الذين فتحوا صفحتك. زياراتك الخاصة لا تُحتسب أبدًا",
+  "Time range": "النطاق الزمني",
+  "7 days": "7 أيام",
+  "30 days": "30 يومًا",
+  "All time": "كل الوقت",
+  "Taps on your social icons — including platforms you've since removed or turned off":
+    "النقرات على أيقونات التواصل — بما في ذلك المنصات التي أزلتها أو أوقفتها منذ ذلك الحين",
   "All-time taps on your social icons — including platforms you've since removed or turned off":
     "كل النقرات على أيقونات التواصل — بما في ذلك المنصات التي أزلتها أو أوقفتها منذ ذلك الحين",
   "Times a visitor tapped one of your custom links":

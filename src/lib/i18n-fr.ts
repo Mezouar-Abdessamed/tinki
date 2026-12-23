@@ -490,6 +490,12 @@ export const FR: Record<string, string> = {
     "Votre email est confirmé et votre compte est actif",
   "This is what disappears if you delete your account":
     "C'est ce qui disparaît si vous supprimez votre compte",
+  "Time range": "Période",
+  "7 days": "7 jours",
+  "30 days": "30 jours",
+  "All time": "Tout le temps",
+  "Taps on your social icons — including platforms you've since removed or turned off":
+    "Clics sur vos icônes sociales, y compris les plateformes que vous avez supprimées ou désactivées",
   "All-time taps on your social icons — including platforms you've since removed or turned off":
     "Appuyez en permanence sur vos icônes sociales, y compris les plateformes que vous avez depuis supprimées ou désactivées",
   "Share it": "Partagez-le",
