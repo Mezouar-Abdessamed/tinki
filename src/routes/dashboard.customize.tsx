@@ -9,12 +9,14 @@ export const Route = createFileRoute("/dashboard/customize")({
       { title: "Customize Profile — Tinki" },
       {
         name: "description",
-        content: "Customize the colors of your public Tinki profile page and card",
+        content:
+          "Style your public page with themes, cover media, gradients, looping video, fonts, and icon colors.",
       },
       { property: "og:title", content: "Customize Profile — Tinki" },
       {
         property: "og:description",
-        content: "Customize the colors of your public Tinki profile page and card",
+        content:
+          "Style your public page with themes, cover media, gradients, looping video, fonts, and icon colors.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -38,7 +40,7 @@ function CustomizeProfilePage() {
             Customize profile
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Choose how your public page looks to visitors
+            Shape the colors, typography, and background behind your card.
           </p>
         </header>
       }

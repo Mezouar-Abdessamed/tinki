@@ -27,7 +27,7 @@ function NotFoundComponent() {
         </p>
         <h1 className="mt-4 font-display text-xl font-semibold text-foreground">Page not found</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved
+          That address doesn&apos;t lead anywhere — check the link or head back home.
         </p>
         <div className="mt-7 border-t border-border pt-6">
           <Link to="/" className={buttonVariants()}>
@@ -61,8 +61,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         </h1>
         <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
           {isModuleFetchError
-            ? "A newer version of the page is available or your connection dropped briefly. Reload to continue"
-            : "Something went wrong on our end. You can try refreshing or head back home"}
+            ? "A newer version just rolled out or your connection blinked. Reload to pick up where you left off."
+            : "Something tripped on our side. Refresh the page or return home to continue."}
         </p>
         <div className="mt-7 flex flex-wrap gap-2.5 border-t border-border pt-6">
           <button
@@ -93,16 +93,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Tinki — All Your Socials. One Link" },
+      { title: "Tinki — Every social link, one personal page" },
       {
         name: "description",
         content:
-          "Create your personal social profile, share one link and a QR code, and let people find all your social accounts in one place",
+          "Turn scattered profiles into one link and a scannable QR code that reflects your style — with live visitor insights built in.",
       },
-      { property: "og:title", content: "Tinki — All Your Socials. One Link" },
+      { property: "og:title", content: "Tinki — Every social link, one personal page" },
       {
         property: "og:description",
-        content: "One link and one QR code for every social account you have",
+        content: "One memorable link and custom QR code for everywhere you show up online.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

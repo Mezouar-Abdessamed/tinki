@@ -36,9 +36,15 @@ export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
       { title: "Choose a new password — Tinki" },
-      { name: "description", content: "Set a new password for your Tinki account" },
+      {
+        name: "description",
+        content: "Pick a strong new password to regain access to your Tinki account.",
+      },
       { property: "og:title", content: "Choose a new password — Tinki" },
-      { property: "og:description", content: "Set a new password for your Tinki account" },
+      {
+        property: "og:description",
+        content: "Pick a strong new password to regain access to your Tinki account.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -146,7 +152,10 @@ function ResetPasswordPage() {
   }
 
   return (
-    <AuthShell title="Choose a new password" subtitle="You'll log in again with the new one">
+    <AuthShell
+      title="Choose a new password"
+      subtitle="After saving, you'll sign back in with your new password."
+    >
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="password">New password</Label>

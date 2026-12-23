@@ -755,7 +755,7 @@ export function ProfileAppearanceEditor({
         <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Ready-made themes</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            One tap sets background, card, icons and text colors
+            Apply a complete color palette across background, card, icons, and text in one tap.
           </p>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {PROFILE_THEMES.map((theme) => (
@@ -803,7 +803,7 @@ export function ProfileAppearanceEditor({
             Public page background
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Choose the background behind your profile card
+            Set the canvas behind your profile card — color, photo, pattern, or looping video.
           </p>
 
           <div
@@ -1082,7 +1082,9 @@ export function ProfileAppearanceEditor({
         {/* Controls */}
         <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Card background</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Pick a style, then tune the colors</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Pick a solid tone or gradient blend, then dial in exact colors.
+          </p>
 
           <div
             className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3"

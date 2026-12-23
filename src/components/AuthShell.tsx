@@ -42,11 +42,11 @@ export function AuthShell({
 
         <div className="relative z-10 my-auto max-w-md space-y-4 py-12">
           <h2 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance text-foreground lg:text-4xl">
-            All your socials, one link
+            Every link you share, in one place
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Create your personal social profile, share one link and a QR code, and let people find
-            all your social accounts in one place
+            One memorable address and scannable QR code so people find you, follow you, and reach
+            out effortlessly.
           </p>
         </div>
 

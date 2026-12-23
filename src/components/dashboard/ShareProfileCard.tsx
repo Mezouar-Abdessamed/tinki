@@ -17,7 +17,7 @@ export function ShareProfileCard({ url, username }: { url: string; username: str
   async function share() {
     const shareData = {
       title: `@${username} on Tinki`,
-      text: `All my socials, one link`,
+      text: `All my links and socials in one place`,
       url,
     };
     if (typeof navigator !== "undefined" && navigator.share) {

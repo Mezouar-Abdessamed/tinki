@@ -27,11 +27,14 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Log in to Tinki" },
-      { name: "description", content: "Log in to edit your social profile page and QR code" },
+      {
+        name: "description",
+        content: "Sign in to update your links, page style, QR code, and visitor insights.",
+      },
       { property: "og:title", content: "Log in to Tinki" },
       {
         property: "og:description",
-        content: "Log in to edit your social profile page and QR code",
+        content: "Sign in to update your links, page style, QR code, and visitor insights.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -117,7 +120,7 @@ function LoginPage() {
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Log in to manage your page"
+      subtitle="Sign in to update your page and check your stats."
       {...(EMAIL_SIGNUP_ENABLED
         ? {
             footer: (

@@ -101,6 +101,14 @@ function translateString(src: string): string | null {
       (m) => `لم يحجز أحد /${m[1]} بعد. يمكنك حجزه`,
     ],
     [
+      /^Live performance for \/(.+) — your own visits excluded\.?$/,
+      (m) => `الأداء المباشر لصفحتك /${m[1]} — زياراتك غير محسوبة.`,
+    ],
+    [
+      /^Deleting your account is permanent\. Your page at \/(.+), your links, photos, and analytics will be removed for good\.?$/,
+      (m) => `حذف حسابك نهائي. ستُحذف صفحتك /${m[1]} وروابطك وصورك وإحصائياتك نهائيًا.`,
+    ],
+    [
       /^Deleting your account is permanent\. Your page at \/(.+), your links and your picture are removed for good and cannot be recovered\.?$/,
       (m) => `حذف حسابك نهائي. ستُحذف صفحتك على /${m[1]} وروابطك وصورتك ولا يمكن استعادتها`,
     ],

@@ -33,12 +33,12 @@ export const Route = createFileRoute("/dashboard/settings")({
       { title: "Settings — Tinki" },
       {
         name: "description",
-        content: "Manage your Tinki language, public page preferences and account settings",
+        content: "Control your language, theme, public page options, and account preferences.",
       },
       { property: "og:title", content: "Settings — Tinki" },
       {
         property: "og:description",
-        content: "Manage your Tinki language, public page preferences and account settings",
+        content: "Control your language, theme, public page options, and account preferences.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

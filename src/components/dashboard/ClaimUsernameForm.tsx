@@ -102,8 +102,8 @@ export function ClaimUsernameForm({
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {requirePassword
-          ? "This becomes your public link. Also set a password so you can sign in with your email too"
-          : "This becomes your public link, so choose carefully"}
+          ? "This becomes your public link. Add a password too so you can sign in with email anytime."
+          : "This becomes your public link — pick a name people will remember."}
       </p>
       <form onSubmit={save} className="mt-6 space-y-5">
         <div className="space-y-2">

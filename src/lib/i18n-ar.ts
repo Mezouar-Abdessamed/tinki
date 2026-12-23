@@ -189,7 +189,6 @@ export const AR: Record<string, string> = {
   "Or paste a photo link": "أو الصق رابط صورة",
   "Card background": "خلفية البطاقة",
   "Pick a style, then tune the colors": "اختر نمطًا ثم عدّل الألوان",
-  "Link icons": "أيقونات الروابط",
   "Choose the icon and circle colors for social and custom links":
     "اختر ألوان الأيقونة والدائرة لروابط التواصل والروابط المخصصة",
   "Name & bio typography": "خط الاسم والنبذة",
@@ -828,7 +827,6 @@ export const AR: Record<string, string> = {
     "التحكم بزر QR العام ومبدّل 5 لغات مع العربية RTL واختصارات سريعة للصفحة",
   "Preview your live page and permanently delete your account and data whenever you choose":
     "عايِن صفحتك المباشرة واحذف حسابك وبياناتك نهائيًا متى شئت",
-  "What is Tinki?": "ما هو Tinki؟",
   "Tinki gives you one customizable personal page for your social accounts, custom links, cover banner, and branded QR code":
     "يمنحك Tinki صفحة شخصية قابلة للتخصيص تضم حساباتك الاجتماعية وروابطك المخصصة وصورة الغلاف ورمز QR الخاص بك",
   "Which social platforms are supported?": "ما المنصات الاجتماعية المدعومة؟",
@@ -899,4 +897,164 @@ export const AR: Record<string, string> = {
   "Views by country is now working": "إحصائيات الزيارات حسب الدولة تعمل الآن",
   "The Views by Country chart is now working properly. New visits will appear with their visitor country on your dashboard.":
     "أصبحت إحصائيات الزيارات حسب الدولة تعمل الآن بشكل صحيح. ستظهر الزيارات الجديدة مع دولة الزائر في لوحة التحكم.",
+  // Upgraded copy (EN -> AR)
+  "That address doesn't lead anywhere — check the link or head back home.":
+    "هذا العنوان غير موجود — تحقّق من الرابط أو عد إلى الصفحة الرئيسية.",
+  "A newer version just rolled out or your connection blinked. Reload to pick up where you left off.":
+    "توفّر تحديث جديد أو انقطع اتصالك لحظيًا. أعد تحميل الصفحة للمتابعة.",
+  "Something tripped on our side. Refresh the page or return home to continue.":
+    "حدث خطأ من جهتنا. حدّث الصفحة أو عد إلى الرئيسية للمتابعة.",
+  "Every link you share, in one place": "كل رابط تشاركه، في مكان واحد",
+  "One memorable address and scannable QR code so people find you, follow you, and reach out effortlessly.":
+    "عنوان واحد سهل التذكّر ورمز QR قابل للمسح ليجدك الناس ويتابعوك ويتواصلوا معك بسهولة.",
+  "Sign in to update your page and check your stats.": "سجّل الدخول لتحديث صفحتك ومتابعة إحصائياتك.",
+  "Enter your account email and we'll send a one-time reset link.":
+    "أدخل بريد حسابك وسنرسل لك رابطًا صالحًا لمرة واحدة لإعادة تعيين كلمة المرور.",
+  "After saving, you'll sign back in with your new password.":
+    "بعد الحفظ ستعيد تسجيل الدخول باستخدام كلمة المرور الجديدة.",
+  "This becomes your public link. Add a password too so you can sign in with email anytime.":
+    "سيصبح هذا رابطك العام. أضف كلمة مرور أيضًا لتتمكن من الدخول بالبريد الإلكتروني في أي وقت.",
+  "This becomes your public link — pick a name people will remember.":
+    "سيصبح هذا رابطك العام — اختر اسمًا سهل التذكّر.",
+  "Product designer in Algiers — portfolio, shop, and every link worth knowing.":
+    "مصمم منتجات في الجزائر — أعمالي، متجري، وكل روابطي المهمة في مكان واحد.",
+  "Social networks": "الشبكات الاجتماعية",
+  "Link icons": "أيقونات الروابط",
+  "Languages (incl. RTL)": "لغات (مع RTL)",
+  "Print-ready QR export": "تصدير QR جاهز للطباعة",
+  "One clean tone or smooth linear and radial blends.": "لون صافٍ واحد أو تدرّجات خطّية ودائرية سلسة.",
+  "Curated textures, full-bleed photos, or repeating tiles.":
+    "خامات مختارة، صور كاملة للشاشة، أو أنماط متكررة.",
+  "Subtle motion with MP4, WebM, or MOV clips up to 5 MB.":
+    "حركة هادئة بمقاطع MP4 أو WebM أو MOV حتى 5 ميجابايت.",
+  "Claim your personal link": "احجز رابطك الشخصي",
+  "Sign in with Google or email and lock in the username you'll share everywhere.":
+    "سجّل الدخول بحساب Google أو بالبريد واحجز اسم المستخدم الذي ستشاركه في كل مكان.",
+  "Shape your page": "صمّم صفحتك بطريقتك",
+  "Add your socials, contact links, cover banner, colors, and typeface so it reflects your work.":
+    "أضف حساباتك وروابط التواصل والغلاف والألوان والخط لتعكس هويتك وأعمالك.",
+  "Share and track results": "شارك وتابع الأثر",
+  "Post one link or print your verified QR code, then watch real clicks and countries roll in.":
+    "انشر رابطًا واحدًا أو اطبع رمز QR الموثّق، وتابع النقرات الحقيقية ودول الزوار.",
+  "Real-time visits, link clicks, top platforms, and audience countries with flexible date ranges":
+    "زيارات فورية، نقرات الروابط، أبرز المنصات، ودول الزوار مع فترات زمنية مرنة",
+  "Preview your live page, copy your share link, and download your QR code in one place":
+    "عاين صفحتك الحقيقية، انسخ رابطك، وحمّل رمز QR من مكان واحد",
+  "16 social profiles plus direct website, phone, and email links with drag order and visibility toggles":
+    "16 حسابًا اجتماعيًا مع روابط مباشرة للموقع والهاتف والبريد قابلة للترتيب والإخفاء",
+  "Themes, card surfaces, 5 typefaces, icon palettes, and photo or looping video backgrounds":
+    "ثيمات، خلفيات بطاقة، 5 خطوط، ألوان أيقونات، وخلفيات صور أو فيديو متكرر",
+  "Presets, colors, 5 dot shapes, 4 corner eyes, adaptive center emblem, and live scan checks":
+    "قوالب، ألوان، 5 أشكال نقاط، 4 أشكال زوايا، شعار مركزي متكيّف، وفحص مسح فوري",
+  "Avatar, cover framing, name, bio, sign-in methods, and password recovery":
+    "الصورة الشخصية، تأطير الغلاف، الاسم، النبذة، طرق الدخول واستعادة كلمة المرور",
+  "Quick QR button toggle, 5-language switcher with Arabic RTL, theme mode, and page shortcuts":
+    "زر QR السريع، مبدّل 5 لغات مع العربية RTL، وضع الإضاءة، واختصارات سريعة",
+  "Inspect your live page and permanently remove your account and data whenever you choose":
+    "راجع صفحتك الحالية واحذف حسابك وبياناتك نهائيًا متى أردت",
+  "What is Tinki?": "ما هو Tinki؟",
+  "Tinki turns your scattered profiles, direct links, and custom QR code into one personal page that actually looks like you.":
+    "يجمع Tinki حساباتك المتفرقة وروابطك المباشرة ورمز QR المخصّص في صفحة شخصية واحدة تعبّر عنك فعلًا.",
+  "Connect 16 networks including Instagram, TikTok, Facebook, Snapchat, LinkedIn, X, YouTube, WhatsApp, Telegram, Discord, GitHub, Steam, Epic Games, Threads, Reddit, and Twitch.":
+    "اربط 16 شبكة منها Instagram وTikTok وFacebook وSnapchat وLinkedIn وX وYouTube وWhatsApp وTelegram وDiscord وGitHub وSteam وEpic Games وThreads وReddit وTwitch.",
+  "Add websites, phone numbers, and email addresses with 19 clean icons. Drag to reorder and pause any link without losing your details.":
+    "أضف مواقع ويب وأرقام هواتف وعناوين بريد مع 19 أيقونة واضحة. اسحب لإعادة الترتيب وأوقف أي رابط مؤقتًا دون فقدان بياناته.",
+  "Yes. Frame your cover banner, switch curated themes, choose from 5 typefaces, and style the canvas with solid tones, gradients, photos, or looping video.":
+    "نعم. اضبط تأطير الغلاف، بدّل بين الثيمات، اختر من بين 5 خطوط، ولوّن الخلفية بلون ثابت أو تدرّج أو صورة أو فيديو متكرر.",
+  "Pick a preset, colors, dot shapes, and corner eyes. The center Tinki emblem adapts automatically, and a live scan check verifies readability before you save.":
+    "اختر قالبًا وألوانًا وأشكال نقاط وزوايا. يتكيّف شعار Tinki المركزي تلقائيًا ويتحقّق الفحص المباشر من سهولة المسح قبل الحفظ.",
+  "See unique visitors, social icon clicks, custom link clicks, top platforms, and views by country — with your own browser visits automatically excluded.":
+    "تابع الزوار الفريدين، نقرات الأيقونات الاجتماعية، نقرات الروابط المخصّصة، أبرز المنصات، والمشاهدات حسب الدولة — مع استبعاد زيارات متصفحك تلقائيًا.",
+  "Yes. English, French, Spanish, German, and Arabic work across both the landing page and dashboard, including complete right-to-left Arabic mirroring.":
+    "نعم. الإنجليزية والفرنسية والإسبانية والألمانية والعربية تعمل في الصفحة الرئيسية ولوحة التحكم مع انعكاس RTL كامل للعربية.",
+  "Yes. Update your profile, manage sign-in methods, recover your password by email, or permanently delete your account right from your dashboard.":
+    "نعم. عدّل ملفك الشخصي، أدر طرق الدخول، استعد كلمة المرور عبر البريد، أو احذف حسابك نهائيًا من لوحة التحكم.",
+  "See what it does": "استكشف المزايا",
+  "One link for everything you share.": "رابط واحد لكل ما تشاركه.",
+  "Designed to look like you": "مصمّم ليشبهك فعلًا",
+  "Put your 16 social accounts, direct contact links, and custom QR code on a single page — with real stats showing what clicks and where visitors come from.":
+    "اجمع 16 حسابًا اجتماعيًا وروابط تواصلك المباشرة ورمز QR المخصّص في صفحة واحدة — مع إحصائيات حقيقية تُظهر ما يُنقر ومن أين يأتي زوارك.",
+  "Every detail visitors notice, built in": "كل تفصيل يلاحظه زائرك، متوفّر جاهزًا",
+  "From link order and cover framing to readable QR codes and country insights, every piece works in harmony so your page feels finished.":
+    "من ترتيب الروابط وتأطير الغلاف إلى رموز QR الواضحة وبيانات الدول، كل عنصر يعمل بتناغم لتبدو صفحتك متكاملة.",
+  "One home for every link": "عنوان واحد لكل روابطك",
+  "Connect 16 social platforms alongside websites, email, and phone.":
+    "اربط 16 منصة اجتماعية مع مواقعك وبريدك وهاتفك.",
+  "Drag to prioritize what visitors see first, choose from 19 clean icons, and pause any link without losing what you saved.":
+    "اسحب لتحديد أولوية العرض، اختر من بين 19 أيقونة واضحة، وأوقف أي رابط مؤقتًا دون ضياع تفاصيله.",
+  "Make a strong first impression": "اترك انطباعًا أولًا مميزًا",
+  "Your header sets the tone before anyone scrolls.":
+    "ترويسة صفحتك تحدّد الطابع قبل أن يبدأ الزائر بالتمرير.",
+  "Frame your cover banner and avatar exactly where you want them, and keep a quick-share QR button within reach on every visit.":
+    "اضبط موقع صورة الغلاف والصورة الشخصية بدقة، وأبقِ زر QR السريع متاحًا في كل زيارة.",
+  "Built for a global audience": "مصمّم لجمهور عالمي",
+  "Five languages, native right-to-left.": "خمس لغات بدعم RTL أصلي.",
+  "Switch seamlessly between English, Français, Español, Deutsch, and العربية — with full Arabic layout mirroring built right into every screen.":
+    "بدّل فورًا بين الإنجليزية والفرنسية والإسبانية والألمانية والعربية — مع دعم كامل لاتجاه اليمين إلى اليسار في كل شاشة.",
+  "Confidence before you share": "ثقة كاملة قبل المشاركة",
+  "Readable text and verified QR scans.": "نص واضح ومسح QR موثوق.",
+  "Tinki flags low contrast or hard-to-scan QR colors before you publish and fixes legibility with one click.":
+    "ينبّهك Tinki عند ضعف التباين أو صعوبة مسح رمز QR قبل النشر ويصلح الوضوح بنقرة واحدة.",
+  "Your page, on your terms": "صفحتك، وبشروطك أنت",
+  "Simple sign-in, full ownership.": "دخول سهل، وملكية كاملة.",
+  "Sign in with Google or email, never lose edits by accident, reset passwords securely, or remove your account permanently anytime.":
+    "سجّل الدخول بحساب Google أو البريد الإلكتروني، احفظ تعديلاتك من الضياع، أعد تعيين كلمة المرور بأمان، أو احذف حسابك نهائيًا متى شئت.",
+  "See your page adapt in real time": "شاهد صفحتك تتغيّر لحظة بلحظة",
+  "Switch between themes below to watch the background, card surface, typography, and icons update together — no guesswork before you publish.":
+    "جرّب الثيمات أدناه لترى الخلفية والبطاقة والخطوط والأيقونات تتبدّل معًا فورًا قبل النشر.",
+  "Give your page a voice of its own": "امنح صفحتك بصمتها الخاصة",
+  "Start with a curated theme or shape every surface yourself — gradients, patterns, looping video, typefaces, and icon palettes.":
+    "ابدأ بثيم جاهز أو شكّل كل تفصيل بنفسك — تدرّجات، أنماط، فيديو متكرر، خطوط، وألوان أيقونات.",
+  "A QR code people actually scan": "رمز QR يسهل مسحه فعلًا",
+  "Customize colors, dot geometry, and corner shapes — the center emblem adapts automatically while keeping every scan fast and reliable.":
+    "خصّص الألوان والنقاط والزوايا — يتكيّف الشعار الأوسط تلقائيًا ليبقى كل مسح سريعًا وموثوقًا.",
+  "Know what connects with your audience": "اعرف ما يجذب جمهورك",
+  "See who opened your page, which links earned clicks, and which countries tuned in — with your own visits automatically excluded.":
+    "اطّلع على من فتح صفحتك وأي الروابط حصدت النقرات ومن أي دول جاء الزوار — مع استبعاد زياراتك تلقائيًا.",
+  "From blank page to live link in minutes": "من صفحة فارغة إلى رابط حيّ في دقائق",
+  "No clutter, no complicated builders — just three clear steps from signup to sharing.":
+    "بلا تعقيد أو محررات مزدحمة — ثلاث خطوات واضحة من التسجيل حتى المشاركة.",
+  "Straight answers": "إجابات مباشرة",
+  "Give your audience one link worth clicking": "امنح جمهورك رابطًا يستحق النقر",
+  "Build your page, style your QR code, and share everywhere you show up.":
+    "ابنِ صفحتك، صمّم رمز QR الخاص بك، وشاركه في كل مكان تتواجد فيه.",
+  "One personal page for your links, your look, your QR code, and your audience.":
+    "صفحة شخصية واحدة لروابطك ومظهرك ورمز QR وجمهورك.",
+  "Unique people who opened your page — your own browser is never counted.":
+    "الأشخاص الفريدون الذين فتحوا صفحتك — متصفحك الخاص لا يُحتسب أبدًا.",
+  "Total taps across your social icons, including platforms you've hidden or removed.":
+    "إجمالي النقرات على أيقوناتك الاجتماعية، بما في ذلك المنصات التي أخفيتها أو أزلتها.",
+  "Times visitors opened your websites, phone numbers, emails, or custom buttons.":
+    "عدد مرات فتح الزوار لمواقعك أو أرقام هاتفك أو بريدك أو أزرارك المخصّصة.",
+  "This is what visitors see — copy your link or share your QR code straight from here.":
+    "هذا بالضبط ما يراه زوارك — انسخ رابطك أو شارك رمز QR مباشرة من هنا.",
+  "Shape the colors, typography, and background behind your card.":
+    "تحكّم في الألوان والخطوط والخلفية خلف بطاقتك.",
+  "Style the look — every scan still leads straight to your page and passes a live readability check.":
+    "خصّص المظهر — كل مسح سيقود مباشرة إلى صفحتك ويجتاز فحص الوضوح المباشر.",
+  "Everything shown here is permanently removed if you delete your account.":
+    "كل ما يظهر هنا سيُحذف نهائيًا إذا قمت بحذف حسابك.",
+  "Arrange your social icons and custom links exactly how visitors should see them.":
+    "رتّب أيقوناتك الاجتماعية وروابطك المخصّصة تمامًا كما تريد أن يراها الزوار.",
+  "Drag rows to prioritize which icons appear first on your card.":
+    "اسحب الصفوف لتحديد الأيقونات التي تظهر أولًا على بطاقتك.",
+  "Direct links to your site, portfolio, inbox, phone, or store.":
+    "روابط مباشرة إلى موقعك أو معرض أعمالك أو بريدك أو هاتفك أو متجرك.",
+  "Apply a complete color palette across background, card, icons, and text in one tap.":
+    "طبّق لوحة ألوان متكاملة على الخلفية والبطاقة والأيقونات والنص بنقرة واحدة.",
+  "Set the canvas behind your profile card — color, photo, pattern, or looping video.":
+    "اختر الخلفية خلف بطاقتك الشخصية — لون، صورة، نمط، أو فيديو متكرر.",
+  "Pick a solid tone or gradient blend, then dial in exact colors.":
+    "اختر لونًا صافيًا أو تدرّجًا، ثم اضبط الألوان بدقة.",
+  "Always linked to your current address — ready to print, post, or show on screen.":
+    "مرتبط دائمًا بعنوانك الحالي — جاهز للطباعة أو النشر أو العرض على الشاشة.",
+  "Countries where your visitors opened your page.": "الدول التي فتح منها زوارك صفحتك.",
+  "No country breakdown yet. New visits will appear here automatically.":
+    "لا توجد بيانات دول بعد. ستظهر الزيارات الجديدة هنا تلقائيًا.",
+  "Clicks split across your active social icons.": "النقرات موزّعة حسب أيقوناتك الاجتماعية المفعّلة.",
+  "Add or enable a social icon to track clicks here.":
+    "أضف أيقونة اجتماعية أو فعّلها لتتبّع نقراتها هنا.",
+  "No clicks yet. Share your link to start seeing what resonates.":
+    "لا توجد نقرات بعد. شارك رابطك لتعرف ما يجذب جمهورك.",
+  "All my links and socials in one place": "كل روابطي وحساباتي في مكان واحد",
 };

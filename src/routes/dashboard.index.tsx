@@ -20,11 +20,16 @@ export const Route = createFileRoute("/dashboard/")({
   head: () => ({
     meta: [
       { title: "Dashboard — Tinki" },
-      { name: "description", content: "See how many people visit your page and click your links" },
+      {
+        name: "description",
+        content:
+          "Track real visits, link clicks, top platforms, and audience countries on your Tinki page.",
+      },
       { property: "og:title", content: "Dashboard — Tinki" },
       {
         property: "og:description",
-        content: "See how many people visit your page and click your links",
+        content:
+          "Track real visits, link clicks, top platforms, and audience countries on your Tinki page.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -87,7 +92,7 @@ function DashboardHome() {
             Dashboard
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Real numbers from your public page at /{profile.username}.
+            Live performance for /{profile.username} — your own visits excluded.
           </p>
         </div>
 
@@ -127,7 +132,7 @@ function DashboardHome() {
             <AnalyticsMetricCard
               label="Unique Visitors"
               value={analytics?.views ?? 0}
-              hint="People who opened your page. Your own visits are never counted"
+              hint="Unique people who opened your page — your own browser is never counted."
               icon={Eye}
               loading={loading}
             />
@@ -139,7 +144,7 @@ function DashboardHome() {
                   ? `from ${analytics!.socialClickVisitors.toLocaleString()} ${analytics!.socialClickVisitors === 1 ? "visitor" : "visitors"}`
                   : undefined
               }
-              hint="Taps on your social icons — including platforms you've since removed or turned off"
+              hint="Total taps across your social icons, including platforms you've hidden or removed."
               icon={MousePointerClick}
               loading={loading}
             />
@@ -151,7 +156,7 @@ function DashboardHome() {
                   ? `from ${analytics!.customLinkClickVisitors.toLocaleString()} ${analytics!.customLinkClickVisitors === 1 ? "visitor" : "visitors"}`
                   : undefined
               }
-              hint="Times a visitor tapped one of your custom links"
+              hint="Times visitors opened your websites, phone numbers, emails, or custom buttons."
               icon={Link2}
               loading={loading}
             />

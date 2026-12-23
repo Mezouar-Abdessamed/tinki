@@ -420,7 +420,7 @@ export function MyLinksManager({
             My Links
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Manage, order, and control every link shown on your public profile
+            Arrange your social icons and custom links exactly how visitors should see them.
           </p>
         </header>
         <Button
@@ -441,7 +441,7 @@ export function MyLinksManager({
             Social & platform links
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Drag to set the order of your profile icons
+            Drag rows to prioritize which icons appear first on your card.
           </p>
         </div>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={endSocialDrag}>
@@ -500,7 +500,7 @@ export function MyLinksManager({
             Custom Links
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Websites, phone contacts, email addresses, and more
+            Direct links to your site, portfolio, inbox, phone, or store.
           </p>
         </div>
         {customQuery.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}

@@ -27,11 +27,14 @@ export const Route = createFileRoute("/dashboard/customize-qr-code")({
   head: () => ({
     meta: [
       { title: "Customize QR Code — Tinki" },
-      { name: "description", content: "Customize the QR code for your Tinki profile" },
+      {
+        name: "description",
+        content: "Design a branded QR code with custom shapes, colors, and live scan verification.",
+      },
       { property: "og:title", content: "Customize QR Code — Tinki" },
       {
         property: "og:description",
-        content: "Customize the QR code for your Tinki profile",
+        content: "Design a branded QR code with custom shapes, colors, and live scan verification.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -304,7 +307,8 @@ function CustomizeQrCodePage() {
           Customize QR Code
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Change how your QR code looks. It always points to your page — only the style changes
+          Style the look — every scan still leads straight to your page and passes a live
+          readability check.
         </p>
       </header>
 

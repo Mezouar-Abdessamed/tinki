@@ -8,11 +8,14 @@ export const Route = createFileRoute("/dashboard/account")({
   head: () => ({
     meta: [
       { title: "Account & Deletion — Tinki" },
-      { name: "description", content: "Review your public page and delete your account" },
+      {
+        name: "description",
+        content: "Review your live page and permanently delete your account and data.",
+      },
       { property: "og:title", content: "Account & Deletion — Tinki" },
       {
         property: "og:description",
-        content: "Review your public page and delete your account",
+        content: "Review your live page and permanently delete your account and data.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -32,7 +35,7 @@ function AccountPage() {
           Account &amp; Deletion
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This is what disappears if you delete your account
+          Everything shown here is permanently removed if you delete your account.
         </p>
       </header>
 
