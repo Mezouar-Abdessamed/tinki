@@ -9,6 +9,7 @@ import {
   computeDeleteOneState,
   computeMarkSeenState,
   countUnreadNotifications,
+  formatUnreadBadgeCount,
   mergeNotifications,
   normalizeNotificationState,
   resolveVisibleNotifications,
@@ -124,5 +125,16 @@ describe("Notification Center pure state & Firestore rules invariants", () => {
       rules,
       /match \/notifications\/\{notificationId\}[\s\S]*allow create, update, delete:\s*if false;/,
     );
+  });
+
+  it("formats unread badge counts cleanly and caps values above 99", () => {
+    assert.equal(formatUnreadBadgeCount(0), "");
+    assert.equal(formatUnreadBadgeCount(-3), "");
+    assert.equal(formatUnreadBadgeCount(Number.NaN), "");
+    assert.equal(formatUnreadBadgeCount(1), "1");
+    assert.equal(formatUnreadBadgeCount(2), "2");
+    assert.equal(formatUnreadBadgeCount(99), "99");
+    assert.equal(formatUnreadBadgeCount(100), "99+");
+    assert.equal(formatUnreadBadgeCount(142.8), "99+");
   });
 });

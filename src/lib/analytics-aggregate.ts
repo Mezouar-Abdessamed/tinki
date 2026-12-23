@@ -21,8 +21,10 @@ export type AnalyticsEventRecord = {
 export type ProfileAnalytics = {
   views: number;
   clicks: number;
+  socialClickVisitors: number;
   byPlatform: Record<string, number>;
   customLinkClicks: number;
+  customLinkClickVisitors: number;
   byCustomLink: Record<string, number>;
   byCountry: Record<string, number>;
 };
@@ -80,6 +82,8 @@ export function aggregateAnalyticsEvents(
 ): ProfileAnalytics {
   const cutoffMs = getRangeCutoffMs(range, nowMs);
   const seenVisitors = new Set<string>();
+  const seenSocialClickVisitors = new Set<string>();
+  const seenCustomLinkClickVisitors = new Set<string>();
   let anonymousViews = 0;
   let clicks = 0;
   let customLinkClicks = 0;
@@ -112,11 +116,17 @@ export function aggregateAnalyticsEvents(
       }
     } else if (ev.event_type === "social_click") {
       clicks += 1;
+      if (ev.visitor_id) {
+        seenSocialClickVisitors.add(ev.visitor_id);
+      }
       if (ev.platform) {
         byPlatform[ev.platform] = (byPlatform[ev.platform] ?? 0) + 1;
       }
     } else if (ev.event_type === "custom_link_click") {
       customLinkClicks += 1;
+      if (ev.visitor_id) {
+        seenCustomLinkClickVisitors.add(ev.visitor_id);
+      }
       if (ev.custom_link_id) {
         byCustomLink[ev.custom_link_id] = (byCustomLink[ev.custom_link_id] ?? 0) + 1;
       }
@@ -126,8 +136,10 @@ export function aggregateAnalyticsEvents(
   return {
     views: seenVisitors.size + anonymousViews,
     clicks,
+    socialClickVisitors: seenSocialClickVisitors.size,
     byPlatform,
     customLinkClicks,
+    customLinkClickVisitors: seenCustomLinkClickVisitors.size,
     byCustomLink,
     byCountry,
   };

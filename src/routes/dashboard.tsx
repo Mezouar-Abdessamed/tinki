@@ -5,6 +5,7 @@ import { ClaimUsernameForm } from "@/components/dashboard/ClaimUsernameForm";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { NotificationCenter } from "@/components/dashboard/NotificationCenter";
 import { requiresInitialPasswordSetup } from "@/lib/account-helpers";
+import { markOwnerBrowser } from "@/lib/analytics";
 import { authApi } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
 import { signOutFirebaseGoogle } from "@/lib/firebase-auth";
@@ -38,6 +39,12 @@ function DashboardLayout() {
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/login" });
   }, [loading, session, navigate]);
+
+  useEffect(() => {
+    if (!loading && user?.id && profile?.id && user.id === profile.id) {
+      markOwnerBrowser(profile.id);
+    }
+  }, [loading, user?.id, profile?.id]);
 
   async function logout() {
     await Promise.all([authApi.signOut(), signOutFirebaseGoogle()]);

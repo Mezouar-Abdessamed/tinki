@@ -33,4 +33,22 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     createdAt: "2026-12-22T13:22:00Z",
     active: true,
   },
+  {
+    id: "tinki-2026-12-23-stats-reset",
+    title: "Stats reset",
+    message:
+      "We reset all stats to start from zero after fixing bugs in the counting system. New visits and clicks are now being counted cleanly.",
+    category: "update",
+    createdAt: "2026-12-23T00:38:00Z",
+    active: true,
+  },
+  {
+    id: "tinki-2026-12-23-country-stats-working",
+    title: "Views by country is now working",
+    message:
+      "The Views by Country chart is now working properly. New visits will appear with their visitor country on your dashboard.",
+    category: "update",
+    createdAt: "2026-12-23T00:39:00Z",
+    active: true,
+  },
 ];

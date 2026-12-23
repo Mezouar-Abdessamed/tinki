@@ -134,6 +134,11 @@ function DashboardHome() {
             <AnalyticsMetricCard
               label="Social Clicks"
               value={analytics?.clicks ?? 0}
+              sublabel={
+                (analytics?.socialClickVisitors ?? 0) > 0
+                  ? `from ${analytics!.socialClickVisitors.toLocaleString()} ${analytics!.socialClickVisitors === 1 ? "visitor" : "visitors"}`
+                  : undefined
+              }
               hint="Taps on your social icons — including platforms you've since removed or turned off"
               icon={MousePointerClick}
               loading={loading}
@@ -141,6 +146,11 @@ function DashboardHome() {
             <AnalyticsMetricCard
               label="Custom Link Clicks"
               value={analytics?.customLinkClicks ?? 0}
+              sublabel={
+                (analytics?.customLinkClickVisitors ?? 0) > 0
+                  ? `from ${analytics!.customLinkClickVisitors.toLocaleString()} ${analytics!.customLinkClickVisitors === 1 ? "visitor" : "visitors"}`
+                  : undefined
+              }
               hint="Times a visitor tapped one of your custom links"
               icon={Link2}
               loading={loading}

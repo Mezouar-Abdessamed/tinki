@@ -9,7 +9,12 @@ import { QrCode } from "@/components/QrCode";
 import { TinkiInlineText } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { trackCustomLinkClick, trackProfileView, trackSocialClick } from "@/lib/analytics";
+import {
+  markOwnerBrowser,
+  trackCustomLinkClick,
+  trackProfileView,
+  trackSocialClick,
+} from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
 import {
   fetchProfileByUsername,
@@ -109,11 +114,15 @@ function PublicProfilePage() {
   // session is still loading is never mistaken for an anonymous visitor.
   const isOwner = authLoading || Boolean(profile && user && profile.id === user.id);
   const profileId = profile?.id;
+  const userId = user?.id;
 
   useEffect(() => {
     if (!profileId || authLoading) return;
+    if (userId && userId === profileId) {
+      markOwnerBrowser(profileId);
+    }
     void trackProfileView(profileId, isOwner);
-  }, [profileId, isOwner, authLoading]);
+  }, [profileId, userId, isOwner, authLoading]);
 
   if (profileQuery.isLoading) {
     return (

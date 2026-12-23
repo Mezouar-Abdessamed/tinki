@@ -463,6 +463,11 @@ export const AR: Record<string, string> = {
   "7 days": "7 أيام",
   "30 days": "30 يومًا",
   "All time": "كل الوقت",
+  "from {count} visitor": "من زائر واحد",
+  "from {count} visitors (two)": "من زائرَين",
+  "from {count} visitors (few)": "من {count} زوار",
+  "from {count} visitors (many)": "من {count} زائرًا",
+  "from {count} visitors (other)": "من {count} زائر",
   "Taps on your social icons — including platforms you've since removed or turned off":
     "النقرات على أيقونات التواصل — بما في ذلك المنصات التي أزلتها أو أوقفتها منذ ذلك الحين",
   "All-time taps on your social icons — including platforms you've since removed or turned off":
@@ -888,4 +893,10 @@ export const AR: Record<string, string> = {
   "Images reset for security": "تمت إعادة تعيين الصور لحمايتك",
   "We deleted all previous profile pictures, cover photos, and backgrounds and updated image protection for your security. You can upload new images now.":
     "لقد حذفنا جميع صور الملف الشخصي والغلاف والخلفيات السابقة وحدّثنا حماية الصور لسلامتك وأمانك. يمكنك الآن رفع صور جديدة.",
+  "Stats reset": "إعادة تعيين الإحصائيات",
+  "We reset all stats to start from zero after fixing bugs in the counting system. New visits and clicks are now being counted cleanly.":
+    "قمنا بإعادة تعيين جميع الإحصائيات للبدء من الصفر بعد إصلاح أخطاء في نظام العدّ. تُحتسب الزيارات والنقرات الجديدة الآن بشكل صحيح.",
+  "Views by country is now working": "إحصائيات الزيارات حسب الدولة تعمل الآن",
+  "The Views by Country chart is now working properly. New visits will appear with their visitor country on your dashboard.":
+    "أصبحت إحصائيات الزيارات حسب الدولة تعمل الآن بشكل صحيح. ستظهر الزيارات الجديدة مع دولة الزائر في لوحة التحكم.",
 };
