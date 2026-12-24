@@ -94,7 +94,7 @@ export function parseFormattedBlocks(raw: string): FormattedBlock[] {
 
   const flushParagraph = () => {
     if (paragraphLines.length > 0) {
-      blocks.push({ type: "paragraph", text: paragraphLines.join(" ") });
+      blocks.push({ type: "paragraph", text: paragraphLines.join("\n") });
       paragraphLines = [];
     }
   };
@@ -146,4 +146,50 @@ export function parseFormattedBlocks(raw: string): FormattedBlock[] {
   flushOl();
 
   return blocks;
+}
+
+export type SseEvent = {
+  event: string;
+  data: string;
+};
+
+/**
+ * Parses complete Server-Sent Events frames from a streaming text buffer and
+ * returns any trailing incomplete frame in `rest`.
+ */
+export function parseSseBuffer(buffer: string): { events: SseEvent[]; rest: string } {
+  const normalized = buffer.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const events: SseEvent[] = [];
+  let cursor = 0;
+
+  while (true) {
+    const boundary = normalized.indexOf("\n\n", cursor);
+    if (boundary === -1) break;
+
+    const frame = normalized.slice(cursor, boundary);
+    cursor = boundary + 2;
+
+    let event = "message";
+    const dataLines: string[] = [];
+
+    for (const line of frame.split("\n")) {
+      if (!line || line.startsWith(":")) continue;
+      const colonIdx = line.indexOf(":");
+      const field = colonIdx === -1 ? line : line.slice(0, colonIdx);
+      let value = colonIdx === -1 ? "" : line.slice(colonIdx + 1);
+      if (value.startsWith(" ")) value = value.slice(1);
+
+      if (field === "event") {
+        event = value || "message";
+      } else if (field === "data") {
+        dataLines.push(value);
+      }
+    }
+
+    if (dataLines.length > 0) {
+      events.push({ event, data: dataLines.join("\n") });
+    }
+  }
+
+  return { events, rest: normalized.slice(cursor) };
 }

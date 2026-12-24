@@ -1247,4 +1247,43 @@ export const ES: Record<string, string> = {
     "No se pudo conectar con el asistente de ayuda ahora mismo. Inténtalo de nuevo.",
   "You've reached your daily limit of 50 help chat messages. Please try again tomorrow.":
     "Has alcanzado tu límite diario de 50 mensajes en el chat de ayuda. Inténtalo de nuevo mañana.",
+  "Reading your question…": "Leyendo tu pregunta…",
+  "Writing the answer…": "Escribiendo la respuesta…",
+  "Still working, one moment…": "Seguimos trabajando, un momento…",
+  "Stop generating": "Detener generación",
+  Stop: "Detener",
+  "Help chat is now available": "El chat de ayuda ya está disponible",
+  "Need help with your account? Click the chat icon in the bottom corner of your dashboard to ask questions about your links, background, QR code, settings, and more.":
+    "¿Necesitas ayuda con tu cuenta? Haz clic en el icono de chat en la esquina inferior de tu panel para preguntar sobre tus enlaces, fondo, código QR, configuración y más.",
+  Bot: "Bot",
+  Spark: "Chispa",
+  Chat: "Chat",
+  Friendly: "Amigable",
+  Guide: "Guía",
+  Support: "Soporte",
+  Helper: "Asistente",
+  "Help chat": "Chat de ayuda",
+  "Help chat icon": "Icono del chat de ayuda",
+  "Choose the icon shown for your help assistant":
+    "Elige el icono que se muestra para tu asistente de ayuda",
+  "Choose your chatbot icon": "Elige el icono de tu chatbot",
+  "Change your chatbot icon": "Cambiar el icono de tu chatbot",
+  "Pick a look for your help assistant. You can always change this icon anytime in Settings.":
+    "Elige el estilo de tu asistente de ayuda. Siempre puedes cambiar este icono cuando quieras en Configuración.",
+  "Pick a look for your help assistant. Your choice updates everywhere right away.":
+    "Elige el estilo de tu asistente de ayuda. Tu elección se actualiza en todas partes al instante.",
+  "Keep default": "Mantener predeterminado",
+  "Use this icon": "Usar este icono",
+  "Save icon": "Guardar icono",
+  "Chatbot icon updated": "Icono del chat actualizado",
+  "Tinki Bot": "Tinki Bot",
+  "Hello 👋": "Hola 👋",
+  "Pick a suggestion or type your question.": "Elige una sugerencia o escribe tu pregunta.",
+  "Change background": "Cambiar fondo",
+  "Customize QR": "Personalizar QR",
+  "Delete account": "Eliminar cuenta",
+  "Copy reply": "Copiar respuesta",
+  "Scroll to bottom": "Ir al final",
+  "The help assistant took too long to respond. Please try again.":
+    "El asistente de ayuda tardó demasiado en responder. Inténtalo de nuevo.",
 };

@@ -17,11 +17,17 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
+import {
+  HelpChatIconGraphic,
+  HelpChatIconPickerDialog,
+  useHelpChatIcon,
+} from "@/components/dashboard/HelpChatIcon";
 import { QrButtonVisibility } from "@/components/dashboard/QrButtonVisibility";
 import { WatermarkToggle } from "@/components/dashboard/WatermarkToggle";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/lib/auth";
+import { getHelpChatIconLabel } from "@/lib/help-chat-icons";
 import { profileUrl } from "@/lib/profiles";
 import { useMyProfile } from "@/hooks/use-my-profile";
 import { SUPPORTED_LANGUAGES, useLanguage } from "@/lib/i18n";
@@ -67,7 +73,9 @@ function SettingsPage() {
   const { profile, avatarUrl, refetch } = useMyProfile();
   const { lang, setLang, t } = useLanguage();
   const { theme, setTheme } = useTheme();
+  const { iconId: helpChatIconId, setIcon: setHelpChatIcon } = useHelpChatIcon(user?.id);
   const [copied, setCopied] = useState(false);
+  const [iconPickerOpen, setIconPickerOpen] = useState(false);
   if (!profile) return null;
   const url = profileUrl(profile.username);
 
@@ -288,6 +296,42 @@ function SettingsPage() {
         </section>
 
         <section
+          aria-labelledby="settings-help-chat"
+          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
+        >
+          <h2
+            id="settings-help-chat"
+            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
+          >
+            <HelpChatIconGraphic iconId={helpChatIconId} className="size-4 text-primary" />
+            {t("Help chat")}
+          </h2>
+          <div className="min-w-0">
+            <Button
+              type="button"
+              variant="ghost"
+              data-testid="settings-help-chat-icon-trigger"
+              onClick={() => setIconPickerOpen(true)}
+              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-xl border border-border bg-background px-3.5 py-3.5 text-start text-foreground hover:bg-secondary/60 hover:text-foreground"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <HelpChatIconGraphic iconId={helpChatIconId} className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{t("Help chat icon")}</span>
+                <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                  {t("Choose the icon shown for your help assistant")}
+                </span>
+              </span>
+              <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                {t(getHelpChatIconLabel(helpChatIconId))}
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
+            </Button>
+          </div>
+        </section>
+
+        <section
           aria-labelledby="settings-security"
           className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
         >
@@ -350,6 +394,18 @@ function SettingsPage() {
           </div>
         </section>
       </div>
+
+      <HelpChatIconPickerDialog
+        open={iconPickerOpen}
+        onOpenChange={setIconPickerOpen}
+        selectedIconId={helpChatIconId}
+        mode="settings"
+        onConfirm={(next) => {
+          setHelpChatIcon(next);
+          setIconPickerOpen(false);
+          toast.success(t("Chatbot icon updated"));
+        }}
+      />
     </TooltipProvider>
   );
 }

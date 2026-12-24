@@ -51,4 +51,13 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     createdAt: "2026-12-23T00:39:00Z",
     active: true,
   },
+  {
+    id: "tinki-2026-12-24-help-chat-live",
+    title: "Help chat is now available",
+    message:
+      "Need help with your account? Click the chat icon in the bottom corner of your dashboard to ask questions about your links, background, QR code, settings, and more.",
+    category: "update",
+    createdAt: "2026-12-24T10:10:00Z",
+    active: true,
+  },
 ];

@@ -3,7 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "vitest";
 
-import type { AppNotificationSeed } from "../src/lib/notifications-feed";
+import { AR } from "../src/lib/i18n-ar";
+import { DE } from "../src/lib/i18n-de";
+import { ES } from "../src/lib/i18n-es";
+import { FR } from "../src/lib/i18n-fr";
+import { APP_NOTIFICATIONS, type AppNotificationSeed } from "../src/lib/notifications-feed";
 import {
   computeDeleteAllState,
   computeDeleteOneState,
@@ -136,5 +140,18 @@ describe("Notification Center pure state & Firestore rules invariants", () => {
     assert.equal(formatUnreadBadgeCount(99), "99");
     assert.equal(formatUnreadBadgeCount(100), "99+");
     assert.equal(formatUnreadBadgeCount(142.8), "99+");
+  });
+
+  it("publishes the help chat announcement to all users with translations", () => {
+    const merged = mergeNotifications(APP_NOTIFICATIONS, []);
+    assert.equal(merged[0]?.id, "tinki-2026-12-24-help-chat-live");
+    assert.equal(merged[0]?.active, true);
+    const title = merged[0]?.title ?? "";
+    const message = merged[0]?.message ?? "";
+    assert.ok(title.length > 0 && message.length > 0);
+    for (const dict of [FR, ES, DE, AR]) {
+      assert.ok((dict[title]?.trim().length ?? 0) > 0);
+      assert.ok((dict[message]?.trim().length ?? 0) > 0);
+    }
   });
 });
