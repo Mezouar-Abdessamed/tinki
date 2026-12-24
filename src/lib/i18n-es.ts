@@ -1245,4 +1245,6 @@ export const ES: Record<string, string> = {
   "Only answers questions about Tinki.": "Solo responde preguntas sobre Tinki.",
   "Couldn't reach the help assistant right now. Please try again.":
     "No se pudo conectar con el asistente de ayuda ahora mismo. Inténtalo de nuevo.",
+  "You've reached your daily limit of 50 help chat messages. Please try again tomorrow.":
+    "Has alcanzado tu límite diario de 50 mensajes en el chat de ayuda. Inténtalo de nuevo mañana.",
 };
