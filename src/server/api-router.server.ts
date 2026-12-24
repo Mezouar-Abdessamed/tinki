@@ -18,8 +18,12 @@ import {
 } from "./firebase-token-verifier.server";
 import { handleFirebaseProxyRequest } from "./firebase-proxy.server";
 import {
+  formatSseEvent,
   helpChatBodySchema,
-  runHelpChat as defaultRunHelpChat,
+  logHelpChatError,
+  mapGeminiError,
+  streamHelpChat as defaultStreamHelpChat,
+  type HelpChatErrorLog,
   type HelpChatInput,
   type HelpChatResult,
 } from "./help-chat.server";
@@ -201,6 +205,17 @@ export class SlidingWindowRateLimiter {
     return { allowed: true };
   }
 
+  refund(key: string, timestamp: number): void {
+    const existing = this.buckets.get(key);
+    if (!existing) return;
+    const idx = existing.timestamps.lastIndexOf(timestamp);
+    if (idx === -1) return;
+    existing.timestamps.splice(idx, 1);
+    if (existing.timestamps.length === 0) {
+      this.buckets.delete(key);
+    }
+  }
+
   clear(): void {
     this.buckets.clear();
   }
@@ -361,7 +376,14 @@ export type ApiHandlerOptions = {
   deleteFirebaseAuthUser?: ((idToken: string) => Promise<boolean>) | undefined;
   resolveIpCountry?: ((ip: string) => Promise<string | null>) | undefined;
   runHelpChat?: ((input: HelpChatInput) => Promise<HelpChatResult>) | undefined;
+  streamHelpChat?:
+    ((input: HelpChatInput, signal?: AbortSignal) => Promise<AsyncIterable<string>>) | undefined;
+  helpChatTimeoutMs?: number | undefined;
+  helpChatKeepAliveMs?: number | undefined;
+  logHelpChatError?: ((label: string, meta: HelpChatErrorLog) => void) | undefined;
 };
+
+export const HELP_CHAT_KEEPALIVE_MS = 10_000;
 
 export async function handleApiOrMediaRequest(
   request: Request,
@@ -718,11 +740,11 @@ export async function handleApiOrMediaRequest(
       }
 
       if (!actorId) {
-        console.log("[help-auth]", { hasBearer: Boolean(bearerToken), localStoreEnabled, code });
         return json({ error: "Please sign in to use the help chat.", code: "unauthorized" }, 401);
       }
 
-      const dailyLimit = limiter.consume(`help-chat-daily:${actorId}`, 50, DAY_MS, now);
+      const dailyKey = `help-chat-daily:${actorId}`;
+      const dailyLimit = limiter.consume(dailyKey, 50, DAY_MS, now);
       if (!dailyLimit.allowed) {
         return json(
           {
@@ -736,24 +758,152 @@ export async function handleApiOrMediaRequest(
           },
         );
       }
+      let dailyRefunded = false;
+      const refundDaily = () => {
+        if (!dailyRefunded) {
+          dailyRefunded = true;
+          limiter.refund(dailyKey, now);
+        }
+      };
+      const elapsedMs = () => (options.nowMs ? options.nowMs() : Date.now()) - now;
+
       const userLimit = limiter.consume(`help-chat:${actorId}`, 20, MINUTE_MS, now);
       if (!userLimit.allowed) {
+        refundDaily();
         return rateLimitedResponse(userLimit.retryAfterSeconds);
       }
       const ipLimit = limiter.consume(`help-chat-ip:${clientIp}`, 40, MINUTE_MS, now);
       if (!ipLimit.allowed) {
+        refundDaily();
         return rateLimitedResponse(ipLimit.retryAfterSeconds);
       }
 
       const rawBody = await readJson<unknown>(request);
       const parsed = helpChatBodySchema.safeParse(rawBody);
       if (!parsed.success) {
+        refundDaily();
         return json({ error: firstError(parsed.error), code: "invalid_help_chat" }, 400);
       }
 
-      const executeHelpChat = options.runHelpChat ?? defaultRunHelpChat;
-      const result = await executeHelpChat(parsed.data);
-      return json(result, 200);
+      const streamAbort = new AbortController();
+      const onRequestAbort = () => streamAbort.abort();
+      if (request.signal.aborted) {
+        streamAbort.abort();
+      } else {
+        request.signal.addEventListener("abort", onRequestAbort, { once: true });
+      }
+
+      let chunks: AsyncIterable<string>;
+      try {
+        if (options.streamHelpChat) {
+          chunks = await options.streamHelpChat(parsed.data, streamAbort.signal);
+        } else if (options.runHelpChat) {
+          const result = await options.runHelpChat(parsed.data);
+          chunks = (async function* () {
+            yield result.reply;
+          })();
+        } else {
+          chunks = await defaultStreamHelpChat(parsed.data, {
+            signal: streamAbort.signal,
+            timeoutMs: options.helpChatTimeoutMs,
+            nowMs: options.nowMs,
+          });
+        }
+      } catch (error) {
+        request.signal.removeEventListener("abort", onRequestAbort);
+        refundDaily();
+        const mapped = mapGeminiError(error);
+        logHelpChatError(error, elapsedMs(), options.logHelpChatError);
+        return json({ error: mapped.message, code: mapped.code }, mapped.status);
+      }
+
+      const keepAliveMs = options.helpChatKeepAliveMs ?? HELP_CHAT_KEEPALIVE_MS;
+      const encoder = new TextEncoder();
+      let cancelled = false;
+      let keepAliveTimer: ReturnType<typeof setInterval> | null = null;
+      const stopKeepAlive = () => {
+        if (keepAliveTimer !== null) {
+          clearInterval(keepAliveTimer);
+          keepAliveTimer = null;
+        }
+      };
+
+      const body = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          const safeEnqueue = (chunk: string) => {
+            if (cancelled || streamAbort.signal.aborted) return;
+            controller.enqueue(encoder.encode(chunk));
+          };
+          let emittedText = false;
+          safeEnqueue(": ping\n\n");
+          if (keepAliveMs > 0) {
+            keepAliveTimer = setInterval(() => {
+              safeEnqueue(": ping\n\n");
+            }, keepAliveMs);
+          }
+          try {
+            for await (const text of chunks) {
+              if (cancelled || streamAbort.signal.aborted) break;
+              if (text) {
+                emittedText = true;
+                safeEnqueue(formatSseEvent("delta", { text }));
+              }
+            }
+            if (!cancelled && !streamAbort.signal.aborted) {
+              if (!emittedText) {
+                const emptyError = new StoreError(
+                  "The help assistant returned an empty reply. Please try again.",
+                  502,
+                  "gemini_empty_reply",
+                );
+                refundDaily();
+                logHelpChatError(emptyError, elapsedMs(), options.logHelpChatError);
+                safeEnqueue(
+                  formatSseEvent("error", {
+                    error: emptyError.message,
+                    code: emptyError.code,
+                  }),
+                );
+              } else {
+                safeEnqueue(formatSseEvent("done", {}));
+              }
+            }
+          } catch (error) {
+            if (!cancelled && !streamAbort.signal.aborted) {
+              refundDaily();
+              const mapped = mapGeminiError(error);
+              logHelpChatError(error, elapsedMs(), options.logHelpChatError);
+              safeEnqueue(formatSseEvent("error", { error: mapped.message, code: mapped.code }));
+            }
+          } finally {
+            stopKeepAlive();
+            request.signal.removeEventListener("abort", onRequestAbort);
+            if (!cancelled) {
+              cancelled = true;
+              try {
+                controller.close();
+              } catch {
+                /* stream already closed */
+              }
+            }
+          }
+        },
+        cancel() {
+          cancelled = true;
+          stopKeepAlive();
+          streamAbort.abort();
+          request.signal.removeEventListener("abort", onRequestAbort);
+        },
+      });
+
+      return new Response(body, {
+        status: 200,
+        headers: {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache, no-transform",
+          "x-accel-buffering": "no",
+        },
+      });
     }
 
     // --- Single-source-of-truth Firestore mode (default & production) ---

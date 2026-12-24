@@ -1253,4 +1253,43 @@ export const FR: Record<string, string> = {
     "Impossible de joindre l'assistant d'aide pour le moment. Veuillez réessayer.",
   "You've reached your daily limit of 50 help chat messages. Please try again tomorrow.":
     "Vous avez atteint votre limite quotidienne de 50 messages dans le chat d'aide. Veuillez réessayer demain.",
+  "Reading your question…": "Lecture de votre question…",
+  "Writing the answer…": "Rédaction de la réponse…",
+  "Still working, one moment…": "Toujours en cours, un instant…",
+  "Stop generating": "Arrêter la génération",
+  Stop: "Arrêter",
+  "Help chat is now available": "Le chat d'aide est maintenant disponible",
+  "Need help with your account? Click the chat icon in the bottom corner of your dashboard to ask questions about your links, background, QR code, settings, and more.":
+    "Besoin d'aide avec votre compte ? Cliquez sur l'icône de chat en bas de votre tableau de bord pour poser des questions sur vos liens, votre arrière-plan, votre QR code, vos paramètres et plus encore.",
+  Bot: "Robot",
+  Spark: "Étincelle",
+  Chat: "Chat",
+  Friendly: "Sympa",
+  Guide: "Guide",
+  Support: "Support",
+  Helper: "Assistant",
+  "Help chat": "Chat d'aide",
+  "Help chat icon": "Icône du chat d'aide",
+  "Choose the icon shown for your help assistant":
+    "Choisissez l'icône affichée pour votre assistant d'aide",
+  "Choose your chatbot icon": "Choisissez l'icône de votre assistant",
+  "Change your chatbot icon": "Changer l'icône de votre assistant",
+  "Pick a look for your help assistant. You can always change this icon anytime in Settings.":
+    "Choisissez le style de votre assistant d'aide. Vous pourrez toujours changer cette icône à tout moment dans les Paramètres.",
+  "Pick a look for your help assistant. Your choice updates everywhere right away.":
+    "Choisissez le style de votre assistant d'aide. Votre choix est appliqué immédiatement partout.",
+  "Keep default": "Garder par défaut",
+  "Use this icon": "Utiliser cette icône",
+  "Save icon": "Enregistrer l'icône",
+  "Chatbot icon updated": "Icône du chat d'aide mise à jour",
+  "Tinki Bot": "Tinki Bot",
+  "Hello 👋": "Bonjour 👋",
+  "Pick a suggestion or type your question.": "Choisissez une suggestion ou tapez votre question.",
+  "Change background": "Changer le fond",
+  "Customize QR": "Personnaliser le QR",
+  "Delete account": "Supprimer le compte",
+  "Copy reply": "Copier la réponse",
+  "Scroll to bottom": "Aller en bas",
+  "The help assistant took too long to respond. Please try again.":
+    "L'assistant d'aide a mis trop de temps à répondre. Veuillez réessayer.",
 };
