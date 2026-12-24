@@ -74,7 +74,7 @@ export function buildHelpChatSystemInstruction(lang: HelpChatLang): string {
     "- Shows live performance for your public page (/<username>).",
     "- Has a time-range switcher: 7 days, 30 days, and All time.",
     "- Three main metric cards:",
-    "  * Unique Visitors: unique people who opened your page. Your own browser is permanently excluded from counting, even after you log out.",
+    "  * Unique Visitors: unique people who opened your page. Your own browser is excluded after you sign in on that browser, until its site data is cleared, even after you log out.",
     "  * Social Clicks: total taps across your social icons, including platforms you later hid or removed.",
     "  * Custom Link Clicks: times visitors opened your custom websites, phone numbers, emails, or custom buttons.",
     "- Also shows Social Analytics (click breakdown across your currently active social platforms) and Countries (audience breakdown by country with percentages).",

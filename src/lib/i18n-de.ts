@@ -1253,4 +1253,6 @@ export const DE: Record<string, string> = {
   "Only answers questions about Tinki.": "Beantwortet nur Fragen zu Tinki.",
   "Couldn't reach the help assistant right now. Please try again.":
     "Der Hilfe-Assistent ist gerade nicht erreichbar. Bitte versuche es erneut.",
+  "You've reached your daily limit of 50 help chat messages. Please try again tomorrow.":
+    "Du hast dein Tageslimit von 50 Nachrichten im Hilfe-Chat erreicht. Bitte versuche es morgen erneut.",
 };

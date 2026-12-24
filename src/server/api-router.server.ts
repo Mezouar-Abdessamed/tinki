@@ -153,6 +153,7 @@ const RATE_LIMIT_SECOND_MS = 1000;
 const MINUTE_MS = 60 * RATE_LIMIT_SECOND_MS;
 const FIFTEEN_MINUTES_MS = 15 * MINUTE_MS;
 const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
 
 type RateBucket = {
   timestamps: number[];
@@ -685,6 +686,7 @@ export async function handleApiOrMediaRequest(
 
     if (pathname === "/api/help-chat" && method === "POST") {
       let actorId: string | null = null;
+      let code: string | null = null;
       const authHeader = request.headers.get("authorization");
       const bearerToken =
         authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
@@ -698,7 +700,9 @@ export async function handleApiOrMediaRequest(
           try {
             const claims = await verifyToken(bearerToken);
             actorId = claims.uid;
-          } catch {
+          } catch (error) {
+            const errCode = (error as { code?: unknown } | null)?.code;
+            code = typeof errCode === "string" ? errCode : null;
             actorId = null;
           }
         }
@@ -706,15 +710,32 @@ export async function handleApiOrMediaRequest(
         try {
           const claims = await verifyToken(bearerToken);
           actorId = claims.uid;
-        } catch {
+        } catch (error) {
+          const errCode = (error as { code?: unknown } | null)?.code;
+          code = typeof errCode === "string" ? errCode : null;
           actorId = null;
         }
       }
 
       if (!actorId) {
+        console.log("[help-auth]", { hasBearer: Boolean(bearerToken), localStoreEnabled, code });
         return json({ error: "Please sign in to use the help chat.", code: "unauthorized" }, 401);
       }
 
+      const dailyLimit = limiter.consume(`help-chat-daily:${actorId}`, 50, DAY_MS, now);
+      if (!dailyLimit.allowed) {
+        return json(
+          {
+            error:
+              "You've reached your daily limit of 50 help chat messages. Please try again tomorrow.",
+            code: "daily_limit_reached",
+          },
+          429,
+          {
+            "retry-after": String(Math.max(1, Math.ceil(dailyLimit.retryAfterSeconds))),
+          },
+        );
+      }
       const userLimit = limiter.consume(`help-chat:${actorId}`, 20, MINUTE_MS, now);
       if (!userLimit.allowed) {
         return rateLimitedResponse(userLimit.retryAfterSeconds);

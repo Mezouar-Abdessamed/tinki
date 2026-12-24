@@ -1202,4 +1202,6 @@ export const AR: Record<string, string> = {
   "Only answers questions about Tinki.": "يجيب فقط عن الأسئلة المتعلقة بـ Tinki.",
   "Couldn't reach the help assistant right now. Please try again.":
     "تعذّر الوصول إلى مساعد الدعم الآن. يُرجى المحاولة مجددًا.",
+  "You've reached your daily limit of 50 help chat messages. Please try again tomorrow.":
+    "لقد وصلت إلى الحد اليومي البالغ 50 رسالة في دردشة المساعدة. يُرجى المحاولة مجددًا غدًا.",
 };

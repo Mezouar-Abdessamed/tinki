@@ -218,15 +218,20 @@ export function AccountHelpChat() {
       const body = (await response.json().catch(() => ({}))) as {
         reply?: unknown;
         error?: unknown;
+        code?: unknown;
       };
 
       if (!response.ok || typeof body.reply !== "string" || !body.reply.trim()) {
-        const message =
-          typeof body.error === "string" && body.error.trim()
-            ? body.error
+        const isDailyLimit = body.code === "daily_limit_reached";
+        const message = isDailyLimit
+          ? t(
+              "You've reached your daily limit of 50 help chat messages. Please try again tomorrow.",
+            )
+          : typeof body.error === "string" && body.error.trim()
+            ? t(body.error)
             : t("Couldn't reach the help assistant right now. Please try again.");
         setError(message);
-        setLastFailedPrompt(clean);
+        setLastFailedPrompt(isDailyLimit ? null : clean);
         return;
       }
 

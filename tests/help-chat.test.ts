@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { AR } from "../src/lib/i18n-ar";
+import { DE } from "../src/lib/i18n-de";
+import { ES } from "../src/lib/i18n-es";
+import { FR } from "../src/lib/i18n-fr";
 import {
   extractHelpRouteLinks,
   parseFormattedBlocks,
@@ -93,6 +97,10 @@ describe("buildHelpChatSystemInstruction and runHelpChat", () => {
     expect(instruction).toContain("/dashboard/account");
     expect(instruction).toContain("5 MB");
     expect(instruction).toContain("16 platforms");
+    expect(instruction).toContain(
+      "excluded after you sign in on that browser, until its site data is cleared",
+    );
+    expect(instruction).not.toContain("permanently excluded");
   });
 
   it("calls interactions.create with store: false, gemini-helium, and typed history steps", async () => {
@@ -224,6 +232,88 @@ describe("POST /api/help-chat route", () => {
       lastStatus = r?.status ?? 0;
     }
     expect(lastStatus).toBe(429);
+  });
+
+  it("enforces a 50 messages/day limit per user while keeping per-minute limits and translations", async () => {
+    const runHelpChat = vi.fn().mockResolvedValue({ reply: "Open /dashboard." });
+    const verifyFirebaseToken = vi.fn(async (token: string) => ({
+      uid: token === "token-b" ? "user-b" : "user-a",
+      email: "user@example.com",
+      signInProvider: "password",
+    }));
+    const rateLimiter = new SlidingWindowRateLimiter();
+    let currentTime = Date.UTC(2026, 11, 24, 12, 0, 0);
+
+    // Send 50 valid messages spaced across multiple minutes so per-minute limits never trigger
+    for (let i = 0; i < 50; i += 1) {
+      if (i > 0 && i % 10 === 0) {
+        currentTime += 2 * 60 * 1000;
+      }
+      const res = await handleApiOrMediaRequest(
+        makeRequest({ messages: [{ role: "user", text: `Question ${i}` }] }, "token-a"),
+        {
+          useLocalStore: false,
+          verifyFirebaseToken,
+          runHelpChat,
+          rateLimiter,
+          nowMs: () => currentTime,
+        },
+      );
+      expect(res?.status).toBe(200);
+    }
+
+    // 51st message after waiting past the 1-minute window must still hit the daily cap
+    currentTime += 2 * 60 * 1000;
+    const blockedRes = await handleApiOrMediaRequest(
+      makeRequest({ messages: [{ role: "user", text: "Question 51" }] }, "token-a"),
+      {
+        useLocalStore: false,
+        verifyFirebaseToken,
+        runHelpChat,
+        rateLimiter,
+        nowMs: () => currentTime,
+      },
+    );
+    expect(blockedRes?.status).toBe(429);
+    const blockedJson = (await blockedRes?.json()) as { code?: string; error?: string };
+    expect(blockedJson.code).toBe("daily_limit_reached");
+    expect(blockedJson.error).toBe(
+      "You've reached your daily limit of 50 help chat messages. Please try again tomorrow.",
+    );
+    expect(blockedRes?.headers.get("retry-after")).toBeTruthy();
+
+    // Another user is unaffected on the same day
+    const otherUserRes = await handleApiOrMediaRequest(
+      makeRequest({ messages: [{ role: "user", text: "Hi from B" }] }, "token-b"),
+      {
+        useLocalStore: false,
+        verifyFirebaseToken,
+        runHelpChat,
+        rateLimiter,
+        nowMs: () => currentTime,
+      },
+    );
+    expect(otherUserRes?.status).toBe(200);
+
+    // After 24 hours from the first request, user-a can send again
+    currentTime = Date.UTC(2026, 11, 25, 12, 0, 1);
+    const resetRes = await handleApiOrMediaRequest(
+      makeRequest({ messages: [{ role: "user", text: "Next day question" }] }, "token-a"),
+      {
+        useLocalStore: false,
+        verifyFirebaseToken,
+        runHelpChat,
+        rateLimiter,
+        nowMs: () => currentTime,
+      },
+    );
+    expect(resetRes?.status).toBe(200);
+
+    const key =
+      "You've reached your daily limit of 50 help chat messages. Please try again tomorrow.";
+    for (const dict of [FR, ES, DE, AR]) {
+      expect(dict[key]?.trim().length).toBeGreaterThan(0);
+    }
   });
 });
 
