@@ -3,6 +3,30 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { splitProfileDisplayUrl } from "@/lib/profiles";
+
+/** Displays a public profile link on one line while keeping `/username` visible. */
+export function PublicLinkDisplay({
+  url,
+  username,
+  className = "",
+}: {
+  url: string;
+  username: string;
+  className?: string;
+}) {
+  const { host, path } = splitProfileDisplayUrl(url, username);
+  return (
+    <span
+      dir="ltr"
+      title={url}
+      className={`flex min-w-0 items-center font-mono text-xs sm:text-sm ${className}`}
+    >
+      {host ? <span className="min-w-0 truncate text-muted-foreground">{host}</span> : null}
+      <span className="shrink-0 font-medium text-foreground">{path}</span>
+    </span>
+  );
+}
 
 export function ShareProfileCard({ url, username }: { url: string; username: string }) {
   const [copied, setCopied] = useState(false);
@@ -40,12 +64,9 @@ export function ShareProfileCard({ url, username }: { url: string; username: str
   return (
     <section className="tactile-card min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">Your Link</h2>
-      <p
-        dir="ltr"
-        className="mt-3 w-full truncate rounded-lg border border-border bg-background px-3.5 py-2.5 font-mono text-xs text-foreground sm:text-sm"
-      >
-        {url}
-      </p>
+      <div className="mt-3 flex w-full items-center rounded-lg border border-border bg-background px-3.5 py-2.5">
+        <PublicLinkDisplay url={url} username={username} className="w-full" />
+      </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button
           size="sm"

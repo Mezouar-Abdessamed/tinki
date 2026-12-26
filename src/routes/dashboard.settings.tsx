@@ -14,7 +14,7 @@ import {
   Trash2,
   UserRound,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -23,6 +23,7 @@ import {
   useHelpChatIcon,
 } from "@/components/dashboard/HelpChatIcon";
 import { QrButtonVisibility } from "@/components/dashboard/QrButtonVisibility";
+import { PublicLinkDisplay } from "@/components/dashboard/ShareProfileCard";
 import { WatermarkToggle } from "@/components/dashboard/WatermarkToggle";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -75,7 +76,15 @@ function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { iconId: helpChatIconId, setIcon: setHelpChatIcon } = useHelpChatIcon(user?.id);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
   if (!profile) return null;
   const url = profileUrl(profile.username);
 
@@ -93,6 +102,8 @@ function SettingsPage() {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
       toast.success(t("Link copied!"));
     } catch {
       toast.error(t("Couldn't copy the link"));
@@ -146,10 +157,8 @@ function SettingsPage() {
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Public link</dt>
-                <dd className="mt-2 flex items-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2">
-                  <span className="min-w-0 flex-1 break-all font-mono text-xs sm:text-sm" dir="ltr">
-                    {url}
-                  </span>
+                <dd className="mt-2 flex items-center gap-1.5 rounded-lg border border-border bg-surface py-1.5 ps-3.5 pe-1.5">
+                  <PublicLinkDisplay url={url} username={profile.username} className="flex-1" />
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button

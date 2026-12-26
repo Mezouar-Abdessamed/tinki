@@ -7,8 +7,8 @@ import { AR } from "../src/lib/i18n-ar";
 import { DE } from "../src/lib/i18n-de";
 import { ES } from "../src/lib/i18n-es";
 import { FR } from "../src/lib/i18n-fr";
-import { APP_NOTIFICATIONS, type AppNotificationSeed } from "../src/lib/notifications-feed";
 import {
+  APP_NOTIFICATIONS,
   computeDeleteAllState,
   computeDeleteOneState,
   computeMarkSeenState,
@@ -17,6 +17,7 @@ import {
   mergeNotifications,
   normalizeNotificationState,
   resolveVisibleNotifications,
+  type AppNotificationSeed,
   type NotificationRecord,
 } from "../src/lib/notifications-logic";
 

@@ -50,3 +50,24 @@ Run checks and tests:
 npm test
 npm run build
 ```
+
+## Project Structure
+
+```text
+src/
+  assets/         Static media bundled with Vite
+  components/     Shared UI components (ProfileCard, QrCode, ThemeToggle, etc.)
+    dashboard/    Dashboard feature components (analytics, links, appearance, help chat)
+    landing/      Landing page helpers and mockups
+    ui/           Active Radix/shadcn UI primitives
+  hooks/          Shared React hooks (profile loading, QR readability)
+  integrations/   Generated Supabase client scaffold (unused in Firebase mode)
+  lib/            Domain logic, validation, auth, Firestore repo, i18n, and theme helpers
+  routes/         TanStack Router file-based routes
+  server/         Server API router, help chat, Firebase proxy, and local test store
+  server.ts       SSR entry with error recovery wrapper
+  start.ts        TanStack Start entry
+tests/            Vitest unit and integration test suites
+public/           Static public assets, favicons, and background presets
+firestore.rules   Cloud Firestore security rules
+```

@@ -1,8 +1,8 @@
 import { Download } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { renderQrPng, renderQrSvg, type QrAvatar } from "@/lib/qr-render";
+import { QR_CENTER_LOGO_URL, renderQrPng, renderQrSvg, type QrAvatar } from "@/lib/qr-render";
 import { DEFAULT_QR_SETTINGS, type QrSettings } from "@/lib/qr-settings";
 
 type QrCodeProps = {
@@ -24,6 +24,7 @@ export function QrCode({
   settings = DEFAULT_QR_SETTINGS,
   avatar,
 }: QrCodeProps) {
+  const svgInstanceId = useId();
   const [svg, setSvg] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
 
@@ -32,7 +33,7 @@ export function QrCode({
 
   useEffect(() => {
     try {
-      setSvg(renderQrSvg(value, settings, size, avatar));
+      setSvg(renderQrSvg(value, settings, size, avatar, QR_CENTER_LOGO_URL, svgInstanceId));
     } catch {
       setSvg(null);
     }
@@ -47,6 +48,7 @@ export function QrCode({
     moduleShape,
     eyeShape,
     avatar,
+    svgInstanceId,
   ]);
 
   function triggerDownload(href: string, filename: string) {
