@@ -87,6 +87,7 @@ export function renderQrSvg(
   width: number,
   avatar?: QrAvatar,
   centerLogoUrl: string | null = QR_CENTER_LOGO_URL,
+  idPrefix?: string,
 ): string {
   // The avatar and center logo mask a small number of modules, so branded QRs
   // always use the strongest correction level. Finder patterns stay clear.
@@ -110,7 +111,10 @@ export function renderQrSvg(
   const logoX = badgeCenter - logoSize / 2;
   const logoY = badgeCenter - logoSize / 2;
   const logoColor = settings.backgroundColor;
-  const logoFilterId = `qr-logo-tint-${logoColor.replace(/[^0-9a-f]/gi, "").toLowerCase() || "bg"}`;
+  const cleanId = idPrefix?.replace(/[^a-zA-Z0-9_-]/g, "") ?? "";
+  const idSuffix = cleanId ? `-${cleanId}` : "";
+  const avatarClipId = `qr-avatar-clip${idSuffix}`;
+  const logoFilterId = `qr-logo-tint-${logoColor.replace(/[^0-9a-f]/gi, "").toLowerCase() || "bg"}${idSuffix}`;
   const badgeSize = count <= 21 ? 3.5 : 5.0;
   const badgeRadius = Number((badgeSize * (16 / 60)).toFixed(2));
   const badgeX = badgeCenter - badgeSize / 2;
@@ -143,11 +147,11 @@ export function renderQrSvg(
 
   const avatarMarkup = avatar
     ? [
-        `<defs><clipPath id="qr-avatar-clip"><circle cx="${avatarCenterX}" cy="0" r="${avatarRadius - 0.38}"/></clipPath></defs>`,
+        `<defs><clipPath id="${avatarClipId}"><circle cx="${avatarCenterX}" cy="0" r="${avatarRadius - 0.38}"/></clipPath></defs>`,
         `<circle cx="${avatarCenterX}" cy="0" r="${avatarRadius + 0.48}" fill="${settings.backgroundColor}"/>`,
         `<circle cx="${avatarCenterX}" cy="0" r="${avatarRadius}" fill="${settings.foregroundColor}" fill-opacity="0.12"/>`,
         avatar.url
-          ? `<image href="${escapeXml(avatar.url)}" x="${avatarCenterX - avatarRadius}" y="${-avatarRadius}" width="${avatarSize}" height="${avatarSize}" preserveAspectRatio="xMidYMid slice" clip-path="url(#qr-avatar-clip)"/>`
+          ? `<image href="${escapeXml(avatar.url)}" x="${avatarCenterX - avatarRadius}" y="${-avatarRadius}" width="${avatarSize}" height="${avatarSize}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${avatarClipId})"/>`
           : `<text x="${avatarCenterX}" y="0" fill="${settings.foregroundColor}" text-anchor="middle" dominant-baseline="central" font-family="ui-sans-serif,system-ui,sans-serif" font-size="${avatarSize * 0.34}" font-weight="700">${escapeXml(avatarInitials(avatar.fallback))}</text>`,
       ].join("")
     : "";

@@ -69,6 +69,35 @@ describe("QR center logo rendering", () => {
     expect(validation.issues.some((i) => i.id.startsWith("logo-coverage"))).toBe(false);
   });
 
+  it("scopes avatar clipPath and center logo filter IDs when given an instance prefix", () => {
+    const first = renderQrSvg(
+      "https://tinki.app/abdessamed",
+      DEFAULT_QR_SETTINGS,
+      64,
+      { url: "/assets/demo.jpg", fallback: "Abdessamed" },
+      QR_CENTER_LOGO_URL,
+      ":r1:",
+    );
+    const second = renderQrSvg(
+      "https://tinki.app/abdessamed",
+      DEFAULT_QR_SETTINGS,
+      196,
+      { url: "/assets/demo.jpg", fallback: "Abdessamed" },
+      QR_CENTER_LOGO_URL,
+      ":r2:",
+    );
+
+    expect(first).toContain('clipPath id="qr-avatar-clip-r1"');
+    expect(first).toContain('clip-path="url(#qr-avatar-clip-r1)"');
+    expect(first).toContain('filter id="qr-logo-tint-ffffff-r1"');
+    expect(first).toContain('filter="url(#qr-logo-tint-ffffff-r1)"');
+
+    expect(second).toContain('clipPath id="qr-avatar-clip-r2"');
+    expect(second).toContain('clip-path="url(#qr-avatar-clip-r2)"');
+    expect(second).toContain('filter id="qr-logo-tint-ffffff-r2"');
+    expect(second).toContain('filter="url(#qr-logo-tint-ffffff-r2)"');
+  });
+
   it("exposes all five supported languages through a shared canonical list and storage key", () => {
     expect(LANG_STORAGE_KEY).toBe("linkme-lang");
     expect(SUPPORTED_LANGUAGES.map((l) => l.code)).toEqual(["en", "fr", "es", "de", "ar"]);

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, Copy, Loader2, ShieldCheck } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { QrCode } from "@/components/QrCode";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { profileUrl } from "@/lib/profiles";
-import { renderQrSvg } from "@/lib/qr-render";
+import { QR_CENTER_LOGO_URL, renderQrSvg } from "@/lib/qr-render";
 import {
   DEFAULT_QR_SETTINGS,
   QR_EYE_SHAPES,
@@ -128,7 +128,11 @@ function ColorField({
 
 /** Tiny QR rendered with one shape option, used as the button thumbnail. */
 function ShapeThumb({ settings }: { settings: QrSettings }) {
-  const svg = useMemo(() => renderQrSvg("tinki", settings, 56), [settings]);
+  const thumbId = useId();
+  const svg = useMemo(
+    () => renderQrSvg("tinki", settings, 56, undefined, QR_CENTER_LOGO_URL, thumbId),
+    [settings, thumbId],
+  );
   return (
     <div
       className="h-14 w-14 overflow-hidden rounded-md"

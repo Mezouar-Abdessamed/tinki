@@ -33,7 +33,7 @@ export const DEMO_URL = "https://tinki.app/abdessamed";
 export const demoProfile: ProfileCardData = {
   username: "abdessamed",
   display_name: "MEZOUAR ABDESSAMED",
-  bio: "Product designer in Algiers — portfolio, shop, and every link worth knowing.",
+  bio: "Tinki Founder",
   instagram_url: "https://instagram.com/abdessamed",
   tiktok_url: "https://tiktok.com/@abdessamed",
   linkedin_url: "https://linkedin.com/in/abdessamed",

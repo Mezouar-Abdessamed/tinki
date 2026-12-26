@@ -368,7 +368,7 @@ function Landing() {
                   ["--enter-dur" as string]: "600ms",
                   ["--enter-delay" as string]: "280ms",
                 }}
-                className="landing-enter-up mt-8 flex w-full flex-col items-center gap-3.5 sm:w-auto sm:flex-row lg:items-center"
+                className="landing-enter-up mt-8 flex w-full flex-col items-center gap-3.5 sm:w-auto sm:flex-row sm:flex-wrap lg:items-center"
               >
                 <Button
                   asChild
@@ -377,6 +377,16 @@ function Landing() {
                 >
                   {primaryCta}
                 </Button>
+                {!signedIn && (
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="lg"
+                    className="h-12 w-full px-6 whitespace-nowrap sm:w-auto"
+                  >
+                    <Link to="/login">{t("Log in")}</Link>
+                  </Button>
+                )}
                 <Button
                   asChild
                   variant="tonal"

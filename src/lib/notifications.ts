@@ -13,8 +13,8 @@ import {
 } from "firebase/firestore";
 import { useCallback, useEffect, useMemo } from "react";
 
-import { APP_NOTIFICATIONS } from "@/lib/notifications-feed";
 import {
+  APP_NOTIFICATIONS,
   computeDeleteAllState,
   computeDeleteOneState,
   computeMarkSeenState,

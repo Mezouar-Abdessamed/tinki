@@ -442,7 +442,7 @@ export const LANDING_TRANSLATION_KEYS: readonly string[] = [
   "All rights reserved",
   "Powered by Tinki",
   "Show QR code",
-  "Product designer in Algiers — portfolio, shop, and every link worth knowing.",
+  "Tinki Founder",
   "Cover banner",
   "Social networks",
   "Link icons",

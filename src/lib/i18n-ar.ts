@@ -908,6 +908,7 @@ export const AR: Record<string, string> = {
   "One memorable address and scannable QR code so people find you, follow you, and reach out effortlessly.":
     "عنوان واحد سهل التذكّر ورمز QR قابل للمسح ليجدك الناس ويتابعوك ويتواصلوا معك بسهولة.",
   "Sign in to update your page and check your stats.": "سجّل الدخول لتحديث صفحتك ومتابعة إحصائياتك.",
+  "Manage your links, design, QR code, and stats.": "أدر روابطك وتصميم صفحتك ورمز QR وإحصائياتك.",
   "Enter your account email and we'll send a one-time reset link.":
     "أدخل بريد حسابك وسنرسل لك رابطًا صالحًا لمرة واحدة لإعادة تعيين كلمة المرور.",
   "After saving, you'll sign back in with your new password.":
@@ -916,8 +917,7 @@ export const AR: Record<string, string> = {
     "سيصبح هذا رابطك العام. أضف كلمة مرور أيضًا لتتمكن من الدخول بالبريد الإلكتروني في أي وقت.",
   "This becomes your public link — pick a name people will remember.":
     "سيصبح هذا رابطك العام — اختر اسمًا سهل التذكّر.",
-  "Product designer in Algiers — portfolio, shop, and every link worth knowing.":
-    "مصمم منتجات في الجزائر — أعمالي، متجري، وكل روابطي المهمة في مكان واحد.",
+  "Tinki Founder": "مؤسس Tinki",
   "Social networks": "الشبكات الاجتماعية",
   "Link icons": "أيقونات الروابط",
   "Languages (incl. RTL)": "لغات (مع RTL)",
@@ -1112,6 +1112,8 @@ export const AR: Record<string, string> = {
   "Signed in with Google": "تم تسجيل الدخول عبر Google",
   "Sign in to update your links, page style, QR code, and visitor insights.":
     "سجّل الدخول لتحديث روابطك ومظهر صفحتك ورمز QR وإحصائيات الزوار.",
+  "Log in to manage your links, design, QR code, and stats.":
+    "سجّل الدخول لإدارة روابطك وتصميم صفحتك ورمز QR وإحصائياتك.",
   "Welcome to Tinki!": "مرحبًا بك في Tinki!",
   "Claim your personal Tinki link, bring every social account together, and share a custom QR code.":
     "احجز رابط Tinki الشخصي واجمع حساباتك الاجتماعية وشارك رمز QR مخصّصًا.",

@@ -319,9 +319,61 @@ export function isUsernameTakenError(error: unknown): boolean {
   return uniqueViolation && (text.includes("username") || text.includes("taken"));
 }
 
+export const DEFAULT_PUBLIC_APP_ORIGIN = "https://tinki-my.ai.studio";
+
+/**
+ * Resolves the public origin used for shareable profile links and QR codes.
+ * Prefers `VITE_PUBLIC_APP_URL` when configured, maps AI Studio preview hosts
+ * (`ais-dev-*` / `ais-pre-*`) and empty SSR origins to the published app URL
+ * (`https://tinki-my.ai.studio`), and keeps any other custom origin.
+ */
+export function resolvePublicAppOrigin(
+  currentOrigin = typeof window === "undefined" ? "" : window.location.origin,
+  configuredOrigin = typeof import.meta !== "undefined"
+    ? (import.meta.env["VITE_PUBLIC_APP_URL"] as string | undefined)
+    : undefined,
+): string {
+  const configured = configuredOrigin?.trim().replace(/\/+$/, "");
+  if (configured) return configured;
+
+  const trimmed = currentOrigin.trim().replace(/\/+$/, "");
+  if (!trimmed) return DEFAULT_PUBLIC_APP_ORIGIN;
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.hostname.startsWith("ais-dev-") || parsed.hostname.startsWith("ais-pre-")) {
+      return DEFAULT_PUBLIC_APP_ORIGIN;
+    }
+    return parsed.origin;
+  } catch {
+    return DEFAULT_PUBLIC_APP_ORIGIN;
+  }
+}
+
 export function profileUrl(username: string) {
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
-  return `${origin}/${username}`;
+  const origin = resolvePublicAppOrigin();
+  const clean = username.trim().replace(/^\/+/, "");
+  return `${origin}/${encodeURIComponent(clean)}`;
+}
+
+/** Splits a profile URL into a truncatable host and a fixed `/username` suffix for display. */
+export function splitProfileDisplayUrl(
+  url: string,
+  username: string,
+): { host: string; path: string } {
+  const fallbackPath = `/${username.trim().replace(/^\/+/, "")}`;
+  try {
+    const parsed = new URL(url);
+    return {
+      host: parsed.host,
+      path: parsed.pathname && parsed.pathname !== "/" ? parsed.pathname : fallbackPath,
+    };
+  } catch {
+    return {
+      host: "",
+      path: url.startsWith("/") ? url : fallbackPath,
+    };
+  }
 }
 
 export async function createProfileFromStoredUsername(

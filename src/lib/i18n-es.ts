@@ -943,6 +943,8 @@ export const ES: Record<string, string> = {
     "Una dirección fácil de recordar y un código QR listo para escanear para que te encuentren, te sigan y te escriban sin complicaciones.",
   "Sign in to update your page and check your stats.":
     "Inicia sesión para actualizar tu página y revisar tus estadísticas.",
+  "Manage your links, design, QR code, and stats.":
+    "Gestiona tus enlaces, diseño, código QR y estadísticas.",
   "Enter your account email and we'll send a one-time reset link.":
     "Introduce el correo de tu cuenta y te enviaremos un enlace único de restablecimiento.",
   "After saving, you'll sign back in with your new password.":
@@ -951,8 +953,7 @@ export const ES: Record<string, string> = {
     "Este será tu enlace público. Añade también una contraseña para entrar con tu correo cuando quieras.",
   "This becomes your public link — pick a name people will remember.":
     "Este será tu enlace público: elige un nombre fácil de recordar.",
-  "Product designer in Algiers — portfolio, shop, and every link worth knowing.":
-    "Diseñador de producto en Argel — portafolio, tienda y todos mis enlaces clave.",
+  "Tinki Founder": "Fundador de Tinki",
   "Social networks": "Redes sociales",
   "Link icons": "Iconos de enlace",
   "Languages (incl. RTL)": "Idiomas (con RTL)",
@@ -1151,6 +1152,8 @@ export const ES: Record<string, string> = {
   "Signed in with Google": "Sesión iniciada con Google",
   "Sign in to update your links, page style, QR code, and visitor insights.":
     "Inicia sesión para actualizar tus enlaces, estilo, código QR y estadísticas.",
+  "Log in to manage your links, design, QR code, and stats.":
+    "Inicia sesión para gestionar tus enlaces, diseño, código QR y estadísticas.",
   "Welcome to Tinki!": "¡Bienvenido a Tinki!",
   "Claim your personal Tinki link, bring every social account together, and share a custom QR code.":
     "Reclama tu enlace de Tinki, reúne tus redes y comparte un código QR personalizado.",
