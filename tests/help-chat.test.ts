@@ -126,6 +126,7 @@ describe("buildHelpChatSystemInstruction and runHelpChat", () => {
     );
     expect(instruction).not.toContain("permanently excluded");
     expect(instruction).not.toContain("avatar photo (JPEG, PNG, WebP, or GIF");
+    expect(instruction).toContain("APPLIES TO EVERY REPLY");
     expect(instruction).toContain("Do not use any emojis");
     expect(instruction).toContain("serious, direct, and organized tone");
     expect(instruction).toContain("at most 6 short lines, one clear step or point per line");
