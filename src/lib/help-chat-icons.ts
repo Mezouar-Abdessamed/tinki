@@ -95,3 +95,50 @@ export function writeStoredHelpChatIcon(
   }
   return normalized;
 }
+
+export const HELP_CHAT_NAME_MAX_LENGTH = 32;
+export const HELP_CHAT_NAME_STORAGE_PREFIX = "tinki_help_chat_name:";
+export const HELP_CHAT_NAME_CHANGE_EVENT = "tinki:help-chat-name-change";
+
+export function normalizeHelpChatName(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  return raw.replace(/\s+/g, " ").trim().slice(0, HELP_CHAT_NAME_MAX_LENGTH);
+}
+
+export function getHelpChatNameStorageKey(userId?: string | null): string {
+  const cleanId = typeof userId === "string" ? userId.trim() : "";
+  return `${HELP_CHAT_NAME_STORAGE_PREFIX}${cleanId || "default"}`;
+}
+
+export function readStoredHelpChatName(
+  storage: Pick<Storage, "getItem"> | null | undefined,
+  userId?: string | null,
+): string {
+  if (!storage) return "";
+  try {
+    return normalizeHelpChatName(storage.getItem(getHelpChatNameStorageKey(userId)));
+  } catch {
+    return "";
+  }
+}
+
+export function writeStoredHelpChatName(
+  storage: Pick<Storage, "setItem" | "removeItem"> | null | undefined,
+  name: string,
+  userId?: string | null,
+): string {
+  const normalized = normalizeHelpChatName(name);
+  if (storage) {
+    try {
+      const key = getHelpChatNameStorageKey(userId);
+      if (normalized) {
+        storage.setItem(key, normalized);
+      } else {
+        storage.removeItem(key);
+      }
+    } catch {
+      /* ignore storage quota / privacy mode errors */
+    }
+  }
+  return normalized;
+}

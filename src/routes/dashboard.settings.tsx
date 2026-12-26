@@ -17,22 +17,21 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import {
-  HelpChatIconGraphic,
-  HelpChatIconPickerDialog,
-  useHelpChatIcon,
-} from "@/components/dashboard/HelpChatIcon";
 import { QrButtonVisibility } from "@/components/dashboard/QrButtonVisibility";
 import { PublicLinkDisplay } from "@/components/dashboard/ShareProfileCard";
 import { WatermarkToggle } from "@/components/dashboard/WatermarkToggle";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/lib/auth";
-import { getHelpChatIconLabel } from "@/lib/help-chat-icons";
 import { profileUrl } from "@/lib/profiles";
 import { useMyProfile } from "@/hooks/use-my-profile";
 import { SUPPORTED_LANGUAGES, useLanguage } from "@/lib/i18n";
-import { useTheme, type ThemePreference } from "@/lib/theme";
+import {
+  ACCENT_COLOR_OPTIONS,
+  DEFAULT_ACCENT_COLOR,
+  useTheme,
+  type ThemePreference,
+} from "@/lib/theme";
 
 export const Route = createFileRoute("/dashboard/settings")({
   head: () => ({
@@ -73,11 +72,9 @@ function SettingsPage() {
   const { user } = useAuth();
   const { profile, avatarUrl, refetch } = useMyProfile();
   const { lang, setLang, t } = useLanguage();
-  const { theme, setTheme } = useTheme();
-  const { iconId: helpChatIconId, setIcon: setHelpChatIcon } = useHelpChatIcon(user?.id);
+  const { theme, resolvedTheme, accent, setTheme, setAccent } = useTheme();
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
-  const [iconPickerOpen, setIconPickerOpen] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -206,29 +203,93 @@ function SettingsPage() {
             <Sun className="size-4 text-primary" />
             Appearance
           </h2>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {THEME_OPTIONS.map((option) => {
-              const Icon = option.icon;
-              const active = theme === option.value;
-              return (
-                <Button
-                  key={option.value}
-                  type="button"
-                  variant={active ? "tonal" : "outline"}
-                  onClick={() => setTheme(option.value)}
-                  aria-pressed={active}
-                  className={`h-auto min-h-11 min-w-0 gap-2 whitespace-normal px-3 py-2 text-sm ${
-                    active ? "border-primary/35 font-medium" : ""
-                  }`}
-                >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  <span>{option.label}</span>
-                  <span className="ms-auto size-4 shrink-0">
-                    {active ? <Check className="size-4" aria-hidden="true" /> : null}
-                  </span>
-                </Button>
-              );
-            })}
+          <div className="min-w-0 space-y-6">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {THEME_OPTIONS.map((option) => {
+                const Icon = option.icon;
+                const active = theme === option.value;
+                return (
+                  <Button
+                    key={option.value}
+                    type="button"
+                    variant={active ? "tonal" : "outline"}
+                    onClick={() => setTheme(option.value)}
+                    aria-pressed={active}
+                    className={`h-auto min-h-11 min-w-0 gap-2 whitespace-normal px-3 py-2 text-sm ${
+                      active ? "border-primary/35 font-medium" : ""
+                    }`}
+                  >
+                    <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    <span>{option.label}</span>
+                    <span className="ms-auto size-4 shrink-0">
+                      {active ? <Check className="size-4" aria-hidden="true" /> : null}
+                    </span>
+                  </Button>
+                );
+              })}
+            </div>
+
+            <div className="border-t border-border pt-6">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-foreground">{t("Accent color")}</p>
+                {accent !== DEFAULT_ACCENT_COLOR && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setAccent(DEFAULT_ACCENT_COLOR)}
+                    data-testid="settings-accent-reset"
+                    className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    {t("Reset")}
+                  </Button>
+                )}
+              </div>
+              <div
+                role="radiogroup"
+                aria-label={t("Accent color")}
+                className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+              >
+                {ACCENT_COLOR_OPTIONS.map((option) => {
+                  const active = accent === option.id;
+                  const swatch = resolvedTheme === "dark" ? option.darkSwatch : option.lightSwatch;
+                  const swatchInk = resolvedTheme === "dark" ? option.darkInk : option.lightInk;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      data-testid={`settings-accent-${option.id}`}
+                      onClick={() => setAccent(option.id)}
+                      className={`group flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-start transition-[border-color,background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none ${
+                        active
+                          ? "border-primary/55 bg-primary/[0.08]"
+                          : "border-border bg-surface hover:border-primary/35 hover:bg-secondary/50"
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        style={{ backgroundColor: swatch, color: swatchInk }}
+                        className="flex size-7 shrink-0 items-center justify-center rounded-full shadow-xs ring-1 ring-inset ring-black/10 dark:ring-white/15"
+                      >
+                        {active ? <Check className="size-3.5" strokeWidth={2.75} /> : null}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium text-foreground">
+                          {t(option.label)}
+                        </span>
+                        {option.tone === "light" && (
+                          <span className="block truncate text-[11px] leading-tight text-muted-foreground">
+                            {t("Light")}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -305,42 +366,6 @@ function SettingsPage() {
         </section>
 
         <section
-          aria-labelledby="settings-help-chat"
-          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
-        >
-          <h2
-            id="settings-help-chat"
-            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
-          >
-            <HelpChatIconGraphic iconId={helpChatIconId} className="size-4 text-primary" />
-            {t("Help chat")}
-          </h2>
-          <div className="min-w-0">
-            <Button
-              type="button"
-              variant="ghost"
-              data-testid="settings-help-chat-icon-trigger"
-              onClick={() => setIconPickerOpen(true)}
-              className="h-auto w-full justify-start gap-3 whitespace-normal rounded-xl border border-border bg-background px-3.5 py-3.5 text-start text-foreground hover:bg-secondary/60 hover:text-foreground"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <HelpChatIconGraphic iconId={helpChatIconId} className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium">{t("Help chat icon")}</span>
-                <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                  {t("Choose the icon shown for your help assistant")}
-                </span>
-              </span>
-              <span className="shrink-0 text-xs font-medium text-muted-foreground">
-                {t(getHelpChatIconLabel(helpChatIconId))}
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
-            </Button>
-          </div>
-        </section>
-
-        <section
           aria-labelledby="settings-security"
           className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
         >
@@ -403,18 +428,6 @@ function SettingsPage() {
           </div>
         </section>
       </div>
-
-      <HelpChatIconPickerDialog
-        open={iconPickerOpen}
-        onOpenChange={setIconPickerOpen}
-        selectedIconId={helpChatIconId}
-        mode="settings"
-        onConfirm={(next) => {
-          setHelpChatIcon(next);
-          setIconPickerOpen(false);
-          toast.success(t("Chatbot icon updated"));
-        }}
-      />
     </TooltipProvider>
   );
 }

@@ -60,6 +60,24 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     createdAt: "2026-12-24T10:10:00Z",
     active: true,
   },
+  {
+    id: "tinki-2026-12-26-chatbot-settings",
+    title: "Chatbot settings are now available",
+    message:
+      "Open the help chat and click the settings icon in the header to change your chatbot name and choose from 10 icons. This option now lives only inside Chatbot settings.",
+    category: "update",
+    createdAt: "2026-12-26T12:30:00Z",
+    active: true,
+  },
+  {
+    id: "tinki-2026-12-26-accent-colors",
+    title: "Customize your accent color",
+    message:
+      "Go to Settings under Appearance to change the color of buttons and icons in light and dark mode. Choose from 8 colors, including Sky (now the default) and other light tones.",
+    category: "update",
+    createdAt: "2026-12-26T12:31:00Z",
+    active: true,
+  },
 ];
 
 export const MAX_TRACKED_NOTIFICATION_IDS = 50;

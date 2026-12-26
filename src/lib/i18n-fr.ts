@@ -1277,8 +1277,14 @@ export const FR: Record<string, string> = {
     "Choisissez l'icône affichée pour votre assistant d'aide",
   "Choose your chatbot icon": "Choisissez l'icône de votre assistant",
   "Change your chatbot icon": "Changer l'icône de votre assistant",
-  "Pick a look for your help assistant. You can always change this icon anytime in Settings.":
-    "Choisissez le style de votre assistant d'aide. Vous pourrez toujours changer cette icône à tout moment dans les Paramètres.",
+  "Chatbot settings": "Paramètres du chatbot",
+  "Chatbot name": "Nom du chatbot",
+  "Leave blank to use the default name.": "Laissez vide pour utiliser le nom par défaut.",
+  Reset: "Réinitialiser",
+  "Chatbot settings saved": "Paramètres du chatbot enregistrés",
+  "Back to chat": "Retour au chat",
+  "Pick a look for your help assistant. You can change this anytime in Chatbot settings.":
+    "Choisissez le style de votre assistant d'aide. Vous pourrez le changer à tout moment dans les paramètres du chatbot.",
   "Pick a look for your help assistant. Your choice updates everywhere right away.":
     "Choisissez le style de votre assistant d'aide. Votre choix est appliqué immédiatement partout.",
   "Keep default": "Garder par défaut",
@@ -1295,4 +1301,20 @@ export const FR: Record<string, string> = {
   "Scroll to bottom": "Aller en bas",
   "The help assistant took too long to respond. Please try again.":
     "L'assistant d'aide a mis trop de temps à répondre. Veuillez réessayer.",
+  "Accent color": "Couleur d'accent",
+  Light: "Clair",
+  Teal: "Sarcelle",
+  Emerald: "Émeraude",
+  Cobalt: "Cobalt",
+  Coral: "Corail",
+  Mint: "Menthe",
+  Sky: "Ciel",
+  Lavender: "Lavande",
+  Amber: "Ambre",
+  "Chatbot settings are now available": "Les paramètres du chatbot sont disponibles",
+  "Open the help chat and click the settings icon in the header to change your chatbot name and choose from 10 icons. This option now lives only inside Chatbot settings.":
+    "Ouvrez le chat d'aide et cliquez sur l'icône des paramètres en haut pour modifier le nom du chatbot et choisir parmi 10 icônes. Cette option se trouve désormais uniquement dans les paramètres du chatbot.",
+  "Customize your accent color": "Personnalisez votre couleur d'accent",
+  "Go to Settings under Appearance to change the color of buttons and icons in light and dark mode. Choose from 8 colors, including Sky (now the default) and other light tones.":
+    "Allez dans Paramètres sous Apparence pour changer la couleur des boutons et des icônes en mode clair et sombre. Choisissez parmi 8 couleurs, dont Ciel (désormais par défaut) et d'autres tons clairs.",
 };

@@ -1226,8 +1226,14 @@ export const AR: Record<string, string> = {
   "Choose the icon shown for your help assistant": "اختر الأيقونة المعروضة لمساعد الدعم الخاص بك",
   "Choose your chatbot icon": "اختر أيقونة مساعد الدردشة",
   "Change your chatbot icon": "تغيير أيقونة مساعد الدردشة",
-  "Pick a look for your help assistant. You can always change this icon anytime in Settings.":
-    "اختر شكلًا لمساعد الدعم الخاص بك. يمكنك دائمًا تغيير هذه الأيقونة في أي وقت من الإعدادات.",
+  "Chatbot settings": "إعدادات مساعد الدردشة",
+  "Chatbot name": "اسم مساعد الدردشة",
+  "Leave blank to use the default name.": "اتركه فارغًا لاستخدام الاسم الافتراضي.",
+  Reset: "إعادة تعيين",
+  "Chatbot settings saved": "تم حفظ إعدادات مساعد الدردشة",
+  "Back to chat": "العودة إلى الدردشة",
+  "Pick a look for your help assistant. You can change this anytime in Chatbot settings.":
+    "اختر شكلًا لمساعد الدعم الخاص بك. يمكنك تغيير هذا في أي وقت من إعدادات مساعد الدردشة.",
   "Pick a look for your help assistant. Your choice updates everywhere right away.":
     "اختر شكلًا لمساعد الدعم الخاص بك. يتم تحديث اختيارك فورًا في كل مكان.",
   "Keep default": "إبقاء الافتراضي",
@@ -1244,4 +1250,20 @@ export const AR: Record<string, string> = {
   "Scroll to bottom": "التمرير إلى الأسفل",
   "The help assistant took too long to respond. Please try again.":
     "استغرق مساعد المساعدة وقتًا طويلاً للرد. يرجى المحاولة مرة أخرى.",
+  "Accent color": "لون التمييز",
+  Light: "فاتح",
+  Teal: "تركوازي",
+  Emerald: "زمردي",
+  Cobalt: "أزرق كوبالت",
+  Coral: "مرجاني",
+  Mint: "نعناعي",
+  Sky: "سماوي",
+  Lavender: "خزامي",
+  Amber: "كهرماني",
+  "Chatbot settings are now available": "إعدادات مساعد الدردشة متاحة الآن",
+  "Open the help chat and click the settings icon in the header to change your chatbot name and choose from 10 icons. This option now lives only inside Chatbot settings.":
+    "افتح دردشة المساعدة وانقر على أيقونة الإعدادات في الأعلى لتغيير اسم مساعد الدردشة والاختيار من بين 10 أيقونات. أصبح هذا الخيار موجودًا داخل إعدادات مساعد الدردشة فقط.",
+  "Customize your accent color": "خصّص لون التمييز الخاص بك",
+  "Go to Settings under Appearance to change the color of buttons and icons in light and dark mode. Choose from 8 colors, including Sky (now the default) and other light tones.":
+    "انتقل إلى الإعدادات ضمن المظهر لتغيير لون الأزرار والأيقونات في الوضع الفاتح والداكن. اختر من بين 8 ألوان، بما في ذلك السماوي (الافتراضي الآن) وألوان فاتحة أخرى.",
 };

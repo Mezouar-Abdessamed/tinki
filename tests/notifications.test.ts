@@ -143,16 +143,24 @@ describe("Notification Center pure state & Firestore rules invariants", () => {
     assert.equal(formatUnreadBadgeCount(142.8), "99+");
   });
 
-  it("publishes the help chat announcement to all users with translations", () => {
+  it("publishes recent feature announcements to all users with translations", () => {
     const merged = mergeNotifications(APP_NOTIFICATIONS, []);
-    assert.equal(merged[0]?.id, "tinki-2026-12-24-help-chat-live");
-    assert.equal(merged[0]?.active, true);
-    const title = merged[0]?.title ?? "";
-    const message = merged[0]?.message ?? "";
-    assert.ok(title.length > 0 && message.length > 0);
-    for (const dict of [FR, ES, DE, AR]) {
-      assert.ok((dict[title]?.trim().length ?? 0) > 0);
-      assert.ok((dict[message]?.trim().length ?? 0) > 0);
+    const expectedIds = [
+      "tinki-2026-12-26-accent-colors",
+      "tinki-2026-12-26-chatbot-settings",
+      "tinki-2026-12-24-help-chat-live",
+    ];
+    for (let i = 0; i < expectedIds.length; i += 1) {
+      const item = merged[i];
+      assert.equal(item?.id, expectedIds[i]);
+      assert.equal(item?.active, true);
+      const title = item?.title ?? "";
+      const message = item?.message ?? "";
+      assert.ok(title.length > 0 && message.length > 0);
+      for (const dict of [FR, ES, DE, AR]) {
+        assert.ok((dict[title]?.trim().length ?? 0) > 0, `Missing translation for "${title}"`);
+        assert.ok((dict[message]?.trim().length ?? 0) > 0, `Missing translation for "${message}"`);
+      }
     }
   });
 });
