@@ -1,9 +1,5 @@
 import { DirectionProvider } from "@radix-ui/react-direction";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { AR } from "./i18n-ar";
-import { ES } from "./i18n-es";
-import { FR } from "./i18n-fr";
-import { DE } from "./i18n-de";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 export type Lang = "en" | "ar" | "es" | "fr" | "de";
 export const LANG_STORAGE_KEY = "linkme-lang";
@@ -15,6 +11,19 @@ export const SUPPORTED_LANGUAGES: ReadonlyArray<{ code: Lang; label: string }> =
   { code: "ar", label: "العربية" },
 ];
 const KEY = LANG_STORAGE_KEY;
+
+type Dict = Record<string, string>;
+const dictionaries: Partial<Record<Lang, Dict>> = {};
+const loaders: Record<Exclude<Lang, "en">, () => Promise<Dict>> = {
+  ar: () => import("./i18n-ar").then((m) => m.AR),
+  es: () => import("./i18n-es").then((m) => m.ES),
+  fr: () => import("./i18n-fr").then((m) => m.FR),
+  de: () => import("./i18n-de").then((m) => m.DE),
+};
+
+export async function loadDictionary(lang: Lang) {
+  if (lang !== "en") dictionaries[lang] ??= await loaders[lang]();
+}
 const ATTRS = ["placeholder", "aria-label", "title", "alt"] as const;
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (s: string) => string };
@@ -72,7 +81,10 @@ function translatePatterns(trimmed: string, lang: Lang): string | null {
 
   const tables: Record<Exclude<Lang, "en">, Array<[RegExp, (m: RegExpMatchArray) => string]>> = {
     ar: [
-      [/^Your page lives at \/(.+)$/, (m) => `${AR["Your page lives at"]} \u2066/${m[1]}\u2069`],
+      [
+        /^Your page lives at \/(.+)$/,
+        (m) => `${dictionaries.ar?.["Your page lives at"]} \u2066/${m[1]}\u2069`,
+      ],
       [
         /^We sent a 6-digit code to (.+)\. Enter it to activate your account\.?$/,
         (m) => `أرسلنا رمزًا من 6 أرقام إلى ${m[1]}. أدخله لتفعيل حسابك`,
@@ -421,7 +433,8 @@ function translatePatterns(trimmed: string, lang: Lang): string | null {
 function translateString(src: string): string | null {
   const trimmed = src.trim();
   if (!trimmed || activeLang === "en") return null;
-  const dict = activeLang === "fr" ? FR : activeLang === "de" ? DE : activeLang === "es" ? ES : AR;
+  const dict = dictionaries[activeLang];
+  if (!dict) return null;
   const hit =
     dict[trimmed] ??
     formatFromVisitorsTranslation(dict, trimmed, activeLang) ??
@@ -512,18 +525,30 @@ function translateTree(root: Node, lang: Lang) {
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
+  const requested = useRef<Lang>("en");
+
+  // Switch only once the dictionary has arrived; the last request wins.
+  const applyLang = useRef((next: Lang) => {
+    requested.current = next;
+    loadDictionary(next).then(
+      () => {
+        if (requested.current === next) setLangState(next);
+      },
+      (error) => console.warn("Could not load translations", error),
+    );
+  }).current;
 
   useEffect(() => {
     const syncFromStorage = () => {
       const saved = localStorage.getItem(KEY);
       if (saved === "en" || saved === "ar" || saved === "es" || saved === "fr" || saved === "de") {
-        setLangState(saved);
+        applyLang(saved);
       }
     };
     syncFromStorage();
     window.addEventListener("storage", syncFromStorage);
     return () => window.removeEventListener("storage", syncFromStorage);
-  }, []);
+  }, [applyLang]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -585,7 +610,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLang = (l: Lang) => {
     localStorage.setItem(KEY, l);
-    setLangState(l);
+    applyLang(l);
   };
 
   const t = (s: string) => {

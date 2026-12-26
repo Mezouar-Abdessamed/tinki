@@ -9,7 +9,7 @@ import {
   parseAnalyticsRange,
   type AnalyticsEventRecord,
 } from "../src/lib/analytics-aggregate";
-import { translateStringForLang } from "../src/lib/i18n";
+import { loadDictionary, translateStringForLang } from "../src/lib/i18n";
 import { handleApiOrMediaRequest, resetApiRateLimits } from "../src/server/api-router.server";
 import { getStore, resetSharedStoreForTests } from "../src/server/local-fallback-store.server";
 
@@ -250,7 +250,8 @@ describe("analytics time-range aggregation", () => {
     expect(rAll.customLinkClickVisitors).toBe(2);
   });
 
-  it("translates click visitor plural forms across fr, es, de, and ar", () => {
+  it("translates click visitor plural forms across fr, es, de, and ar", async () => {
+    await Promise.all((["fr", "es", "de", "ar"] as const).map(loadDictionary));
     expect(translateStringForLang("from 1 visitor", "fr")).toBe("de 1 visiteur");
     expect(translateStringForLang("from 5 visitors", "fr")).toBe("de 5 visiteurs");
     expect(translateStringForLang("from 1 visitor", "es")).toBe("de 1 visitante");

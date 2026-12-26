@@ -34,11 +34,59 @@ function readSystemPrefersDark(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-function applyDocumentTheme(resolved: ResolvedTheme) {
+const THEME_SWITCHING_CLASS = "theme-switching";
+let wantedDark = false;
+let switchPending = false;
+
+function applyDocumentTheme(resolved: ResolvedTheme, animate = false) {
   if (typeof document === "undefined") return;
   const html = document.documentElement;
-  html.classList.toggle("dark", resolved === "dark");
-  html.style.colorScheme = resolved;
+  wantedDark = resolved === "dark";
+  if (switchPending) return; // the pending transition will apply the latest value
+
+  const update = () => {
+    html.classList.toggle("dark", wantedDark);
+    html.style.colorScheme = wantedDark ? "dark" : "light";
+  };
+
+  if (
+    !animate ||
+    html.classList.contains("dark") === wantedDark ||
+    document.visibilityState === "hidden" ||
+    typeof document.startViewTransition !== "function" ||
+    (typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  ) {
+    update();
+    return;
+  }
+
+  // Cross-fade one GPU-composited snapshot of the page without per-element
+  // transitions or dynamic <style> tag recalculations underneath.
+  html.classList.add(THEME_SWITCHING_CLASS);
+  switchPending = true;
+
+  let transition: ViewTransition;
+  try {
+    transition = document.startViewTransition(() => {
+      switchPending = false;
+      update();
+    });
+  } catch {
+    switchPending = false;
+    html.classList.remove(THEME_SWITCHING_CLASS);
+    update();
+    return;
+  }
+
+  transition.ready.catch(() => undefined);
+  void transition.finished.finally(() => {
+    switchPending = false;
+    html.classList.remove(THEME_SWITCHING_CLASS);
+    if (html.classList.contains("dark") !== wantedDark) {
+      update();
+    }
+  });
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -79,7 +127,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setTheme = (next: ThemePreference) => {
     localStorage.setItem(THEME_STORAGE_KEY, next);
     setThemeState(next);
-    applyDocumentTheme(resolveTheme(next, readSystemPrefersDark()));
+    applyDocumentTheme(resolveTheme(next, readSystemPrefersDark()), true);
   };
 
   const toggleTheme = () => {
