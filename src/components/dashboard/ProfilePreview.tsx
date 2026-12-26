@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageBackgroundVideo } from "@/components/PageBackgroundVideo";
 import { ProfileCard, type ProfileCardData } from "@/components/ProfileCard";
 import { fetchCustomLinks } from "@/lib/custom-links";
+import { useProfileDecoration } from "@/lib/profile-decorations";
 import { fetchSocialLinkSettings } from "@/lib/social-link-settings";
 import { getCoverUrl, profilePageBackgroundStyle, profilePageVideoUrl } from "@/lib/profiles";
 import { cn } from "@/lib/utils";
@@ -16,12 +17,16 @@ export function ProfilePreview({
   avatarUrl,
   fullPage = false,
   backgroundOnly = false,
+  patternIconId,
+  patternIconColor,
   className,
 }: {
   profile: ProfileCardData & { id: string };
   avatarUrl?: string | null | undefined;
   fullPage?: boolean;
   backgroundOnly?: boolean;
+  patternIconId?: string | null | undefined;
+  patternIconColor?: string | null | undefined;
   className?: string;
 }) {
   const customLinksQuery = useQuery({
@@ -37,6 +42,11 @@ export function ProfilePreview({
     queryFn: () => getCoverUrl(profile.cover_photo_path),
     enabled: Boolean(profile.cover_photo_path),
   });
+  const decorationQuery = useProfileDecoration(patternIconId === undefined ? profile.id : null);
+  const resolvedPatternIconId =
+    patternIconId !== undefined ? patternIconId : decorationQuery.data?.iconId;
+  const resolvedPatternIconColor =
+    patternIconId !== undefined ? patternIconColor : decorationQuery.data?.iconColor;
 
   const background = profilePageBackgroundStyle(profile);
   const video = profilePageVideoUrl(profile);
@@ -75,6 +85,8 @@ export function ProfilePreview({
           coverUrl={coverQuery.data}
           customLinks={customLinksQuery.data ?? []}
           socialLinkSettings={socialSettingsQuery.data ?? []}
+          patternIconId={resolvedPatternIconId}
+          patternIconColor={resolvedPatternIconColor}
           compact={!fullPage}
         />
       </div>

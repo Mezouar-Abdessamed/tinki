@@ -1,5 +1,6 @@
 import { BadgeCheck } from "lucide-react";
 import { CoverBanner } from "@/components/CoverBanner";
+import { ProfilePatternLayer } from "@/components/ProfilePatternLayer";
 
 import { SocialIcon } from "@/components/SocialIcon";
 import { CustomLinksList } from "@/components/CustomLinksList";
@@ -47,6 +48,8 @@ type ProfileCardProps = {
   onCustomLinkClick?: ((linkId: string) => void) | undefined;
   customLinks?: CustomLink[];
   socialLinkSettings?: SocialLinkSetting[];
+  patternIconId?: string | null | undefined;
+  patternIconColor?: string | null | undefined;
 };
 
 function initials(profile: ProfileCardData) {
@@ -98,6 +101,8 @@ export function ProfileCard({
   onCustomLinkClick,
   customLinks = [],
   socialLinkSettings = [],
+  patternIconId,
+  patternIconColor,
 }: ProfileCardProps) {
   const settings = new Map(socialLinkSettings.map((item) => [item.platform, item]));
   const links = SOCIAL_PLATFORMS.filter((platform) => {
@@ -136,7 +141,14 @@ export function ProfileCard({
       className={`panel relative overflow-hidden text-center ${profile.cover_photo_path || coverUrl ? "" : compact ? "p-5 sm:p-6" : "p-5 sm:p-10"}`}
       style={background ? { background } : undefined}
     >
-      <div className={hasCover ? "relative" : "absolute inset-x-0 top-0"}>
+      <ProfilePatternLayer
+        iconId={patternIconId}
+        color={patternIconColor}
+        darkCard={darkCard}
+        hasCover={hasCover}
+        compact={compact}
+      />
+      <div className={hasCover ? "relative z-10" : "absolute inset-x-0 top-0 z-10"}>
         {hasCover && (
           <CoverBanner
             url={coverUrl ?? null}
@@ -154,7 +166,7 @@ export function ProfileCard({
         ) : null}
       </div>
       <div
-        className={`relative flex flex-col items-center ${profile.cover_photo_path || coverUrl ? `${compact ? "px-5 pb-6 sm:px-6" : "px-5 pb-6 sm:px-10 sm:pb-10"} ${hideAvatar ? "pt-6" : "-mt-10 sm:-mt-14"}` : ""}`}
+        className={`relative z-10 flex flex-col items-center ${profile.cover_photo_path || coverUrl ? `${compact ? "px-5 pb-6 sm:px-6" : "px-5 pb-6 sm:px-10 sm:pb-10"} ${hideAvatar ? "pt-6" : "-mt-10 sm:-mt-14"}` : ""}`}
       >
         {!hideAvatar && (
           <div

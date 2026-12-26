@@ -14,12 +14,16 @@ export function FittedProfilePreview({
   avatarUrl,
   fullPage = false,
   backgroundOnly = false,
+  patternIconId,
+  patternIconColor,
   className,
 }: {
   profile: ProfileCardData & { id: string };
   avatarUrl?: string | null | undefined;
   fullPage?: boolean;
   backgroundOnly?: boolean;
+  patternIconId?: string | null | undefined;
+  patternIconColor?: string | null | undefined;
   className?: string;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -83,6 +87,8 @@ export function FittedProfilePreview({
           avatarUrl={avatarUrl}
           fullPage={fullPage}
           backgroundOnly={backgroundOnly}
+          patternIconId={patternIconId}
+          patternIconColor={patternIconColor}
           className="flex h-full min-h-0 flex-col items-center justify-center rounded-none border-0 px-8 py-8 sm:min-h-0 sm:px-8 sm:py-8 lg:min-h-0 lg:px-8 lg:py-8"
         />
       </div>

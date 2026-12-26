@@ -297,3 +297,135 @@ export async function syncAccountDocumentViaRest(params: {
     return false;
   }
 }
+
+function encodeRestFieldMap(fields: Record<string, unknown>): Record<string, FirestoreRestValue> {
+  const out: Record<string, FirestoreRestValue> = {};
+  for (const [key, value] of Object.entries(fields)) {
+    if (value === undefined) continue;
+    out[key] = encodeRestValue(value);
+  }
+  return out;
+}
+
+export async function patchFirestoreDocumentViaRest(
+  collectionName: string,
+  docId: string,
+  fields: Record<string, unknown>,
+  bearerToken: string,
+  options?: { setUpdatedAtServerTime?: boolean; fetchImpl?: typeof fetch },
+): Promise<boolean> {
+  const fetchImpl = options?.fetchImpl ?? fetch;
+  try {
+    const docName = `projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/${collectionName}/${docId}`;
+    const encodedFields = encodeRestFieldMap(fields);
+    const fieldPaths = Object.keys(encodedFields);
+    const setUpdatedAt = options?.setUpdatedAtServerTime !== false;
+    const res = await fetchFirestoreRestWithProxyFallback(
+      firestoreCommitUrl(),
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${bearerToken}`,
+        },
+        body: JSON.stringify({
+          writes: [
+            {
+              currentDocument: { exists: true },
+              update: {
+                name: docName,
+                fields: encodedFields,
+              },
+              updateMask: { fieldPaths },
+              ...(setUpdatedAt
+                ? {
+                    updateTransforms: [
+                      { fieldPath: "updated_at", setToServerValue: "REQUEST_TIME" },
+                    ],
+                  }
+                : {}),
+            },
+          ],
+        }),
+      },
+      fetchImpl,
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function setFirestoreDocumentViaRest(
+  collectionName: string,
+  docId: string,
+  fields: Record<string, unknown>,
+  bearerToken: string,
+  options?: { setUpdatedAtServerTime?: boolean; fetchImpl?: typeof fetch },
+): Promise<boolean> {
+  const fetchImpl = options?.fetchImpl ?? fetch;
+  try {
+    const docName = `projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/${collectionName}/${docId}`;
+    const encodedFields = encodeRestFieldMap(fields);
+    const setUpdatedAt = options?.setUpdatedAtServerTime !== false;
+    const res = await fetchFirestoreRestWithProxyFallback(
+      firestoreCommitUrl(),
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${bearerToken}`,
+        },
+        body: JSON.stringify({
+          writes: [
+            {
+              update: {
+                name: docName,
+                fields: encodedFields,
+              },
+              ...(setUpdatedAt
+                ? {
+                    updateTransforms: [
+                      { fieldPath: "updated_at", setToServerValue: "REQUEST_TIME" },
+                    ],
+                  }
+                : {}),
+            },
+          ],
+        }),
+      },
+      fetchImpl,
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function deleteFirestoreDocumentViaRest(
+  collectionName: string,
+  docId: string,
+  bearerToken: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<boolean> {
+  try {
+    const docName = `projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/${collectionName}/${docId}`;
+    const res = await fetchFirestoreRestWithProxyFallback(
+      firestoreCommitUrl(),
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${bearerToken}`,
+        },
+        body: JSON.stringify({
+          writes: [{ delete: docName }],
+        }),
+      },
+      fetchImpl,
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

@@ -444,6 +444,17 @@ service cloud.firestore {
         && data.updated_at is timestamp;
     }
 
+    function isValidProfileDecoration(data, userId) {
+      return data.keys().hasAll(['user_id', 'icon_id', 'icon_color', 'updated_at'])
+        && data.keys().hasOnly(['user_id', 'icon_id', 'icon_color', 'updated_at'])
+        && data.user_id == userId
+        && data.user_id == request.auth.uid
+        && data.icon_id is string && data.icon_id.size() >= 1 && data.icon_id.size() <= 48
+        && data.icon_id.matches('^[a-z0-9-]+$')
+        && isOptHexColor(data.icon_color)
+        && data.updated_at is timestamp;
+    }
+
     // --- Collection Rules ---
 
     // Boot connection check document
@@ -670,6 +681,27 @@ service cloud.firestore {
         && incoming().updated_at == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'last_seen_at', 'cleared_before', 'seen_ids', 'deleted_ids', 'updated_at'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+    }
+
+    // Public profile card icon watermark (zero PII; owner-only writes, public single-doc reads)
+    match /profile_decorations/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidProfileDecoration(incoming(), userId)
+        && incoming().updated_at == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidProfileDecoration(incoming(), userId)
+        && incoming().user_id == existing().user_id
+        && incoming().updated_at == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'icon_id', 'icon_color', 'updated_at'
         ]);
       allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
     }

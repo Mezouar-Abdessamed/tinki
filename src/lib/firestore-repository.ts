@@ -28,6 +28,7 @@ import { app as sharedApp, auth as sharedAuth, db as sharedDb } from "@/lib/fire
 import {
   getFirestoreDocumentViaRest,
   isClientOfflineError,
+  patchFirestoreDocumentViaRest,
   probeFirestoreConnectionViaRest,
   syncAccountDocumentViaRest,
 } from "@/lib/firestore-rest-fallback";
@@ -378,6 +379,11 @@ export async function checkUsernameAvailableFirestore(username: string): Promise
   return false;
 }
 
+function nudgeFirestoreNetworkOnline(): void {
+  if (typeof window === "undefined") return;
+  void import("firebase/firestore").then((mod) => mod.enableNetwork?.(db)).catch(() => undefined);
+}
+
 export async function fetchProfileByIdFirestore(uid: string): Promise<Profile | null> {
   if (!uid) return null;
   const path = `profiles/${uid}`;
@@ -387,8 +393,13 @@ export async function fetchProfileByIdFirestore(uid: string): Promise<Profile | 
     return docToProfile(snap.id, snap.data());
   } catch (error) {
     if (typeof window !== "undefined" && isClientOfflineError(error)) {
-      const restRes = await getFirestoreDocumentViaRest("profiles", uid);
+      const bearerToken =
+        auth.currentUser?.uid === uid
+          ? await auth.currentUser.getIdToken().catch(() => undefined)
+          : undefined;
+      const restRes = await getFirestoreDocumentViaRest("profiles", uid, bearerToken);
       if (restRes.ok) {
+        nudgeFirestoreNetworkOnline();
         return restRes.exists ? docToProfile(restRes.id, restRes.data) : null;
       }
     }
@@ -548,15 +559,33 @@ export async function updateMyProfileFirestore(patch: Partial<Profile>): Promise
   const uid = user.uid;
   const profileRef = doc(db, "profiles", uid);
 
-  let rawSnap;
+  let rawData: DocumentData;
+  let profileDocId = uid;
   try {
-    rawSnap = await getDoc(profileRef);
+    const rawSnap = await getDoc(profileRef);
+    if (!rawSnap.exists()) throw new Error("Profile not found");
+    rawData = rawSnap.data() ?? {};
+    profileDocId = rawSnap.id;
   } catch (error) {
-    handleFirestoreError(error, OperationType.GET, `profiles/${uid}`);
+    if (error instanceof Error && error.message === "Profile not found") {
+      throw error;
+    }
+    if (typeof window !== "undefined" && isClientOfflineError(error)) {
+      const bearerToken = await user.getIdToken().catch(() => undefined);
+      const restRes = await getFirestoreDocumentViaRest("profiles", uid, bearerToken);
+      if (restRes.ok) {
+        nudgeFirestoreNetworkOnline();
+        if (!restRes.exists) throw new Error("Profile not found");
+        rawData = restRes.data;
+        profileDocId = restRes.id;
+      } else {
+        handleFirestoreError(error, OperationType.GET, `profiles/${uid}`);
+      }
+    } else {
+      handleFirestoreError(error, OperationType.GET, `profiles/${uid}`);
+    }
   }
-  if (!rawSnap.exists()) throw new Error("Profile not found");
-  const rawData = rawSnap.data() ?? {};
-  const current = docToProfile(rawSnap.id, rawData);
+  const current = docToProfile(profileDocId, rawData);
 
   const sanitized: Record<string, unknown> = {};
 
@@ -823,7 +852,19 @@ export async function updateMyProfileFirestore(patch: Partial<Profile>): Promise
         updated_at: serverTimestamp(),
       });
     } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, `profiles/${uid}`);
+      if (typeof window !== "undefined" && isClientOfflineError(error)) {
+        const bearerToken = await user.getIdToken().catch(() => undefined);
+        if (
+          bearerToken &&
+          (await patchFirestoreDocumentViaRest("profiles", uid, sanitized, bearerToken))
+        ) {
+          nudgeFirestoreNetworkOnline();
+        } else {
+          handleFirestoreError(error, OperationType.UPDATE, `profiles/${uid}`);
+        }
+      } else {
+        handleFirestoreError(error, OperationType.UPDATE, `profiles/${uid}`);
+      }
     }
   }
 
@@ -1449,6 +1490,7 @@ export async function deleteAccountFirestore(): Promise<void> {
       doc(db, "accounts", uid),
       doc(db, "upload_preferences", uid),
       doc(db, "notification_states", uid),
+      doc(db, "profile_decorations", uid),
     ];
 
     await deleteDocRefsInBatches(refsToDelete);

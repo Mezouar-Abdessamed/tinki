@@ -575,6 +575,34 @@
         "deleted_ids",
         "updated_at"
       ]
+    },
+    "ProfileDecoration": {
+      "title": "ProfileDecoration",
+      "description": "Public profile card icon pack watermark selection and optional tint color keyed by profile UID (zero PII).",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "icon_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "icon_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["user_id", "icon_id", "icon_color", "updated_at"]
     }
   },
   "firestore": {
@@ -617,6 +645,10 @@
     "/notification_states/{userId}": {
       "schema": "NotificationState",
       "description": "Per-user seen and deleted notification state, readable and writable only by its owner."
+    },
+    "/profile_decorations/{userId}": {
+      "schema": "ProfileDecoration",
+      "description": "Public profile card icon watermark selection readable by anyone and writable only by its owner."
     }
   }
 }

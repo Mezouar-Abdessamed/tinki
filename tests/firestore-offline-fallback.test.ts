@@ -6,10 +6,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import firebaseConfig from "../firebase-applet-config.json";
 import {
   decodeFirestoreRestFields,
+  deleteFirestoreDocumentViaRest,
   getFirestoreDocumentViaRest,
   isClientOfflineError,
+  patchFirestoreDocumentViaRest,
   probeFirestoreConnectionViaRest,
   resetFirestoreRestProxyPreference,
+  setFirestoreDocumentViaRest,
   syncAccountDocumentViaRest,
   toFirestoreProxyUrl,
 } from "../src/lib/firestore-rest-fallback";
@@ -212,5 +215,54 @@ describe("Firestore long-polling configuration and REST offline fallback", () =>
       }
       resetFirestoreRestProxyPreference();
     }
+  });
+
+  it("commits profile patches, decoration sets, and deletes over REST with server timestamps", async () => {
+    const requests: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      requests.push({
+        url: String(input),
+        body: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
+      });
+      return new Response("{}", { status: 200 });
+    }) as unknown as typeof fetch;
+
+    expect(
+      await patchFirestoreDocumentViaRest(
+        "profiles",
+        "uid-1",
+        { card_background_color: "#18181B", bio: null },
+        "token-abc",
+        { fetchImpl: fetchMock },
+      ),
+    ).toBe(true);
+    expect(
+      await setFirestoreDocumentViaRest(
+        "profile_decorations",
+        "uid-1",
+        { user_id: "uid-1", icon_id: "cats-grin", icon_color: null },
+        "token-abc",
+        { fetchImpl: fetchMock },
+      ),
+    ).toBe(true);
+    expect(
+      await deleteFirestoreDocumentViaRest("profile_decorations", "uid-1", "token-abc", fetchMock),
+    ).toBe(true);
+
+    expect(requests).toHaveLength(3);
+    const patchWrite = (requests[0]!.body["writes"] as Array<Record<string, unknown>>)[0]!;
+    expect(patchWrite["currentDocument"]).toEqual({ exists: true });
+    expect(patchWrite["updateMask"]).toEqual({
+      fieldPaths: ["card_background_color", "bio"],
+    });
+    expect(patchWrite["updateTransforms"]).toEqual([
+      { fieldPath: "updated_at", setToServerValue: "REQUEST_TIME" },
+    ]);
+    const setWrite = (requests[1]!.body["writes"] as Array<Record<string, unknown>>)[0]!;
+    expect(setWrite["updateTransforms"]).toEqual([
+      { fieldPath: "updated_at", setToServerValue: "REQUEST_TIME" },
+    ]);
+    const deleteWrite = (requests[2]!.body["writes"] as Array<Record<string, unknown>>)[0]!;
+    expect(deleteWrite["delete"]).toMatch(/\/documents\/profile_decorations\/uid-1$/);
   });
 });

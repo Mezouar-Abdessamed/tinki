@@ -146,6 +146,7 @@ describe("Notification Center pure state & Firestore rules invariants", () => {
   it("publishes recent feature announcements to all users with translations", () => {
     const merged = mergeNotifications(APP_NOTIFICATIONS, []);
     const expectedIds = [
+      "tinki-2026-12-26-profile-icon-packs",
       "tinki-2026-12-26-accent-colors",
       "tinki-2026-12-26-chatbot-settings",
       "tinki-2026-12-24-help-chat-live",

@@ -503,6 +503,7 @@ export async function deleteUserDataFromFirestoreRest(
   remainingPaths.push(`profiles/${uid}`);
   remainingPaths.push(`accounts/${uid}`);
   remainingPaths.push(`upload_preferences/${uid}`);
+  remainingPaths.push(`profile_decorations/${uid}`);
 
   await commitFirestoreDeletesRest(remainingPaths, bearerToken, fetchImpl);
   deletedPaths.push(...remainingPaths);

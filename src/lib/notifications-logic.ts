@@ -78,6 +78,15 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     createdAt: "2026-12-26T12:31:00Z",
     active: true,
   },
+  {
+    id: "tinki-2026-12-26-profile-icon-packs",
+    title: "New profile icon packs",
+    message:
+      "Go to Customize profile to pick from 8 themed icon packs (369 icons) that float around your avatar on your public card. Use search and tint colors to match your style.",
+    category: "update",
+    createdAt: "2026-12-26T19:49:00Z",
+    active: true,
+  },
 ];
 
 export const MAX_TRACKED_NOTIFICATION_IDS = 50;

@@ -12,9 +12,11 @@ import {
   Square,
   Upload,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { FittedProfilePreview } from "@/components/dashboard/FittedProfilePreview";
+import { ProfileIconPackPicker } from "@/components/dashboard/ProfileIconPackPicker";
 import { ProfilePreview } from "@/components/dashboard/ProfilePreview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -31,6 +33,12 @@ import {
 import { extensionForType, reencodeAvatar } from "@/lib/avatar-image";
 import { watermarkFor } from "@/lib/upload-preferences";
 import { storageApi } from "@/lib/api-client";
+import {
+  profileDecorationQueryKey,
+  saveProfileDecoration,
+  useProfileDecoration,
+} from "@/lib/profile-decorations";
+import type { ProfileIconId } from "@/lib/profile-icon-packs";
 import {
   FONT_FAMILIES,
   FONT_STYLES,
@@ -325,6 +333,20 @@ export function ProfileAppearanceEditor({
     (profile.page_background_media_type as PageMediaType) ?? "image",
   );
   const [videoUrl, setVideoUrl] = useState<string>(profile.page_background_video_url ?? "");
+  const queryClient = useQueryClient();
+  const decorationQuery = useProfileDecoration(profile.id);
+  const savedPatternIconId = decorationQuery.data?.iconId ?? null;
+  const savedPatternIconColor = decorationQuery.data?.iconColor ?? null;
+  const [patternIconId, setPatternIconId] = useState<ProfileIconId | null>(null);
+  const [patternIconColor, setPatternIconColor] = useState<string | null>(null);
+  const patternHydratedRef = useRef(false);
+  useEffect(() => {
+    if (!decorationQuery.isFetched || patternHydratedRef.current) return;
+    patternHydratedRef.current = true;
+    setPatternIconId(savedPatternIconId);
+    setPatternIconColor(savedPatternIconColor);
+  }, [decorationQuery.isFetched, savedPatternIconId, savedPatternIconColor]);
+
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
@@ -551,6 +573,10 @@ export function ProfileAppearanceEditor({
     bioFontStyle !== (profile.bio_font_style ?? "normal") ||
     nameColor !== (profile.name_color ?? DEFAULT_NAME_COLOR) ||
     bioColor !== (profile.bio_color ?? DEFAULT_BIO_COLOR);
+  const patternDirty =
+    patternHydratedRef.current &&
+    (patternIconId !== savedPatternIconId ||
+      (patternIconId !== null && patternIconColor !== savedPatternIconColor));
   const dirty =
     type !== initialType ||
     firstColor !== profile.card_background_color ||
@@ -567,7 +593,8 @@ export function ProfileAppearanceEditor({
     imageMode !== ((profile.page_background_image_mode as PageImageMode) ?? "cover") ||
     mediaType !== ((profile.page_background_media_type as PageMediaType) ?? "image") ||
     videoUrl !== (profile.page_background_video_url ?? "") ||
-    typographyDirty;
+    typographyDirty ||
+    patternDirty;
 
   function applyTheme(theme: ProfileTheme) {
     setPageType("linear");
@@ -624,6 +651,15 @@ export function ProfileAppearanceEditor({
         page_background_video_url: savedVideo,
         ...typography,
       });
+      if (patternDirty) {
+        const nextDecoration = await saveProfileDecoration(profile.id, {
+          iconId: patternIconId,
+          iconColor: patternIconColor,
+        });
+        queryClient.setQueryData(profileDecorationQueryKey(profile.id), nextDecoration);
+        setPatternIconId(nextDecoration.iconId);
+        setPatternIconColor(nextDecoration.iconColor);
+      }
     } catch (error) {
       setSaving(false);
       toast.error(error instanceof Error ? error.message : "Couldn't save profile style");
@@ -734,6 +770,8 @@ export function ProfileAppearanceEditor({
                   avatarUrl={avatarUrl}
                   fullPage
                   backgroundOnly={backgroundOnly}
+                  patternIconId={patternIconId}
+                  patternIconColor={patternIconColor}
                   className="min-h-[78dvh]"
                 />
               </div>
@@ -745,6 +783,8 @@ export function ProfileAppearanceEditor({
           avatarUrl={avatarUrl}
           fullPage
           backgroundOnly={backgroundOnly}
+          patternIconId={patternIconId}
+          patternIconColor={patternIconColor}
           className="h-[480px] sm:h-[560px] xl:h-auto xl:min-h-0 xl:flex-1"
         />
       </section>
@@ -1147,6 +1187,19 @@ export function ProfileAppearanceEditor({
             </div>
           ) : null}
         </section>
+
+        <ProfileIconPackPicker
+          iconId={patternIconId}
+          iconColor={patternIconColor}
+          onSelectIcon={(next) => {
+            patternHydratedRef.current = true;
+            setPatternIconId(next);
+          }}
+          onSelectColor={(next) => {
+            patternHydratedRef.current = true;
+            setPatternIconColor(next);
+          }}
+        />
 
         <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Link icons</h2>
