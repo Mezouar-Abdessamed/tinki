@@ -1,5 +1,6 @@
 import firebaseConfig from "../../firebase-applet-config.json";
 import type { AppTableRow } from "@/lib/database-types";
+import { isProfileVerified } from "@/lib/early-supporters";
 import type { Profile } from "@/lib/profiles";
 import { StoreError } from "./local-fallback-store.server";
 
@@ -148,7 +149,11 @@ export async function getProfileByIdRest(
     fetchImpl,
   );
   if (!data || typeof data["username"] !== "string") return null;
-  return data as unknown as Profile & { verified: boolean };
+  const profile = data as unknown as Profile & { verified: boolean };
+  return {
+    ...profile,
+    verified: isProfileVerified(profile),
+  };
 }
 
 export async function getProfileByUsernameRest(
@@ -475,12 +480,20 @@ export async function deleteUserDataFromFirestoreRest(
     deletedPaths.push(...batchPaths);
   }
 
-  const [eventDocs, linkDocs, settingDocs] = await Promise.all([
+  const [eventDocs, linkDocs, settingDocs, feedbackDocs, replyDocs] = await Promise.all([
     runFirestoreStructuredQueryRest("profile_events", "profile_id", uid, bearerToken, fetchImpl),
     runFirestoreStructuredQueryRest("custom_links", "profile_id", uid, bearerToken, fetchImpl),
     runFirestoreStructuredQueryRest(
       "social_link_settings",
       "profile_id",
+      uid,
+      bearerToken,
+      fetchImpl,
+    ),
+    runFirestoreStructuredQueryRest("feedbacks", "user_id", uid, bearerToken, fetchImpl),
+    runFirestoreStructuredQueryRest(
+      "feedback_replies",
+      "recipient_id",
       uid,
       bearerToken,
       fetchImpl,
@@ -491,6 +504,8 @@ export async function deleteUserDataFromFirestoreRest(
     ...eventDocs.map((d) => `profile_events/${d.id}`),
     ...linkDocs.map((d) => `custom_links/${d.id}`),
     ...settingDocs.map((d) => `social_link_settings/${d.id}`),
+    ...feedbackDocs.map((d) => `feedbacks/${d.id}`),
+    ...replyDocs.map((d) => `feedback_replies/${d.id}`),
   ];
 
   const claimedUsernames = new Set<string>();
@@ -504,6 +519,8 @@ export async function deleteUserDataFromFirestoreRest(
   remainingPaths.push(`accounts/${uid}`);
   remainingPaths.push(`upload_preferences/${uid}`);
   remainingPaths.push(`profile_decorations/${uid}`);
+  remainingPaths.push(`verified_badge_preferences/${uid}`);
+  remainingPaths.push(`app_ratings/${uid}`);
 
   await commitFirestoreDeletesRest(remainingPaths, bearerToken, fetchImpl);
   deletedPaths.push(...remainingPaths);

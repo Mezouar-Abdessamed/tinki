@@ -2,6 +2,7 @@ import { FetchProvider, _castAuth } from "@firebase/auth/internal";
 import { getApp, getApps } from "firebase/app";
 import {
   GoogleAuthProvider,
+  OAuthProvider,
   applyActionCode,
   confirmPasswordReset,
   createUserWithEmailAndPassword,
@@ -121,6 +122,13 @@ function createGoogleProvider(): GoogleAuthProvider {
   return provider;
 }
 
+function createAppleProvider(): OAuthProvider {
+  const provider = new OAuthProvider("apple.com");
+  provider.addScope("email");
+  provider.addScope("name");
+  return provider;
+}
+
 async function migrateMediaAssetToFirestore(
   bucket: "avatars" | "covers" | "backgrounds",
   rawPath: string | null | undefined,
@@ -237,7 +245,9 @@ function extractFirebaseProviderNames(fbUser: User): string[] {
             ? "email"
             : p.providerId === "google.com"
               ? "google"
-              : p.providerId,
+              : p.providerId === "apple.com"
+                ? "apple"
+                : p.providerId,
         )
         .filter(Boolean),
     ),
@@ -459,6 +469,55 @@ export async function signInWithGooglePopup(): Promise<AuthSession> {
       }
     }
 
+    throw new Error(firstMapped.message);
+  }
+}
+
+export async function signInWithApplePopup(): Promise<AuthSession> {
+  const auth = getFirebaseAuth();
+  const provider = createAppleProvider();
+
+  try {
+    const result = await signInWithPopup(auth, provider);
+    return await syncSessionFromFirebaseUser(result.user);
+  } catch (firstError: unknown) {
+    const firstMapped = mapFirebaseAuthError(firstError, "Apple");
+    if (firstMapped.isNetworkError) {
+      warmUpPromise = null;
+      try {
+        const retryResult = await signInWithPopup(auth, provider);
+        return await syncSessionFromFirebaseUser(retryResult.user);
+      } catch (retryError: unknown) {
+        const retryMapped = mapFirebaseAuthError(retryError, "Apple");
+        if (retryMapped.isNetworkError && isTopLevelWindow()) {
+          await signInWithRedirect(auth, provider);
+          return new Promise<AuthSession>(() => {});
+        }
+        throw new Error(retryMapped.message);
+      }
+    }
+
+    throw new Error(firstMapped.message);
+  }
+}
+
+export async function reauthenticateWithApplePopup(user: User): Promise<void> {
+  ensureFetchProviderConfigured();
+  const provider = createAppleProvider();
+
+  try {
+    await reauthenticateWithPopup(user, provider);
+  } catch (firstError: unknown) {
+    const firstMapped = mapFirebaseAuthError(firstError, "Apple");
+    if (firstMapped.isNetworkError) {
+      warmUpPromise = null;
+      try {
+        await reauthenticateWithPopup(user, provider);
+        return;
+      } catch (retryError: unknown) {
+        throw new Error(mapFirebaseAuthError(retryError, "Apple").message);
+      }
+    }
     throw new Error(firstMapped.message);
   }
 }

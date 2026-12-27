@@ -145,15 +145,16 @@ describe("Notification Center pure state & Firestore rules invariants", () => {
 
   it("publishes recent feature announcements to all users with translations", () => {
     const merged = mergeNotifications(APP_NOTIFICATIONS, []);
-    const expectedIds = [
+    const publicOnly = merged.filter((item) => item.audience === "all");
+    const expectedPublicIds = [
       "tinki-2026-12-26-profile-icon-packs",
       "tinki-2026-12-26-accent-colors",
       "tinki-2026-12-26-chatbot-settings",
       "tinki-2026-12-24-help-chat-live",
     ];
-    for (let i = 0; i < expectedIds.length; i += 1) {
-      const item = merged[i];
-      assert.equal(item?.id, expectedIds[i]);
+    for (let i = 0; i < expectedPublicIds.length; i += 1) {
+      const item = publicOnly[i];
+      assert.equal(item?.id, expectedPublicIds[i]);
       assert.equal(item?.active, true);
       const title = item?.title ?? "";
       const message = item?.message ?? "";
@@ -162,6 +163,108 @@ describe("Notification Center pure state & Firestore rules invariants", () => {
         assert.ok((dict[title]?.trim().length ?? 0) > 0, `Missing translation for "${title}"`);
         assert.ok((dict[message]?.trim().length ?? 0) > 0, `Missing translation for "${message}"`);
       }
+    }
+
+    const emptyState = normalizeNotificationState("user-1");
+    const hiddenForNew = resolveVisibleNotifications(merged, emptyState);
+    assert.ok(
+      !hiddenForNew.some((item) => item.id === "tinki-2026-12-26-early-supporter-verified"),
+    );
+    assert.ok(!hiddenForNew.some((item) => item.id === "tinki-2026-12-27-verified-badge-colors"));
+
+    const hiddenExplicitly = resolveVisibleNotifications(merged, emptyState, {
+      isEarlySupporter: false,
+      isVerified: false,
+    });
+    assert.ok(
+      !hiddenExplicitly.some((item) => item.id === "tinki-2026-12-26-early-supporter-verified"),
+    );
+    assert.ok(
+      !hiddenExplicitly.some((item) => item.id === "tinki-2026-12-27-verified-badge-colors"),
+    );
+
+    const shownForCurrent = resolveVisibleNotifications(merged, emptyState, {
+      isEarlySupporter: true,
+      isVerified: true,
+    });
+    const congrats = shownForCurrent.find(
+      (item) => item.id === "tinki-2026-12-26-early-supporter-verified",
+    );
+    assert.ok(congrats, "Early supporters must receive the congratulations notification");
+    for (const dict of [FR, ES, DE, AR]) {
+      assert.ok(
+        (dict[congrats.title]?.trim().length ?? 0) > 0,
+        `Missing translation for "${congrats.title}"`,
+      );
+      assert.ok(
+        (dict[congrats.message]?.trim().length ?? 0) > 0,
+        `Missing translation for "${congrats.message}"`,
+      );
+    }
+
+    const shownForVerifiedOnly = resolveVisibleNotifications(merged, emptyState, {
+      isEarlySupporter: false,
+      isVerified: true,
+    });
+    assert.ok(
+      !shownForVerifiedOnly.some((item) => item.id === "tinki-2026-12-26-early-supporter-verified"),
+    );
+    const badgeColorNotice = shownForVerifiedOnly.find(
+      (item) => item.id === "tinki-2026-12-27-verified-badge-colors",
+    );
+    assert.ok(badgeColorNotice, "Verified users must receive the badge color update notification");
+    assert.equal(shownForCurrent[0]?.id, "tinki-2026-12-27-verified-badge-colors");
+    for (const dict of [FR, ES, DE, AR]) {
+      assert.ok(
+        (dict[badgeColorNotice.title]?.trim().length ?? 0) > 0,
+        `Missing translation for "${badgeColorNotice.title}"`,
+      );
+      assert.ok(
+        (dict[badgeColorNotice.message]?.trim().length ?? 0) > 0,
+        `Missing translation for "${badgeColorNotice.message}"`,
+      );
+    }
+
+    const nonAdminIds = [
+      "tinki-2026-12-27-feedback-replies-guide",
+      "tinki-2026-12-27-feedback-and-ratings",
+    ];
+    for (const id of nonAdminIds) {
+      assert.ok(
+        !hiddenForNew.some((item) => item.id === id),
+        "non_admin notification must stay hidden while profile state is unknown/admin",
+      );
+    }
+
+    const shownForRegularUser = resolveVisibleNotifications(merged, emptyState, {
+      isEarlySupporter: false,
+      isVerified: false,
+      isNonAdminUser: true,
+    });
+    assert.equal(shownForRegularUser[0]?.id, "tinki-2026-12-27-feedback-replies-guide");
+    assert.equal(shownForRegularUser[1]?.id, "tinki-2026-12-27-feedback-and-ratings");
+    for (const id of nonAdminIds) {
+      const item = shownForRegularUser.find((n) => n.id === id);
+      assert.ok(item, `Regular users must see "${id}"`);
+      for (const dict of [FR, ES, DE, AR]) {
+        assert.ok(
+          (dict[item.title]?.trim().length ?? 0) > 0,
+          `Missing translation for "${item.title}"`,
+        );
+        assert.ok(
+          (dict[item.message]?.trim().length ?? 0) > 0,
+          `Missing translation for "${item.message}"`,
+        );
+      }
+    }
+
+    const hiddenForAdmin = resolveVisibleNotifications(merged, emptyState, {
+      isEarlySupporter: true,
+      isVerified: true,
+      isNonAdminUser: false,
+    });
+    for (const id of nonAdminIds) {
+      assert.ok(!hiddenForAdmin.some((item) => item.id === id), `@abdessamed must not see "${id}"`);
     }
   });
 });

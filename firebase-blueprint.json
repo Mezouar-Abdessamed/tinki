@@ -603,6 +603,205 @@
         }
       },
       "required": ["user_id", "icon_id", "icon_color", "updated_at"]
+    },
+    "VerifiedBadgePreference": {
+      "title": "VerifiedBadgePreference",
+      "description": "Custom verified badge color preference for verified profiles keyed by profile UID (zero PII).",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "badge_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["user_id", "badge_color", "updated_at"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "User-submitted app feedback with category, message, and public profile attribution (readable only by @abdessamed or its author).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "avatar_path": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "category": {
+          "type": "string",
+          "enum": ["general", "feature", "bug", "design"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 600
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "user_id",
+        "username",
+        "display_name",
+        "avatar_path",
+        "category",
+        "message",
+        "created_at"
+      ]
+    },
+    "AppRating": {
+      "title": "AppRating",
+      "description": "Single editable 1-5 star app rating per user keyed by Firebase Auth UID (readable only by @abdessamed or its owner).",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "avatar_path": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "user_id",
+        "username",
+        "display_name",
+        "avatar_path",
+        "rating",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "FeedbackReply": {
+      "title": "FeedbackReply",
+      "description": "Private reply from @abdessamed to a user's feedback, delivered exclusively as a notification to that feedback's author.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "feedback_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipient_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipient_username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "sender_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sender_username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "feedback_excerpt": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "feedback_id",
+        "recipient_id",
+        "recipient_username",
+        "sender_id",
+        "sender_username",
+        "feedback_excerpt",
+        "message",
+        "created_at",
+        "updated_at"
+      ]
     }
   },
   "firestore": {
@@ -649,6 +848,22 @@
     "/profile_decorations/{userId}": {
       "schema": "ProfileDecoration",
       "description": "Public profile card icon watermark selection readable by anyone and writable only by its owner."
+    },
+    "/verified_badge_preferences/{userId}": {
+      "schema": "VerifiedBadgePreference",
+      "description": "Custom verified badge color readable by anyone and writable only by its owner."
+    },
+    "/feedbacks/{feedbackId}": {
+      "schema": "Feedback",
+      "description": "App feedback submitted by users (except @abdessamed); readable and manageable by @abdessamed, with author-only create/delete for own entries."
+    },
+    "/app_ratings/{userId}": {
+      "schema": "AppRating",
+      "description": "Single editable 1-5 star rating per user (except @abdessamed); readable and manageable by @abdessamed, with owner-only create/update/delete."
+    },
+    "/feedback_replies/{feedbackId}": {
+      "schema": "FeedbackReply",
+      "description": "Private reply from @abdessamed to a specific feedback item; readable only by @abdessamed or the feedback's author, writable only by @abdessamed."
     }
   }
 }

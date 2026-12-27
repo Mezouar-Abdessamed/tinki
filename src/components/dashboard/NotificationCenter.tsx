@@ -1,11 +1,14 @@
-import { AlertTriangle, Bell, Info, Megaphone, Trash2 } from "lucide-react";
+import { AlertTriangle, Bell, Info, Megaphone, MessageSquareReply, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useMyProfile } from "@/hooks/use-my-profile";
 import { useAuth } from "@/lib/auth";
+import { isProfileVerified } from "@/lib/early-supporters";
+import { isFeedbackAdmin } from "@/lib/feedbacks-logic";
 import { useLanguage } from "@/lib/i18n";
 import { useNotifications } from "@/lib/notifications";
 import {
@@ -22,6 +25,7 @@ interface NotificationCenterProps {
 
 export function NotificationCenter({ className, align = "end" }: NotificationCenterProps) {
   const { user } = useAuth();
+  const { profile } = useMyProfile();
   const { lang, t } = useLanguage();
   const userId = user?.id ?? "";
   const {
@@ -34,7 +38,12 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
     markAllSeen,
     deleteNotification,
     deleteAllNotifications,
-  } = useNotifications(userId);
+  } = useNotifications(
+    userId,
+    profile?.created_at,
+    profile ? isProfileVerified(profile) : false,
+    Boolean(profile && !isFeedbackAdmin(profile)),
+  );
 
   const [open, setOpen] = useState(false);
   const [sessionUnreadIds, setSessionUnreadIds] = useState<Set<string>>(() => new Set());
@@ -189,15 +198,21 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
                   ? Megaphone
                   : item.category === "issue"
                     ? AlertTriangle
-                    : Info;
+                    : item.category === "reply"
+                      ? MessageSquareReply
+                      : Info;
               const iconTone =
-                item.category === "update"
+                item.category === "update" || item.category === "reply"
                   ? "bg-primary/10 text-primary"
                   : item.category === "issue"
                     ? "bg-destructive/10 text-destructive"
                     : "bg-muted text-foreground";
               const isNew = item.isUnread || sessionUnreadIds.has(item.id);
               const dateLabel = formatNotificationDateLabel(item.createdAtMs, lang);
+              const displayTitle =
+                item.category === "reply" && item.title.startsWith("Reply from @")
+                  ? `${t("Reply from")} ${item.title.slice("Reply from ".length)}`
+                  : item.title;
 
               return (
                 <li
@@ -220,10 +235,11 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
                       <span
                         className={cn(
                           item.category === "issue" && "font-medium text-destructive",
-                          item.category === "update" && "font-medium text-foreground/80",
+                          (item.category === "update" || item.category === "reply") &&
+                            "font-medium text-foreground/80",
                         )}
                       >
-                        {categoryLabel(item.category)}
+                        {t(categoryLabel(item.category))}
                       </span>
                       {dateLabel ? (
                         <>
@@ -240,8 +256,13 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
                     </div>
 
                     <p className="mt-0.5 text-sm font-semibold leading-snug text-foreground">
-                      {item.title}
+                      {displayTitle}
                     </p>
+                    {item.feedbackExcerpt ? (
+                      <p className="mt-1 line-clamp-2 border-s-2 border-border ps-2 text-[11px] italic text-muted-foreground">
+                        “{item.feedbackExcerpt}”
+                      </p>
+                    ) : null}
                     <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">
                       {item.message}
                     </p>

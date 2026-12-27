@@ -1,4 +1,10 @@
-export type NotificationCategory = "update" | "issue" | "info";
+import {
+  EARLY_SUPPORTER_NOTIFICATION_ID,
+  EARLY_SUPPORTER_VERIFIED_CUTOFF_ISO,
+} from "./early-supporters";
+
+export type NotificationCategory = "update" | "issue" | "info" | "reply";
+export type NotificationAudience = "all" | "early_supporters" | "verified" | "non_admin";
 
 export interface AppNotificationSeed {
   id: string;
@@ -8,6 +14,7 @@ export interface AppNotificationSeed {
   /** ISO-8601 timestamp representing when this notification was published. */
   createdAt: string;
   active?: boolean;
+  audience?: NotificationAudience;
 }
 
 /**
@@ -87,6 +94,46 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     createdAt: "2026-12-26T19:49:00Z",
     active: true,
   },
+  {
+    id: EARLY_SUPPORTER_NOTIFICATION_ID,
+    title: "Congratulations — you're verified!",
+    message:
+      "We chose you and gave your profile a verified badge to thank you for your early support. This badge is exclusively for our current community members — thank you for being part of Tinki!",
+    category: "update",
+    createdAt: EARLY_SUPPORTER_VERIFIED_CUTOFF_ISO,
+    active: true,
+    audience: "early_supporters",
+  },
+  {
+    id: "tinki-2026-12-27-verified-badge-colors",
+    title: "Customize your verified badge color",
+    message:
+      "Go to Settings under Public page to change the color of your verified badge. Choose from 7 preset colors, pick a custom color, or reset to default anytime.",
+    category: "update",
+    createdAt: "2026-12-27T15:34:00Z",
+    active: true,
+    audience: "verified",
+  },
+  {
+    id: "tinki-2026-12-27-feedback-and-ratings",
+    title: "Feedback and star ratings are now live",
+    message:
+      "Go to Settings to give Tinki a star rating (you can edit or remove it anytime) and send written feedback with a confirmation step before it's sent.",
+    category: "update",
+    createdAt: "2026-12-27T16:24:00Z",
+    active: true,
+    audience: "non_admin",
+  },
+  {
+    id: "tinki-2026-12-27-feedback-replies-guide",
+    title: "How you'll receive replies to your feedback",
+    message:
+      "When @abdessamed replies to your feedback, you'll receive a private notification right here with a quote of your message. Only you can see that reply.",
+    category: "info",
+    createdAt: "2026-12-27T16:25:00Z",
+    active: true,
+    audience: "non_admin",
+  },
 ];
 
 export const MAX_TRACKED_NOTIFICATION_IDS = 50;
@@ -98,7 +145,9 @@ export interface NotificationRecord {
   category: NotificationCategory;
   createdAtMs: number;
   active: boolean;
-  source: "app" | "firestore";
+  source: "app" | "firestore" | "reply";
+  audience?: NotificationAudience;
+  feedbackExcerpt?: string;
 }
 
 export interface NotificationView extends NotificationRecord {
@@ -133,7 +182,7 @@ function sanitizeIdList(value: unknown): string[] {
 }
 
 export function normalizeCategory(raw: unknown): NotificationCategory {
-  return raw === "update" || raw === "issue" || raw === "info" ? raw : "info";
+  return raw === "update" || raw === "issue" || raw === "info" || raw === "reply" ? raw : "info";
 }
 
 export function parseTimestampMs(raw: unknown): number {
@@ -171,6 +220,12 @@ export function seedToNotificationRecord(seed: AppNotificationSeed): Notificatio
     createdAtMs,
     active: seed.active !== false,
     source: "app",
+    audience:
+      seed.audience === "early_supporters" ||
+      seed.audience === "verified" ||
+      seed.audience === "non_admin"
+        ? seed.audience
+        : "all",
   };
 }
 
@@ -214,12 +269,23 @@ export function mergeNotifications(
 export function resolveVisibleNotifications(
   allActive: readonly NotificationRecord[],
   state: UserNotificationState,
+  options?: { isEarlySupporter?: boolean; isVerified?: boolean; isNonAdminUser?: boolean },
 ): NotificationView[] {
   const deletedSet = new Set(state.deletedIds);
   const seenSet = new Set(state.seenIds);
+  const allowEarlySupporter = Boolean(options?.isEarlySupporter);
+  const allowVerified = Boolean(options?.isVerified ?? options?.isEarlySupporter);
+  const allowNonAdmin = Boolean(options?.isNonAdminUser);
 
   return allActive
-    .filter((item) => !deletedSet.has(item.id) && item.createdAtMs > state.clearedBefore)
+    .filter(
+      (item) =>
+        !deletedSet.has(item.id) &&
+        item.createdAtMs > state.clearedBefore &&
+        (item.audience !== "early_supporters" || allowEarlySupporter) &&
+        (item.audience !== "verified" || allowVerified) &&
+        (item.audience !== "non_admin" || allowNonAdmin),
+    )
     .map((item) => ({
       ...item,
       isUnread: item.createdAtMs > state.lastSeenAt && !seenSet.has(item.id),
@@ -323,5 +389,6 @@ export function formatNotificationDateLabel(createdAtMs: number, locale = "en"):
 export function categoryLabel(category: NotificationCategory): string {
   if (category === "update") return "Update";
   if (category === "issue") return "Service notice";
+  if (category === "reply") return "Reply";
   return "Notice";
 }

@@ -28,9 +28,11 @@ import {
   reencodeAvatar,
 } from "@/lib/avatar-image";
 import { watermarkFor } from "@/lib/upload-preferences";
+import { isProfileVerified } from "@/lib/early-supporters";
 import { getCoverUrl, isUsernameAvailable, updateMyProfile, type Profile } from "@/lib/profiles";
 import { useLanguage } from "@/lib/i18n";
 import { firstError, usernameSchema } from "@/lib/profile-validation";
+import { normalizeVerifiedBadgeColor, useVerifiedBadgeColor } from "@/lib/verified-badge";
 
 const MAX_AVATAR_BYTES = 3 * 1024 * 1024;
 const MAX_COVER_BYTES = 5 * 1024 * 1024;
@@ -108,6 +110,9 @@ export function ProfileDetailsForm({
   onDirtyChange?: (dirty: boolean) => void;
 }) {
   const { t } = useLanguage();
+  const verified = isProfileVerified(profile);
+  const badgeColorQuery = useVerifiedBadgeColor(verified ? profile.id : null);
+  const customBadgeColor = normalizeVerifiedBadgeColor(badgeColorQuery.data);
   const fileInput = useRef<HTMLInputElement>(null);
   const coverInput = useRef<HTMLInputElement>(null);
   const [username, setUsername] = useState(profile.username);
@@ -405,10 +410,14 @@ export function ProfileDetailsForm({
                     </Button>
                   )}
                 </div>
-                {username === "abdessamed" && (
+                {verified && (
                   <BadgeCheck
                     aria-label={t("Verified account")}
-                    className="absolute end-3 top-full z-10 mt-3 size-7 text-verified verified-spin"
+                    className={`absolute end-3 top-full z-10 mt-3 size-7 verified-spin ${customBadgeColor ? "" : "text-verified"}`}
+                    style={{
+                      ...(customBadgeColor ? { color: customBadgeColor } : null),
+                      filter: "drop-shadow(0 1px 2px rgb(0 0 0 / 0.25))",
+                    }}
                   />
                 )}
               </div>

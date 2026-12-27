@@ -5,6 +5,7 @@ import {
   Copy,
   ExternalLink,
   Languages,
+  MessageSquareQuote,
   Monitor,
   Moon,
   Palette,
@@ -17,12 +18,17 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { AppRatingCard } from "@/components/dashboard/AppRatingCard";
+import { FeedbackSettingsSection } from "@/components/dashboard/FeedbackSettingsSection";
 import { QrButtonVisibility } from "@/components/dashboard/QrButtonVisibility";
 import { PublicLinkDisplay } from "@/components/dashboard/ShareProfileCard";
+import { VerifiedBadgeColorPicker } from "@/components/dashboard/VerifiedBadgeColorPicker";
 import { WatermarkToggle } from "@/components/dashboard/WatermarkToggle";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/lib/auth";
+import { isProfileVerified } from "@/lib/early-supporters";
+import { isFeedbackAdmin } from "@/lib/feedbacks-logic";
 import { profileUrl } from "@/lib/profiles";
 import { useMyProfile } from "@/hooks/use-my-profile";
 import { SUPPORTED_LANGUAGES, useLanguage } from "@/lib/i18n";
@@ -343,6 +349,9 @@ function SettingsPage() {
               onSaved={() => void refetch()}
             />
             <WatermarkToggle />
+            {isProfileVerified(profile) ? (
+              <VerifiedBadgeColorPicker profileId={profile.id} />
+            ) : null}
             {SECTIONS.map((s) => (
               <Button
                 key={s.to}
@@ -401,6 +410,25 @@ function SettingsPage() {
             </Button>
           </div>
         </section>
+
+        {!isFeedbackAdmin(profile) ? (
+          <section
+            aria-labelledby="settings-feedback"
+            className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
+          >
+            <h2
+              id="settings-feedback"
+              className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
+            >
+              <MessageSquareQuote className="size-4 text-primary" />
+              {t("Feedback")}
+            </h2>
+            <div className="min-w-0 space-y-4">
+              <AppRatingCard profile={profile} />
+              <FeedbackSettingsSection profile={profile} avatarUrl={avatarUrl} />
+            </div>
+          </section>
+        ) : null}
 
         <section
           aria-labelledby="settings-deletion"

@@ -915,7 +915,12 @@ export async function handleApiOrMediaRequest(
       if (pathname === "/api/auth/google" && method === "POST") {
         const body = await readJson<{ idToken?: string }>(request);
         const claims = await verifyToken(body.idToken ?? "");
-        const provider = claims.signInProvider === "password" ? "email" : "google";
+        const provider =
+          claims.signInProvider === "password"
+            ? "email"
+            : claims.signInProvider === "apple.com"
+              ? "apple"
+              : "google";
         const session = {
           expires_at: Math.floor(now / 1000) + SESSION_COOKIE_MAX_AGE,
           user: {

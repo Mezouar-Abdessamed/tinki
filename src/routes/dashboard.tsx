@@ -9,6 +9,7 @@ import { requiresInitialPasswordSetup } from "@/lib/account-helpers";
 import { markOwnerBrowser } from "@/lib/analytics";
 import { authApi } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
+import { isFeedbackAdmin } from "@/lib/feedbacks-logic";
 import { signOutFirebaseGoogle } from "@/lib/firebase-auth";
 import { useMyProfile } from "@/hooks/use-my-profile";
 
@@ -65,7 +66,7 @@ function DashboardLayout() {
 
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-background lg:flex-row">
-      <DashboardSidebar onLogout={logout} />
+      <DashboardSidebar onLogout={logout} isFeedbackAdmin={isFeedbackAdmin(profile)} />
       <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-8 sm:pt-7 lg:px-12 lg:pt-4 lg:pb-24">
         <div className="mx-auto w-full min-w-0 max-w-6xl">
           <div className="hidden items-center justify-end pb-3 lg:flex">

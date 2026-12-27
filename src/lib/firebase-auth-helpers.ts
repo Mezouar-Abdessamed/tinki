@@ -62,7 +62,10 @@ export function isFirebaseAuthorizedDomain(hostname: string, domains: unknown): 
   });
 }
 
-export function mapFirebaseAuthError(error: unknown): MappedFirebaseAuthError {
+export function mapFirebaseAuthError(
+  error: unknown,
+  providerLabel: "Google" | "Apple" | "Email" = "Google",
+): MappedFirebaseAuthError {
   const code =
     typeof error === "object" && error !== null && "code" in error
       ? String((error as { code: unknown }).code)
@@ -77,7 +80,8 @@ export function mapFirebaseAuthError(error: unknown): MappedFirebaseAuthError {
   }
   if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
     return {
-      message: "Google sign-in was cancelled",
+      message:
+        providerLabel === "Apple" ? "Apple sign-in was cancelled" : "Google sign-in was cancelled",
       isCancelled: true,
       isNetworkError: false,
     };
@@ -88,13 +92,21 @@ export function mapFirebaseAuthError(error: unknown): MappedFirebaseAuthError {
     const host = typeof window !== "undefined" ? window.location.hostname : "";
     return {
       message: host
-        ? `Google sign-in is not available on this address yet. The site owner needs to add ${host} to the authorized domains in Firebase Authentication`
-        : "Google sign-in is not available on this address yet. The site owner needs to authorize this domain in Firebase Authentication",
+        ? `${providerLabel} sign-in is not available on this address yet. The site owner needs to add ${host} to the authorized domains in Firebase Authentication`
+        : `${providerLabel} sign-in is not available on this address yet. The site owner needs to authorize this domain in Firebase Authentication`,
       isCancelled: false,
       isNetworkError: false,
     };
   }
   if (code === "auth/operation-not-allowed") {
+    if (providerLabel === "Apple") {
+      return {
+        message:
+          "Apple sign-in is not enabled yet in Firebase Authentication. Enable the Apple provider in Firebase Console (with your Apple Services ID, Team ID, Key ID, and private key), or use Sign in with Google above.",
+        isCancelled: false,
+        isNetworkError: false,
+      };
+    }
     return {
       message:
         "Email/Password sign-up is not enabled yet in Firebase Authentication. Enable the Email/Password provider in Firebase Console, or use Sign in with Google below.",

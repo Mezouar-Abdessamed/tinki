@@ -13,6 +13,8 @@ import {
 } from "firebase/firestore";
 import { useCallback, useEffect, useMemo } from "react";
 
+import { isEarlySupporterProfile } from "@/lib/early-supporters";
+import { docToFeedbackReplyRecord, FEEDBACK_REPLIES_COLLECTION } from "@/lib/feedbacks-logic";
 import {
   APP_NOTIFICATIONS,
   computeDeleteAllState,
@@ -111,6 +113,49 @@ async function fetchRemoteNotifications(): Promise<NotificationRecord[]> {
   }
 }
 
+function docToReplyNotification(
+  id: string,
+  data: Record<string, unknown>,
+  expectedRecipientId: string,
+): NotificationRecord | null {
+  const rec = docToFeedbackReplyRecord(id, data);
+  if (!rec || rec.recipientId !== expectedRecipientId) return null;
+  const createdAtMs = rec.updatedAtMs || rec.createdAtMs;
+  if (createdAtMs <= 0) return null;
+  return {
+    id: `reply-${rec.feedbackId}`,
+    title: `Reply from @${rec.senderUsername}`,
+    message: rec.message,
+    category: "reply",
+    createdAtMs,
+    active: true,
+    source: "reply",
+    feedbackExcerpt: rec.feedbackExcerpt || undefined,
+  };
+}
+
+async function fetchFeedbackReplyNotifications(userId: string): Promise<NotificationRecord[]> {
+  if (!userId) return [];
+  const { auth, db } = await import("@/lib/firestore-repository");
+  if (auth.currentUser?.uid !== userId) return [];
+  try {
+    const q = query(
+      collection(db, FEEDBACK_REPLIES_COLLECTION),
+      where("recipient_id", "==", userId),
+      limit(30),
+    );
+    const snap = await getDocs(q);
+    const out: NotificationRecord[] = [];
+    for (const d of snap.docs) {
+      const rec = docToReplyNotification(d.id, d.data(), userId);
+      if (rec) out.push(rec);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 async function fetchUserNotificationState(userId: string): Promise<UserNotificationState> {
   const fallback = readLocalStateFallback(userId) ?? normalizeNotificationState(userId);
   if (!userId) return fallback;
@@ -154,8 +199,15 @@ async function persistUserNotificationState(state: UserNotificationState): Promi
 function buildBundle(
   allActive: NotificationRecord[],
   state: UserNotificationState,
+  isEarlySupporter: boolean,
+  isVerified: boolean,
+  isNonAdminUser: boolean,
 ): NotificationsBundle {
-  const visible = resolveVisibleNotifications(allActive, state);
+  const visible = resolveVisibleNotifications(allActive, state, {
+    isEarlySupporter,
+    isVerified,
+    isNonAdminUser,
+  });
   return {
     allActive,
     state,
@@ -164,22 +216,40 @@ function buildBundle(
   };
 }
 
-export async function loadNotificationsBundle(userId: string): Promise<NotificationsBundle> {
-  const [remote, state] = await Promise.all([
+export async function loadNotificationsBundle(
+  userId: string,
+  profileCreatedAt?: unknown,
+  verifiedOverride?: boolean,
+  isNonAdminUser = false,
+): Promise<NotificationsBundle> {
+  const [remote, replies, state] = await Promise.all([
     fetchRemoteNotifications(),
+    fetchFeedbackReplyNotifications(userId),
     fetchUserNotificationState(userId),
   ]);
-  const allActive = mergeNotifications(APP_NOTIFICATIONS, remote);
-  return buildBundle(allActive, state);
+  const allActive = mergeNotifications(APP_NOTIFICATIONS, [...remote, ...replies]);
+  const isEarlySupporter = isEarlySupporterProfile(profileCreatedAt);
+  const isVerified = Boolean(verifiedOverride ?? isEarlySupporter);
+  return buildBundle(allActive, state, isEarlySupporter, isVerified, isNonAdminUser);
 }
 
-export function useNotifications(userId: string) {
+export function useNotifications(
+  userId: string,
+  profileCreatedAt?: unknown,
+  verifiedOverride?: boolean,
+  isNonAdminUser = false,
+) {
   const queryClient = useQueryClient();
-  const queryKey = useMemo(() => ["user-notifications", userId] as const, [userId]);
+  const isEarlySupporter = isEarlySupporterProfile(profileCreatedAt);
+  const isVerified = Boolean(verifiedOverride ?? isEarlySupporter);
+  const queryKey = useMemo(
+    () => ["user-notifications", userId, isEarlySupporter, isVerified, isNonAdminUser] as const,
+    [isEarlySupporter, isNonAdminUser, isVerified, userId],
+  );
 
   const notificationsQuery = useQuery({
     queryKey,
-    queryFn: () => loadNotificationsBundle(userId),
+    queryFn: () => loadNotificationsBundle(userId, profileCreatedAt, isVerified, isNonAdminUser),
     enabled: Boolean(userId),
     staleTime: 60_000,
   });
@@ -188,7 +258,23 @@ export function useNotifications(userId: string) {
     if (!userId || typeof window === "undefined") return;
     let active = true;
     let unsubRemote: (() => void) | null = null;
+    let unsubReplies: (() => void) | null = null;
     let unsubState: (() => void) | null = null;
+    let latestRemote: NotificationRecord[] | null = null;
+    let latestReplies: NotificationRecord[] | null = null;
+
+    const pushMerged = () => {
+      queryClient.setQueryData<NotificationsBundle>(queryKey, (prev) => {
+        const remote =
+          latestRemote ?? (prev?.allActive ?? []).filter((item) => item.source === "firestore");
+        const replies =
+          latestReplies ?? (prev?.allActive ?? []).filter((item) => item.source === "reply");
+        const nextAll = mergeNotifications(APP_NOTIFICATIONS, [...remote, ...replies]);
+        const state =
+          prev?.state ?? readLocalStateFallback(userId) ?? normalizeNotificationState(userId);
+        return buildBundle(nextAll, state, isEarlySupporter, isVerified, isNonAdminUser);
+      });
+    };
 
     void import("@/lib/firestore-repository").then(({ auth, db }) => {
       if (!active || auth.currentUser?.uid !== userId) return;
@@ -206,15 +292,32 @@ export function useNotifications(userId: string) {
             const rec = docToRemoteNotification(d.id, d.data());
             if (rec) remote.push(rec);
           }
-          const nextAll = mergeNotifications(APP_NOTIFICATIONS, remote);
-          queryClient.setQueryData<NotificationsBundle>(queryKey, (prev) => {
-            const state =
-              prev?.state ?? readLocalStateFallback(userId) ?? normalizeNotificationState(userId);
-            return buildBundle(nextAll, state);
-          });
+          latestRemote = remote;
+          pushMerged();
         },
         () => {
           /* keep bundled feed if remote collection listener is unavailable */
+        },
+      );
+
+      const repliesQ = query(
+        collection(db, FEEDBACK_REPLIES_COLLECTION),
+        where("recipient_id", "==", userId),
+        limit(30),
+      );
+      unsubReplies = onSnapshot(
+        repliesQ,
+        (snap) => {
+          const replies: NotificationRecord[] = [];
+          for (const d of snap.docs) {
+            const rec = docToReplyNotification(d.id, d.data(), userId);
+            if (rec) replies.push(rec);
+          }
+          latestReplies = replies;
+          pushMerged();
+        },
+        () => {
+          /* keep existing notifications if reply listener is unavailable */
         },
       );
 
@@ -226,7 +329,7 @@ export function useNotifications(userId: string) {
           writeLocalStateFallback(nextState);
           queryClient.setQueryData<NotificationsBundle>(queryKey, (prev) => {
             const allActive = prev?.allActive ?? mergeNotifications(APP_NOTIFICATIONS, []);
-            return buildBundle(allActive, nextState);
+            return buildBundle(allActive, nextState, isEarlySupporter, isVerified, isNonAdminUser);
           });
         },
         () => {
@@ -238,9 +341,10 @@ export function useNotifications(userId: string) {
     return () => {
       active = false;
       unsubRemote?.();
+      unsubReplies?.();
       unsubState?.();
     };
-  }, [queryClient, queryKey, userId]);
+  }, [isEarlySupporter, isNonAdminUser, isVerified, queryClient, queryKey, userId]);
 
   const stateMutation = useMutation({
     mutationFn: (nextState: UserNotificationState) => persistUserNotificationState(nextState),
@@ -253,10 +357,10 @@ export function useNotifications(userId: string) {
     const nextState = computeMarkSeenState(current.visible, current.state);
     queryClient.setQueryData<NotificationsBundle>(
       queryKey,
-      buildBundle(current.allActive, nextState),
+      buildBundle(current.allActive, nextState, isEarlySupporter, isVerified, isNonAdminUser),
     );
     stateMutation.mutate(nextState);
-  }, [queryClient, queryKey, stateMutation]);
+  }, [isEarlySupporter, isNonAdminUser, isVerified, queryClient, queryKey, stateMutation]);
 
   const deleteNotification = useCallback(
     (notificationId: string) => {
@@ -270,11 +374,11 @@ export function useNotifications(userId: string) {
       );
       queryClient.setQueryData<NotificationsBundle>(
         queryKey,
-        buildBundle(current.allActive, nextState),
+        buildBundle(current.allActive, nextState, isEarlySupporter, isVerified, isNonAdminUser),
       );
       stateMutation.mutate(nextState);
     },
-    [queryClient, queryKey, stateMutation],
+    [isEarlySupporter, isNonAdminUser, isVerified, queryClient, queryKey, stateMutation],
   );
 
   const deleteAllNotifications = useCallback(() => {
@@ -283,10 +387,10 @@ export function useNotifications(userId: string) {
     const nextState = computeDeleteAllState(current.allActive, current.state);
     queryClient.setQueryData<NotificationsBundle>(
       queryKey,
-      buildBundle(current.allActive, nextState),
+      buildBundle(current.allActive, nextState, isEarlySupporter, isVerified, isNonAdminUser),
     );
     stateMutation.mutate(nextState);
-  }, [queryClient, queryKey, stateMutation]);
+  }, [isEarlySupporter, isNonAdminUser, isVerified, queryClient, queryKey, stateMutation]);
 
   const bundle = notificationsQuery.data;
 

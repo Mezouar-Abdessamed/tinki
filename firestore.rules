@@ -455,6 +455,85 @@ service cloud.firestore {
         && data.updated_at is timestamp;
     }
 
+    function isValidVerifiedBadgePreference(data, userId) {
+      return data.keys().hasAll(['user_id', 'badge_color', 'updated_at'])
+        && data.keys().hasOnly(['user_id', 'badge_color', 'updated_at'])
+        && data.user_id == userId
+        && data.user_id == request.auth.uid
+        && isHexColor(data.badge_color)
+        && data.updated_at is timestamp;
+    }
+
+    function isFeedbackAdmin() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username == 'abdessamed';
+    }
+
+    function isValidFeedback(data, feedbackId) {
+      return data.keys().hasAll([
+          'id', 'user_id', 'username', 'display_name', 'avatar_path',
+          'category', 'message', 'created_at'
+        ])
+        && data.keys().hasOnly([
+          'id', 'user_id', 'username', 'display_name', 'avatar_path',
+          'category', 'message', 'created_at'
+        ])
+        && data.id == feedbackId
+        && data.user_id == request.auth.uid
+        && isValidUsernameStr(data.username)
+        && data.username != 'abdessamed'
+        && isOptString(data.display_name, 80)
+        && isOptString(data.avatar_path, 256)
+        && data.category is string && data.category in ['general', 'feature', 'bug', 'design']
+        && data.message is string && data.message.size() >= 3 && data.message.size() <= 600
+        && data.created_at is timestamp;
+    }
+
+    function isValidAppRating(data, userId) {
+      return data.keys().hasAll([
+          'user_id', 'username', 'display_name', 'avatar_path',
+          'rating', 'created_at', 'updated_at'
+        ])
+        && data.keys().hasOnly([
+          'user_id', 'username', 'display_name', 'avatar_path',
+          'rating', 'created_at', 'updated_at'
+        ])
+        && data.user_id == userId
+        && data.user_id == request.auth.uid
+        && isValidUsernameStr(data.username)
+        && data.username != 'abdessamed'
+        && isOptString(data.display_name, 80)
+        && isOptString(data.avatar_path, 256)
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.created_at is timestamp
+        && data.updated_at is timestamp;
+    }
+
+    function isValidFeedbackReply(data, feedbackId) {
+      return data.keys().hasAll([
+          'id', 'feedback_id', 'recipient_id', 'recipient_username',
+          'sender_id', 'sender_username', 'feedback_excerpt', 'message',
+          'created_at', 'updated_at'
+        ])
+        && data.keys().hasOnly([
+          'id', 'feedback_id', 'recipient_id', 'recipient_username',
+          'sender_id', 'sender_username', 'feedback_excerpt', 'message',
+          'created_at', 'updated_at'
+        ])
+        && data.id == feedbackId
+        && data.feedback_id == feedbackId
+        && isValidId(data.recipient_id)
+        && isValidUsernameStr(data.recipient_username)
+        && data.recipient_username != 'abdessamed'
+        && data.sender_id == request.auth.uid
+        && data.sender_username == 'abdessamed'
+        && data.feedback_excerpt is string && data.feedback_excerpt.size() <= 160
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 600
+        && data.created_at is timestamp
+        && data.updated_at is timestamp;
+    }
+
     // --- Collection Rules ---
 
     // Boot connection check document
@@ -704,6 +783,106 @@ service cloud.firestore {
           'icon_id', 'icon_color', 'updated_at'
         ]);
       allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+    }
+
+    // Custom verified badge color preference (zero PII; owner-only writes, public single-doc reads)
+    match /verified_badge_preferences/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidVerifiedBadgePreference(incoming(), userId)
+        && incoming().updated_at == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidVerifiedBadgePreference(incoming(), userId)
+        && incoming().user_id == existing().user_id
+        && incoming().updated_at == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'badge_color', 'updated_at'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+    }
+
+    // User app feedback: non-abdessamed users create; @abdessamed reads/deletes all; authors can read/delete own
+    match /feedbacks/{feedbackId} {
+      allow get: if isValidId(feedbackId)
+        && (isFeedbackAdmin() || (isVerifiedUser() && existing().user_id == request.auth.uid));
+      allow list: if (isVerifiedUser() && resource.data.user_id == request.auth.uid)
+        || isFeedbackAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(feedbackId)
+        && isValidFeedback(incoming(), feedbackId)
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && incoming().username == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username
+        && incoming().created_at == request.time;
+      allow update: if false;
+      allow delete: if isValidId(feedbackId)
+        && (isFeedbackAdmin() || (isVerifiedUser() && existing().user_id == request.auth.uid));
+    }
+
+    // Single editable app rating per user (keyed by UID): non-abdessamed creates/updates own; @abdessamed reads/deletes all
+    match /app_ratings/{userId} {
+      allow get: if isValidId(userId)
+        && (isFeedbackAdmin() || isOwner(userId));
+      allow list: if (isVerifiedUser() && resource.data.user_id == request.auth.uid)
+        || isFeedbackAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidAppRating(incoming(), userId)
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && incoming().username == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username
+        && incoming().created_at == request.time
+        && incoming().updated_at == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidAppRating(incoming(), userId)
+        && incoming().user_id == existing().user_id
+        && incoming().created_at == existing().created_at
+        && incoming().updated_at == request.time
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && incoming().username == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'display_name', 'avatar_path', 'rating', 'updated_at'
+        ]);
+      allow delete: if isValidId(userId)
+        && (isFeedbackAdmin() || (isVerifiedUser() && isOwner(userId)));
+    }
+
+    // Private replies from @abdessamed to user feedback, delivered only to that feedback's author as a notification
+    match /feedback_replies/{feedbackId} {
+      allow get: if isValidId(feedbackId)
+        && (isFeedbackAdmin() || (isVerifiedUser() && existing().recipient_id == request.auth.uid));
+      allow list: if isFeedbackAdmin()
+        || (isVerifiedUser() && resource.data.recipient_id == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(feedbackId)
+        && isValidFeedbackReply(incoming(), feedbackId)
+        && isFeedbackAdmin()
+        && exists(/databases/$(database)/documents/feedbacks/$(feedbackId))
+        && incoming().recipient_id == get(/databases/$(database)/documents/feedbacks/$(feedbackId)).data.user_id
+        && incoming().recipient_username == get(/databases/$(database)/documents/feedbacks/$(feedbackId)).data.username
+        && incoming().created_at == request.time
+        && incoming().updated_at == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(feedbackId)
+        && isValidFeedbackReply(incoming(), feedbackId)
+        && isFeedbackAdmin()
+        && incoming().id == existing().id
+        && incoming().feedback_id == existing().feedback_id
+        && incoming().recipient_id == existing().recipient_id
+        && incoming().recipient_username == existing().recipient_username
+        && incoming().sender_id == existing().sender_id
+        && incoming().sender_username == existing().sender_username
+        && incoming().created_at == existing().created_at
+        && incoming().updated_at == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['message', 'updated_at']);
+      allow delete: if isValidId(feedbackId)
+        && (isFeedbackAdmin() || (isVerifiedUser() && existing().recipient_id == request.auth.uid));
     }
   }
 }

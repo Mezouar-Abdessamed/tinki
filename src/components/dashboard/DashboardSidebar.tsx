@@ -5,6 +5,7 @@ import {
   Link2,
   LogOut,
   Menu,
+  MessageSquareQuote,
   Palette,
   QrCode,
   Settings,
@@ -31,9 +32,20 @@ export const DASHBOARD_NAV = [
   { to: "/dashboard/account", label: "Account & Deletion", icon: UserCog },
 ] as const;
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks({
+  isFeedbackAdmin = false,
+  onNavigate,
+}: {
+  isFeedbackAdmin?: boolean;
+  onNavigate?: () => void;
+}) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const items = DASHBOARD_NAV;
+  const items = isFeedbackAdmin
+    ? [
+        ...DASHBOARD_NAV,
+        { to: "/dashboard/feedbacks", label: "Feedbacks", icon: MessageSquareQuote } as const,
+      ]
+    : DASHBOARD_NAV;
 
   return (
     <nav aria-label="Dashboard navigation" className="flex flex-col gap-1">
@@ -89,7 +101,13 @@ function Brand({
   );
 }
 
-export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
+export function DashboardSidebar({
+  onLogout,
+  isFeedbackAdmin = false,
+}: {
+  onLogout: () => void;
+  isFeedbackAdmin?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
   const { lang } = useLanguage();
@@ -121,7 +139,7 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
           <div className="px-2 pt-0.5">
             <Brand size="md" />
           </div>
-          <NavLinks />
+          <NavLinks isFeedbackAdmin={isFeedbackAdmin} />
         </div>
         <div className="space-y-1 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.08]">
           <ThemeToggle showLabel className={utilityActionClass} />
@@ -163,7 +181,7 @@ export function DashboardSidebar({ onLogout }: { onLogout: () => void }) {
                     <div className="px-2 pe-12 pt-0.5">
                       <Brand size="md" onNavigate={() => setOpen(false)} />
                     </div>
-                    <NavLinks onNavigate={() => setOpen(false)} />
+                    <NavLinks isFeedbackAdmin={isFeedbackAdmin} onNavigate={() => setOpen(false)} />
                   </div>
                   <div className="space-y-1 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.08]">
                     <ThemeToggle showLabel className={utilityActionClass} />

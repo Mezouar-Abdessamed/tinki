@@ -21,7 +21,17 @@ const ALLOWED_PATHS_BY_SERVICE: Record<"identitytoolkit" | "securetoken", Readon
   ]),
   securetoken: new Set(["/v1/token"]),
 };
-const ALLOWED_FIRESTORE_DOC_COLLECTIONS = new Set(["test", "profiles", "usernames", "accounts"]);
+const ALLOWED_FIRESTORE_DOC_COLLECTIONS = new Set([
+  "test",
+  "profiles",
+  "usernames",
+  "accounts",
+  "profile_decorations",
+  "verified_badge_preferences",
+  "feedbacks",
+  "app_ratings",
+  "feedback_replies",
+]);
 const SAFE_DOC_ID_RE = /^[a-zA-Z0-9_-]{1,128}$/;
 const MAX_PROXY_BODY_BYTES = 64 * 1024;
 const PROXY_TIMEOUT_MS = 15_000;

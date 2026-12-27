@@ -28,9 +28,11 @@ import {
 } from "@/lib/profiles";
 import { qrSettingsFromProfile } from "@/lib/qr-settings";
 import { fetchCustomLinks } from "@/lib/custom-links";
+import { isProfileVerified } from "@/lib/early-supporters";
 import { useProfileDecoration } from "@/lib/profile-decorations";
 import { fetchSocialLinkSettings } from "@/lib/social-link-settings";
 import { registrationEntryPath } from "@/lib/signup-config";
+import { useVerifiedBadgeColor } from "@/lib/verified-badge";
 
 export const Route = createFileRoute("/$username")({
   head: ({ params }) => {
@@ -110,6 +112,9 @@ function PublicProfilePage() {
     initialData: displayableBackground(profile?.page_background_video_url),
   });
   const decorationQuery = useProfileDecoration(profile?.id);
+  const badgeColorQuery = useVerifiedBadgeColor(
+    profile && isProfileVerified(profile) ? profile.id : null,
+  );
 
   // The owner viewing their own page is never counted (the database rejects it too).
   // Clicks are also blocked until we know who is signed in, so an owner whose
@@ -232,6 +237,7 @@ function PublicProfilePage() {
           socialLinkSettings={socialSettingsQuery.data ?? []}
           patternIconId={decorationQuery.data?.iconId}
           patternIconColor={decorationQuery.data?.iconColor}
+          verifiedBadgeColor={badgeColorQuery.data}
           onSocialClick={(platform) => trackSocialClick(profile.id, platform, isOwner)}
           onCustomLinkClick={(linkId) => trackCustomLinkClick(profile.id, linkId, isOwner)}
         />

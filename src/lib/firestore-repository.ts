@@ -39,6 +39,7 @@ import {
   type ProfileAnalytics,
 } from "@/lib/analytics-aggregate";
 import type { CustomLink, CustomLinkType } from "@/lib/custom-links";
+import { isProfileVerified } from "@/lib/early-supporters";
 import type { Profile } from "@/lib/profiles";
 import type { SocialLinkSetting } from "@/lib/social-link-settings";
 import {
@@ -190,13 +191,19 @@ function isoFromFirestoreTimestamp(value: unknown): string {
 }
 
 function docToProfile(id: string, data: DocumentData): Profile & { verified: boolean } {
+  const username = String(data["username"] ?? "");
+  const createdAt = isoFromFirestoreTimestamp(data["created_at"]);
   return {
     ...PROFILE_DEFAULTS,
     ...(data as Partial<Profile & { verified: boolean }>),
     id,
-    username: String(data["username"] ?? ""),
-    verified: Boolean(data["verified"] ?? data["username"] === "abdessamed"),
-    created_at: isoFromFirestoreTimestamp(data["created_at"]),
+    username,
+    verified: isProfileVerified({
+      username,
+      verified: Boolean(data["verified"]),
+      created_at: createdAt,
+    }),
+    created_at: createdAt,
     updated_at: isoFromFirestoreTimestamp(data["updated_at"]),
   };
 }
@@ -1468,10 +1475,12 @@ export async function deleteAccountFirestore(): Promise<void> {
       await batch.commit();
     }
 
-    const [eventsSnap, linksSnap, settingsSnap] = await Promise.all([
+    const [eventsSnap, linksSnap, settingsSnap, feedbacksSnap, repliesSnap] = await Promise.all([
       getDocs(query(collection(db, "profile_events"), where("profile_id", "==", uid))),
       getDocs(query(collection(db, "custom_links"), where("profile_id", "==", uid))),
       getDocs(query(collection(db, "social_link_settings"), where("profile_id", "==", uid))),
+      getDocs(query(collection(db, "feedbacks"), where("user_id", "==", uid))),
+      getDocs(query(collection(db, "feedback_replies"), where("recipient_id", "==", uid))),
     ]);
 
     const accountData = accountSnap.exists() ? accountSnap.data() : undefined;
@@ -1485,12 +1494,16 @@ export async function deleteAccountFirestore(): Promise<void> {
       ...eventsSnap.docs.map((d) => d.ref),
       ...linksSnap.docs.map((d) => d.ref),
       ...settingsSnap.docs.map((d) => d.ref),
+      ...feedbacksSnap.docs.map((d) => d.ref),
+      ...repliesSnap.docs.map((d) => d.ref),
       ...[...claimedUsernames].map((uname) => doc(db, "usernames", uname)),
       doc(db, "profiles", uid),
       doc(db, "accounts", uid),
       doc(db, "upload_preferences", uid),
       doc(db, "notification_states", uid),
       doc(db, "profile_decorations", uid),
+      doc(db, "verified_badge_preferences", uid),
+      doc(db, "app_ratings", uid),
     ];
 
     await deleteDocRefsInBatches(refsToDelete);

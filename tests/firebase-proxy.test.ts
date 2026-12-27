@@ -188,6 +188,13 @@ describe("Firebase Auth proxy & client error helpers", () => {
     const expiredCode = mapFirebaseAuthError({ code: "auth/expired-action-code" });
     expect(expiredCode.message.toLowerCase()).toContain("expired");
 
+    const appleCancelled = mapFirebaseAuthError({ code: "auth/popup-closed-by-user" }, "Apple");
+    expect(appleCancelled.isCancelled).toBe(true);
+    expect(appleCancelled.message).toBe("Apple sign-in was cancelled");
+
+    const appleNotAllowed = mapFirebaseAuthError({ code: "auth/operation-not-allowed" }, "Apple");
+    expect(appleNotAllowed.message).toContain("Apple sign-in is not enabled yet");
+
     expect(
       buildEmailVerificationContinueUrl(
         "https://ais-dev.example.run.app",

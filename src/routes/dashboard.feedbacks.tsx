@@ -1,0 +1,929 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  ExternalLink,
+  MessageSquareQuote,
+  RefreshCw,
+  Reply,
+  Send,
+  ShieldAlert,
+  Star,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { FeedbackAvatar } from "@/components/dashboard/FeedbackAvatar";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import { useMyProfile } from "@/hooks/use-my-profile";
+import {
+  ADMIN_FEEDBACK_REPLIES_QUERY_KEY,
+  ADMIN_FEEDBACKS_QUERY_KEY,
+  deleteFeedback,
+  deleteFeedbackReply,
+  saveFeedbackReply,
+  useAdminAppRatings,
+  useAdminFeedbackReplies,
+  useAdminFeedbacks,
+} from "@/lib/feedbacks";
+import {
+  computeRatingSummary,
+  FEEDBACK_CATEGORIES,
+  FEEDBACK_CATEGORY_LABELS,
+  FEEDBACK_REPLY_MAX,
+  filterAndSortFeedbacks,
+  filterAndSortRatings,
+  formatFeedbackDate,
+  isFeedbackAdmin,
+  type AppRatingRecord,
+  type FeedbackCategory,
+  type FeedbackRecord,
+  type FeedbackReplyRecord,
+  type FeedbackSortOption,
+  type RatingSortOption,
+} from "@/lib/feedbacks-logic";
+import { useLanguage } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/dashboard/feedbacks")({
+  head: () => ({
+    meta: [
+      { title: "Feedbacks — Tinki" },
+      { name: "description", content: "Review user ratings and app feedback." },
+      { property: "og:title", content: "Feedbacks — Tinki" },
+      { property: "og:description", content: "Review user ratings and app feedback." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: FeedbacksPage,
+});
+
+const LONG_MESSAGE_THRESHOLD = 220;
+
+function StarRow({ rating, size = "sm" }: { rating: number; size?: "sm" | "md" }) {
+  const iconClass = size === "md" ? "size-5" : "size-3.5";
+  return (
+    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((value) => {
+        const filled = value <= Math.round(rating);
+        return (
+          <Star
+            key={value}
+            aria-hidden="true"
+            className={cn(
+              iconClass,
+              filled
+                ? "fill-amber-400 text-amber-400"
+                : "fill-transparent text-muted-foreground/35",
+            )}
+            strokeWidth={1.75}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+function RatingRow({ item, locale }: { item: AppRatingRecord; locale: string }) {
+  const dateLabel = formatFeedbackDate(item.updatedAtMs, locale);
+  const displayName = item.displayName || item.username;
+  return (
+    <li className="flex items-center justify-between gap-3 py-3.5">
+      <div className="flex min-w-0 items-center gap-3">
+        <Link
+          to="/$username"
+          params={{ username: item.username }}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={`@${item.username}`}
+        >
+          <FeedbackAvatar
+            avatarPath={item.avatarPath}
+            displayName={item.displayName}
+            username={item.username}
+            sizeClass="size-9"
+          />
+        </Link>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
+            <Link
+              to="/$username"
+              params={{ username: item.username }}
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline"
+            >
+              @{item.username}
+              <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+          {dateLabel ? (
+            <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">{dateLabel}</p>
+          ) : null}
+        </div>
+      </div>
+      <div className="shrink-0">
+        <StarRow rating={item.rating} />
+      </div>
+    </li>
+  );
+}
+
+function FeedbackRow({
+  item,
+  reply,
+  adminUserId,
+  locale,
+  onDeleteRequest,
+  onReplySaved,
+  onReplyDeleted,
+}: {
+  item: FeedbackRecord;
+  reply: FeedbackReplyRecord | null;
+  adminUserId: string;
+  locale: string;
+  onDeleteRequest: (item: FeedbackRecord) => void;
+  onReplySaved: (saved: FeedbackReplyRecord) => void;
+  onReplyDeleted: (feedbackId: string) => void;
+}) {
+  const { t } = useLanguage();
+  const [expanded, setExpanded] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [replyError, setReplyError] = useState<string | null>(null);
+  const [savingReply, setSavingReply] = useState(false);
+  const [deletingReply, setDeletingReply] = useState(false);
+
+  const isLong = item.message.length > LONG_MESSAGE_THRESHOLD;
+  const dateLabel = formatFeedbackDate(item.createdAtMs, locale);
+  const replyDateLabel = reply
+    ? formatFeedbackDate(reply.updatedAtMs || reply.createdAtMs, locale)
+    : "";
+  const displayName = item.displayName || item.username;
+
+  function openComposer() {
+    setDraft(reply?.message ?? "");
+    setReplyError(null);
+    setComposerOpen(true);
+  }
+
+  function closeComposer() {
+    if (savingReply) return;
+    setComposerOpen(false);
+    setReplyError(null);
+  }
+
+  async function submitReply(event: React.FormEvent) {
+    event.preventDefault();
+    if (savingReply) return;
+    setReplyError(null);
+    const trimmed = draft.trim();
+    if (!trimmed) {
+      setReplyError("Write a reply first");
+      return;
+    }
+    setSavingReply(true);
+    try {
+      const saved = await saveFeedbackReply({
+        feedback: item,
+        senderId: adminUserId,
+        message: trimmed,
+        existing: reply,
+      });
+      onReplySaved(saved);
+      setComposerOpen(false);
+      toast.success(t("Reply sent"));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Couldn't send reply";
+      setReplyError(msg);
+      toast.error(t(msg));
+    } finally {
+      setSavingReply(false);
+    }
+  }
+
+  async function handleDeleteReply() {
+    if (!reply || deletingReply) return;
+    setDeletingReply(true);
+    try {
+      await deleteFeedbackReply(item.id);
+      onReplyDeleted(item.id);
+      setComposerOpen(false);
+      toast.success(t("Reply deleted"));
+    } catch {
+      toast.error(t("Couldn't delete reply"));
+    } finally {
+      setDeletingReply(false);
+    }
+  }
+
+  return (
+    <article data-testid={`feedback-review-${item.id}`} className="py-6 first:pt-2 last:pb-2">
+      <div className="flex items-start gap-3 sm:gap-4">
+        <Link
+          to="/$username"
+          params={{ username: item.username }}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={`@${item.username}`}
+        >
+          <FeedbackAvatar
+            avatarPath={item.avatarPath}
+            displayName={item.displayName}
+            username={item.username}
+            sizeClass="size-10 sm:size-11"
+          />
+        </Link>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
+                <Link
+                  to="/$username"
+                  params={{ username: item.username }}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="inline-flex items-center gap-1 font-mono text-xs text-primary transition-colors hover:underline"
+                >
+                  @{item.username}
+                  <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                {dateLabel ? (
+                  <>
+                    <span className="tabular-nums">{dateLabel}</span>
+                    <span aria-hidden="true">·</span>
+                  </>
+                ) : null}
+                <span>{t(FEEDBACK_CATEGORY_LABELS[item.category])}</span>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                data-testid={`feedback-reply-btn-${item.id}`}
+                onClick={openComposer}
+                className="h-9 gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <Reply className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
+                <span className="hidden sm:inline">{t(reply ? "Edit reply" : "Reply")}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={`${t("Delete")} @${item.username}`}
+                className="size-9 shrink-0 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => onDeleteRequest(item)}
+              >
+                <Trash2 className="size-4" aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
+
+          <p
+            className={cn(
+              "mt-3 max-w-[68ch] whitespace-pre-line break-words text-sm leading-relaxed text-foreground/90",
+              isLong && !expanded && "line-clamp-4",
+            )}
+          >
+            {item.message}
+          </p>
+
+          {isLong ? (
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              className="mt-1.5 cursor-pointer text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t(expanded ? "Less" : "More")}
+            </button>
+          ) : null}
+
+          {reply && !composerOpen ? (
+            <div
+              data-testid={`feedback-reply-display-${item.id}`}
+              className="mt-4 max-w-[64ch] space-y-1.5 border-s-2 border-primary/40 ps-3.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="font-semibold text-foreground">{t("Your reply")}</span>
+                  {replyDateLabel ? (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">{replyDateLabel}</span>
+                    </>
+                  ) : null}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={deletingReply}
+                    onClick={openComposer}
+                    className="cursor-pointer font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                  >
+                    {t("Edit reply")}
+                  </button>
+                  <span aria-hidden="true" className="text-border">
+                    |
+                  </span>
+                  <button
+                    type="button"
+                    data-testid={`feedback-reply-delete-btn-${item.id}`}
+                    disabled={deletingReply}
+                    onClick={() => void handleDeleteReply()}
+                    className="cursor-pointer font-medium text-muted-foreground hover:text-destructive hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                  >
+                    {t(deletingReply ? "Deleting…" : "Delete reply")}
+                  </button>
+                </div>
+              </div>
+              <p className="whitespace-pre-line break-words text-sm leading-relaxed text-foreground/85">
+                {reply.message}
+              </p>
+            </div>
+          ) : null}
+
+          {composerOpen ? (
+            <form
+              onSubmit={(e) => void submitReply(e)}
+              data-testid={`feedback-reply-form-${item.id}`}
+              className="mt-4 max-w-[64ch] space-y-2.5 border-s-2 border-primary/40 ps-3.5"
+              noValidate
+            >
+              <p className="text-xs text-muted-foreground">
+                {t("Reply to")}{" "}
+                <span dir="ltr" className="font-mono font-medium text-foreground">
+                  @{item.username}
+                </span>
+              </p>
+              <Textarea
+                aria-label={`${t("Reply to")} @${item.username}`}
+                data-testid={`feedback-reply-input-${item.id}`}
+                rows={3}
+                maxLength={FEEDBACK_REPLY_MAX}
+                disabled={savingReply}
+                value={draft}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  if (replyError) setReplyError(null);
+                }}
+                placeholder={t("Write a reply (only this user will see it as a notification)…")}
+                className="resize-y bg-background text-sm"
+                autoFocus
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                {replyError ? (
+                  <p role="alert" className="text-destructive">
+                    {t(replyError)}
+                  </p>
+                ) : (
+                  <span className="tabular-nums text-muted-foreground">
+                    {draft.length}/{FEEDBACK_REPLY_MAX}
+                  </span>
+                )}
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={savingReply}
+                    onClick={closeComposer}
+                    className="h-8 px-3 text-xs"
+                  >
+                    {t("Cancel")}
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    data-testid={`feedback-reply-send-btn-${item.id}`}
+                    disabled={savingReply || draft.trim().length < 1}
+                    className="h-8 gap-1.5 px-3.5 text-xs"
+                  >
+                    <Send className="size-3 rtl:-scale-x-100" aria-hidden="true" />
+                    {t(savingReply ? "Sending…" : reply ? "Update reply" : "Send reply")}
+                  </Button>
+                </div>
+              </div>
+            </form>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function FeedbacksPage() {
+  const { profile } = useMyProfile();
+  const { lang, t } = useLanguage();
+  const queryClient = useQueryClient();
+  const isAdmin = isFeedbackAdmin(profile);
+  const ratingsQuery = useAdminAppRatings(isAdmin);
+  const feedbacksQuery = useAdminFeedbacks(isAdmin);
+  const repliesQuery = useAdminFeedbackReplies(isAdmin);
+
+  const [ratingFilter, setRatingFilter] = useState<(1 | 2 | 3 | 4 | 5) | null>(null);
+  const [ratingSort, setRatingSort] = useState<RatingSortOption>("newest");
+  const [showRatingsList, setShowRatingsList] = useState(false);
+
+  const [categoryFilter, setCategoryFilter] = useState<FeedbackCategory | "all">("all");
+  const [feedbackSort, setFeedbackSort] = useState<FeedbackSortOption>("newest");
+  const [pendingDelete, setPendingDelete] = useState<FeedbackRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const allRatings = useMemo(() => ratingsQuery.data ?? [], [ratingsQuery.data]);
+  const ratingSummary = useMemo(() => computeRatingSummary(allRatings), [allRatings]);
+  const visibleRatings = useMemo(
+    () =>
+      filterAndSortRatings(allRatings, {
+        rating: ratingFilter,
+        sort: ratingSort,
+      }),
+    [allRatings, ratingFilter, ratingSort],
+  );
+
+  const allFeedbacks = useMemo(() => feedbacksQuery.data ?? [], [feedbacksQuery.data]);
+  const visibleFeedbacks = useMemo(
+    () =>
+      filterAndSortFeedbacks(allFeedbacks, {
+        category: categoryFilter,
+        sort: feedbackSort,
+      }),
+    [allFeedbacks, categoryFilter, feedbackSort],
+  );
+
+  const repliesByFeedbackId = useMemo(() => {
+    const map = new Map<string, FeedbackReplyRecord>();
+    for (const r of repliesQuery.data ?? []) {
+      map.set(r.feedbackId, r);
+    }
+    return map;
+  }, [repliesQuery.data]);
+
+  function handleReplySaved(saved: FeedbackReplyRecord) {
+    queryClient.setQueryData<FeedbackReplyRecord[]>(ADMIN_FEEDBACK_REPLIES_QUERY_KEY, (prev) => {
+      const rest = (prev ?? []).filter((r) => r.feedbackId !== saved.feedbackId);
+      return [...rest, saved];
+    });
+  }
+
+  function handleReplyDeleted(feedbackId: string) {
+    queryClient.setQueryData<FeedbackReplyRecord[]>(ADMIN_FEEDBACK_REPLIES_QUERY_KEY, (prev) =>
+      (prev ?? []).filter((r) => r.feedbackId !== feedbackId),
+    );
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    try {
+      await deleteFeedback(pendingDelete.id);
+      queryClient.setQueryData<FeedbackRecord[]>(ADMIN_FEEDBACKS_QUERY_KEY, (prev) =>
+        (prev ?? []).filter((item) => item.id !== pendingDelete.id),
+      );
+      queryClient.setQueryData<FeedbackReplyRecord[]>(ADMIN_FEEDBACK_REPLIES_QUERY_KEY, (prev) =>
+        (prev ?? []).filter((item) => item.feedbackId !== pendingDelete.id),
+      );
+      toast.success(t("Feedback deleted"));
+      setPendingDelete(null);
+    } catch {
+      toast.error(t("Couldn't delete feedback"));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  function refreshAll() {
+    void ratingsQuery.refetch();
+    void feedbacksQuery.refetch();
+    void repliesQuery.refetch();
+  }
+
+  if (!profile) return null;
+
+  if (!isAdmin) {
+    return (
+      <div className="mx-auto max-w-md py-16 text-center">
+        <ShieldAlert className="mx-auto size-10 text-muted-foreground" aria-hidden="true" />
+        <h1 className="mt-4 font-display text-xl font-semibold text-foreground">
+          {t("This page isn't available")}
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {t("Only the workspace owner can view user feedback.")}
+        </p>
+        <Button asChild variant="outline" className="mt-6">
+          <Link to="/dashboard">
+            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+            {t("Back to dashboard")}
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const isRefreshing = ratingsQuery.isFetching || feedbacksQuery.isFetching;
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-10">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            {t("Feedbacks")}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {t("App ratings and written suggestions sent by Tinki users.")}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isRefreshing}
+          onClick={refreshAll}
+          className="h-9 shrink-0 gap-2 whitespace-nowrap"
+        >
+          <RefreshCw
+            className={cn("size-3.5", isRefreshing && "animate-spin")}
+            aria-hidden="true"
+          />
+          {t("Refresh")}
+        </Button>
+      </header>
+
+      {/* Section 1: Separate App Ratings (one editable rating per user) */}
+      <section aria-labelledby="ratings-heading" className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2
+            id="ratings-heading"
+            className="font-display text-lg font-semibold tracking-tight text-foreground"
+          >
+            {t("App ratings")}
+          </h2>
+          {allRatings.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setShowRatingsList((prev) => !prev)}
+              className="cursor-pointer text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t(showRatingsList ? "Hide raters" : "Show raters")}
+            </button>
+          ) : null}
+        </div>
+
+        {ratingsQuery.isLoading ? (
+          <div className="grid gap-6 rounded-2xl border border-border bg-surface p-6 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10">
+            <div className="space-y-2">
+              <Skeleton className="h-12 w-24" />
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+            <div className="space-y-2.5">
+              {[5, 4, 3, 2, 1].map((n) => (
+                <Skeleton key={n} className="h-3.5 w-full" />
+              ))}
+            </div>
+          </div>
+        ) : ratingsQuery.isError ? (
+          <div role="alert" className="rounded-2xl border border-border bg-surface p-6 text-center">
+            <p className="text-sm font-medium text-foreground">{t("Couldn't load ratings")}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-4"
+              onClick={() => void ratingsQuery.refetch()}
+            >
+              <RefreshCw className="size-3.5" aria-hidden="true" />
+              {t("Try again")}
+            </Button>
+          </div>
+        ) : allRatings.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-surface px-6 py-10 text-center">
+            <Star className="mx-auto size-8 text-muted-foreground/60" aria-hidden="true" />
+            <p className="mt-3 text-sm font-medium text-foreground">{t("No ratings yet")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("Each user can leave one editable star rating from Settings.")}
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
+            <div className="grid gap-6 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10">
+              <div className="flex flex-col items-center text-center sm:items-start sm:text-start">
+                <p className="font-display text-5xl font-bold leading-none tracking-tight tabular-nums text-foreground">
+                  {ratingSummary.average.toFixed(1)}
+                </p>
+                <div className="mt-2.5">
+                  <StarRow rating={ratingSummary.average} size="md" />
+                </div>
+                <p className="mt-2 text-xs tabular-nums text-muted-foreground">
+                  {ratingSummary.total} {t(ratingSummary.total === 1 ? "rating" : "ratings")}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                {ratingSummary.distribution.map((bucket) => {
+                  const active = ratingFilter === bucket.rating;
+                  return (
+                    <button
+                      key={bucket.rating}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        setRatingFilter((prev) => {
+                          const next = prev === bucket.rating ? null : bucket.rating;
+                          if (next !== null) setShowRatingsList(true);
+                          return next;
+                        });
+                      }}
+                      className={cn(
+                        "group flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        active ? "bg-primary/[0.08]" : "hover:bg-muted/60",
+                      )}
+                    >
+                      <span className="w-3 shrink-0 text-end font-medium tabular-nums text-foreground">
+                        {bucket.rating}
+                      </span>
+                      <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+                        <span
+                          className="block h-full origin-start rounded-full bg-amber-400 transition-transform duration-200"
+                          style={{ width: `${bucket.percent}%` }}
+                        />
+                      </span>
+                      <span className="w-8 shrink-0 text-end tabular-nums text-muted-foreground">
+                        {bucket.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {showRatingsList ? (
+              <div className="mt-6 border-t border-border pt-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span className="tabular-nums">
+                      {visibleRatings.length}{" "}
+                      {t(visibleRatings.length === 1 ? "rating" : "ratings")}
+                    </span>
+                    {ratingFilter !== null ? (
+                      <button
+                        type="button"
+                        onClick={() => setRatingFilter(null)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-400/50 bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-foreground"
+                      >
+                        {ratingFilter}
+                        <Star className="size-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+                        <X className="size-3" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+                  <Select
+                    value={ratingSort}
+                    onValueChange={(value) => setRatingSort(value as RatingSortOption)}
+                  >
+                    <SelectTrigger className="h-8 w-auto min-w-[144px]" aria-label={t("Sort")}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">{t("Newest")}</SelectItem>
+                      <SelectItem value="highest">{t("Highest rated")}</SelectItem>
+                      <SelectItem value="lowest">{t("Lowest rated")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {visibleRatings.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-muted-foreground">
+                    {t("No ratings match this star filter")}
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-border">
+                    {visibleRatings.map((item) => (
+                      <RatingRow key={item.userId} item={item} locale={lang} />
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : null}
+          </div>
+        )}
+      </section>
+
+      {/* Section 2: Written Feedbacks (no star ratings) */}
+      <section aria-labelledby="feedback-list-heading" className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2
+            id="feedback-list-heading"
+            className="font-display text-lg font-semibold tracking-tight text-foreground"
+          >
+            {t("Written feedback")}
+            {allFeedbacks.length > 0 ? (
+              <span className="ms-2 text-sm font-normal tabular-nums text-muted-foreground">
+                · {allFeedbacks.length}
+              </span>
+            ) : null}
+          </h2>
+        </div>
+
+        {feedbacksQuery.isLoading ? (
+          <div className="divide-y divide-border">
+            {[0, 1, 2].map((idx) => (
+              <div key={idx} className="flex items-start gap-4 py-6">
+                <Skeleton className="size-11 shrink-0 rounded-full" />
+                <div className="flex-1 space-y-2.5">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-36" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-4/5" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : feedbacksQuery.isError ? (
+          <div role="alert" className="rounded-2xl border border-border bg-surface p-8 text-center">
+            <h3 className="font-display text-base font-semibold text-foreground">
+              {t("Couldn't load feedbacks")}
+            </h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("Please check your connection and try again.")}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-5"
+              onClick={() => void feedbacksQuery.refetch()}
+            >
+              <RefreshCw className="size-4" aria-hidden="true" />
+              {t("Try again")}
+            </Button>
+          </div>
+        ) : allFeedbacks.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-surface px-6 py-14 text-center">
+            <MessageSquareQuote
+              className="mx-auto size-10 text-muted-foreground/70"
+              aria-hidden="true"
+            />
+            <h3 className="mt-4 font-display text-base font-semibold text-foreground">
+              {t("No feedbacks yet")}
+            </h3>
+            <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
+              {t("When users submit feedback from Settings, their messages will show up here.")}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:pb-0 [&::-webkit-scrollbar]:hidden">
+                <button
+                  type="button"
+                  aria-pressed={categoryFilter === "all"}
+                  onClick={() => setCategoryFilter("all")}
+                  className={cn(
+                    "min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    categoryFilter === "all"
+                      ? "border-primary/45 bg-primary/[0.09] text-primary"
+                      : "border-border bg-surface text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {t("All")}
+                </button>
+                {FEEDBACK_CATEGORIES.map((item) => {
+                  const active = categoryFilter === item;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setCategoryFilter(item)}
+                      className={cn(
+                        "min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        active
+                          ? "border-primary/45 bg-primary/[0.09] text-primary"
+                          : "border-border bg-surface text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {t(FEEDBACK_CATEGORY_LABELS[item])}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <Select
+                value={feedbackSort}
+                onValueChange={(value) => setFeedbackSort(value as FeedbackSortOption)}
+              >
+                <SelectTrigger
+                  className="h-9 w-full min-w-[144px] sm:w-auto"
+                  aria-label={t("Sort")}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="newest">{t("Newest")}</SelectItem>
+                  <SelectItem value="oldest">{t("Oldest")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {visibleFeedbacks.length === 0 ? (
+              <div className="rounded-2xl border border-border bg-surface px-6 py-12 text-center">
+                <p className="text-sm font-medium text-foreground">
+                  {t("No feedbacks match your filters")}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-4"
+                  onClick={() => setCategoryFilter("all")}
+                >
+                  {t("Clear filters")}
+                </Button>
+              </div>
+            ) : (
+              <div className="divide-y divide-border border-t border-border">
+                {visibleFeedbacks.map((item) => (
+                  <FeedbackRow
+                    key={item.id}
+                    item={item}
+                    reply={repliesByFeedbackId.get(item.id) ?? null}
+                    adminUserId={profile.id}
+                    locale={lang}
+                    onDeleteRequest={setPendingDelete}
+                    onReplySaved={handleReplySaved}
+                    onReplyDeleted={handleReplyDeleted}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
+      <AlertDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setPendingDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("Delete feedback?")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingDelete
+                ? `${t("This will permanently remove the feedback from")} @${pendingDelete.username}.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>{t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting}
+              onClick={(event) => {
+                event.preventDefault();
+                void confirmDelete();
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {t(deleting ? "Deleting…" : "Delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

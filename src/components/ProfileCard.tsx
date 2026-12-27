@@ -5,8 +5,10 @@ import { ProfilePatternLayer } from "@/components/ProfilePatternLayer";
 import { SocialIcon } from "@/components/SocialIcon";
 import { CustomLinksList } from "@/components/CustomLinksList";
 import type { CustomLink } from "@/lib/custom-links";
+import { isProfileVerified } from "@/lib/early-supporters";
 import { SOCIAL_PLATFORMS, type SocialField, type SocialKey } from "@/lib/profile-validation";
 import type { SocialLinkSetting } from "@/lib/social-link-settings";
+import { normalizeVerifiedBadgeColor } from "@/lib/verified-badge";
 import {
   profileCardBackground,
   socialIconStyles,
@@ -23,6 +25,7 @@ export type ProfileCardData = {
   display_name?: string | null;
   bio?: string | null;
   verified?: boolean | null;
+  created_at?: string | null;
   name_font_family?: FontFamilyKey | null;
   name_font_weight?: number | null;
   name_font_style?: FontStyleKey | null;
@@ -50,6 +53,7 @@ type ProfileCardProps = {
   socialLinkSettings?: SocialLinkSetting[];
   patternIconId?: string | null | undefined;
   patternIconColor?: string | null | undefined;
+  verifiedBadgeColor?: string | null | undefined;
 };
 
 function initials(profile: ProfileCardData) {
@@ -103,6 +107,7 @@ export function ProfileCard({
   socialLinkSettings = [],
   patternIconId,
   patternIconColor,
+  verifiedBadgeColor,
 }: ProfileCardProps) {
   const settings = new Map(socialLinkSettings.map((item) => [item.platform, item]));
   const links = SOCIAL_PLATFORMS.filter((platform) => {
@@ -117,8 +122,8 @@ export function ProfileCard({
       (settings.get(a.key)?.position ?? SOCIAL_PLATFORMS.indexOf(a)) -
       (settings.get(b.key)?.position ?? SOCIAL_PLATFORMS.indexOf(b)),
   );
-  // Verification is fixed to a single username by design; no admin system.
-  const showVerifiedBadge = profile.username === "abdessamed";
+  const showVerifiedBadge = isProfileVerified(profile);
+  const customBadgeColor = normalizeVerifiedBadgeColor(verifiedBadgeColor);
   const hasCover = Boolean(profile.cover_photo_path || coverUrl);
   const background = profileCardBackground(profile);
   const darkCard = Boolean(background) && isDarkCustomCard(profile);
@@ -160,8 +165,11 @@ export function ProfileCard({
         {showVerifiedBadge ? (
           <BadgeCheck
             aria-label="Verified account"
-            className={`absolute end-3 z-10 text-verified verified-spin ${hasCover ? "top-full mt-3" : "top-3"} ${compact ? "h-5 w-5" : "h-7 w-7"}`}
-            style={{ filter: "drop-shadow(0 1px 2px rgb(0 0 0 / 0.25))" }}
+            className={`absolute end-3 z-10 verified-spin ${customBadgeColor ? "" : "text-verified"} ${hasCover ? "top-full mt-3" : "top-3"} ${compact ? "h-5 w-5" : "h-7 w-7"}`}
+            style={{
+              ...(customBadgeColor ? { color: customBadgeColor } : null),
+              filter: "drop-shadow(0 1px 2px rgb(0 0 0 / 0.25))",
+            }}
           />
         ) : null}
       </div>
