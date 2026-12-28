@@ -178,6 +178,10 @@ export const ES: Record<string, string> = {
   "Sharing isn't available here, so the link was copied instead":
     "Compartir no está disponible aquí, así que el enlace fue copiado",
   "Your Link": "Su Enlace",
+  "Link preview": "Vista previa del enlace",
+  "How your link looks when shared on WhatsApp, Telegram, X, LinkedIn, or Discord.":
+    "Así se ve tu enlace al compartirlo en WhatsApp, Telegram, X, LinkedIn o Discord.",
+  "Preview card unavailable right now": "La tarjeta de vista previa no está disponible ahora",
   "Download PNG": "Descargar PNG",
   "Background photo or video": "Foto o video de fondo",
   "Exactly what visitors see on your public page":
@@ -1465,6 +1469,8 @@ export const ES: Record<string, string> = {
   "Confirm & send": "Confirmar y enviar",
   Reply: "Responder",
   "Reply from": "Respuesta de",
+  "Reply from Tinki team": "Respuesta del equipo de Tinki",
+  "Tinki team": "Equipo de Tinki",
   "Reply to": "Responder a",
   "Your reply": "Tu respuesta",
   "Edit reply": "Editar respuesta",
@@ -1481,9 +1487,18 @@ export const ES: Record<string, string> = {
   "Couldn't delete reply": "No se pudo eliminar la respuesta",
   "Feedback and star ratings are now live":
     "Los comentarios y calificaciones con estrellas ya están disponibles",
-  "Go to Settings to give Tinki a star rating (you can edit or remove it anytime) and send written feedback with a confirmation step before it's sent.":
-    "Ve a Configuración para darle una calificación con estrellas a Tinki (puedes editarla o quitarla cuando quieras) y enviar comentarios escritos con un paso de confirmación antes de enviar.",
+  "Open Feedback & Review in the sidebar to give Tinki a star rating (you can edit or remove it anytime) and send written feedback with a confirmation step before it's sent.":
+    "Abre Comentarios y reseñas en la barra lateral para darle una calificación con estrellas a Tinki (puedes editarla o quitarla cuando quieras) y enviar comentarios escritos con un paso de confirmación antes de enviar.",
   "How you'll receive replies to your feedback": "Cómo recibirás respuestas a tus comentarios",
-  "When @abdessamed replies to your feedback, you'll receive a private notification right here with a quote of your message. Only you can see that reply.":
-    "Cuando @abdessamed responda a tu comentario, recibirás una notificación privada aquí mismo con una cita de tu mensaje. Solo tú podrás ver esa respuesta.",
+  "When Tinki team replies to your feedback, you'll receive a private notification right here with a quote of your message. Only you can see that reply.":
+    "Cuando el equipo de Tinki responda a tu comentario, recibirás una notificación privada aquí mismo con una cita de tu mensaje. Solo tú podrás ver esa respuesta.",
+  "Feedback & Review": "Comentarios y reseñas",
+  "Share your rating and written feedback with the Tinki team.":
+    "Comparte tu calificación y comentarios escritos con el equipo de Tinki.",
+  "App rating": "Calificación de la app",
+  "Open Feedbacks": "Abrir comentarios",
+  "Each user can leave one editable star rating from Feedback & Review.":
+    "Cada usuario puede dejar una calificación editable desde Comentarios y reseñas.",
+  "When users submit feedback from Feedback & Review, their messages will show up here.":
+    "Cuando los usuarios envíen comentarios desde Comentarios y reseñas, sus mensajes aparecerán aquí.",
 };

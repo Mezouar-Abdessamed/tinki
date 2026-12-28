@@ -5,6 +5,7 @@ import {
   signOutFirebaseGoogle,
 } from "@/lib/firebase-auth";
 import { mapFirebaseAuthError } from "@/lib/firebase-auth-helpers";
+import { clearAnalyticsCache } from "@/lib/analytics-cache";
 
 export const ACCOUNT_DELETION_REAUTH_MAX_AGE_MS = 5 * 60 * 1000;
 
@@ -129,6 +130,7 @@ export async function deleteMyAccount(input: DeleteMyAccountInput): Promise<{ su
     ...(input.data.password ? { password: input.data.password } : {}),
     ...(input.data.googleIdToken ? { idToken: input.data.googleIdToken } : {}),
   });
+  clearAnalyticsCache();
   clearPendingVerificationState();
   notifyAuthListeners(null);
   return { success: true };

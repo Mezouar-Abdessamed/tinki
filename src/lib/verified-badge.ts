@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { deleteDoc, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 
 import {
   deleteFirestoreDocumentViaRest,
@@ -47,7 +46,10 @@ export async function fetchVerifiedBadgeColor(
     return null;
   }
   try {
-    const { db } = await import("@/lib/firestore-repository");
+    const [{ doc, getDoc }, { db }] = await Promise.all([
+      import("firebase/firestore"),
+      import("@/lib/firestore-repository"),
+    ]);
     const snap = await getDoc(doc(db, VERIFIED_BADGE_COLLECTION, userId));
     if (!snap.exists()) return null;
     const data = snap.data() as Record<string, unknown>;
@@ -70,8 +72,10 @@ export async function saveVerifiedBadgeColor(
   if (!userId || !/^[a-zA-Z0-9_-]{1,128}$/.test(userId)) {
     throw new Error("Invalid profile ID");
   }
-  const { auth, db, handleFirestoreError, OperationType } =
-    await import("@/lib/firestore-repository");
+  const [
+    { deleteDoc, doc, serverTimestamp, setDoc },
+    { auth, db, handleFirestoreError, OperationType },
+  ] = await Promise.all([import("firebase/firestore"), import("@/lib/firestore-repository")]);
   const currentUser = auth.currentUser;
   if (currentUser?.uid !== userId) {
     throw new Error("Not signed in");
@@ -117,11 +121,21 @@ export async function saveVerifiedBadgeColor(
   }
 }
 
-export function useVerifiedBadgeColor(userId: string | null | undefined) {
+export function useVerifiedBadgeColor(
+  userId: string | null | undefined,
+  options?: {
+    initialData?: string | null | undefined;
+    initialDataUpdatedAt?: number | undefined;
+  },
+) {
   return useQuery({
     queryKey: verifiedBadgeColorQueryKey(userId),
     queryFn: () => fetchVerifiedBadgeColor(userId),
     enabled: Boolean(userId),
     staleTime: 60_000,
+    ...(options?.initialData !== undefined ? { initialData: options.initialData } : {}),
+    ...(options?.initialDataUpdatedAt !== undefined
+      ? { initialDataUpdatedAt: options.initialDataUpdatedAt }
+      : {}),
   });
 }

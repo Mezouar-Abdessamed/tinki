@@ -1,3 +1,4 @@
+import type { QueryClient } from "@tanstack/react-query";
 import { Outlet, createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 
@@ -6,19 +7,80 @@ import { ClaimUsernameForm } from "@/components/dashboard/ClaimUsernameForm";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { NotificationCenter } from "@/components/dashboard/NotificationCenter";
 import { requiresInitialPasswordSetup } from "@/lib/account-helpers";
-import { markOwnerBrowser } from "@/lib/analytics";
+import { fetchMyAnalyticsEvents, markOwnerBrowser } from "@/lib/analytics";
 import { authApi } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
 import { isFeedbackAdmin } from "@/lib/feedbacks-logic";
 import { signOutFirebaseGoogle } from "@/lib/firebase-auth";
+import { fetchMyProfile, getAvatarUrl } from "@/lib/profiles";
+import { fetchSocialLinkSettings } from "@/lib/social-link-settings";
+import { ensureProfileFontsLoaded } from "@/lib/font-loading";
 import { useMyProfile } from "@/hooks/use-my-profile";
+
+type DashboardAuthHandle = { currentUser: { uid: string } | null };
+
+let cachedAuth: DashboardAuthHandle | null = null;
+let authReadyPromise: Promise<DashboardAuthHandle> | null = null;
+const profilePrefetchInFlight = new Map<string, Promise<void>>();
+
+async function ensureDashboardAuth(): Promise<DashboardAuthHandle> {
+  if (cachedAuth) return cachedAuth;
+  if (!authReadyPromise) {
+    authReadyPromise = import("@/lib/firebase")
+      .then(async ({ auth }) => {
+        await auth.authStateReady();
+        cachedAuth = auth;
+        return auth;
+      })
+      .catch((error) => {
+        authReadyPromise = null;
+        throw error;
+      });
+  }
+  return authReadyPromise;
+}
+
+function prefetchDashboardData(queryClient: QueryClient, uid: string, pathname: string): void {
+  if (!uid) return;
+  if (!queryClient.getQueryData(["my-profile", uid]) && !profilePrefetchInFlight.has(uid)) {
+    const task = fetchMyProfile(uid)
+      .then((existing) => {
+        if (!existing) return;
+        queryClient.setQueryData(["my-profile", uid], existing);
+        if (existing.avatar_path) {
+          void queryClient.prefetchQuery({
+            queryKey: ["avatar", existing.avatar_path],
+            queryFn: () => getAvatarUrl(existing.avatar_path),
+          });
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        profilePrefetchInFlight.delete(uid);
+      });
+    profilePrefetchInFlight.set(uid, task);
+  }
+
+  if (pathname === "/dashboard" || pathname === "/dashboard/") {
+    void queryClient.prefetchQuery({
+      queryKey: ["analytics", uid],
+      queryFn: () => fetchMyAnalyticsEvents(uid),
+      staleTime: 5 * 60_000,
+    });
+  }
+
+  void queryClient.prefetchQuery({
+    queryKey: ["social-link-settings", uid],
+    queryFn: () => fetchSocialLinkSettings(uid),
+  });
+}
 
 export const Route = createFileRoute("/dashboard")({
   ssr: false,
-  beforeLoad: async () => {
-    const { auth } = await import("@/lib/firebase");
-    await auth.authStateReady();
+  beforeLoad: async ({ context, location }) => {
+    const auth = cachedAuth ?? (await ensureDashboardAuth());
     if (!auth.currentUser) throw redirect({ to: "/login", replace: true });
+    prefetchDashboardData(context.queryClient, auth.currentUser.uid, location.pathname);
   },
   head: () => ({
     meta: [
@@ -41,6 +103,10 @@ function DashboardLayout() {
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/login" });
   }, [loading, session, navigate]);
+
+  useEffect(() => {
+    ensureProfileFontsLoaded();
+  }, []);
 
   useEffect(() => {
     if (!loading && user?.id && profile?.id && user.id === profile.id) {
@@ -66,7 +132,11 @@ function DashboardLayout() {
 
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-background lg:flex-row">
-      <DashboardSidebar onLogout={logout} isFeedbackAdmin={isFeedbackAdmin(profile)} />
+      <DashboardSidebar
+        onLogout={logout}
+        userId={userId}
+        isFeedbackAdmin={isFeedbackAdmin(profile)}
+      />
       <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-8 sm:pt-7 lg:px-12 lg:pt-4 lg:pb-24">
         <div className="mx-auto w-full min-w-0 max-w-6xl">
           <div className="hidden items-center justify-end pb-3 lg:flex">

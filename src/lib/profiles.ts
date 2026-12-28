@@ -217,14 +217,22 @@ export function socialIconStyles(appearance: CardAppearance): {
   };
 }
 
-export async function getAvatarUrl(path: string | null | undefined): Promise<string | null> {
+export function resolveAvatarUrlSync(path: string | null | undefined): string | null {
   if (!path) return null;
   return storageApi.mediaUrl("avatars", path);
 }
 
-export async function getCoverUrl(path: string | null | undefined): Promise<string | null> {
+export async function getAvatarUrl(path: string | null | undefined): Promise<string | null> {
+  return resolveAvatarUrlSync(path);
+}
+
+export function resolveCoverUrlSync(path: string | null | undefined): string | null {
   if (!path) return null;
   return storageApi.mediaUrl("covers", path);
+}
+
+export async function getCoverUrl(path: string | null | undefined): Promise<string | null> {
+  return resolveCoverUrlSync(path);
 }
 
 // Backgrounds we uploaded ourselves live in the "backgrounds" bucket as
@@ -238,15 +246,23 @@ export function isBackgroundStoragePath(value: string): boolean {
 }
 
 /**
- * Turns a stored background value into something the page can display: preset and
- * external links pass through untouched, our own uploads resolve to /media/backgrounds/...
+ * Synchronously turns a stored background value into a displayable URL: presets and
+ * external links pass through untouched, while uploaded paths resolve to `/media/backgrounds/...`.
  */
-export async function getBackgroundUrl(value: string | null | undefined): Promise<string | null> {
+export function resolveBackgroundUrlSync(value: string | null | undefined): string | null {
   const trimmed = typeof value === "string" ? value.trim() : "";
   if (trimmed === "") return null;
   if (trimmed.startsWith("/") || /^(https?:|blob:|data:)/i.test(trimmed)) return trimmed;
   if (!isBackgroundStoragePath(trimmed)) return null;
   return storageApi.mediaUrl("backgrounds", trimmed);
+}
+
+/**
+ * Turns a stored background value into something the page can display: preset and
+ * external links pass through untouched, our own uploads resolve to /media/backgrounds/...
+ */
+export async function getBackgroundUrl(value: string | null | undefined): Promise<string | null> {
+  return resolveBackgroundUrlSync(value);
 }
 
 export async function fetchProfileByUsername(username: string): Promise<Profile | null> {
@@ -354,6 +370,23 @@ export function profileUrl(username: string) {
   const origin = resolvePublicAppOrigin();
   const clean = username.trim().replace(/^\/+/, "");
   return `${origin}/${encodeURIComponent(clean)}`;
+}
+
+/** Appends `?v=<number>` to a profile URL so chat apps fetch a fresh preview after updates. */
+export function appendProfileVersion(url: string, version: number | null | undefined): string {
+  if (typeof version !== "number" || !Number.isFinite(version) || version <= 0) {
+    return url;
+  }
+  const cleanVersion = Math.floor(version);
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set("v", String(cleanVersion));
+    return parsed.toString();
+  } catch {
+    const [base = "", hash = ""] = url.split("#");
+    const sep = base.includes("?") ? "&" : "?";
+    return `${base}${sep}v=${cleanVersion}${hash ? `#${hash}` : ""}`;
+  }
 }
 
 /** Splits a profile URL into a truncatable host and a fixed `/username` suffix for display. */

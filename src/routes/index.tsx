@@ -66,6 +66,7 @@ import {
   WORKFLOW_STEPS,
 } from "@/lib/landing-content";
 import { textTypographyStyle, type FontFamilyKey } from "@/lib/profiles";
+import { ensureProfileFontsLoaded } from "@/lib/font-loading";
 import { SOCIAL_PLATFORMS } from "@/lib/profile-validation";
 import type { QrSettings } from "@/lib/qr-settings";
 import { registrationEntryPath } from "@/lib/signup-config";
@@ -122,6 +123,7 @@ function Landing() {
   const [navScrolled, setNavScrolled] = useState(false);
 
   useEffect(() => {
+    ensureProfileFontsLoaded();
     const updateScroll = () => setNavScrolled(window.scrollY > 16);
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });

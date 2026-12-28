@@ -15,6 +15,7 @@ import {
   warmUpFirebaseAuth,
   signUpWithEmailPasswordFirebase,
 } from "@/lib/firebase-auth";
+import { AUTH_PRECONNECT_LINKS } from "@/lib/font-loading";
 import { signUpDirectly } from "@/lib/signup-flows";
 import { EMAIL_SIGNUP_ENABLED, registrationEntryPath } from "@/lib/signup-config";
 import { emailSchema, firstError, passwordSchema, usernameSchema } from "@/lib/profile-validation";
@@ -40,6 +41,7 @@ export const Route = createFileRoute("/register")({
           "Claim your personal Tinki link, bring every social account together, and share a custom QR code.",
       },
     ],
+    links: [...AUTH_PRECONNECT_LINKS],
   }),
   component: RegisterPage,
 });

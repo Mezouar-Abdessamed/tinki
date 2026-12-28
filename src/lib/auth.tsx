@@ -1,12 +1,6 @@
-import { onAuthStateChanged } from "firebase/auth";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { authApi, subscribeAuth, type AuthSession, type AuthUser } from "@/lib/api-client";
-import {
-  completeGoogleRedirectIfPending,
-  getFirebaseAuth,
-  syncSessionFromFirebaseUser,
-} from "@/lib/firebase-auth";
 
 type AuthState = {
   session: AuthSession | null;
@@ -22,49 +16,69 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    let unsubscribeFb: (() => void) | null = null;
     const unsubscribeApi = subscribeAuth((nextSession) => {
       if (!active) return;
       setSession(nextSession);
       setLoading(false);
     });
 
-    const fbAuth = getFirebaseAuth();
-    let initialized = false;
-
-    const unsubscribeFb = onAuthStateChanged(fbAuth, (fbUser) => {
-      if (!active) return;
-      if (fbUser) {
-        void syncSessionFromFirebaseUser(fbUser)
-          .then((synced) => {
-            if (!active) return;
-            setSession(synced);
-            setLoading(false);
-          })
-          .catch(() => {
-            if (!active) return;
-            setLoading(false);
-          });
-      } else if (initialized) {
-        void authApi
-          .getSession()
-          .then((serverSession) => {
-            if (!active) return;
-            setSession(serverSession);
-          })
-          .catch(() => {
-            /* keep existing state */
-          })
-          .finally(() => {
-            if (active) setLoading(false);
-          });
-      }
-    });
-
     (async () => {
       try {
+        const [{ onAuthStateChanged }, firebaseAuth] = await Promise.all([
+          import("firebase/auth"),
+          import("@/lib/firebase-auth"),
+        ]);
+        if (!active) return;
+
+        const fbAuth = firebaseAuth.getFirebaseAuth();
+        let initialized = false;
+        let lastSyncedUid: string | null = null;
+
+        if (fbAuth.currentUser) {
+          lastSyncedUid = fbAuth.currentUser.uid;
+          setSession(firebaseAuth.buildSessionFromFirebaseUser(fbAuth.currentUser));
+          setLoading(false);
+          void firebaseAuth.syncSessionFromFirebaseUser(fbAuth.currentUser);
+        }
+
+        const serverSessionPromise = fbAuth.currentUser
+          ? Promise.resolve<AuthSession | null>(null)
+          : authApi.getSession().catch(() => null);
+
+        unsubscribeFb = onAuthStateChanged(fbAuth, (fbUser) => {
+          if (!active) return;
+          if (fbUser) {
+            if (!initialized && fbUser.uid === lastSyncedUid) {
+              return;
+            }
+            lastSyncedUid = fbUser.uid;
+            setSession(firebaseAuth.buildSessionFromFirebaseUser(fbUser));
+            setLoading(false);
+            void firebaseAuth.syncSessionFromFirebaseUser(fbUser);
+          } else if (initialized) {
+            lastSyncedUid = null;
+            void authApi
+              .getSession()
+              .then((serverSession) => {
+                if (!active) return;
+                setSession(serverSession);
+              })
+              .catch(() => {
+                /* keep existing state */
+              })
+              .finally(() => {
+                if (active) setLoading(false);
+              });
+          }
+        });
+
         await fbAuth.authStateReady();
-        const redirectSession = await completeGoogleRedirectIfPending().catch(() => null);
+        const redirectSession = await firebaseAuth
+          .completeGoogleRedirectIfPending()
+          .catch(() => null);
         if (redirectSession) {
+          lastSyncedUid = redirectSession.user.id;
           if (active) {
             setSession(redirectSession);
             setLoading(false);
@@ -75,23 +89,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const currentFbUser = fbAuth.currentUser;
         if (currentFbUser) {
-          const synced = await syncSessionFromFirebaseUser(currentFbUser);
-          if (active) {
-            setSession(synced);
+          if (lastSyncedUid !== currentFbUser.uid) {
+            lastSyncedUid = currentFbUser.uid;
+            if (active) {
+              setSession(firebaseAuth.buildSessionFromFirebaseUser(currentFbUser));
+              setLoading(false);
+            }
+            void firebaseAuth.syncSessionFromFirebaseUser(currentFbUser);
+          } else if (active) {
             setLoading(false);
           }
           initialized = true;
           return;
         }
 
-        const serverSession = await authApi.getSession();
+        const serverSession = await serverSessionPromise;
         if (active) {
           setSession(serverSession);
           setLoading(false);
         }
         initialized = true;
       } catch {
-        initialized = true;
         if (active) setLoading(false);
       }
     })();
@@ -99,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
       unsubscribeApi();
-      unsubscribeFb();
+      unsubscribeFb?.();
     };
   }, []);
 

@@ -1,3 +1,5 @@
+import type { AuthSession } from "@/lib/api-client";
+
 const FIREBASE_AUTH_HOSTS = new Map<string, "identitytoolkit" | "securetoken">([
   ["https://identitytoolkit.googleapis.com", "identitytoolkit"],
   ["https://securetoken.googleapis.com", "securetoken"],
@@ -15,6 +17,93 @@ const PROXY_ALLOWED_PATHS: Record<"identitytoolkit" | "securetoken", ReadonlySet
   ]),
   securetoken: new Set(["/v1/token"]),
 };
+
+export const OAUTH_REDIRECT_PENDING_KEY = "tinki_oauth_redirect_pending";
+
+export type FirebaseUserLike = {
+  uid: string;
+  email?: string | null;
+  providerData?: ReadonlyArray<{ providerId?: string | null }> | null;
+};
+
+export function extractFirebaseProviderNames(
+  providerData?: ReadonlyArray<{ providerId?: string | null }> | null,
+): string[] {
+  return [
+    ...new Set(
+      (providerData ?? [])
+        .map((p) =>
+          p.providerId === "password"
+            ? "email"
+            : p.providerId === "google.com"
+              ? "google"
+              : p.providerId === "apple.com"
+                ? "apple"
+                : (p.providerId ?? ""),
+        )
+        .filter(Boolean),
+    ),
+  ];
+}
+
+export function buildSessionFromFirebaseUser(fbUser: FirebaseUserLike): AuthSession {
+  const firebaseProviders = extractFirebaseProviderNames(fbUser.providerData);
+  return {
+    user: {
+      id: fbUser.uid,
+      email: (fbUser.email ?? "").trim().toLowerCase(),
+      user_metadata: {},
+      identities: (firebaseProviders.length > 0 ? firebaseProviders : ["google"]).map(
+        (provider) => ({ provider }),
+      ),
+    },
+  };
+}
+
+export function mergeSessionWithFirebaseUser(
+  session: AuthSession,
+  fbUser: FirebaseUserLike,
+): AuthSession {
+  const firebaseProviders = extractFirebaseProviderNames(fbUser.providerData);
+  const existingProviders = session.user.identities.map((item) => item.provider);
+  const mergedProviders = [...new Set([...existingProviders, ...firebaseProviders])];
+  const needsProviderSync =
+    mergedProviders.length !== existingProviders.length ||
+    mergedProviders.some((p, i) => existingProviders[i] !== p);
+
+  if (session.user.id === fbUser.uid && !needsProviderSync) {
+    return session;
+  }
+
+  return {
+    ...session,
+    user: {
+      ...session.user,
+      id: fbUser.uid,
+      identities: mergedProviders.map((provider) => ({ provider })),
+    },
+  };
+}
+
+export function hasPendingOAuthRedirect(
+  storage?: Pick<Storage, "getItem"> | null,
+  search = "",
+): boolean {
+  try {
+    if (storage?.getItem(OAUTH_REDIRECT_PENDING_KEY) === "1") {
+      return true;
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+  if (!search) return false;
+  try {
+    const params = new URLSearchParams(search);
+    return params.has("state") && params.has("code");
+  } catch {
+    return false;
+  }
+}
 
 export function toFirebaseProxyUrl(inputUrl: string): string | null {
   let parsed: URL;

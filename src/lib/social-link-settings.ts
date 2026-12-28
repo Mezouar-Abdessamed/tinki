@@ -15,6 +15,28 @@ export type SocialLinkSetting = {
   position: number;
 };
 
+export function normalizeSocialLinkSettings(
+  profileId: string,
+  settings: Array<{
+    id?: string | undefined;
+    platform: string;
+    enabled?: boolean | null | undefined;
+    position?: number | null | undefined;
+  }>,
+): SocialLinkSetting[] {
+  const saved = new Map(settings.map((item) => [item.platform, item]));
+  return SOCIAL_PLATFORMS.map((platform, position) => {
+    const setting = saved.get(platform.key);
+    return {
+      id: setting?.id,
+      profile_id: profileId,
+      platform: platform.key,
+      enabled: setting?.enabled ?? true,
+      position: setting?.position ?? position,
+    } satisfies SocialLinkSetting;
+  }).sort((a, b) => a.position - b.position);
+}
+
 export async function fetchSocialLinkSettings(profileId: string) {
   if (typeof window !== "undefined" && profileId) {
     try {
@@ -28,17 +50,7 @@ export async function fetchSocialLinkSettings(profileId: string) {
     `/api/profiles/${encodeURIComponent(profileId)}/social-settings`,
   );
 
-  const saved = new Map(settings.map((item) => [item.platform, item]));
-  return SOCIAL_PLATFORMS.map((platform, position) => {
-    const setting = saved.get(platform.key);
-    return {
-      id: setting?.id,
-      profile_id: profileId,
-      platform: platform.key,
-      enabled: setting?.enabled ?? true,
-      position: setting?.position ?? position,
-    } satisfies SocialLinkSetting;
-  }).sort((a, b) => a.position - b.position);
+  return normalizeSocialLinkSettings(profileId, settings);
 }
 
 export async function saveSocialLinkSettings(settings: SocialLinkSetting[]) {

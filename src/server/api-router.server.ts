@@ -9,6 +9,12 @@ import {
   usernameSchema,
 } from "@/lib/profile-validation";
 import {
+  normalizeOgUsername,
+  resolveOgActiveSocialPlatforms,
+  resolveOgImageFormat,
+} from "@/lib/og-image-logic";
+import { isBackgroundStoragePath, resolvePublicAppOrigin } from "@/lib/profiles";
+import {
   assertRecentGoogleAuth,
   deleteFirebaseAuthUserServer,
   sendFirebasePasswordResetEmailServer,
@@ -36,6 +42,7 @@ import {
   createProfileEventRest,
   deleteUserDataFromFirestoreRest,
   fetchCustomLinkByIdRest,
+  fetchVerifiedBadgeColorRest,
   getProfileByIdRest,
   getProfileByUsernameRest,
   getUsernameClaimRest,
@@ -43,6 +50,12 @@ import {
   listSocialLinkSettingsRest,
   readMediaFromFirestoreRest,
 } from "./firestore-public-rest.server";
+import { renderOgCardImage, renderOgDefaultCardImage } from "./og-image.server";
+import {
+  buildMediaCacheControl,
+  parseByteRangeHeader,
+  type MediaByteCache,
+} from "./media-cache.server";
 import {
   detectMediaContentType,
   getStore,
@@ -277,9 +290,52 @@ export class HourlyViewDeduplicator {
 
 const defaultViewDeduplicator = new HourlyViewDeduplicator();
 
+const OG_IMAGE_CACHE_MAX_ENTRIES = 100;
+const OG_PROFILE_CACHE_TTL_MS = FIFTEEN_MINUTES_MS;
+const OG_DEFAULT_CACHE_TTL_MS = HOUR_MS;
+const SAFE_OG_CACHE_PARAM_RE = /^[a-zA-Z0-9._:-]{1,32}$/;
+
+type OgCacheEntry = {
+  bytes: Buffer;
+  expiresAt: number;
+};
+
+const ogImageCache = new Map<string, OgCacheEntry>();
+
+function sanitizeOgCacheParam(raw: string | null): string {
+  if (!raw) return "";
+  return SAFE_OG_CACHE_PARAM_RE.test(raw) ? raw : "";
+}
+
+function getCachedOgImage(key: string, nowMs: number): Buffer | null {
+  const entry = ogImageCache.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt <= nowMs) {
+    ogImageCache.delete(key);
+    return null;
+  }
+  // Refresh insertion order for simple LRU eviction.
+  ogImageCache.delete(key);
+  ogImageCache.set(key, entry);
+  return entry.bytes;
+}
+
+function setCachedOgImage(key: string, bytes: Buffer, ttlMs: number, nowMs: number): void {
+  if (ogImageCache.has(key)) {
+    ogImageCache.delete(key);
+  }
+  while (ogImageCache.size >= OG_IMAGE_CACHE_MAX_ENTRIES) {
+    const oldestKey = ogImageCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    ogImageCache.delete(oldestKey);
+  }
+  ogImageCache.set(key, { bytes, expiresAt: nowMs + ttlMs });
+}
+
 export function resetApiRateLimits(): void {
   defaultRateLimiter.clear();
   defaultViewDeduplicator.clear();
+  ogImageCache.clear();
 }
 
 function normalizeIpCandidate(raw: string): string | null {
@@ -381,6 +437,7 @@ export type ApiHandlerOptions = {
   helpChatTimeoutMs?: number | undefined;
   helpChatKeepAliveMs?: number | undefined;
   logHelpChatError?: ((label: string, meta: HelpChatErrorLog) => void) | undefined;
+  mediaCache?: MediaByteCache | false | undefined;
 };
 
 export const HELP_CHAT_KEEPALIVE_MS = 10_000;
@@ -445,7 +502,11 @@ export async function handleApiOrMediaRequest(
       const objectPath = `${userId}/${decodedFilename}`;
       // File names are random UUIDs and never overwritten, so the path is a stable ETag.
       const etag = `"${encodeURIComponent(`${bucket}/${objectPath}`)}"`;
-      const cacheHeaders = { etag, "cache-control": "private, no-cache" };
+      const cacheHeaders = {
+        etag,
+        "cache-control": buildMediaCacheControl(decodedFilename),
+        vary: "Sec-Fetch-Dest, Sec-Fetch-Site",
+      };
       if (request.headers.get("if-none-match") === etag) {
         return new Response(null, { status: 304, headers: cacheHeaders });
       }
@@ -457,6 +518,7 @@ export async function handleApiOrMediaRequest(
           bucket,
           objectPath,
           options.firestoreFetch,
+          options.mediaCache,
         );
         if (fromFirestore) {
           const detected = detectMediaContentType(fromFirestore.bytes);
@@ -471,15 +533,44 @@ export async function handleApiOrMediaRequest(
         }
       }
       if (!file) return new Response("Not found", { status: 404 });
+
+      const responseHeaders: Record<string, string> = {
+        "content-type": file.contentType,
+        ...cacheHeaders,
+        "accept-ranges": "bytes",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'none'; sandbox",
+        ...(file.contentType.startsWith("image/") ? { "content-disposition": "inline" } : {}),
+      };
+
+      const parsedRange = parseByteRangeHeader(request.headers.get("range"), file.bytes.byteLength);
+      if (parsedRange?.kind === "unsatisfiable") {
+        return new Response(null, {
+          status: 416,
+          headers: {
+            ...responseHeaders,
+            "content-range": `bytes */${file.bytes.byteLength}`,
+          },
+        });
+      }
+
+      if (parsedRange?.kind === "partial") {
+        const slice = file.bytes.subarray(parsedRange.start, parsedRange.end + 1);
+        return new Response(request.method === "HEAD" ? null : new Uint8Array(slice), {
+          status: 206,
+          headers: {
+            ...responseHeaders,
+            "content-length": String(slice.byteLength),
+            "content-range": `bytes ${parsedRange.start}-${parsedRange.end}/${file.bytes.byteLength}`,
+          },
+        });
+      }
+
       return new Response(request.method === "HEAD" ? null : new Uint8Array(file.bytes), {
         status: 200,
         headers: {
-          "content-type": file.contentType,
-          ...cacheHeaders,
-          vary: "Sec-Fetch-Dest, Sec-Fetch-Site",
-          "x-content-type-options": "nosniff",
-          "content-security-policy": "default-src 'none'; sandbox",
-          ...(file.contentType.startsWith("image/") ? { "content-disposition": "inline" } : {}),
+          ...responseHeaders,
+          "content-length": String(file.bytes.byteLength),
         },
       });
     } catch (error) {
@@ -499,6 +590,239 @@ export async function handleApiOrMediaRequest(
   }
 
   try {
+    const ogMatch = /^\/api\/og\/([^/]+)$/.exec(pathname);
+    if (ogMatch) {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return json({ error: "Method not allowed" }, 405);
+      }
+      const ogCheck = limiter.consume(`og:${clientIp}`, 60, MINUTE_MS, now);
+      if (!ogCheck.allowed) {
+        return rateLimitedResponse(ogCheck.retryAfterSeconds);
+      }
+
+      const rawSlug = decodeURIComponent(ogMatch[1] ?? "");
+      const format = resolveOgImageFormat(rawSlug);
+      const cleanUsername = normalizeOgUsername(rawSlug);
+      const configuredAppUrl = process.env["APP_URL"]?.trim();
+      const publicOrigin = resolvePublicAppOrigin(
+        configuredAppUrl || getExpectedOrigin(request, url),
+        process.env["VITE_PUBLIC_APP_URL"]?.trim() || undefined,
+      );
+      let hostLabel = "tinki-my.ai.studio";
+      try {
+        hostLabel = new URL(publicOrigin).host;
+      } catch {
+        hostLabel = "tinki-my.ai.studio";
+      }
+
+      const contentType = format === "jpeg" ? "image/jpeg" : "image/png";
+      const sendImage = (bytes: Buffer, cacheControl: string) =>
+        new Response(request.method === "HEAD" ? null : new Uint8Array(bytes), {
+          status: 200,
+          headers: {
+            "content-type": contentType,
+            "content-length": String(bytes.byteLength),
+            "cache-control": cacheControl,
+            "x-content-type-options": "nosniff",
+            "content-disposition": "inline",
+          },
+        });
+
+      const safeV = sanitizeOgCacheParam(url.searchParams.get("v"));
+      const safeR = sanitizeOgCacheParam(url.searchParams.get("r"));
+      const isDefaultSlug =
+        !cleanUsername || cleanUsername === "tinki" || cleanUsername === "default";
+      const ogCacheKey = isDefaultSlug
+        ? `default:${format}:${hostLabel}`
+        : `${cleanUsername}:${format}:${hostLabel}:${safeV}:${safeR}`;
+      const ogCacheControl = isDefaultSlug
+        ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+        : "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800";
+
+      const cachedBytes = getCachedOgImage(ogCacheKey, now);
+      if (cachedBytes) {
+        return sendImage(cachedBytes, ogCacheControl);
+      }
+
+      if (isDefaultSlug) {
+        const img = await renderOgDefaultCardImage(hostLabel, format);
+        setCachedOgImage(ogCacheKey, img, OG_DEFAULT_CACHE_TTL_MS, now);
+        return sendImage(img, ogCacheControl);
+      }
+
+      let profile: Record<string, unknown> | null = null;
+      let avatarBytes: Buffer | null = null;
+      let coverBytes: Buffer | null = null;
+      let pageBackgroundBytes: Buffer | null = null;
+      let pageBackgroundPresetPath: string | null = null;
+      let verifiedBadgeColor: string | null = null;
+      let socialPlatforms: string[] = [];
+
+      const buildOrderedSocials = (
+        record: Record<string, unknown>,
+        settings: Array<{ platform: string; enabled?: boolean; position?: number }>,
+      ): string[] => resolveOgActiveSocialPlatforms(record, settings);
+
+      const resolveBgPreset = (record: Record<string, unknown>): string | null => {
+        if (!record["page_background_use_image"]) return null;
+        if (record["page_background_media_type"] === "video") return null;
+        const val =
+          typeof record["page_background_image_url"] === "string"
+            ? record["page_background_image_url"].trim()
+            : "";
+        return val.startsWith("/presets/") ? val : null;
+      };
+
+      const resolveBgStoragePath = (record: Record<string, unknown>): string | null => {
+        if (!record["page_background_use_image"]) return null;
+        if (record["page_background_media_type"] === "video") return null;
+        const val =
+          typeof record["page_background_image_url"] === "string"
+            ? record["page_background_image_url"].trim()
+            : "";
+        return isBackgroundStoragePath(val) ? val : null;
+      };
+
+      if (localStoreEnabled) {
+        const store = getStore();
+        const found = store.getProfileByUsername(cleanUsername);
+        if (found) {
+          const rec = found as unknown as Record<string, unknown>;
+          profile = rec;
+          if (found.avatar_path) {
+            avatarBytes = store.readMediaFile("avatars", found.avatar_path)?.bytes ?? null;
+          }
+          if (typeof rec["cover_photo_path"] === "string" && rec["cover_photo_path"]) {
+            coverBytes = store.readMediaFile("covers", rec["cover_photo_path"])?.bytes ?? null;
+          }
+          const bgPath = resolveBgStoragePath(rec);
+          if (bgPath) {
+            pageBackgroundBytes = store.readMediaFile("backgrounds", bgPath)?.bytes ?? null;
+          } else {
+            pageBackgroundPresetPath = resolveBgPreset(rec);
+          }
+          const settings = store.listSocialLinkSettings(found.id);
+          socialPlatforms = buildOrderedSocials(rec, settings);
+        }
+      } else {
+        const found = await getProfileByUsernameRest(cleanUsername, options.firestoreFetch);
+        if (found) {
+          const rec = found as unknown as Record<string, unknown>;
+          profile = rec;
+          const bgPath = resolveBgStoragePath(rec);
+          if (!bgPath) {
+            pageBackgroundPresetPath = resolveBgPreset(rec);
+          }
+          const coverPath =
+            typeof rec["cover_photo_path"] === "string" ? rec["cover_photo_path"] : null;
+
+          const [avatarResult, coverResult, bgResult, badgeResult, settingsResult] =
+            await Promise.allSettled([
+              found.avatar_path
+                ? readMediaFromFirestoreRest(
+                    "avatars",
+                    found.avatar_path,
+                    options.firestoreFetch,
+                    options.mediaCache,
+                  )
+                : Promise.resolve(null),
+              coverPath
+                ? readMediaFromFirestoreRest(
+                    "covers",
+                    coverPath,
+                    options.firestoreFetch,
+                    options.mediaCache,
+                  )
+                : Promise.resolve(null),
+              bgPath
+                ? readMediaFromFirestoreRest(
+                    "backgrounds",
+                    bgPath,
+                    options.firestoreFetch,
+                    options.mediaCache,
+                  )
+                : Promise.resolve(null),
+              found.verified
+                ? fetchVerifiedBadgeColorRest(found.id, options.firestoreFetch)
+                : Promise.resolve(null),
+              listSocialLinkSettingsRest(found.id, options.firestoreFetch),
+            ]);
+          if (avatarResult.status === "fulfilled" && avatarResult.value) {
+            avatarBytes = avatarResult.value.bytes;
+          }
+          if (coverResult.status === "fulfilled" && coverResult.value) {
+            coverBytes = coverResult.value.bytes;
+          }
+          if (bgResult.status === "fulfilled" && bgResult.value) {
+            pageBackgroundBytes = bgResult.value.bytes;
+          }
+          if (badgeResult.status === "fulfilled") {
+            verifiedBadgeColor = badgeResult.value;
+          }
+          socialPlatforms = buildOrderedSocials(
+            rec,
+            settingsResult.status === "fulfilled" ? settingsResult.value : [],
+          );
+        }
+      }
+
+      if (!profile) {
+        const img = await renderOgDefaultCardImage(hostLabel, format);
+        return sendImage(img, "public, max-age=120, s-maxage=300");
+      }
+
+      const str = (key: string): string | null =>
+        typeof profile?.[key] === "string" ? (profile[key] as string) : null;
+      const num = (key: string): number | null => {
+        const v = profile?.[key];
+        const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : Number.NaN;
+        return Number.isFinite(n) ? n : null;
+      };
+
+      const img = await renderOgCardImage(
+        {
+          username: str("username") ?? cleanUsername,
+          displayName: str("display_name"),
+          bio: str("bio"),
+          verified: Boolean(profile["verified"]),
+          verifiedBadgeColor,
+          cardBackgroundType: str("card_background_type"),
+          cardBackgroundColor: str("card_background_color"),
+          cardGradientColor: str("card_gradient_color"),
+          cardGradientAngle: num("card_gradient_angle"),
+          pageBackgroundType: str("page_background_type"),
+          pageBackgroundColor: str("page_background_color"),
+          pageGradientColor: str("page_gradient_color"),
+          pageGradientAngle: num("page_gradient_angle"),
+          nameFontFamily: str("name_font_family"),
+          nameFontWeight: num("name_font_weight"),
+          nameFontStyle: str("name_font_style"),
+          nameColor: str("name_color"),
+          bioFontFamily: str("bio_font_family"),
+          bioFontWeight: num("bio_font_weight"),
+          bioFontStyle: str("bio_font_style"),
+          bioColor: str("bio_color"),
+          socialIconColor: str("social_icon_color"),
+          socialIconBgColor: str("social_icon_bg_color"),
+          coverPhotoX: num("cover_photo_x"),
+          coverPhotoY: num("cover_photo_y"),
+          socialPlatforms,
+          socialCount: socialPlatforms.length,
+          hostLabel,
+        },
+        {
+          avatarBytes,
+          coverBytes,
+          pageBackgroundBytes,
+          pageBackgroundPresetPath,
+          pageBackgroundImageMode: str("page_background_image_mode"),
+        },
+        format,
+      );
+      setCachedOgImage(ogCacheKey, img, OG_PROFILE_CACHE_TTL_MS, now);
+      return sendImage(img, ogCacheControl);
+    }
+
     if (pathname.startsWith("/api/firebase-proxy/")) {
       const proxyCheck = limiter.consume(`firebase-proxy:${clientIp}`, 30, MINUTE_MS, now);
       if (!proxyCheck.allowed) {

@@ -1,10 +1,11 @@
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
-
 const COLLECTION = "upload_preferences";
 
 /** The signed-in user's own choice. Off unless they turned it on. */
 export async function getWatermarkPreference(): Promise<boolean> {
-  const { auth, db } = await import("@/lib/firestore-repository");
+  const [{ doc, getDoc }, { auth, db }] = await Promise.all([
+    import("firebase/firestore"),
+    import("@/lib/firestore-repository"),
+  ]);
   const user = auth.currentUser;
   if (!user) return false;
   const snap = await getDoc(doc(db, COLLECTION, user.uid));
@@ -12,7 +13,10 @@ export async function getWatermarkPreference(): Promise<boolean> {
 }
 
 export async function setWatermarkPreference(watermark: boolean): Promise<void> {
-  const { auth, db } = await import("@/lib/firestore-repository");
+  const [{ doc, serverTimestamp, setDoc }, { auth, db }] = await Promise.all([
+    import("firebase/firestore"),
+    import("@/lib/firestore-repository"),
+  ]);
   const user = auth.currentUser;
   if (!user) throw new Error("Not signed in");
   await setDoc(doc(db, COLLECTION, user.uid), { watermark, updated_at: serverTimestamp() });

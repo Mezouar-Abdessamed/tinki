@@ -12,7 +12,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { FeedbackAvatar } from "@/components/dashboard/FeedbackAvatar";
@@ -44,11 +44,13 @@ import {
   deleteFeedbackReply,
   saveFeedbackReply,
   useAdminAppRatings,
+  useAdminFeedbackReadState,
   useAdminFeedbackReplies,
   useAdminFeedbacks,
 } from "@/lib/feedbacks";
 import {
   computeRatingSummary,
+  countNewFeedbacks,
   FEEDBACK_CATEGORIES,
   FEEDBACK_CATEGORY_LABELS,
   FEEDBACK_REPLY_MAX,
@@ -454,6 +456,11 @@ function FeedbacksPage() {
   const ratingsQuery = useAdminAppRatings(isAdmin);
   const feedbacksQuery = useAdminFeedbacks(isAdmin);
   const repliesQuery = useAdminFeedbackReplies(isAdmin);
+  const {
+    lastSeenAt: feedbackLastSeenAt,
+    isFetched: feedbackReadStateFetched,
+    markFeedbacksSeen,
+  } = useAdminFeedbackReadState(profile?.id, isAdmin);
 
   const [ratingFilter, setRatingFilter] = useState<(1 | 2 | 3 | 4 | 5) | null>(null);
   const [ratingSort, setRatingSort] = useState<RatingSortOption>("newest");
@@ -484,6 +491,20 @@ function FeedbacksPage() {
       }),
     [allFeedbacks, categoryFilter, feedbackSort],
   );
+
+  useEffect(() => {
+    if (!isAdmin || !feedbacksQuery.isSuccess || !feedbackReadStateFetched) return;
+    if (countNewFeedbacks(allFeedbacks, feedbackLastSeenAt) > 0) {
+      markFeedbacksSeen(allFeedbacks);
+    }
+  }, [
+    allFeedbacks,
+    feedbackLastSeenAt,
+    feedbackReadStateFetched,
+    feedbacksQuery.isSuccess,
+    isAdmin,
+    markFeedbacksSeen,
+  ]);
 
   const repliesByFeedbackId = useMemo(() => {
     const map = new Map<string, FeedbackReplyRecord>();
@@ -635,7 +656,7 @@ function FeedbacksPage() {
             <Star className="mx-auto size-8 text-muted-foreground/60" aria-hidden="true" />
             <p className="mt-3 text-sm font-medium text-foreground">{t("No ratings yet")}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {t("Each user can leave one editable star rating from Settings.")}
+              {t("Each user can leave one editable star rating from Feedback & Review.")}
             </p>
           </div>
         ) : (
@@ -801,7 +822,9 @@ function FeedbacksPage() {
               {t("No feedbacks yet")}
             </h3>
             <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
-              {t("When users submit feedback from Settings, their messages will show up here.")}
+              {t(
+                "When users submit feedback from Feedback & Review, their messages will show up here.",
+              )}
             </p>
           </div>
         ) : (

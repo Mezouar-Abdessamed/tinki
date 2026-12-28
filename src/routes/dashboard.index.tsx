@@ -53,7 +53,7 @@ function DashboardHome() {
   });
 
   const socialSettingsQuery = useQuery({
-    queryKey: ["dashboard-social-link-settings", profileId],
+    queryKey: ["social-link-settings", profileId],
     queryFn: () => fetchSocialLinkSettings(profileId),
     enabled: Boolean(profileId),
   });

@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
   Eye,
@@ -19,66 +19,109 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { TinkiBrand } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useAdminFeedbackBadge } from "@/lib/feedbacks";
 import { useLanguage } from "@/lib/i18n";
+import { formatUnreadBadgeCount } from "@/lib/notifications-logic";
 
-export const DASHBOARD_NAV = [
-  { to: "/dashboard", label: "Dashboard", icon: BarChart3 },
-  { to: "/dashboard/informations", label: "Profile & Security", icon: ShieldUser },
+const OVERVIEW_NAV = [{ to: "/dashboard", label: "Dashboard", icon: BarChart3 }] as const;
+
+const PAGE_NAV = [
   { to: "/dashboard/links", label: "My Links", icon: Link2 },
   { to: "/dashboard/customize", label: "Customize profile", icon: Palette },
   { to: "/dashboard/customize-qr-code", label: "Customize QR Code", icon: QrCode },
   { to: "/dashboard/profile", label: "Preview & Share", icon: Eye },
+] as const;
+
+const ACCOUNT_NAV = [
+  { to: "/dashboard/informations", label: "Profile & Security", icon: ShieldUser },
   { to: "/dashboard/settings", label: "Settings", icon: Settings },
   { to: "/dashboard/account", label: "Account & Deletion", icon: UserCog },
 ] as const;
 
+const ADMIN_FEEDBACK_NAV = [
+  { to: "/dashboard/feedbacks", label: "Feedbacks", icon: MessageSquareQuote },
+] as const;
+
+const USER_FEEDBACK_NAV = [
+  { to: "/dashboard/feedback", label: "Feedback & Review", icon: MessageSquareQuote },
+] as const;
+
+export const DASHBOARD_NAV = [...OVERVIEW_NAV, ...PAGE_NAV, ...ACCOUNT_NAV] as const;
+
+export function getDashboardNavGroups(isFeedbackAdmin = false) {
+  return [
+    OVERVIEW_NAV,
+    PAGE_NAV,
+    isFeedbackAdmin ? ADMIN_FEEDBACK_NAV : USER_FEEDBACK_NAV,
+    ACCOUNT_NAV,
+  ] as const;
+}
+
 function NavLinks({
   isFeedbackAdmin = false,
+  newFeedbackCount = 0,
   onNavigate,
 }: {
   isFeedbackAdmin?: boolean;
+  newFeedbackCount?: number;
   onNavigate?: () => void;
 }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const items = isFeedbackAdmin
-    ? [
-        ...DASHBOARD_NAV,
-        { to: "/dashboard/feedbacks", label: "Feedbacks", icon: MessageSquareQuote } as const,
-      ]
-    : DASHBOARD_NAV;
+  const groups = getDashboardNavGroups(isFeedbackAdmin);
 
   return (
     <nav aria-label="Dashboard navigation" className="flex flex-col gap-1">
-      {items.map((item, index) => {
-        const active = pathname === item.to;
-        return (
-          <Fragment key={item.to}>
-            {(index === 3 || index === 5) && (
-              <hr className="mx-2 my-1.5 border-slate-900/[0.08] dark:border-white/[0.08]" />
-            )}
-            <Link
-              to={item.to}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              data-active={active ? "true" : "false"}
-              className={`sidebar-glass-item group/nav flex min-h-11 min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-sm lg:min-h-10 ${
-                active ? "font-medium" : ""
-              }`}
-            >
-              <item.icon
-                className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover/nav:scale-105 ${
-                  active ? "text-primary" : ""
+      {groups.map((group, groupIndex) => (
+        <Fragment key={group[0].to}>
+          {groupIndex > 0 && (
+            <hr className="mx-2 my-1.5 border-slate-900/[0.08] dark:border-white/[0.08]" />
+          )}
+          {group.map((item) => {
+            const active = pathname === item.to;
+            const feedbackBadge =
+              isFeedbackAdmin && item.to === "/dashboard/feedbacks"
+                ? formatUnreadBadgeCount(newFeedbackCount)
+                : "";
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                aria-label={feedbackBadge ? `${item.label} (${newFeedbackCount} new)` : undefined}
+                data-active={active ? "true" : "false"}
+                className={`sidebar-glass-item group/nav flex min-h-11 min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-sm lg:min-h-10 ${
+                  active ? "font-medium" : ""
                 }`}
-                aria-hidden="true"
-              />
-              <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              {active && (
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-              )}
-            </Link>
-          </Fragment>
-        );
-      })}
+              >
+                <item.icon
+                  className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover/nav:scale-105 ${
+                    active ? "text-primary" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                {feedbackBadge ? (
+                  <span
+                    data-testid="sidebar-feedbacks-new-badge"
+                    aria-hidden="true"
+                    className={`flex h-5 min-w-5 shrink-0 select-none items-center justify-center whitespace-nowrap rounded-full bg-red-600 text-[11px] font-semibold leading-none tracking-tight text-white tabular-nums ${
+                      feedbackBadge.length > 1 ? "px-1.5" : ""
+                    }`}
+                  >
+                    {feedbackBadge}
+                  </span>
+                ) : active ? (
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </Link>
+            );
+          })}
+        </Fragment>
+      ))}
     </nav>
   );
 }
@@ -103,19 +146,53 @@ function Brand({
 
 export function DashboardSidebar({
   onLogout,
+  userId = "",
   isFeedbackAdmin = false,
 }: {
   onLogout: () => void;
+  userId?: string;
   isFeedbackAdmin?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
   const { lang } = useLanguage();
+  const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const newFeedbackCount = useAdminFeedbackBadge(userId, isFeedbackAdmin);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const navConnection = (navigator as { connection?: { saveData?: boolean } }).connection;
+    if (navConnection?.saveData) return;
+
+    const groups = getDashboardNavGroups(isFeedbackAdmin);
+    const preloadAll = () => {
+      for (const group of groups) {
+        for (const item of group) {
+          if (item.to !== pathname) {
+            void router.preloadRoute({ to: item.to }).catch(() => {});
+          }
+        }
+      }
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      const id = win.requestIdleCallback(preloadAll, { timeout: 2000 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(preloadAll, 800);
+    return () => window.clearTimeout(timer);
+    // Warm sidebar route chunks once per role change; hover/focus handles the rest.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router, isFeedbackAdmin]);
 
   useEffect(() => {
     const updateScroll = () => setNavScrolled(window.scrollY > 16);
@@ -139,7 +216,7 @@ export function DashboardSidebar({
           <div className="px-2 pt-0.5">
             <Brand size="md" />
           </div>
-          <NavLinks isFeedbackAdmin={isFeedbackAdmin} />
+          <NavLinks isFeedbackAdmin={isFeedbackAdmin} newFeedbackCount={newFeedbackCount} />
         </div>
         <div className="space-y-1 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.08]">
           <ThemeToggle showLabel className={utilityActionClass} />
@@ -163,10 +240,20 @@ export function DashboardSidebar({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className={glassIconButtonClass}
-                  aria-label="Open menu"
+                  className={`relative ${glassIconButtonClass}`}
+                  aria-label={
+                    newFeedbackCount > 0
+                      ? `Open menu (${newFeedbackCount} new feedbacks)`
+                      : "Open menu"
+                  }
                 >
                   <Menu className="h-4 w-4" aria-hidden="true" />
+                  {newFeedbackCount > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-red-600 ring-2 ring-background"
+                    />
+                  )}
                 </Button>
               </SheetTrigger>
               <SheetContent
@@ -181,7 +268,11 @@ export function DashboardSidebar({
                     <div className="px-2 pe-12 pt-0.5">
                       <Brand size="md" onNavigate={() => setOpen(false)} />
                     </div>
-                    <NavLinks isFeedbackAdmin={isFeedbackAdmin} onNavigate={() => setOpen(false)} />
+                    <NavLinks
+                      isFeedbackAdmin={isFeedbackAdmin}
+                      newFeedbackCount={newFeedbackCount}
+                      onNavigate={() => setOpen(false)}
+                    />
                   </div>
                   <div className="space-y-1 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.08]">
                     <ThemeToggle showLabel className={utilityActionClass} />

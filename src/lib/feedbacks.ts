@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   collection,
   deleteDoc,
@@ -6,26 +6,33 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
 } from "firebase/firestore";
+import { useCallback, useEffect } from "react";
 
 import {
   APP_RATINGS_COLLECTION,
+  computeFeedbacksSeenAt,
+  countNewFeedbacks,
   docToAppRatingRecord,
   docToFeedbackRecord,
   docToFeedbackReplyRecord,
   FEEDBACK_ADMIN_USERNAME,
   FEEDBACK_COLLECTION,
+  FEEDBACK_READ_STATES_COLLECTION,
   FEEDBACK_REPLIES_COLLECTION,
   makeFeedbackExcerpt,
   normalizeFeedbackRating,
+  normalizeFeedbackReadState,
   validateFeedbackInput,
   validateFeedbackReplyInput,
   type AppRatingRecord,
   type FeedbackCategory,
+  type FeedbackReadState,
   type FeedbackRecord,
   type FeedbackReplyRecord,
 } from "@/lib/feedbacks-logic";
@@ -39,6 +46,12 @@ import {
 export const ADMIN_FEEDBACKS_QUERY_KEY = ["admin-feedbacks"] as const;
 export const ADMIN_APP_RATINGS_QUERY_KEY = ["admin-app-ratings"] as const;
 export const ADMIN_FEEDBACK_REPLIES_QUERY_KEY = ["admin-feedback-replies"] as const;
+
+const LOCAL_FEEDBACK_READ_PREFIX = "tinki_feedback_read_state:";
+
+export function adminFeedbackReadStateQueryKey(userId: string | null | undefined) {
+  return ["admin-feedback-read-state", userId ?? ""] as const;
+}
 
 export function myAppRatingQueryKey(userId: string | null | undefined) {
   return ["my-app-rating", userId ?? ""] as const;
@@ -547,4 +560,187 @@ export async function deleteFeedbackReply(feedbackId: string): Promise<void> {
       `${FEEDBACK_REPLIES_COLLECTION}/${feedbackId}`,
     );
   }
+}
+
+function readLocalFeedbackReadState(userId: string): FeedbackReadState | null {
+  if (typeof window === "undefined" || !userId) return null;
+  try {
+    const raw = window.localStorage.getItem(`${LOCAL_FEEDBACK_READ_PREFIX}${userId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<Record<string, unknown>>;
+    return normalizeFeedbackReadState(userId, parsed);
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalFeedbackReadState(state: FeedbackReadState): void {
+  if (typeof window === "undefined" || !state.userId) return;
+  try {
+    window.localStorage.setItem(
+      `${LOCAL_FEEDBACK_READ_PREFIX}${state.userId}`,
+      JSON.stringify({
+        user_id: state.userId,
+        last_seen_at: state.lastSeenAt,
+      }),
+    );
+  } catch {
+    /* ignore storage quota errors */
+  }
+}
+
+async function fetchFeedbackReadState(userId: string): Promise<FeedbackReadState> {
+  const fallback = readLocalFeedbackReadState(userId) ?? normalizeFeedbackReadState(userId);
+  if (!userId || !/^[a-zA-Z0-9_-]{1,128}$/.test(userId)) {
+    return fallback;
+  }
+  const { auth, db } = await import("@/lib/firestore-repository");
+  if (auth.currentUser?.uid !== userId) {
+    return fallback;
+  }
+  try {
+    const snap = await getDoc(doc(db, FEEDBACK_READ_STATES_COLLECTION, userId));
+    if (!snap.exists()) return fallback;
+    const remote = normalizeFeedbackReadState(userId, snap.data());
+    const merged: FeedbackReadState = {
+      userId,
+      lastSeenAt: Math.max(remote.lastSeenAt, fallback.lastSeenAt),
+    };
+    writeLocalFeedbackReadState(merged);
+    return merged;
+  } catch {
+    return fallback;
+  }
+}
+
+async function persistFeedbackReadState(state: FeedbackReadState): Promise<void> {
+  writeLocalFeedbackReadState(state);
+  if (!state.userId || !/^[a-zA-Z0-9_-]{1,128}$/.test(state.userId)) return;
+
+  const { auth, db } = await import("@/lib/firestore-repository");
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.uid !== state.userId) return;
+
+  try {
+    await setDoc(doc(db, FEEDBACK_READ_STATES_COLLECTION, state.userId), {
+      user_id: state.userId,
+      last_seen_at: state.lastSeenAt,
+      updated_at: serverTimestamp(),
+    });
+  } catch {
+    /* local fallback state already updated; keep UI responsive */
+  }
+}
+
+export function useAdminFeedbackReadState(userId: string | null | undefined, enabled: boolean) {
+  const cleanUserId = userId ?? "";
+  const queryClient = useQueryClient();
+  const readStateQuery = useQuery({
+    queryKey: adminFeedbackReadStateQueryKey(cleanUserId),
+    queryFn: () => fetchFeedbackReadState(cleanUserId),
+    enabled: enabled && Boolean(cleanUserId),
+    staleTime: 60_000,
+  });
+
+  const mutation = useMutation({
+    mutationFn: (nextState: FeedbackReadState) => persistFeedbackReadState(nextState),
+  });
+
+  const markFeedbacksSeen = useCallback(
+    (items: readonly FeedbackRecord[]) => {
+      if (!enabled || !cleanUserId) return;
+      const current =
+        queryClient.getQueryData<FeedbackReadState>(adminFeedbackReadStateQueryKey(cleanUserId)) ??
+        readLocalFeedbackReadState(cleanUserId) ??
+        normalizeFeedbackReadState(cleanUserId);
+      const nextSeenAt = computeFeedbacksSeenAt(items, current.lastSeenAt);
+      if (nextSeenAt <= current.lastSeenAt) return;
+      const nextState: FeedbackReadState = { userId: cleanUserId, lastSeenAt: nextSeenAt };
+      queryClient.setQueryData<FeedbackReadState>(
+        adminFeedbackReadStateQueryKey(cleanUserId),
+        nextState,
+      );
+      mutation.mutate(nextState);
+    },
+    [cleanUserId, enabled, mutation, queryClient],
+  );
+
+  return {
+    lastSeenAt: readStateQuery.data?.lastSeenAt ?? 0,
+    isFetched: readStateQuery.isFetched,
+    markFeedbacksSeen,
+  };
+}
+
+export function useAdminFeedbackBadge(userId: string | null | undefined, enabled: boolean): number {
+  const cleanUserId = userId ?? "";
+  const active = enabled && Boolean(cleanUserId);
+  const queryClient = useQueryClient();
+  const feedbacksQuery = useAdminFeedbacks(active);
+  const readStateQuery = useQuery({
+    queryKey: adminFeedbackReadStateQueryKey(cleanUserId),
+    queryFn: () => fetchFeedbackReadState(cleanUserId),
+    enabled: active,
+    staleTime: 60_000,
+  });
+
+  useEffect(() => {
+    if (!active || typeof window === "undefined") return;
+    let mounted = true;
+    let unsubFeedbacks: (() => void) | null = null;
+    let unsubReadState: (() => void) | null = null;
+
+    void import("@/lib/firestore-repository").then(({ auth, db }) => {
+      if (!mounted || auth.currentUser?.uid !== cleanUserId) return;
+
+      unsubFeedbacks = onSnapshot(
+        query(collection(db, FEEDBACK_COLLECTION), limit(200)),
+        (snap) => {
+          const out: FeedbackRecord[] = [];
+          for (const d of snap.docs) {
+            const rec = docToFeedbackRecord(d.id, d.data());
+            if (rec) out.push(rec);
+          }
+          out.sort((a, b) => b.createdAtMs - a.createdAtMs);
+          queryClient.setQueryData<FeedbackRecord[]>(ADMIN_FEEDBACKS_QUERY_KEY, out);
+        },
+        () => {
+          /* keep cached feedbacks if listener is unavailable */
+        },
+      );
+
+      unsubReadState = onSnapshot(
+        doc(db, FEEDBACK_READ_STATES_COLLECTION, cleanUserId),
+        (snap) => {
+          if (!snap.exists()) return;
+          const remote = normalizeFeedbackReadState(cleanUserId, snap.data());
+          const local = readLocalFeedbackReadState(cleanUserId);
+          const merged: FeedbackReadState = {
+            userId: cleanUserId,
+            lastSeenAt: Math.max(remote.lastSeenAt, local?.lastSeenAt ?? 0),
+          };
+          writeLocalFeedbackReadState(merged);
+          queryClient.setQueryData<FeedbackReadState>(
+            adminFeedbackReadStateQueryKey(cleanUserId),
+            merged,
+          );
+        },
+        () => {
+          /* keep local fallback if listener is unavailable */
+        },
+      );
+    });
+
+    return () => {
+      mounted = false;
+      unsubFeedbacks?.();
+      unsubReadState?.();
+    };
+  }, [active, cleanUserId, queryClient]);
+
+  if (!active || !feedbacksQuery.data || !readStateQuery.isFetched) {
+    return 0;
+  }
+
+  return countNewFeedbacks(feedbacksQuery.data, readStateQuery.data?.lastSeenAt ?? 0);
 }

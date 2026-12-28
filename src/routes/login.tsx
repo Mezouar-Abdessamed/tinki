@@ -18,6 +18,7 @@ import {
   signInWithGooglePopup,
   warmUpFirebaseAuth,
 } from "@/lib/firebase-auth";
+import { AUTH_PRECONNECT_LINKS } from "@/lib/font-loading";
 import { EMAIL_SIGNUP_ENABLED, registrationEntryPath } from "@/lib/signup-config";
 
 export const Route = createFileRoute("/login")({
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/login")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [...AUTH_PRECONNECT_LINKS],
   }),
   component: LoginPage,
 });
@@ -57,7 +59,7 @@ function LoginPage() {
   const [needsConfirmationEmail, setNeedsConfirmationEmail] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!authLoading && session) navigate({ to: "/dashboard" });
+    if (!authLoading && session) navigate({ to: "/dashboard", replace: true });
   }, [authLoading, session, navigate]);
 
   useEffect(() => {

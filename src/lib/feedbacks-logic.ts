@@ -1,6 +1,7 @@
 export const FEEDBACK_COLLECTION = "feedbacks";
 export const APP_RATINGS_COLLECTION = "app_ratings";
 export const FEEDBACK_REPLIES_COLLECTION = "feedback_replies";
+export const FEEDBACK_READ_STATES_COLLECTION = "feedback_read_states";
 export const FEEDBACK_ADMIN_USERNAME = "abdessamed";
 export const FEEDBACK_MESSAGE_MIN = 3;
 export const FEEDBACK_MESSAGE_MAX = 600;
@@ -72,6 +73,11 @@ export interface FeedbackSummary {
   total: number;
   average: number;
   distribution: FeedbackRatingBucket[];
+}
+
+export interface FeedbackReadState {
+  userId: string;
+  lastSeenAt: number;
 }
 
 export function isFeedbackAdmin(profile: { username?: string | null } | null | undefined): boolean {
@@ -346,4 +352,48 @@ export function feedbackInitials(displayName: string | null | undefined, usernam
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
+}
+
+export function normalizeFeedbackReadState(
+  userId: string,
+  raw?: Partial<Record<string, unknown>> | null,
+): FeedbackReadState {
+  const candidate = raw?.["last_seen_at"] ?? raw?.["lastSeenAt"];
+  const lastSeenAt =
+    typeof candidate === "number" && Number.isFinite(candidate) && candidate > 0
+      ? Math.floor(candidate)
+      : 0;
+  return { userId, lastSeenAt };
+}
+
+export function countNewFeedbacks(
+  items: readonly Pick<FeedbackRecord, "createdAtMs">[],
+  lastSeenAtMs: number,
+): number {
+  if (items.length === 0) return 0;
+  const cutoff = Number.isFinite(lastSeenAtMs) && lastSeenAtMs > 0 ? Math.floor(lastSeenAtMs) : 0;
+  if (cutoff === 0) return items.length;
+  let count = 0;
+  for (const item of items) {
+    if (item.createdAtMs > cutoff) count += 1;
+  }
+  return count;
+}
+
+export function computeFeedbacksSeenAt(
+  items: readonly Pick<FeedbackRecord, "createdAtMs">[],
+  previousSeenAtMs: number,
+  nowMs = Date.now(),
+): number {
+  let latest =
+    Number.isFinite(previousSeenAtMs) && previousSeenAtMs > 0 ? Math.floor(previousSeenAtMs) : 0;
+  if (Number.isFinite(nowMs) && nowMs > latest) {
+    latest = Math.floor(nowMs);
+  }
+  for (const item of items) {
+    if (Number.isFinite(item.createdAtMs) && item.createdAtMs > latest) {
+      latest = Math.floor(item.createdAtMs);
+    }
+  }
+  return latest;
 }

@@ -210,8 +210,8 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
               const isNew = item.isUnread || sessionUnreadIds.has(item.id);
               const dateLabel = formatNotificationDateLabel(item.createdAtMs, lang);
               const displayTitle =
-                item.category === "reply" && item.title.startsWith("Reply from @")
-                  ? `${t("Reply from")} ${item.title.slice("Reply from ".length)}`
+                item.category === "reply" && item.title.startsWith("Reply from ")
+                  ? t("Reply from Tinki team")
                   : item.title;
 
               return (

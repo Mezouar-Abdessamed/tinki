@@ -534,6 +534,15 @@ service cloud.firestore {
         && data.updated_at is timestamp;
     }
 
+    function isValidFeedbackReadState(data, userId) {
+      return data.keys().hasAll(['user_id', 'last_seen_at', 'updated_at'])
+        && data.keys().hasOnly(['user_id', 'last_seen_at', 'updated_at'])
+        && data.user_id == userId
+        && data.user_id == request.auth.uid
+        && data.last_seen_at is int && data.last_seen_at >= 0
+        && data.updated_at is timestamp;
+    }
+
     // --- Collection Rules ---
 
     // Boot connection check document
@@ -883,6 +892,27 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['message', 'updated_at']);
       allow delete: if isValidId(feedbackId)
         && (isFeedbackAdmin() || (isVerifiedUser() && existing().recipient_id == request.auth.uid));
+    }
+
+    // Owner-only feedback read watermark used by @abdessamed's sidebar badge
+    match /feedback_read_states/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidFeedbackReadState(incoming(), userId)
+        && isFeedbackAdmin()
+        && incoming().updated_at == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidFeedbackReadState(incoming(), userId)
+        && isFeedbackAdmin()
+        && incoming().user_id == existing().user_id
+        && incoming().updated_at == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['last_seen_at', 'updated_at']);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
     }
   }
 }

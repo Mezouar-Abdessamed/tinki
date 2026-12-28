@@ -7,7 +7,6 @@ import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { profileUrl } from "@/lib/profiles";
 import { QR_CENTER_LOGO_URL, renderQrSvg } from "@/lib/qr-render";
 import {
   DEFAULT_QR_SETTINGS,
@@ -20,6 +19,7 @@ import {
   type QrSettings,
 } from "@/lib/qr-settings";
 import { useMyProfile } from "@/hooks/use-my-profile";
+import { useProfileShareUrl } from "@/hooks/use-profile-share-url";
 import { useQrReadability, type QrReadability } from "@/hooks/use-qr-readability";
 import { UnsafeQrSettingsError } from "@/lib/qr-validation";
 
@@ -264,7 +264,7 @@ function CustomizeQrCodePage() {
     if (profile) setSettings(qrSettingsFromProfile(profile));
   }, [profile]);
 
-  const url = profile ? profileUrl(profile.username) : "";
+  const { url, shareUrl } = useProfileShareUrl(profile);
   const avatar = useMemo(
     () =>
       profile ? { url: avatarUrl, fallback: profile.display_name || profile.username } : undefined,
@@ -336,7 +336,7 @@ function CustomizeQrCodePage() {
           variant="outline"
           size="sm"
           onClick={() => {
-            void navigator.clipboard.writeText(url).then(
+            void navigator.clipboard.writeText(shareUrl).then(
               () => toast.success("Link copied"),
               () => toast.error("Could not copy the link"),
             );

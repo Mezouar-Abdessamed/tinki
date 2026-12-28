@@ -18,102 +18,173 @@ import {
 import { useAuth } from "@/lib/auth";
 import {
   fetchProfileByUsername,
-  getAvatarUrl,
-  getBackgroundUrl,
-  getCoverUrl,
-  isBackgroundStoragePath,
   profilePageBackgroundStyle,
   profilePageVideoUrl,
   profileUrl,
+  resolveAvatarUrlSync,
+  resolveBackgroundUrlSync,
+  resolveCoverUrlSync,
 } from "@/lib/profiles";
 import { qrSettingsFromProfile } from "@/lib/qr-settings";
 import { fetchCustomLinks } from "@/lib/custom-links";
 import { isProfileVerified } from "@/lib/early-supporters";
-import { useProfileDecoration } from "@/lib/profile-decorations";
+import { profileDecorationQueryKey, useProfileDecoration } from "@/lib/profile-decorations";
 import { fetchSocialLinkSettings } from "@/lib/social-link-settings";
 import { registrationEntryPath } from "@/lib/signup-config";
-import { useVerifiedBadgeColor } from "@/lib/verified-badge";
+import { useVerifiedBadgeColor, verifiedBadgeColorQueryKey } from "@/lib/verified-badge";
+import { fetchPublicProfileOgMeta } from "@/lib/og-meta";
+import { buildProfileFontStylesheetUrl } from "@/lib/font-loading";
+import { DEFAULT_PUBLIC_APP_ORIGIN } from "@/lib/profiles";
+
+function normalizeRouteUsername(raw: string): string {
+  return raw.trim().replace(/^@/, "").toLowerCase() || raw;
+}
 
 export const Route = createFileRoute("/$username")({
-  head: ({ params }) => {
-    const name = params.username;
+  loader: async ({ params, context }) => {
+    const meta = await fetchPublicProfileOgMeta({ data: { username: params.username } });
+    const normalizedUsername = normalizeRouteUsername(params.username);
+
+    if (meta.bundleStatus === "found" && meta.bundle) {
+      const { profile, customLinks, socialLinkSettings, decoration, verifiedBadgeColor } =
+        meta.bundle;
+      const updatedAt = meta.fetchedAt;
+      context.queryClient.setQueryData(["public-profile", normalizedUsername], profile, {
+        updatedAt,
+      });
+      context.queryClient.setQueryData(["public-custom-links", profile.id], customLinks, {
+        updatedAt,
+      });
+      context.queryClient.setQueryData(
+        ["public-social-link-settings", profile.id],
+        socialLinkSettings,
+        { updatedAt },
+      );
+      context.queryClient.setQueryData(profileDecorationQueryKey(profile.id), decoration, {
+        updatedAt,
+      });
+      if (profile.verified) {
+        context.queryClient.setQueryData(
+          verifiedBadgeColorQueryKey(profile.id),
+          verifiedBadgeColor,
+          { updatedAt },
+        );
+      }
+    } else if (meta.bundleStatus === "not_found") {
+      context.queryClient.setQueryData(["public-profile", normalizedUsername], null, {
+        updatedAt: meta.fetchedAt,
+      });
+    }
+
+    return meta;
+  },
+  head: ({ params, loaderData }) => {
+    const cleanName = params.username.trim().replace(/^@/, "");
+    const title = loaderData?.title ?? `@${cleanName} — Tinki`;
+    const description =
+      loaderData?.description ??
+      `Find every social account of @${cleanName} in one place, or scan their QR code.`;
+    const canonicalUrl =
+      loaderData?.canonicalUrl ?? `${DEFAULT_PUBLIC_APP_ORIGIN}/${encodeURIComponent(cleanName)}`;
+    const ogImageUrl =
+      loaderData?.ogImageUrl ??
+      `${DEFAULT_PUBLIC_APP_ORIGIN}/api/og/${encodeURIComponent(cleanName.toLowerCase())}.jpg`;
+    const imageAlt = loaderData?.imageAlt ?? `Tinki profile card for @${cleanName}`;
+    const profileFontHref = buildProfileFontStylesheetUrl([
+      loaderData?.bundle?.profile.name_font_family,
+      loaderData?.bundle?.profile.bio_font_family,
+    ]);
+
     return {
       meta: [
-        { title: `@${name} — Tinki` },
-        {
-          name: "description",
-          content: `Find every social account of @${name} in one place, or scan their QR code`,
-        },
-        { property: "og:title", content: `@${name} — Tinki` },
+        { title },
+        { name: "description", content: description },
+        { property: "og:site_name", content: "Tinki" },
         { property: "og:type", content: "profile" },
-        { name: "twitter:card", content: "summary" },
-        {
-          property: "og:description",
-          content: `Find every social account of @${name} in one place, or scan their QR code`,
-        },
+        { property: "og:url", content: canonicalUrl },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:image", content: ogImageUrl },
+        { property: "og:image:secure_url", content: ogImageUrl },
+        { property: "og:image:type", content: "image/jpeg" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: imageAlt },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: ogImageUrl },
+        { name: "twitter:image:width", content: "1200" },
+        { name: "twitter:image:height", content: "630" },
+        { name: "twitter:image:alt", content: imageAlt },
+      ],
+      links: [
+        { rel: "canonical", href: canonicalUrl },
+        ...(profileFontHref ? [{ rel: "stylesheet", href: profileFontHref }] : []),
       ],
     };
   },
   component: PublicProfilePage,
 });
 
-// Links that can already be shown (presets, external links, links saved before object
-// paths existed) paint straight away; our own uploads wait for a signed link instead.
-function displayableBackground(value: string | null | undefined): string | null | undefined {
-  const trimmed = typeof value === "string" ? value.trim() : "";
-  if (trimmed === "" || isBackgroundStoragePath(trimmed)) return undefined;
-  return trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed) ? trimmed : undefined;
-}
-
 function PublicProfilePage() {
   const { username } = Route.useParams();
+  const loaderData = Route.useLoaderData();
   const { user, loading: authLoading } = useAuth();
   const [showQr, setShowQr] = useState(false);
 
+  const normalizedUsername = normalizeRouteUsername(username);
+  const serverBundle = loaderData?.bundleStatus === "found" ? loaderData.bundle : null;
+  const bundleUpdatedAt = loaderData?.fetchedAt;
+
   const profileQuery = useQuery({
-    queryKey: ["public-profile", username],
+    queryKey: ["public-profile", normalizedUsername],
     queryFn: () => fetchProfileByUsername(username),
+    initialData:
+      loaderData?.bundleStatus === "found" && loaderData.bundle
+        ? loaderData.bundle.profile
+        : loaderData?.bundleStatus === "not_found"
+          ? null
+          : undefined,
+    initialDataUpdatedAt:
+      loaderData?.bundleStatus === "found" || loaderData?.bundleStatus === "not_found"
+        ? bundleUpdatedAt
+        : undefined,
   });
 
   const profile = profileQuery.data;
+  const matchingBundle =
+    serverBundle && profile?.id === serverBundle.profile.id ? serverBundle : null;
 
   const customLinksQuery = useQuery({
     queryKey: ["public-custom-links", profile?.id],
     queryFn: () => fetchCustomLinks(profile?.id ?? "", true),
     enabled: Boolean(profile?.id),
+    ...(matchingBundle
+      ? { initialData: matchingBundle.customLinks, initialDataUpdatedAt: bundleUpdatedAt }
+      : {}),
   });
 
   const socialSettingsQuery = useQuery({
     queryKey: ["public-social-link-settings", profile?.id],
     queryFn: () => fetchSocialLinkSettings(profile?.id ?? ""),
     enabled: Boolean(profile?.id),
+    ...(matchingBundle
+      ? { initialData: matchingBundle.socialLinkSettings, initialDataUpdatedAt: bundleUpdatedAt }
+      : {}),
   });
 
-  const avatarQuery = useQuery({
-    queryKey: ["avatar", profile?.avatar_path],
-    queryFn: () => getAvatarUrl(profile?.avatar_path),
-    enabled: Boolean(profile?.avatar_path),
-  });
-  const coverQuery = useQuery({
-    queryKey: ["cover", profile?.cover_photo_path],
-    queryFn: () => getCoverUrl(profile?.cover_photo_path),
-    enabled: Boolean(profile?.cover_photo_path),
-  });
-  const backgroundImageQuery = useQuery({
-    queryKey: ["background-image", profile?.page_background_image_url],
-    queryFn: () => getBackgroundUrl(profile?.page_background_image_url),
-    enabled: Boolean(profile?.page_background_image_url),
-    initialData: displayableBackground(profile?.page_background_image_url),
-  });
-  const backgroundVideoQuery = useQuery({
-    queryKey: ["background-video", profile?.page_background_video_url],
-    queryFn: () => getBackgroundUrl(profile?.page_background_video_url),
-    enabled: Boolean(profile?.page_background_video_url),
-    initialData: displayableBackground(profile?.page_background_video_url),
-  });
-  const decorationQuery = useProfileDecoration(profile?.id);
+  const decorationQuery = useProfileDecoration(
+    profile?.id,
+    matchingBundle
+      ? { initialData: matchingBundle.decoration, initialDataUpdatedAt: bundleUpdatedAt }
+      : undefined,
+  );
   const badgeColorQuery = useVerifiedBadgeColor(
     profile && isProfileVerified(profile) ? profile.id : null,
+    matchingBundle
+      ? { initialData: matchingBundle.verifiedBadgeColor, initialDataUpdatedAt: bundleUpdatedAt }
+      : undefined,
   );
 
   // The owner viewing their own page is never counted (the database rejects it too).
@@ -182,12 +253,14 @@ function PublicProfilePage() {
   }
 
   const url = profileUrl(profile.username);
+  const avatarUrl = resolveAvatarUrlSync(profile.avatar_path);
+  const coverUrl = resolveCoverUrlSync(profile.cover_photo_path);
   // The page is styled from resolved links only: a stored object path becomes a
   // short-lived signed URL, everything already usable arrives unchanged.
   const pageAppearance = {
     ...profile,
-    page_background_image_url: backgroundImageQuery.data ?? null,
-    page_background_video_url: backgroundVideoQuery.data ?? null,
+    page_background_image_url: resolveBackgroundUrlSync(profile.page_background_image_url),
+    page_background_video_url: resolveBackgroundUrlSync(profile.page_background_video_url),
   };
   const pageBackground = profilePageBackgroundStyle(pageAppearance);
   const pageVideo = profilePageVideoUrl(pageAppearance);
@@ -220,7 +293,7 @@ function PublicProfilePage() {
                   size={200}
                   settings={qrSettingsFromProfile(profile)}
                   avatar={{
-                    url: avatarQuery.data,
+                    url: avatarUrl,
                     fallback: profile.display_name || profile.username,
                   }}
                 />
@@ -231,8 +304,8 @@ function PublicProfilePage() {
 
         <ProfileCard
           profile={profile}
-          avatarUrl={avatarQuery.data}
-          coverUrl={coverQuery.data}
+          avatarUrl={avatarUrl}
+          coverUrl={coverUrl}
           customLinks={customLinksQuery.data ?? []}
           socialLinkSettings={socialSettingsQuery.data ?? []}
           patternIconId={decorationQuery.data?.iconId}

@@ -118,7 +118,7 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     id: "tinki-2026-12-27-feedback-and-ratings",
     title: "Feedback and star ratings are now live",
     message:
-      "Go to Settings to give Tinki a star rating (you can edit or remove it anytime) and send written feedback with a confirmation step before it's sent.",
+      "Open Feedback & Review in the sidebar to give Tinki a star rating (you can edit or remove it anytime) and send written feedback with a confirmation step before it's sent.",
     category: "update",
     createdAt: "2026-12-27T16:24:00Z",
     active: true,
@@ -128,7 +128,7 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     id: "tinki-2026-12-27-feedback-replies-guide",
     title: "How you'll receive replies to your feedback",
     message:
-      "When @abdessamed replies to your feedback, you'll receive a private notification right here with a quote of your message. Only you can see that reply.",
+      "When Tinki team replies to your feedback, you'll receive a private notification right here with a quote of your message. Only you can see that reply.",
     category: "info",
     createdAt: "2026-12-27T16:25:00Z",
     active: true,

@@ -1,6 +1,8 @@
 import { DirectionProvider } from "@radix-ui/react-direction";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { ensureLanguageFontsLoaded } from "@/lib/font-loading";
+
 export type Lang = "en" | "ar" | "es" | "fr" | "de";
 export const LANG_STORAGE_KEY = "linkme-lang";
 export const SUPPORTED_LANGUAGES: ReadonlyArray<{ code: Lang; label: string }> = [
@@ -22,7 +24,10 @@ const loaders: Record<Exclude<Lang, "en">, () => Promise<Dict>> = {
 };
 
 export async function loadDictionary(lang: Lang) {
-  if (lang !== "en") dictionaries[lang] ??= await loaders[lang]();
+  if (lang !== "en") {
+    ensureLanguageFontsLoaded(lang);
+    dictionaries[lang] ??= await loaders[lang]();
+  }
 }
 const ATTRS = ["placeholder", "aria-label", "title", "alt"] as const;
 

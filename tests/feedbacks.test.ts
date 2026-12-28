@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   APP_RATINGS_COLLECTION,
+  computeFeedbacksSeenAt,
   computeRatingSummary,
+  countNewFeedbacks,
   docToAppRatingRecord,
   docToFeedbackRecord,
   docToFeedbackReplyRecord,
@@ -13,6 +15,7 @@ import {
   FEEDBACK_COLLECTION,
   FEEDBACK_EXCERPT_MAX,
   FEEDBACK_RATING_LABELS,
+  FEEDBACK_READ_STATES_COLLECTION,
   FEEDBACK_REPLIES_COLLECTION,
   feedbackInitials,
   filterAndSortFeedbacks,
@@ -20,6 +23,7 @@ import {
   isFeedbackAdmin,
   makeFeedbackExcerpt,
   normalizeFeedbackRating,
+  normalizeFeedbackReadState,
   validateFeedbackInput,
   validateFeedbackReplyInput,
   type AppRatingRecord,
@@ -235,6 +239,8 @@ describe("separated app rating & feedback translations, rules, and gating", () =
     "Confirm & send",
     "Reply",
     "Reply from",
+    "Reply from Tinki team",
+    "Tinki team",
     "Reply to",
     "Your reply",
     "Edit reply",
@@ -248,6 +254,12 @@ describe("separated app rating & feedback translations, rules, and gating", () =
     "Couldn't send reply",
     "Reply deleted",
     "Couldn't delete reply",
+    "Feedback & Review",
+    "Share your rating and written feedback with the Tinki team.",
+    "App rating",
+    "Open Feedbacks",
+    "Each user can leave one editable star rating from Feedback & Review.",
+    "When users submit feedback from Feedback & Review, their messages will show up here.",
     ...FEEDBACK_CATEGORIES.map((c) => FEEDBACK_CATEGORY_LABELS[c]),
     ...Object.values(FEEDBACK_RATING_LABELS),
   ];
@@ -329,13 +341,28 @@ describe("separated app rating & feedback translations, rules, and gating", () =
     expect(blueprint.entities["Feedback"]?.required).not.toContain("rating");
   });
 
-  it("keeps AppRatingCard separate from FeedbackSettingsSection with cancel and confirm controls", () => {
+  it("serves AppRatingCard and FeedbackSettingsSection from /dashboard/feedback instead of Settings", () => {
     const settings = readFileSync(
       resolve(process.cwd(), "src/routes/dashboard.settings.tsx"),
       "utf8",
     );
-    expect(settings).toContain("<AppRatingCard");
-    expect(settings).toContain("<FeedbackSettingsSection");
+    expect(settings).not.toContain("<AppRatingCard");
+    expect(settings).not.toContain("<FeedbackSettingsSection");
+
+    const feedbackPage = readFileSync(
+      resolve(process.cwd(), "src/routes/dashboard.feedback.tsx"),
+      "utf8",
+    );
+    expect(feedbackPage).toContain("<AppRatingCard");
+    expect(feedbackPage).toContain("<FeedbackSettingsSection");
+    expect(feedbackPage).toContain("isFeedbackAdmin(profile)");
+
+    const sidebar = readFileSync(
+      resolve(process.cwd(), "src/components/dashboard/DashboardSidebar.tsx"),
+      "utf8",
+    );
+    expect(sidebar).toContain('"/dashboard/feedback"');
+    expect(sidebar).toContain('"/dashboard/feedbacks"');
 
     const feedbacksApi = readFileSync(resolve(process.cwd(), "src/lib/feedbacks.ts"), "utf8");
     expect(feedbacksApi).toContain("export async function deleteMyAppRating");
@@ -348,6 +375,14 @@ describe("separated app rating & feedback translations, rules, and gating", () =
     );
     expect(notificationsApi).toContain('where("recipient_id", "==", userId)');
     expect(notificationsApi).toContain("FEEDBACK_REPLIES_COLLECTION");
+    expect(notificationsApi).toContain('title: "Reply from Tinki team"');
+    expect(notificationsApi).not.toContain("Reply from @${rec.senderUsername}");
+
+    const notificationCenter = readFileSync(
+      resolve(process.cwd(), "src/components/dashboard/NotificationCenter.tsx"),
+      "utf8",
+    );
+    expect(notificationCenter).toContain('t("Reply from Tinki team")');
 
     const ratingCard = readFileSync(
       resolve(process.cwd(), "src/components/dashboard/AppRatingCard.tsx"),
@@ -371,5 +406,49 @@ describe("separated app rating & feedback translations, rules, and gating", () =
     );
     expect(feedbacksPage).toContain("feedback-reply-btn-");
     expect(feedbacksPage).toContain("feedback-reply-send-btn-");
+    expect(feedbacksPage).toContain("markFeedbacksSeen");
+    expect(sidebar).toContain("sidebar-feedbacks-new-badge");
+    expect(sidebar).toContain("useAdminFeedbackBadge");
+  });
+
+  it("counts new feedbacks strictly after the read watermark and secures feedback_read_states", () => {
+    expect(normalizeFeedbackReadState("admin-1", null)).toEqual({
+      userId: "admin-1",
+      lastSeenAt: 0,
+    });
+    expect(normalizeFeedbackReadState("admin-1", { last_seen_at: 2500.9 })).toEqual({
+      userId: "admin-1",
+      lastSeenAt: 2500,
+    });
+    expect(normalizeFeedbackReadState("admin-1", { last_seen_at: -50 })).toEqual({
+      userId: "admin-1",
+      lastSeenAt: 0,
+    });
+
+    expect(countNewFeedbacks([], 0)).toBe(0);
+    expect(countNewFeedbacks(SAMPLE_FEEDBACKS, 0)).toBe(3);
+    expect(countNewFeedbacks(SAMPLE_FEEDBACKS, 2000)).toBe(2);
+    expect(countNewFeedbacks(SAMPLE_FEEDBACKS, 3000)).toBe(1);
+    expect(countNewFeedbacks(SAMPLE_FEEDBACKS, 4000)).toBe(0);
+
+    expect(computeFeedbacksSeenAt(SAMPLE_FEEDBACKS, 1000, 3500)).toBe(4000);
+    expect(computeFeedbacksSeenAt(SAMPLE_FEEDBACKS, 5000, 3500)).toBe(5000);
+    expect(computeFeedbacksSeenAt([], 1000, 6000)).toBe(6000);
+
+    const rules = readFileSync(resolve(process.cwd(), "firestore.rules"), "utf8");
+    expect(rules).toContain("function isValidFeedbackReadState(data, userId)");
+    expect(rules).toContain(`match /${FEEDBACK_READ_STATES_COLLECTION}/{userId}`);
+    expect(rules).toMatch(
+      /match \/feedback_read_states\/\{userId\}[\s\S]*allow get: if isValidId\(userId\) && isOwner\(userId\);/,
+    );
+    expect(rules).toMatch(
+      /match \/feedback_read_states\/\{userId\}[\s\S]*allow create:[\s\S]*isFeedbackAdmin\(\)/,
+    );
+
+    const blueprint = JSON.parse(
+      readFileSync(resolve(process.cwd(), "firebase-blueprint.json"), "utf8"),
+    ) as { entities: Record<string, unknown>; firestore: Record<string, unknown> };
+    expect(blueprint.entities["FeedbackReadState"]).toBeDefined();
+    expect(blueprint.firestore[`/${FEEDBACK_READ_STATES_COLLECTION}/{userId}`]).toBeDefined();
   });
 });

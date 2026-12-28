@@ -4,31 +4,57 @@ import path from "node:path";
 import { Eye, ShieldUser } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
-import { DASHBOARD_NAV } from "@/components/dashboard/DashboardSidebar";
+import { DASHBOARD_NAV, getDashboardNavGroups } from "@/components/dashboard/DashboardSidebar";
 
 describe("DashboardSidebar navigation and desktop scrollbar", () => {
-  it("places Profile & Security and Preview & Share with descriptive labels and icons", () => {
+  it("groups sidebar links logically with Profile & Security and Preview & Share for both roles", () => {
     expect(DASHBOARD_NAV.map((item) => item.to)).toEqual([
       "/dashboard",
-      "/dashboard/informations",
       "/dashboard/links",
       "/dashboard/customize",
       "/dashboard/customize-qr-code",
       "/dashboard/profile",
+      "/dashboard/informations",
       "/dashboard/settings",
       "/dashboard/account",
     ]);
 
-    expect(DASHBOARD_NAV[1]).toMatchObject({
-      to: "/dashboard/informations",
-      label: "Profile & Security",
-      icon: ShieldUser,
-    });
-    expect(DASHBOARD_NAV[5]).toMatchObject({
+    expect(DASHBOARD_NAV[4]).toMatchObject({
       to: "/dashboard/profile",
       label: "Preview & Share",
       icon: Eye,
     });
+    expect(DASHBOARD_NAV[5]).toMatchObject({
+      to: "/dashboard/informations",
+      label: "Profile & Security",
+      icon: ShieldUser,
+    });
+
+    const userGroups = getDashboardNavGroups(false);
+    expect(userGroups.map((group) => group.map((item) => item.to))).toEqual([
+      ["/dashboard"],
+      [
+        "/dashboard/links",
+        "/dashboard/customize",
+        "/dashboard/customize-qr-code",
+        "/dashboard/profile",
+      ],
+      ["/dashboard/feedback"],
+      ["/dashboard/informations", "/dashboard/settings", "/dashboard/account"],
+    ]);
+
+    const adminGroups = getDashboardNavGroups(true);
+    expect(adminGroups.map((group) => group.map((item) => item.to))).toEqual([
+      ["/dashboard"],
+      [
+        "/dashboard/links",
+        "/dashboard/customize",
+        "/dashboard/customize-qr-code",
+        "/dashboard/profile",
+      ],
+      ["/dashboard/feedbacks"],
+      ["/dashboard/informations", "/dashboard/settings", "/dashboard/account"],
+    ]);
   });
 
   it("hides the scrollbar on the desktop sidebar container", () => {
@@ -66,5 +92,36 @@ describe("DashboardSidebar navigation and desktop scrollbar", () => {
     expect(stylesSource).toMatch(
       /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.sidebar-glass/,
     );
+  });
+
+  it("keeps sidebar navigation fast with cached auth, query caching, intent preloading, and shared keys", () => {
+    const routerSource = fs.readFileSync(path.resolve(process.cwd(), "src/router.tsx"), "utf8");
+    const dashboardSource = fs.readFileSync(
+      path.resolve(process.cwd(), "src/routes/dashboard.tsx"),
+      "utf8",
+    );
+    const dashboardIndexSource = fs.readFileSync(
+      path.resolve(process.cwd(), "src/routes/dashboard.index.tsx"),
+      "utf8",
+    );
+    const shareHookSource = fs.readFileSync(
+      path.resolve(process.cwd(), "src/hooks/use-profile-share-url.ts"),
+      "utf8",
+    );
+    const sidebarSource = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/dashboard/DashboardSidebar.tsx"),
+      "utf8",
+    );
+
+    expect(routerSource).toContain("staleTime:");
+    expect(routerSource).toContain("refetchOnWindowFocus: false");
+    expect(routerSource).toContain('defaultPreload: "intent"');
+
+    expect(dashboardSource).toContain("cachedAuth");
+    expect(dashboardSource).toContain("ensureDashboardAuth");
+
+    expect(dashboardIndexSource).toContain('queryKey: ["social-link-settings", profileId]');
+    expect(shareHookSource).toContain('queryKey: ["social-link-settings", profileId]');
+    expect(sidebarSource).toContain("router.preloadRoute");
   });
 });

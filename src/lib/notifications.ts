@@ -124,7 +124,7 @@ function docToReplyNotification(
   if (createdAtMs <= 0) return null;
   return {
     id: `reply-${rec.feedbackId}`,
-    title: `Reply from @${rec.senderUsername}`,
+    title: "Reply from Tinki team",
     message: rec.message,
     category: "reply",
     createdAtMs,

@@ -1,8 +1,18 @@
 import firebaseConfig from "../../firebase-applet-config.json";
 import type { AppTableRow } from "@/lib/database-types";
-import { isProfileVerified } from "@/lib/early-supporters";
 import type { Profile } from "@/lib/profiles";
+import {
+  normalizeRestCustomLinkRecord,
+  normalizeRestProfileRecord,
+  type PublicProfileBundle,
+} from "@/lib/public-profile-bundle";
+import { normalizeSocialLinkSettings } from "@/lib/social-link-settings";
 import { StoreError } from "./local-fallback-store.server";
+import {
+  defaultMediaCache,
+  invalidateMediaCacheForUser,
+  type MediaByteCache,
+} from "./media-cache.server";
 
 type FirestoreValue =
   | { stringValue: string }
@@ -149,11 +159,7 @@ export async function getProfileByIdRest(
     fetchImpl,
   );
   if (!data || typeof data["username"] !== "string") return null;
-  const profile = data as unknown as Profile & { verified: boolean };
-  return {
-    ...profile,
-    verified: isProfileVerified(profile),
-  };
+  return normalizeRestProfileRecord(profileId, data);
 }
 
 export async function getProfileByUsernameRest(
@@ -180,9 +186,13 @@ export async function listCustomLinksRest(
     fetchImpl,
   );
   return rows
-    .map((r) => r.data as unknown as AppTableRow<"custom_links">)
+    .map((r) => normalizeRestCustomLinkRecord(r.id, r.data))
     .filter((l) => !enabledOnly || Boolean(l.enabled))
-    .sort((a, b) => Number(a.position ?? 0) - Number(b.position ?? 0));
+    .sort(
+      (a, b) =>
+        Number(a.position ?? 0) - Number(b.position ?? 0) ||
+        a.created_at.localeCompare(b.created_at),
+    );
 }
 
 export async function listSocialLinkSettingsRest(
@@ -197,8 +207,48 @@ export async function listSocialLinkSettingsRest(
     fetchImpl,
   );
   return rows
-    .map((r) => r.data as unknown as AppTableRow<"social_link_settings">)
+    .map((r) => ({
+      ...(r.data as unknown as AppTableRow<"social_link_settings">),
+      id: r.id,
+    }))
     .sort((a, b) => Number(a.position ?? 0) - Number(b.position ?? 0));
+}
+
+export async function fetchPublicProfileBundleRest(
+  username: string,
+  fetchImpl?: typeof fetch,
+): Promise<{
+  bundle: PublicProfileBundle;
+  rawSocialSettings: AppTableRow<"social_link_settings">[];
+} | null> {
+  const profile = await getProfileByUsernameRest(username, fetchImpl);
+  if (!profile) return null;
+
+  const [linksResult, settingsResult, decorationResult, badgeResult] = await Promise.allSettled([
+    listCustomLinksRest(profile.id, true, fetchImpl),
+    listSocialLinkSettingsRest(profile.id, fetchImpl),
+    fetchProfileDecorationRest(profile.id, fetchImpl),
+    profile.verified ? fetchVerifiedBadgeColorRest(profile.id, fetchImpl) : Promise.resolve(null),
+  ]);
+
+  const customLinks = linksResult.status === "fulfilled" ? linksResult.value : [];
+  const rawSocialSettings = settingsResult.status === "fulfilled" ? settingsResult.value : [];
+  const decoration =
+    decorationResult.status === "fulfilled"
+      ? decorationResult.value
+      : { iconId: null, iconColor: null };
+  const verifiedBadgeColor = badgeResult.status === "fulfilled" ? badgeResult.value : null;
+
+  return {
+    bundle: {
+      profile,
+      customLinks,
+      socialLinkSettings: normalizeSocialLinkSettings(profile.id, rawSocialSettings),
+      decoration,
+      verifiedBadgeColor,
+    },
+    rawSocialSettings,
+  };
 }
 
 export function mediaDocIdFromPath(bucket: string, objectPath: string): string | null {
@@ -212,45 +262,80 @@ export async function readMediaFromFirestoreRest(
   bucket: string,
   objectPath: string,
   fetchImpl?: typeof fetch,
+  mediaCache?: MediaByteCache | false,
 ): Promise<{ bytes: Buffer; contentType: string } | null> {
   const mediaId = mediaDocIdFromPath(bucket, objectPath);
   if (!mediaId) return null;
 
-  const meta = await fetchFirestoreDocRest(
-    `media_objects/${encodeURIComponent(mediaId)}`,
-    undefined,
-    fetchImpl,
-  );
-  if (!meta) return null;
+  const cache =
+    mediaCache === false
+      ? null
+      : (mediaCache ?? (fetchImpl === undefined || fetchImpl === fetch ? defaultMediaCache : null));
+  const cacheKey = `${bucket}/${objectPath}`;
 
-  const chunkCount = Number(meta["chunk_count"] ?? 0);
-  const contentType =
-    typeof meta["content_type"] === "string" && meta["content_type"]
-      ? meta["content_type"]
-      : "application/octet-stream";
-  if (!Number.isInteger(chunkCount) || chunkCount <= 0 || chunkCount > 20) return null;
-
-  const chunkDocs = await Promise.all(
-    Array.from({ length: chunkCount }, (_, i) =>
+  const loadFromFirestore = async (): Promise<{ bytes: Buffer; contentType: string } | null> => {
+    const [metaResult, chunk0Result] = await Promise.allSettled([
+      fetchFirestoreDocRest(`media_objects/${encodeURIComponent(mediaId)}`, undefined, fetchImpl),
       fetchFirestoreDocRest(
-        `media_objects/${encodeURIComponent(mediaId)}/chunks/${i}`,
+        `media_objects/${encodeURIComponent(mediaId)}/chunks/0`,
         undefined,
         fetchImpl,
       ),
-    ),
-  );
+    ]);
 
-  const buffers: Buffer[] = [];
-  for (let i = 0; i < chunkDocs.length; i++) {
-    const chunk = chunkDocs[i];
-    if (!chunk || typeof chunk["data"] !== "string") return null;
-    buffers.push(Buffer.from(chunk["data"], "base64"));
-  }
+    if (metaResult.status === "rejected") {
+      throw metaResult.reason;
+    }
+    const meta = metaResult.value;
+    if (!meta) return null;
 
-  return {
-    bytes: Buffer.concat(buffers),
-    contentType,
+    const chunkCount = Number(meta["chunk_count"] ?? 0);
+    const contentType =
+      typeof meta["content_type"] === "string" && meta["content_type"]
+        ? meta["content_type"]
+        : "application/octet-stream";
+    if (!Number.isInteger(chunkCount) || chunkCount <= 0 || chunkCount > 20) return null;
+
+    if (chunk0Result.status === "rejected") {
+      throw chunk0Result.reason;
+    }
+    const chunk0 = chunk0Result.value;
+    if (!chunk0 || typeof chunk0["data"] !== "string") return null;
+
+    const firstBuffer = Buffer.from(chunk0["data"], "base64");
+    if (chunkCount === 1) {
+      return {
+        bytes: firstBuffer,
+        contentType,
+      };
+    }
+
+    const remainingDocs = await Promise.all(
+      Array.from({ length: chunkCount - 1 }, (_, offset) =>
+        fetchFirestoreDocRest(
+          `media_objects/${encodeURIComponent(mediaId)}/chunks/${offset + 1}`,
+          undefined,
+          fetchImpl,
+        ),
+      ),
+    );
+
+    const buffers: Buffer[] = [firstBuffer];
+    for (const chunk of remainingDocs) {
+      if (!chunk || typeof chunk["data"] !== "string") return null;
+      buffers.push(Buffer.from(chunk["data"], "base64"));
+    }
+
+    return {
+      bytes: Buffer.concat(buffers),
+      contentType,
+    };
   };
+
+  if (cache) {
+    return await cache.getOrLoad(cacheKey, loadFromFirestore);
+  }
+  return await loadFromFirestore();
 }
 
 export async function fetchCustomLinkByIdRest(
@@ -265,6 +350,51 @@ export async function fetchCustomLinkByIdRest(
   );
   if (!data || typeof data["profile_id"] !== "string") return null;
   return data as unknown as AppTableRow<"custom_links">;
+}
+
+export async function fetchVerifiedBadgeColorRest(
+  userId: string,
+  fetchImpl?: typeof fetch,
+): Promise<string | null> {
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(userId)) return null;
+  try {
+    const data = await fetchFirestoreDocRest(
+      `verified_badge_preferences/${encodeURIComponent(userId)}`,
+      undefined,
+      fetchImpl,
+    );
+    const raw = data?.["badge_color"];
+    if (typeof raw === "string" && /^#[0-9a-f]{6}$/i.test(raw.trim())) {
+      return raw.trim().toUpperCase();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchProfileDecorationRest(
+  userId: string,
+  fetchImpl?: typeof fetch,
+): Promise<{ iconId: string | null; iconColor: string | null }> {
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(userId)) return { iconId: null, iconColor: null };
+  try {
+    const data = await fetchFirestoreDocRest(
+      `profile_decorations/${encodeURIComponent(userId)}`,
+      undefined,
+      fetchImpl,
+    );
+    if (!data) return { iconId: null, iconColor: null };
+    const iconId = typeof data["icon_id"] === "string" ? data["icon_id"].trim() : null;
+    const rawColor = data["icon_color"];
+    const iconColor =
+      typeof rawColor === "string" && /^#[0-9a-f]{6}$/i.test(rawColor.trim())
+        ? rawColor.trim().toUpperCase()
+        : null;
+    return { iconId: iconId || null, iconColor };
+  } catch {
+    return { iconId: null, iconColor: null };
+  }
 }
 
 let serviceToken: { value: string; expiresAt: number } | null = null;
@@ -521,9 +651,11 @@ export async function deleteUserDataFromFirestoreRest(
   remainingPaths.push(`profile_decorations/${uid}`);
   remainingPaths.push(`verified_badge_preferences/${uid}`);
   remainingPaths.push(`app_ratings/${uid}`);
+  remainingPaths.push(`feedback_read_states/${uid}`);
 
   await commitFirestoreDeletesRest(remainingPaths, bearerToken, fetchImpl);
   deletedPaths.push(...remainingPaths);
+  invalidateMediaCacheForUser(uid);
 
   return { deletedPaths };
 }

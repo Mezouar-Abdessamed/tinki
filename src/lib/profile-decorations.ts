@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { deleteDoc, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 
 import {
   deleteFirestoreDocumentViaRest,
@@ -47,7 +46,10 @@ export async function fetchProfileDecoration(
     return EMPTY_PROFILE_DECORATION;
   }
   try {
-    const { db } = await import("@/lib/firestore-repository");
+    const [{ doc, getDoc }, { db }] = await Promise.all([
+      import("firebase/firestore"),
+      import("@/lib/firestore-repository"),
+    ]);
     const snap = await getDoc(doc(db, PROFILE_DECORATIONS_COLLECTION, userId));
     if (!snap.exists()) return EMPTY_PROFILE_DECORATION;
     return normalizeProfileDecoration(snap.data());
@@ -69,8 +71,10 @@ export async function saveProfileDecoration(
   if (!userId || !/^[a-zA-Z0-9_-]{1,128}$/.test(userId)) {
     throw new Error("Invalid profile ID");
   }
-  const { auth, db, handleFirestoreError, OperationType } =
-    await import("@/lib/firestore-repository");
+  const [
+    { deleteDoc, doc, serverTimestamp, setDoc },
+    { auth, db, handleFirestoreError, OperationType },
+  ] = await Promise.all([import("firebase/firestore"), import("@/lib/firestore-repository")]);
   const currentUser = auth.currentUser;
   if (currentUser?.uid !== userId) {
     throw new Error("Not signed in");
@@ -124,11 +128,21 @@ export async function saveProfileDecoration(
   }
 }
 
-export function useProfileDecoration(userId: string | null | undefined) {
+export function useProfileDecoration(
+  userId: string | null | undefined,
+  options?: {
+    initialData?: ProfileDecoration | undefined;
+    initialDataUpdatedAt?: number | undefined;
+  },
+) {
   return useQuery({
     queryKey: profileDecorationQueryKey(userId),
     queryFn: () => fetchProfileDecoration(userId),
     enabled: Boolean(userId),
     staleTime: 60_000,
+    ...(options?.initialData !== undefined ? { initialData: options.initialData } : {}),
+    ...(options?.initialDataUpdatedAt !== undefined
+      ? { initialDataUpdatedAt: options.initialDataUpdatedAt }
+      : {}),
   });
 }

@@ -39,14 +39,21 @@ import {
   uploadMediaFirestore,
 } from "@/lib/firestore-repository";
 import {
-  mapFirebaseAuthError,
+  OAUTH_REDIRECT_PENDING_KEY,
   buildEmailVerificationContinueUrl,
-  toFirebaseProxyUrl,
+  buildSessionFromFirebaseUser,
+  hasPendingOAuthRedirect,
   isFirebaseAuthorizedDomain,
+  mapFirebaseAuthError,
+  mergeSessionWithFirebaseUser,
+  toFirebaseProxyUrl,
 } from "@/lib/firebase-auth-helpers";
 import type { Profile } from "@/lib/profiles";
 import type { SocialLinkSetting } from "@/lib/social-link-settings";
 import { saveFirebaseUser } from "@/lib/firebase-user";
+import { clearAnalyticsCache } from "@/lib/analytics-cache";
+
+export { buildSessionFromFirebaseUser };
 
 const DIRECT_FETCH_TIMEOUT_MS = 6_000;
 const PENDING_VERIFICATION_STORAGE_KEY = "tinki_pending_verification";
@@ -54,6 +61,7 @@ let fetchProviderConfigured = false;
 let warmUpPromise: Promise<void> | null = null;
 let googleDomainAuthorized: boolean | null = null;
 const migrationInFlight = new Map<string, Promise<void>>();
+const syncedAccountUids = new Set<string>();
 
 function createResilientFirebaseFetch(): typeof fetch {
   return async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
@@ -157,6 +165,7 @@ async function migrateMediaAssetToFirestore(
 async function migrateLegacyServerProfileIfMissing(
   fbUser: User,
   serverUserId: string,
+  localStoreAvailable = false,
 ): Promise<void> {
   const existingFs = await fetchProfileByIdFirestore(fbUser.uid).catch(() => null);
   if (existingFs) {
@@ -165,6 +174,7 @@ async function migrateLegacyServerProfileIfMissing(
   }
 
   await syncFirebaseAccountDoc(fbUser, null).catch(() => undefined);
+  if (!localStoreAvailable) return;
 
   try {
     const { profile: legacyProfile } = await apiFetch<{ profile: Profile | null }>(
@@ -236,77 +246,52 @@ async function migrateLegacyServerProfileIfMissing(
   }
 }
 
-function extractFirebaseProviderNames(fbUser: User): string[] {
-  return [
-    ...new Set(
-      (fbUser.providerData ?? [])
-        .map((p) =>
-          p.providerId === "password"
-            ? "email"
-            : p.providerId === "google.com"
-              ? "google"
-              : p.providerId === "apple.com"
-                ? "apple"
-                : p.providerId,
-        )
-        .filter(Boolean),
-    ),
-  ];
+function scheduleBackgroundFirebaseSync(
+  fbUser: User,
+  immediateSession: AuthSession,
+  options?: { forceAccountSync?: boolean },
+): void {
+  const uid = fbUser.uid;
+  const forceAccountSync = options?.forceAccountSync === true;
+  if (!forceAccountSync && (syncedAccountUids.has(uid) || migrationInFlight.has(uid))) {
+    return;
+  }
+  if (migrationInFlight.has(uid)) {
+    return;
+  }
+
+  const task = (async () => {
+    const localAvailable = (await authApi.isLocalStoreAvailable?.().catch(() => false)) === true;
+    if (localAvailable) {
+      try {
+        const idToken = await fbUser.getIdToken();
+        const serverSession = await authApi.signInWithGoogle(idToken);
+        const merged = mergeSessionWithFirebaseUser(serverSession, fbUser);
+        notifyAuthListeners(merged);
+      } catch {
+        /* keep immediate Firebase client session */
+      }
+    }
+
+    await migrateLegacyServerProfileIfMissing(fbUser, immediateSession.user.id, localAvailable);
+    syncedAccountUids.add(uid);
+  })()
+    .catch(() => undefined)
+    .finally(() => {
+      migrationInFlight.delete(uid);
+    });
+
+  migrationInFlight.set(uid, task);
 }
 
-export async function syncSessionFromFirebaseUser(fbUser: User): Promise<AuthSession> {
-  const idToken = await fbUser.getIdToken();
-  const firebaseProviders = extractFirebaseProviderNames(fbUser);
-  let session: AuthSession;
-  let notified = false;
-
-  try {
-    session = await authApi.signInWithGoogle(idToken);
-    notified = true;
-  } catch {
-    session = {
-      user: {
-        id: fbUser.uid,
-        email: (fbUser.email ?? "").trim().toLowerCase(),
-        user_metadata: {},
-        identities: (firebaseProviders.length > 0 ? firebaseProviders : ["google"]).map(
-          (provider) => ({ provider }),
-        ),
-      },
-    };
-  }
-
-  const existingProviders = session.user.identities.map((item) => item.provider);
-  const mergedProviders = [...new Set([...existingProviders, ...firebaseProviders])];
-  const needsProviderSync =
-    mergedProviders.length !== existingProviders.length ||
-    mergedProviders.some((p, i) => existingProviders[i] !== p);
-
-  if (session.user.id !== fbUser.uid || needsProviderSync) {
-    session = {
-      ...session,
-      user: {
-        ...session.user,
-        id: fbUser.uid,
-        identities: mergedProviders.map((provider) => ({ provider })),
-      },
-    };
-    notified = false;
-  }
-
-  if (!notified) {
-    notifyAuthListeners(session);
-  }
-
-  const inflight =
-    migrationInFlight.get(fbUser.uid) ??
-    migrateLegacyServerProfileIfMissing(fbUser, session.user.id).finally(() => {
-      migrationInFlight.delete(fbUser.uid);
-    });
-  migrationInFlight.set(fbUser.uid, inflight);
-  await inflight;
-
-  return session;
+export async function syncSessionFromFirebaseUser(
+  fbUser: User,
+  options?: { forceAccountSync?: boolean },
+): Promise<AuthSession> {
+  const immediateSession = buildSessionFromFirebaseUser(fbUser);
+  notifyAuthListeners(immediateSession);
+  scheduleBackgroundFirebaseSync(fbUser, immediateSession, options);
+  return immediateSession;
 }
 
 export async function refreshCurrentFirebaseSession(): Promise<AuthSession | null> {
@@ -316,7 +301,7 @@ export async function refreshCurrentFirebaseSession(): Promise<AuthSession | nul
     return authApi.getSession();
   }
   await fbUser.reload().catch(() => undefined);
-  return syncSessionFromFirebaseUser(fbUser);
+  return syncSessionFromFirebaseUser(fbUser, { forceAccountSync: true });
 }
 
 export function storePendingVerificationState(email: string, username: string) {
@@ -422,8 +407,39 @@ export function warmUpFirebaseAuth(): Promise<void> {
   return warmUpPromise;
 }
 
+function safeSessionStorage(): Storage | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function markOAuthRedirectPending(): void {
+  try {
+    safeSessionStorage()?.setItem(OAUTH_REDIRECT_PENDING_KEY, "1");
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
+function clearOAuthRedirectPending(): void {
+  try {
+    safeSessionStorage()?.removeItem(OAUTH_REDIRECT_PENDING_KEY);
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
 export async function completeGoogleRedirectIfPending(): Promise<AuthSession | null> {
   if (typeof window === "undefined") return null;
+  const storage = safeSessionStorage();
+  const search = window.location?.search ?? "";
+  if (!hasPendingOAuthRedirect(storage, search)) {
+    return null;
+  }
+  clearOAuthRedirectPending();
   try {
     const auth = getFirebaseAuth();
     const result = await getRedirectResult(auth);
@@ -462,6 +478,7 @@ export async function signInWithGooglePopup(): Promise<AuthSession> {
       } catch (retryError: unknown) {
         const retryMapped = mapFirebaseAuthError(retryError);
         if (retryMapped.isNetworkError && isTopLevelWindow()) {
+          markOAuthRedirectPending();
           await signInWithRedirect(auth, provider);
           return new Promise<AuthSession>(() => {});
         }
@@ -490,6 +507,7 @@ export async function signInWithApplePopup(): Promise<AuthSession> {
       } catch (retryError: unknown) {
         const retryMapped = mapFirebaseAuthError(retryError, "Apple");
         if (retryMapped.isNetworkError && isTopLevelWindow()) {
+          markOAuthRedirectPending();
           await signInWithRedirect(auth, provider);
           return new Promise<AuthSession>(() => {});
         }
@@ -835,6 +853,8 @@ export async function confirmFirebasePasswordReset(
 }
 
 export async function signOutFirebaseGoogle(): Promise<void> {
+  syncedAccountUids.clear();
+  clearAnalyticsCache();
   try {
     if (getApps().length === 0) return;
     await signOut(getAuth(getApp()));

@@ -40,6 +40,7 @@ vi.mock("firebase/firestore", () => ({
   getDocs: mockGetDocs,
   getFirestore: vi.fn(() => ({})),
   initializeFirestore: vi.fn(() => ({})),
+  limit: vi.fn(),
   orderBy: vi.fn(),
   query: vi.fn((ref) => ref),
   serverTimestamp: vi.fn(),

@@ -22,6 +22,7 @@ import {
   writeBatch,
   type DocumentData,
   type Firestore,
+  type QueryConstraint,
 } from "firebase/firestore";
 
 import { app as sharedApp, auth as sharedAuth, db as sharedDb } from "@/lib/firebase";
@@ -38,6 +39,19 @@ import {
   type AnalyticsEventRecord,
   type ProfileAnalytics,
 } from "@/lib/analytics-aggregate";
+import {
+  ANALYTICS_DELTA_MAX_FETCH,
+  ANALYTICS_DELTA_OVERLAP_MS,
+  ANALYTICS_FRESH_TTL_MS,
+  ANALYTICS_MAX_EVENTS_FETCH,
+  clearAnalyticsCache,
+  getLatestEventTimestampMs,
+  mergeAnalyticsEvents,
+  readAnalyticsCache,
+  toAnalyticsEventRecords,
+  writeAnalyticsCache,
+  type CachedAnalyticsEventRecord,
+} from "@/lib/analytics-cache";
 import type { CustomLink, CustomLinkType } from "@/lib/custom-links";
 import { isProfileVerified } from "@/lib/early-supporters";
 import type { Profile } from "@/lib/profiles";
@@ -391,26 +405,80 @@ function nudgeFirestoreNetworkOnline(): void {
   void import("firebase/firestore").then((mod) => mod.enableNetwork?.(db)).catch(() => undefined);
 }
 
+const PROFILE_SDK_STALL_THRESHOLD_MS = 1_500;
+
+async function fetchProfileViaRestFallback(uid: string): Promise<Profile | null | undefined> {
+  const bearerToken =
+    auth.currentUser?.uid === uid
+      ? await auth.currentUser.getIdToken().catch(() => undefined)
+      : undefined;
+  const restRes = await getFirestoreDocumentViaRest("profiles", uid, bearerToken);
+  if (!restRes.ok) return undefined;
+  nudgeFirestoreNetworkOnline();
+  return restRes.exists ? docToProfile(restRes.id, restRes.data) : null;
+}
+
 export async function fetchProfileByIdFirestore(uid: string): Promise<Profile | null> {
   if (!uid) return null;
   const path = `profiles/${uid}`;
-  try {
-    const snap = await getDoc(doc(db, "profiles", uid));
-    if (!snap.exists()) return null;
-    return docToProfile(snap.id, snap.data());
-  } catch (error) {
-    if (typeof window !== "undefined" && isClientOfflineError(error)) {
-      const bearerToken =
-        auth.currentUser?.uid === uid
-          ? await auth.currentUser.getIdToken().catch(() => undefined)
-          : undefined;
-      const restRes = await getFirestoreDocumentViaRest("profiles", uid, bearerToken);
-      if (restRes.ok) {
-        nudgeFirestoreNetworkOnline();
-        return restRes.exists ? docToProfile(restRes.id, restRes.data) : null;
-      }
+
+  if (typeof window === "undefined") {
+    try {
+      const snap = await getDoc(doc(db, "profiles", uid));
+      if (!snap.exists()) return null;
+      return docToProfile(snap.id, snap.data());
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
     }
-    handleFirestoreError(error, OperationType.GET, path);
+  }
+
+  let settled = false;
+  let stallTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const sdkAttempt = getDoc(doc(db, "profiles", uid)).then(
+    (snap): Profile | null => {
+      settled = true;
+      return snap.exists() ? docToProfile(snap.id, snap.data()) : null;
+    },
+    async (error): Promise<Profile | null> => {
+      if (isClientOfflineError(error)) {
+        const restProfile = await fetchProfileViaRestFallback(uid);
+        if (restProfile !== undefined) {
+          settled = true;
+          return restProfile;
+        }
+      }
+      settled = true;
+      handleFirestoreError(error, OperationType.GET, path);
+    },
+  );
+
+  // Avoid unhandled rejections if a stalled SDK request rejects after REST fallback wins.
+  sdkAttempt.catch(() => undefined);
+
+  const restRaceAttempt = new Promise<Profile | null>((resolve, reject) => {
+    stallTimer = setTimeout(() => {
+      if (settled) return;
+      void fetchProfileViaRestFallback(uid)
+        .then((restProfile) => {
+          if (settled) return;
+          if (restProfile !== undefined) {
+            settled = true;
+            resolve(restProfile);
+            return;
+          }
+          sdkAttempt.then(resolve, reject);
+        })
+        .catch(() => {
+          if (!settled) sdkAttempt.then(resolve, reject);
+        });
+    }, PROFILE_SDK_STALL_THRESHOLD_MS);
+  });
+
+  try {
+    return await Promise.race([sdkAttempt, restRaceAttempt]);
+  } finally {
+    if (stallTimer !== null) clearTimeout(stallTimer);
   }
 }
 
@@ -1199,46 +1267,189 @@ export async function recordProfileEventFirestore(input: {
   }
 }
 
+let analyticsCreatedAtQueryUnsupported = false;
+
+export function resetAnalyticsQueryCapabilitiesForTests(): void {
+  analyticsCreatedAtQueryUnsupported = false;
+}
+
+export type FetchAnalyticsOptions = {
+  maxEvents?: number;
+  bypassCache?: boolean;
+  nowMs?: number;
+  storage?: Storage | null;
+};
+
+function isMissingIndexQueryError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const code = "code" in error ? String((error as { code: unknown }).code).toLowerCase() : "";
+  const message =
+    "message" in error ? String((error as { message: unknown }).message).toLowerCase() : "";
+  return (
+    code === "failed-precondition" ||
+    code.endsWith("/failed-precondition") ||
+    message.includes("requires an index") ||
+    message.includes("composite index")
+  );
+}
+
+function mapEventSnapDocs(
+  docs: ReadonlyArray<{ id: string; data: () => Record<string, unknown> }>,
+): CachedAnalyticsEventRecord[] {
+  return docs.map((d) => {
+    const ev = d.data();
+    return {
+      id: d.id,
+      event_type: String(ev["event_type"] ?? ""),
+      visitor_id: typeof ev["visitor_id"] === "string" ? ev["visitor_id"] : null,
+      country: typeof ev["country"] === "string" ? ev["country"] : null,
+      platform: typeof ev["platform"] === "string" ? ev["platform"] : null,
+      custom_link_id: typeof ev["custom_link_id"] === "string" ? ev["custom_link_id"] : null,
+      created_at: normalizeEventTimestamp(ev["created_at"]),
+    };
+  });
+}
+
 export async function fetchAnalyticsEventsFirestore(
   profileId: string,
+  options: FetchAnalyticsOptions = {},
 ): Promise<AnalyticsEventRecord[]> {
   const user = auth.currentUser;
   if (!user || user.uid !== profileId) {
     throw new Error("Forbidden");
   }
+
+  const maxEvents = Math.max(
+    1,
+    Math.min(ANALYTICS_MAX_EVENTS_FETCH, options.maxEvents ?? ANALYTICS_MAX_EVENTS_FETCH),
+  );
+  const nowMs = options.nowMs ?? Date.now();
+  const useCache = options.bypassCache !== true;
+  const cached = useCache ? readAnalyticsCache(profileId, options.storage, nowMs) : null;
+
+  if (cached && nowMs - cached.fetchedAtMs < ANALYTICS_FRESH_TTL_MS) {
+    return toAnalyticsEventRecords(cached.events.slice(0, maxEvents));
+  }
+
   try {
-    const q = query(
-      collection(db, "profile_events"),
-      where("profile_id", "==", profileId),
-      orderBy("created_at", "desc"),
-    );
+    const firestoreMod = (await import("firebase/firestore")) as unknown as {
+      limit?: (n: number) => QueryConstraint;
+    };
+    const applyLimit = (constraints: QueryConstraint[], limitCount: number): QueryConstraint[] =>
+      typeof firestoreMod.limit === "function"
+        ? [...constraints, firestoreMod.limit(limitCount)]
+        : constraints;
+
+    if (cached && cached.latestEventMs !== null && !analyticsCreatedAtQueryUnsupported) {
+      const sinceMs = Math.max(0, cached.latestEventMs - ANALYTICS_DELTA_OVERLAP_MS);
+      const sinceCursor =
+        typeof Timestamp.fromMillis === "function"
+          ? Timestamp.fromMillis(sinceMs)
+          : new Date(sinceMs);
+      try {
+        const deltaSnap = await getDocs(
+          query(
+            collection(db, "profile_events"),
+            ...applyLimit(
+              [
+                where("profile_id", "==", profileId),
+                where("created_at", ">=", sinceCursor),
+                orderBy("created_at", "desc"),
+              ],
+              ANALYTICS_DELTA_MAX_FETCH,
+            ),
+          ),
+        );
+
+        if (deltaSnap.docs.length < ANALYTICS_DELTA_MAX_FETCH) {
+          const deltaEvents = mapEventSnapDocs(deltaSnap.docs);
+          const merged = mergeAnalyticsEvents(
+            cached.events,
+            deltaEvents,
+            ANALYTICS_MAX_EVENTS_FETCH,
+          );
+          if (useCache) {
+            writeAnalyticsCache(
+              profileId,
+              {
+                version: 1,
+                fetchedAtMs: nowMs,
+                latestEventMs: getLatestEventTimestampMs(merged) ?? cached.latestEventMs,
+                truncated: cached.truncated || merged.length >= ANALYTICS_MAX_EVENTS_FETCH,
+                events: merged,
+              },
+              options.storage,
+            );
+          }
+          return toAnalyticsEventRecords(merged.slice(0, maxEvents));
+        }
+      } catch (deltaErr) {
+        if (!isMissingIndexQueryError(deltaErr)) {
+          throw deltaErr;
+        }
+        analyticsCreatedAtQueryUnsupported = true;
+      }
+    }
+
     let snap;
-    try {
-      snap = await getDocs(q);
-    } catch {
+    if (!analyticsCreatedAtQueryUnsupported) {
+      try {
+        snap = await getDocs(
+          query(
+            collection(db, "profile_events"),
+            ...applyLimit(
+              [where("profile_id", "==", profileId), orderBy("created_at", "desc")],
+              maxEvents,
+            ),
+          ),
+        );
+      } catch (orderedErr) {
+        if (!isMissingIndexQueryError(orderedErr)) {
+          throw orderedErr;
+        }
+        analyticsCreatedAtQueryUnsupported = true;
+        snap = await getDocs(
+          query(
+            collection(db, "profile_events"),
+            ...applyLimit([where("profile_id", "==", profileId)], maxEvents),
+          ),
+        );
+      }
+    } else {
       snap = await getDocs(
-        query(collection(db, "profile_events"), where("profile_id", "==", profileId)),
+        query(
+          collection(db, "profile_events"),
+          ...applyLimit([where("profile_id", "==", profileId)], maxEvents),
+        ),
       );
     }
 
-    return snap.docs.map((d) => {
-      const ev = d.data();
-      return {
-        event_type: String(ev["event_type"] ?? ""),
-        visitor_id: typeof ev["visitor_id"] === "string" ? ev["visitor_id"] : null,
-        country: typeof ev["country"] === "string" ? ev["country"] : null,
-        platform: typeof ev["platform"] === "string" ? ev["platform"] : null,
-        custom_link_id: typeof ev["custom_link_id"] === "string" ? ev["custom_link_id"] : null,
-        created_at: normalizeEventTimestamp(ev["created_at"]),
-      };
-    });
+    const mapped = mapEventSnapDocs(snap.docs);
+    if (useCache) {
+      writeAnalyticsCache(
+        profileId,
+        {
+          version: 1,
+          fetchedAtMs: nowMs,
+          latestEventMs: getLatestEventTimestampMs(mapped),
+          truncated: snap.docs.length >= maxEvents,
+          events: mapped,
+        },
+        options.storage,
+      );
+    }
+
+    return toAnalyticsEventRecords(mapped);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, "profile_events");
   }
 }
 
-export async function fetchAnalyticsFirestore(profileId: string): Promise<ProfileAnalytics> {
-  const events = await fetchAnalyticsEventsFirestore(profileId);
+export async function fetchAnalyticsFirestore(
+  profileId: string,
+  options?: FetchAnalyticsOptions,
+): Promise<ProfileAnalytics> {
+  const events = await fetchAnalyticsEventsFirestore(profileId, options);
   return aggregateAnalyticsEvents(events, "all");
 }
 
@@ -1504,9 +1715,11 @@ export async function deleteAccountFirestore(): Promise<void> {
       doc(db, "profile_decorations", uid),
       doc(db, "verified_badge_preferences", uid),
       doc(db, "app_ratings", uid),
+      doc(db, "feedback_read_states", uid),
     ];
 
     await deleteDocRefsInBatches(refsToDelete);
+    clearAnalyticsCache(uid);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `accounts/${uid}`);
   }

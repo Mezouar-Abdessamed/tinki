@@ -17,6 +17,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { LanguageProvider } from "@/lib/i18n";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "@/lib/theme";
 import { isDynamicImportError, tryConsumeChunkReloadAllowance } from "@/lib/route-error-recovery";
+import { CORE_UI_FONT_STYLESHEET } from "@/lib/font-loading";
+import { DEFAULT_PUBLIC_APP_ORIGIN } from "@/lib/profiles";
 
 function NotFoundComponent() {
   return (
@@ -99,13 +101,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Turn scattered profiles into one link and a scannable QR code that reflects your style — with live visitor insights built in.",
       },
+      { property: "og:site_name", content: "Tinki" },
       { property: "og:title", content: "Tinki — Every social link, one personal page" },
       {
         property: "og:description",
         content: "One memorable link and custom QR code for everywhere you show up online.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: `${DEFAULT_PUBLIC_APP_ORIGIN}/api/og/tinki.jpg` },
+      { property: "og:image:secure_url", content: `${DEFAULT_PUBLIC_APP_ORIGIN}/api/og/tinki.jpg` },
+      { property: "og:image:type", content: "image/jpeg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Tinki — Every social link, one personal page" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Tinki — Every social link, one personal page" },
+      {
+        name: "twitter:description",
+        content: "One memorable link and custom QR code for everywhere you show up online.",
+      },
+      { name: "twitter:image", content: `${DEFAULT_PUBLIC_APP_ORIGIN}/api/og/tinki.jpg` },
+      { name: "twitter:image:width", content: "1200" },
+      { name: "twitter:image:height", content: "630" },
+      { name: "twitter:image:alt", content: "Tinki — Every social link, one personal page" },
     ],
     links: [
       {
@@ -116,19 +134,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Alexandria:wght@500..800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400..700&display=swap",
+        href: CORE_UI_FONT_STYLESHEET,
       },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Outfit:wght@400..700&family=Plus+Jakarta+Sans:wght@400..700&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..700&family=Work+Sans:ital,wght@0,400..700;1,400..700&display=swap",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:ital,wght@0,300..700;1,300..700&family=Oswald:wght@300..700&display=swap",
-      },
-      { rel: "preconnect", href: "https://apis.google.com" },
-      { rel: "preconnect", href: "https://tactical-polymer-97cdj.firebaseapp.com" },
-      { rel: "preconnect", href: "https://identitytoolkit.googleapis.com" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },

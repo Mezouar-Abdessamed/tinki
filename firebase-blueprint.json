@@ -802,6 +802,27 @@
         "created_at",
         "updated_at"
       ]
+    },
+    "FeedbackReadState": {
+      "title": "FeedbackReadState",
+      "description": "Tracks when @abdessamed last viewed user feedbacks so the sidebar displays the number of new submissions across devices.",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "last_seen_at": {
+          "type": "integer"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["user_id", "last_seen_at", "updated_at"]
     }
   },
   "firestore": {
@@ -864,6 +885,10 @@
     "/feedback_replies/{feedbackId}": {
       "schema": "FeedbackReply",
       "description": "Private reply from @abdessamed to a specific feedback item; readable only by @abdessamed or the feedback's author, writable only by @abdessamed."
+    },
+    "/feedback_read_states/{userId}": {
+      "schema": "FeedbackReadState",
+      "description": "Owner-only read watermark for @abdessamed's new feedback counter in the sidebar."
     }
   }
 }

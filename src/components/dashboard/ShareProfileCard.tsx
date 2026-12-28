@@ -28,11 +28,20 @@ export function PublicLinkDisplay({
   );
 }
 
-export function ShareProfileCard({ url, username }: { url: string; username: string }) {
+export function ShareProfileCard({
+  url,
+  shareUrl,
+  username,
+}: {
+  url: string;
+  shareUrl?: string;
+  username: string;
+}) {
   const [copied, setCopied] = useState(false);
+  const linkToShare = shareUrl ?? url;
 
   async function copy(silent = false) {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(linkToShare);
     setCopied(true);
     if (!silent) toast.success("Link copied!");
     setTimeout(() => setCopied(false), 2000);
@@ -42,7 +51,7 @@ export function ShareProfileCard({ url, username }: { url: string; username: str
     const shareData = {
       title: `@${username} on Tinki`,
       text: `All my links and socials in one place`,
-      url,
+      url: linkToShare,
     };
     if (typeof navigator !== "undefined" && navigator.share) {
       try {

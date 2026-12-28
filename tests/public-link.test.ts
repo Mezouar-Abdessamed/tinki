@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { profileUrl, resolvePublicAppOrigin, splitProfileDisplayUrl } from "../src/lib/profiles";
+import {
+  appendProfileVersion,
+  profileUrl,
+  resolvePublicAppOrigin,
+  splitProfileDisplayUrl,
+} from "../src/lib/profiles";
 
 describe("public profile link helpers", () => {
   it("strips the scheme and keeps the host separate from the username path", () => {
@@ -51,5 +56,26 @@ describe("public profile link helpers", () => {
 
   it("returns the published profile URL when window is unavailable", () => {
     expect(profileUrl("  abdessamed  ")).toBe("https://tinki-my.ai.studio/abdessamed");
+  });
+
+  it("appends a clean numeric ?v= param and keeps displayed paths clean", () => {
+    const versioned = appendProfileVersion("https://tinki-my.ai.studio/abdessamed", 123456);
+    expect(versioned).toBe("https://tinki-my.ai.studio/abdessamed?v=123456");
+    expect(appendProfileVersion(versioned, 789)).toBe(
+      "https://tinki-my.ai.studio/abdessamed?v=789",
+    );
+    expect(appendProfileVersion("https://tinki-my.ai.studio/abdessamed?ref=bio#top", 42)).toBe(
+      "https://tinki-my.ai.studio/abdessamed?ref=bio&v=42#top",
+    );
+    expect(appendProfileVersion("https://tinki-my.ai.studio/abdessamed", 0)).toBe(
+      "https://tinki-my.ai.studio/abdessamed",
+    );
+    expect(appendProfileVersion("https://tinki-my.ai.studio/abdessamed", null)).toBe(
+      "https://tinki-my.ai.studio/abdessamed",
+    );
+    expect(splitProfileDisplayUrl(versioned, "abdessamed")).toEqual({
+      host: "tinki-my.ai.studio",
+      path: "/abdessamed",
+    });
   });
 });

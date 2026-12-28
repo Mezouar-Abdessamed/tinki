@@ -161,6 +161,10 @@ export const AR: Record<string, string> = {
   "Show QR code button on public page": "إظهار زر رمز QR في الصفحة العامة",
   "Could not save. Please try again": "تعذر الحفظ. حاول مرة أخرى",
   "Your Link": "رابطك",
+  "Link preview": "معاينة الرابط",
+  "How your link looks when shared on WhatsApp, Telegram, X, LinkedIn, or Discord.":
+    "كيف يظهر رابطك عند مشاركته على واتساب أو تيليجرام أو إكس أو لينكدإن أو ديسكورد.",
+  "Preview card unavailable right now": "بطاقة المعاينة غير متاحة حاليًا",
   Copy: "نسخ",
   Copied: "تم النسخ",
   Share: "مشاركة",
@@ -1419,6 +1423,8 @@ export const AR: Record<string, string> = {
   "Confirm & send": "تأكيد وإرسال",
   Reply: "رد",
   "Reply from": "رد من",
+  "Reply from Tinki team": "رد من فريق Tinki",
+  "Tinki team": "فريق Tinki",
   "Reply to": "الرد على",
   "Your reply": "ردك",
   "Edit reply": "تعديل الرد",
@@ -1434,9 +1440,18 @@ export const AR: Record<string, string> = {
   "Reply deleted": "تم حذف الرد",
   "Couldn't delete reply": "تعذّر حذف الرد",
   "Feedback and star ratings are now live": "الملاحظات والتقييم بالنجوم متاحة الآن",
-  "Go to Settings to give Tinki a star rating (you can edit or remove it anytime) and send written feedback with a confirmation step before it's sent.":
-    "انتقل إلى الإعدادات لمنح Tinki تقييمًا بالنجوم (يمكنك تعديله أو إزالته في أي وقت) وإرسال ملاحظاتك المكتوبة مع خطوة تأكيد قبل الإرسال.",
+  "Open Feedback & Review in the sidebar to give Tinki a star rating (you can edit or remove it anytime) and send written feedback with a confirmation step before it's sent.":
+    "افتح صفحة الملاحظات والتقييم من القائمة الجانبية لمنح Tinki تقييمًا بالنجوم (يمكنك تعديله أو إزالته في أي وقت) وإرسال ملاحظاتك المكتوبة مع خطوة تأكيد قبل الإرسال.",
   "How you'll receive replies to your feedback": "كيف ستتلقى الردود على ملاحظاتك",
-  "When @abdessamed replies to your feedback, you'll receive a private notification right here with a quote of your message. Only you can see that reply.":
-    "عندما يرد @abdessamed على ملاحظتك، ستصلك رسالة إشعار خاصة هنا مع اقتباس من رسالتك. أنت فقط من يمكنه رؤية ذلك الرد.",
+  "When Tinki team replies to your feedback, you'll receive a private notification right here with a quote of your message. Only you can see that reply.":
+    "عندما يرد فريق Tinki على ملاحظتك، ستصلك رسالة إشعار خاصة هنا مع اقتباس من رسالتك. أنت فقط من يمكنه رؤية ذلك الرد.",
+  "Feedback & Review": "الملاحظات والتقييم",
+  "Share your rating and written feedback with the Tinki team.":
+    "شارك تقييمك وملاحظاتك المكتوبة مع فريق Tinki.",
+  "App rating": "تقييم التطبيق",
+  "Open Feedbacks": "فتح صفحة الملاحظات",
+  "Each user can leave one editable star rating from Feedback & Review.":
+    "يمكن لكل مستخدم ترك تقييم واحد قابل للتعديل من صفحة الملاحظات والتقييم.",
+  "When users submit feedback from Feedback & Review, their messages will show up here.":
+    "عندما يرسل المستخدمون ملاحظاتهم من صفحة الملاحظات والتقييم، ستظهر رسائلهم هنا.",
 };

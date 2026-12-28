@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { LinkPreviewCard } from "@/components/dashboard/LinkPreviewCard";
 import { ShareProfileCard } from "@/components/dashboard/ShareProfileCard";
 import { FittedProfilePreview } from "@/components/dashboard/FittedProfilePreview";
 import { QrCodeCard } from "@/components/dashboard/QrCodeCard";
 import { SocialLinksReadonly } from "@/components/dashboard/SocialLinksReadonly";
-import { profileUrl } from "@/lib/profiles";
 import { qrSettingsFromProfile } from "@/lib/qr-settings";
 import { useMyProfile } from "@/hooks/use-my-profile";
+import { useProfileShareUrl } from "@/hooks/use-profile-share-url";
 
 export const Route = createFileRoute("/dashboard/profile")({
   head: () => ({
@@ -30,9 +31,8 @@ export const Route = createFileRoute("/dashboard/profile")({
 
 function MyProfilePage() {
   const { profile, avatarUrl } = useMyProfile();
+  const { url, shareUrl, version } = useProfileShareUrl(profile);
   if (!profile) return null;
-
-  const url = profileUrl(profile.username);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
@@ -60,7 +60,15 @@ function MyProfilePage() {
       </section>
 
       <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
-        <ShareProfileCard url={url} username={profile.username} />
+        <ShareProfileCard url={url} shareUrl={shareUrl} username={profile.username} />
+        <LinkPreviewCard
+          url={url}
+          username={profile.username}
+          displayName={profile.display_name}
+          bio={profile.bio}
+          updatedAt={profile.updated_at}
+          previewVersion={version}
+        />
         <QrCodeCard
           url={url}
           username={profile.username}

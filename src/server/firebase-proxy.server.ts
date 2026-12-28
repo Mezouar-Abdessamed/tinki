@@ -31,6 +31,7 @@ const ALLOWED_FIRESTORE_DOC_COLLECTIONS = new Set([
   "feedbacks",
   "app_ratings",
   "feedback_replies",
+  "feedback_read_states",
 ]);
 const SAFE_DOC_ID_RE = /^[a-zA-Z0-9_-]{1,128}$/;
 const MAX_PROXY_BODY_BYTES = 64 * 1024;

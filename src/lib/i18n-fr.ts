@@ -178,6 +178,10 @@ export const FR: Record<string, string> = {
   "Sharing isn't available here, so the link was copied instead":
     "Le partage n'est pas disponible ici, le lien a donc été copié à la place",
   "Your Link": "Votre lien",
+  "Link preview": "Aperçu du lien",
+  "How your link looks when shared on WhatsApp, Telegram, X, LinkedIn, or Discord.":
+    "Aperçu de votre lien lorsqu’il est partagé sur WhatsApp, Telegram, X, LinkedIn ou Discord.",
+  "Preview card unavailable right now": "Carte d’aperçu indisponible pour le moment",
   "Download PNG": "Télécharger PNG",
   "Background photo or video": "Photo ou vidéo d’arrière-plan",
   "Exactly what visitors see on your public page":
@@ -1471,6 +1475,8 @@ export const FR: Record<string, string> = {
   "Confirm & send": "Confirmer et envoyer",
   Reply: "Répondre",
   "Reply from": "Réponse de",
+  "Reply from Tinki team": "Réponse de l'équipe Tinki",
+  "Tinki team": "Équipe Tinki",
   "Reply to": "Répondre à",
   "Your reply": "Votre réponse",
   "Edit reply": "Modifier la réponse",
@@ -1486,9 +1492,18 @@ export const FR: Record<string, string> = {
   "Reply deleted": "Réponse supprimée",
   "Couldn't delete reply": "Impossible de supprimer la réponse",
   "Feedback and star ratings are now live": "Les avis et les notes par étoiles sont disponibles",
-  "Go to Settings to give Tinki a star rating (you can edit or remove it anytime) and send written feedback with a confirmation step before it's sent.":
-    "Allez dans les Paramètres pour attribuer une note à Tinki (modifiable ou supprimable à tout moment) et envoyer un avis écrit avec une étape de confirmation avant l'envoi.",
+  "Open Feedback & Review in the sidebar to give Tinki a star rating (you can edit or remove it anytime) and send written feedback with a confirmation step before it's sent.":
+    "Ouvrez Avis et notes dans la barre latérale pour attribuer une note à Tinki (modifiable ou supprimable à tout moment) et envoyer un avis écrit avec une étape de confirmation avant l'envoi.",
   "How you'll receive replies to your feedback": "Comment vous recevrez les réponses à vos avis",
-  "When @abdessamed replies to your feedback, you'll receive a private notification right here with a quote of your message. Only you can see that reply.":
-    "Lorsque @abdessamed répond à votre avis, vous recevez une notification privée ici avec un extrait de votre message. Vous seul pouvez voir cette réponse.",
+  "When Tinki team replies to your feedback, you'll receive a private notification right here with a quote of your message. Only you can see that reply.":
+    "Lorsque l'équipe Tinki répond à votre avis, vous recevez une notification privée ici avec un extrait de votre message. Vous seul pouvez voir cette réponse.",
+  "Feedback & Review": "Avis et notes",
+  "Share your rating and written feedback with the Tinki team.":
+    "Partagez votre note et votre avis écrit avec l'équipe Tinki.",
+  "App rating": "Note de l'application",
+  "Open Feedbacks": "Ouvrir les avis",
+  "Each user can leave one editable star rating from Feedback & Review.":
+    "Chaque utilisateur peut laisser une note modifiable depuis Avis et notes.",
+  "When users submit feedback from Feedback & Review, their messages will show up here.":
+    "Lorsque les utilisateurs envoient un avis depuis Avis et notes, leurs messages apparaissent ici.",
 };
