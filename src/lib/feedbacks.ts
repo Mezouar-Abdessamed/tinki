@@ -672,30 +672,65 @@ export function useAdminFeedbackReadState(userId: string | null | undefined, ena
   };
 }
 
-export function useAdminFeedbackBadge(userId: string | null | undefined, enabled: boolean): number {
-  const cleanUserId = userId ?? "";
-  const active = enabled && Boolean(cleanUserId);
-  const queryClient = useQueryClient();
-  const feedbacksQuery = useAdminFeedbacks(active);
-  const readStateQuery = useQuery({
-    queryKey: adminFeedbackReadStateQueryKey(cleanUserId),
-    queryFn: () => fetchFeedbackReadState(cleanUserId),
-    enabled: active,
-    staleTime: 60_000,
-  });
+interface AdminFeedbackBadgeHubEntry {
+  userId: string;
+  refs: number;
+  generation: number;
+  started: boolean;
+  cleanup: (() => void) | null;
+}
 
-  useEffect(() => {
-    if (!active || typeof window === "undefined") return;
-    let mounted = true;
+const adminFeedbackBadgeHubs = new Map<string, AdminFeedbackBadgeHubEntry>();
+
+export function retainAdminFeedbackBadgeListeners(
+  userId: string,
+  queryClient: ReturnType<typeof useQueryClient>,
+): () => void {
+  if (!userId) return () => {};
+  let entry = adminFeedbackBadgeHubs.get(userId);
+  if (!entry) {
+    entry = {
+      userId,
+      refs: 0,
+      generation: 0,
+      started: false,
+      cleanup: null,
+    };
+    adminFeedbackBadgeHubs.set(userId, entry);
+  }
+  entry.refs += 1;
+
+  if (!entry.started) {
+    entry.started = true;
+    const capturedGen = ++entry.generation;
     let unsubFeedbacks: (() => void) | null = null;
     let unsubReadState: (() => void) | null = null;
 
+    entry.cleanup = () => {
+      unsubFeedbacks?.();
+      unsubFeedbacks = null;
+      unsubReadState?.();
+      unsubReadState = null;
+    };
+
+    const isStale = () =>
+      adminFeedbackBadgeHubs.get(userId) !== entry || entry.generation !== capturedGen;
+
     void import("@/lib/firestore-repository").then(({ auth, db }) => {
-      if (!mounted || auth.currentUser?.uid !== cleanUserId) return;
+      if (isStale()) return;
+
+      if (auth.currentUser?.uid !== userId) {
+        queryClient.setQueryData<FeedbackReadState>(
+          adminFeedbackReadStateQueryKey(userId),
+          readLocalFeedbackReadState(userId) ?? normalizeFeedbackReadState(userId),
+        );
+        return;
+      }
 
       unsubFeedbacks = onSnapshot(
         query(collection(db, FEEDBACK_COLLECTION), limit(200)),
         (snap) => {
+          if (isStale()) return;
           const out: FeedbackRecord[] = [];
           for (const d of snap.docs) {
             const rec = docToFeedbackRecord(d.id, d.data());
@@ -705,42 +740,108 @@ export function useAdminFeedbackBadge(userId: string | null | undefined, enabled
           queryClient.setQueryData<FeedbackRecord[]>(ADMIN_FEEDBACKS_QUERY_KEY, out);
         },
         () => {
-          /* keep cached feedbacks if listener is unavailable */
+          if (isStale()) return;
+          if (!queryClient.getQueryData(ADMIN_FEEDBACKS_QUERY_KEY)) {
+            void fetchAllFeedbacks()
+              .then((out) => {
+                if (!isStale()) {
+                  queryClient.setQueryData<FeedbackRecord[]>(ADMIN_FEEDBACKS_QUERY_KEY, out);
+                }
+              })
+              .catch(() => {});
+          }
         },
       );
 
       unsubReadState = onSnapshot(
-        doc(db, FEEDBACK_READ_STATES_COLLECTION, cleanUserId),
+        doc(db, FEEDBACK_READ_STATES_COLLECTION, userId),
         (snap) => {
-          if (!snap.exists()) return;
-          const remote = normalizeFeedbackReadState(cleanUserId, snap.data());
-          const local = readLocalFeedbackReadState(cleanUserId);
+          if (isStale()) return;
+          const local = readLocalFeedbackReadState(userId);
+          if (!snap.exists()) {
+            queryClient.setQueryData<FeedbackReadState>(
+              adminFeedbackReadStateQueryKey(userId),
+              local ?? normalizeFeedbackReadState(userId),
+            );
+            return;
+          }
+          const remote = normalizeFeedbackReadState(userId, snap.data());
           const merged: FeedbackReadState = {
-            userId: cleanUserId,
+            userId,
             lastSeenAt: Math.max(remote.lastSeenAt, local?.lastSeenAt ?? 0),
           };
           writeLocalFeedbackReadState(merged);
           queryClient.setQueryData<FeedbackReadState>(
-            adminFeedbackReadStateQueryKey(cleanUserId),
+            adminFeedbackReadStateQueryKey(userId),
             merged,
           );
         },
         () => {
-          /* keep local fallback if listener is unavailable */
+          if (isStale()) return;
+          queryClient.setQueryData<FeedbackReadState>(
+            adminFeedbackReadStateQueryKey(userId),
+            readLocalFeedbackReadState(userId) ?? normalizeFeedbackReadState(userId),
+          );
         },
       );
     });
+  }
 
-    return () => {
-      mounted = false;
-      unsubFeedbacks?.();
-      unsubReadState?.();
-    };
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    entry.refs = Math.max(0, entry.refs - 1);
+    if (entry.refs === 0) {
+      entry.generation += 1;
+      entry.started = false;
+      const cleanup = entry.cleanup;
+      entry.cleanup = null;
+      cleanup?.();
+      adminFeedbackBadgeHubs.delete(userId);
+    }
+  };
+}
+
+export function getActiveAdminFeedbackHubCountForTests(): number {
+  return adminFeedbackBadgeHubs.size;
+}
+
+export function resetAdminFeedbackHubForTests(): void {
+  for (const entry of adminFeedbackBadgeHubs.values()) {
+    entry.generation += 1;
+    entry.started = false;
+    entry.cleanup?.();
+    entry.cleanup = null;
+  }
+  adminFeedbackBadgeHubs.clear();
+}
+
+export function useAdminFeedbackBadge(userId: string | null | undefined, enabled: boolean): number {
+  const cleanUserId = userId ?? "";
+  const active = enabled && Boolean(cleanUserId);
+  const queryClient = useQueryClient();
+  const feedbacksQuery = useQuery({
+    queryKey: ADMIN_FEEDBACKS_QUERY_KEY,
+    queryFn: fetchAllFeedbacks,
+    enabled: false,
+    staleTime: 30_000,
+  });
+  const readStateQuery = useQuery({
+    queryKey: adminFeedbackReadStateQueryKey(cleanUserId),
+    queryFn: () => fetchFeedbackReadState(cleanUserId),
+    enabled: false,
+    staleTime: 60_000,
+  });
+
+  useEffect(() => {
+    if (!active || typeof window === "undefined") return;
+    return retainAdminFeedbackBadgeListeners(cleanUserId, queryClient);
   }, [active, cleanUserId, queryClient]);
 
-  if (!active || !feedbacksQuery.data || !readStateQuery.isFetched) {
+  if (!active || !feedbacksQuery.data || !readStateQuery.data) {
     return 0;
   }
 
-  return countNewFeedbacks(feedbacksQuery.data, readStateQuery.data?.lastSeenAt ?? 0);
+  return countNewFeedbacks(feedbacksQuery.data, readStateQuery.data.lastSeenAt);
 }

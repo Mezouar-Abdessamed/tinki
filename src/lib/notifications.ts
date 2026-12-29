@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   collection,
   doc,
@@ -11,7 +11,7 @@ import {
   setDoc,
   where,
 } from "firebase/firestore";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { isEarlySupporterProfile } from "@/lib/early-supporters";
 import { docToFeedbackReplyRecord, FEEDBACK_REPLIES_COLLECTION } from "@/lib/feedbacks-logic";
@@ -41,6 +41,325 @@ export interface NotificationsBundle {
   visible: NotificationView[];
   unreadCount: number;
 }
+
+export interface NotificationsHubSnapshot {
+  userId: string;
+  allActive: NotificationRecord[];
+  state: UserNotificationState;
+  loading: boolean;
+  error: boolean;
+  version: number;
+}
+
+interface NotificationsHubEntry {
+  userId: string;
+  refs: number;
+  generation: number;
+  started: boolean;
+  remote: NotificationRecord[] | null;
+  replies: NotificationRecord[] | null;
+  state: UserNotificationState | null;
+  loading: boolean;
+  error: boolean;
+  version: number;
+  snapshot: NotificationsHubSnapshot;
+  listeners: Set<() => void>;
+  cleanup: (() => void) | null;
+  pendingWaiters: Set<() => void>;
+}
+
+const notificationHubs = new Map<string, NotificationsHubEntry>();
+
+function buildFallbackState(userId: string): UserNotificationState {
+  return readLocalStateFallback(userId) ?? normalizeNotificationState(userId);
+}
+
+function buildHubSnapshot(entry: NotificationsHubEntry): NotificationsHubSnapshot {
+  const remote = entry.remote ?? [];
+  const replies = entry.replies ?? [];
+  const state = entry.state ?? buildFallbackState(entry.userId);
+  return {
+    userId: entry.userId,
+    allActive: mergeNotifications(APP_NOTIFICATIONS, [...remote, ...replies]),
+    state,
+    loading: entry.loading,
+    error: entry.error,
+    version: entry.version,
+  };
+}
+
+function notifyHubEntry(entry: NotificationsHubEntry): void {
+  entry.version += 1;
+  entry.snapshot = buildHubSnapshot(entry);
+  for (const listener of entry.listeners) {
+    listener();
+  }
+  if (!entry.loading && entry.pendingWaiters.size > 0) {
+    const waiters = [...entry.pendingWaiters];
+    entry.pendingWaiters.clear();
+    for (const resolve of waiters) {
+      resolve();
+    }
+  }
+}
+
+function createHubEntry(userId: string): NotificationsHubEntry {
+  const entry: NotificationsHubEntry = {
+    userId,
+    refs: 0,
+    generation: 0,
+    started: false,
+    remote: null,
+    replies: null,
+    state: null,
+    loading: Boolean(userId),
+    error: false,
+    version: 0,
+    snapshot: {
+      userId,
+      allActive: mergeNotifications(APP_NOTIFICATIONS, []),
+      state: buildFallbackState(userId),
+      loading: Boolean(userId),
+      error: false,
+      version: 0,
+    },
+    listeners: new Set(),
+    cleanup: null,
+    pendingWaiters: new Set(),
+  };
+  entry.snapshot = buildHubSnapshot(entry);
+  return entry;
+}
+
+function getOrCreateHubEntry(userId: string): NotificationsHubEntry {
+  let entry = notificationHubs.get(userId);
+  if (!entry) {
+    entry = createHubEntry(userId);
+    notificationHubs.set(userId, entry);
+  }
+  return entry;
+}
+
+function stopHubListeners(entry: NotificationsHubEntry): void {
+  entry.generation += 1;
+  entry.started = false;
+  const cleanup = entry.cleanup;
+  entry.cleanup = null;
+  cleanup?.();
+}
+
+function startHubListeners(entry: NotificationsHubEntry): void {
+  const { userId } = entry;
+  if (!userId || entry.started || typeof window === "undefined") return;
+
+  entry.started = true;
+  const capturedGen = ++entry.generation;
+  let unsubRemote: (() => void) | null = null;
+  let unsubReplies: (() => void) | null = null;
+  let unsubState: (() => void) | null = null;
+
+  entry.cleanup = () => {
+    unsubRemote?.();
+    unsubRemote = null;
+    unsubReplies?.();
+    unsubReplies = null;
+    unsubState?.();
+    unsubState = null;
+  };
+
+  const isStale = () => notificationHubs.get(userId) !== entry || entry.generation !== capturedGen;
+
+  let remoteSettled = false;
+  let repliesSettled = false;
+  let stateSettled = false;
+  let remoteFailed = false;
+  let repliesFailed = false;
+  let stateFailed = false;
+
+  const maybeFinishLoading = () => {
+    if (isStale()) return;
+    if (remoteSettled && repliesSettled && stateSettled) {
+      entry.loading = false;
+      entry.error = remoteFailed && repliesFailed && stateFailed;
+    }
+    notifyHubEntry(entry);
+  };
+
+  void import("@/lib/firestore-repository")
+    .then(({ auth, db }) => {
+      if (isStale()) return;
+
+      if (auth.currentUser?.uid !== userId) {
+        entry.remote = [];
+        entry.replies = [];
+        entry.state ??= buildFallbackState(userId);
+        entry.loading = false;
+        entry.error = false;
+        notifyHubEntry(entry);
+        return;
+      }
+
+      const remoteQ = query(
+        collection(db, NOTIFICATIONS_COLLECTION),
+        where("active", "==", true),
+        limit(30),
+      );
+      unsubRemote = onSnapshot(
+        remoteQ,
+        (snap) => {
+          if (isStale()) return;
+          const remote: NotificationRecord[] = [];
+          for (const d of snap.docs) {
+            const rec = docToRemoteNotification(d.id, d.data());
+            if (rec) remote.push(rec);
+          }
+          entry.remote = remote;
+          remoteSettled = true;
+          remoteFailed = false;
+          maybeFinishLoading();
+        },
+        () => {
+          if (isStale()) return;
+          entry.remote ??= [];
+          remoteSettled = true;
+          remoteFailed = true;
+          maybeFinishLoading();
+        },
+      );
+
+      const repliesQ = query(
+        collection(db, FEEDBACK_REPLIES_COLLECTION),
+        where("recipient_id", "==", userId),
+        limit(30),
+      );
+      unsubReplies = onSnapshot(
+        repliesQ,
+        (snap) => {
+          if (isStale()) return;
+          const replies: NotificationRecord[] = [];
+          for (const d of snap.docs) {
+            const rec = docToReplyNotification(d.id, d.data(), userId);
+            if (rec) replies.push(rec);
+          }
+          entry.replies = replies;
+          repliesSettled = true;
+          repliesFailed = false;
+          maybeFinishLoading();
+        },
+        () => {
+          if (isStale()) return;
+          entry.replies ??= [];
+          repliesSettled = true;
+          repliesFailed = true;
+          maybeFinishLoading();
+        },
+      );
+
+      unsubState = onSnapshot(
+        doc(db, NOTIFICATION_STATES_COLLECTION, userId),
+        (snap) => {
+          if (isStale()) return;
+          if (snap.exists()) {
+            const nextState = normalizeNotificationState(userId, snap.data());
+            writeLocalStateFallback(nextState);
+            entry.state = nextState;
+          } else {
+            entry.state ??= buildFallbackState(userId);
+          }
+          stateSettled = true;
+          stateFailed = false;
+          maybeFinishLoading();
+        },
+        () => {
+          if (isStale()) return;
+          entry.state ??= buildFallbackState(userId);
+          stateSettled = true;
+          stateFailed = true;
+          maybeFinishLoading();
+        },
+      );
+    })
+    .catch(() => {
+      if (isStale()) return;
+      entry.loading = false;
+      entry.error = true;
+      notifyHubEntry(entry);
+    });
+}
+
+export function retainNotificationsHub(userId: string): () => void {
+  if (!userId) return () => {};
+  const entry = getOrCreateHubEntry(userId);
+  entry.refs += 1;
+  startHubListeners(entry);
+
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    entry.refs = Math.max(0, entry.refs - 1);
+    if (entry.refs === 0) {
+      stopHubListeners(entry);
+      if (entry.listeners.size === 0) {
+        const waiters = [...entry.pendingWaiters];
+        entry.pendingWaiters.clear();
+        for (const resolve of waiters) resolve();
+        notificationHubs.delete(userId);
+      }
+    }
+  };
+}
+
+export async function refreshNotificationsHub(userId: string): Promise<void> {
+  if (!userId) return;
+  const entry = getOrCreateHubEntry(userId);
+  stopHubListeners(entry);
+  entry.loading = true;
+  entry.error = false;
+  notifyHubEntry(entry);
+  startHubListeners(entry);
+  if (!entry.loading) return;
+  await new Promise<void>((resolve) => {
+    entry.pendingWaiters.add(resolve);
+  });
+}
+
+export function updateNotificationsHubState(
+  userId: string,
+  nextState: UserNotificationState,
+): void {
+  writeLocalStateFallback(nextState);
+  const entry = notificationHubs.get(userId);
+  if (!entry) return;
+  entry.state = nextState;
+  notifyHubEntry(entry);
+}
+
+export function getActiveNotificationHubCountForTests(): number {
+  return notificationHubs.size;
+}
+
+export function getNotificationsHubSnapshotForTests(userId: string): NotificationsHubSnapshot {
+  return notificationHubs.get(userId)?.snapshot ?? EMPTY_HUB_SNAPSHOT;
+}
+
+export function resetNotificationsHubForTests(): void {
+  for (const entry of notificationHubs.values()) {
+    stopHubListeners(entry);
+    entry.listeners.clear();
+    entry.pendingWaiters.clear();
+  }
+  notificationHubs.clear();
+}
+
+const EMPTY_HUB_SNAPSHOT: NotificationsHubSnapshot = {
+  userId: "",
+  allActive: mergeNotifications(APP_NOTIFICATIONS, []),
+  state: normalizeNotificationState(""),
+  loading: false,
+  error: false,
+  version: 0,
+};
 
 function readLocalStateFallback(userId: string): UserNotificationState | null {
   if (typeof window === "undefined" || !userId) return null;
@@ -157,7 +476,7 @@ async function fetchFeedbackReplyNotifications(userId: string): Promise<Notifica
 }
 
 async function fetchUserNotificationState(userId: string): Promise<UserNotificationState> {
-  const fallback = readLocalStateFallback(userId) ?? normalizeNotificationState(userId);
+  const fallback = buildFallbackState(userId);
   if (!userId) return fallback;
 
   const { auth, db } = await import("@/lib/firestore-repository");
@@ -247,160 +566,104 @@ export function useNotifications(
     [isEarlySupporter, isNonAdminUser, isVerified, userId],
   );
 
-  const notificationsQuery = useQuery({
-    queryKey,
-    queryFn: () => loadNotificationsBundle(userId, profileCreatedAt, isVerified, isNonAdminUser),
-    enabled: Boolean(userId),
-    staleTime: 60_000,
-  });
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      if (!userId) return () => {};
+      const entry = getOrCreateHubEntry(userId);
+      entry.listeners.add(onStoreChange);
+      return () => {
+        entry.listeners.delete(onStoreChange);
+        if (entry.refs === 0 && entry.listeners.size === 0) {
+          notificationHubs.delete(userId);
+        }
+      };
+    },
+    [userId],
+  );
+
+  const getSnapshot = useCallback((): NotificationsHubSnapshot => {
+    if (!userId) return EMPTY_HUB_SNAPSHOT;
+    return getOrCreateHubEntry(userId).snapshot;
+  }, [userId]);
+
+  const hubSnapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   useEffect(() => {
     if (!userId || typeof window === "undefined") return;
-    let active = true;
-    let unsubRemote: (() => void) | null = null;
-    let unsubReplies: (() => void) | null = null;
-    let unsubState: (() => void) | null = null;
-    let latestRemote: NotificationRecord[] | null = null;
-    let latestReplies: NotificationRecord[] | null = null;
+    return retainNotificationsHub(userId);
+  }, [userId]);
 
-    const pushMerged = () => {
-      queryClient.setQueryData<NotificationsBundle>(queryKey, (prev) => {
-        const remote =
-          latestRemote ?? (prev?.allActive ?? []).filter((item) => item.source === "firestore");
-        const replies =
-          latestReplies ?? (prev?.allActive ?? []).filter((item) => item.source === "reply");
-        const nextAll = mergeNotifications(APP_NOTIFICATIONS, [...remote, ...replies]);
-        const state =
-          prev?.state ?? readLocalStateFallback(userId) ?? normalizeNotificationState(userId);
-        return buildBundle(nextAll, state, isEarlySupporter, isVerified, isNonAdminUser);
-      });
-    };
+  const bundle = useMemo(
+    () =>
+      hubSnapshot.loading || hubSnapshot.error || !userId
+        ? undefined
+        : buildBundle(
+            hubSnapshot.allActive,
+            hubSnapshot.state,
+            isEarlySupporter,
+            isVerified,
+            isNonAdminUser,
+          ),
+    [
+      hubSnapshot.allActive,
+      hubSnapshot.error,
+      hubSnapshot.loading,
+      hubSnapshot.state,
+      isEarlySupporter,
+      isNonAdminUser,
+      isVerified,
+      userId,
+    ],
+  );
 
-    void import("@/lib/firestore-repository").then(({ auth, db }) => {
-      if (!active || auth.currentUser?.uid !== userId) return;
-
-      const remoteQ = query(
-        collection(db, NOTIFICATIONS_COLLECTION),
-        where("active", "==", true),
-        limit(30),
-      );
-      unsubRemote = onSnapshot(
-        remoteQ,
-        (snap) => {
-          const remote: NotificationRecord[] = [];
-          for (const d of snap.docs) {
-            const rec = docToRemoteNotification(d.id, d.data());
-            if (rec) remote.push(rec);
-          }
-          latestRemote = remote;
-          pushMerged();
-        },
-        () => {
-          /* keep bundled feed if remote collection listener is unavailable */
-        },
-      );
-
-      const repliesQ = query(
-        collection(db, FEEDBACK_REPLIES_COLLECTION),
-        where("recipient_id", "==", userId),
-        limit(30),
-      );
-      unsubReplies = onSnapshot(
-        repliesQ,
-        (snap) => {
-          const replies: NotificationRecord[] = [];
-          for (const d of snap.docs) {
-            const rec = docToReplyNotification(d.id, d.data(), userId);
-            if (rec) replies.push(rec);
-          }
-          latestReplies = replies;
-          pushMerged();
-        },
-        () => {
-          /* keep existing notifications if reply listener is unavailable */
-        },
-      );
-
-      unsubState = onSnapshot(
-        doc(db, NOTIFICATION_STATES_COLLECTION, userId),
-        (snap) => {
-          if (!snap.exists()) return;
-          const nextState = normalizeNotificationState(userId, snap.data());
-          writeLocalStateFallback(nextState);
-          queryClient.setQueryData<NotificationsBundle>(queryKey, (prev) => {
-            const allActive = prev?.allActive ?? mergeNotifications(APP_NOTIFICATIONS, []);
-            return buildBundle(allActive, nextState, isEarlySupporter, isVerified, isNonAdminUser);
-          });
-        },
-        () => {
-          /* keep local fallback if owner state listener is unavailable */
-        },
-      );
-    });
-
-    return () => {
-      active = false;
-      unsubRemote?.();
-      unsubReplies?.();
-      unsubState?.();
-    };
-  }, [isEarlySupporter, isNonAdminUser, isVerified, queryClient, queryKey, userId]);
+  useEffect(() => {
+    if (bundle) {
+      queryClient.setQueryData<NotificationsBundle>(queryKey, bundle);
+    }
+  }, [bundle, queryClient, queryKey]);
 
   const stateMutation = useMutation({
     mutationFn: (nextState: UserNotificationState) => persistUserNotificationState(nextState),
   });
 
-  const markAllSeen = useCallback(() => {
-    const current = queryClient.getQueryData<NotificationsBundle>(queryKey);
-    if (!current || current.unreadCount === 0) return;
+  const refetch = useCallback(() => refreshNotificationsHub(userId), [userId]);
 
-    const nextState = computeMarkSeenState(current.visible, current.state);
-    queryClient.setQueryData<NotificationsBundle>(
-      queryKey,
-      buildBundle(current.allActive, nextState, isEarlySupporter, isVerified, isNonAdminUser),
-    );
+  const markAllSeen = useCallback(() => {
+    if (!userId || !bundle || bundle.unreadCount === 0) return;
+    const nextState = computeMarkSeenState(bundle.visible, bundle.state);
+    updateNotificationsHubState(userId, nextState);
     stateMutation.mutate(nextState);
-  }, [isEarlySupporter, isNonAdminUser, isVerified, queryClient, queryKey, stateMutation]);
+  }, [bundle, stateMutation, userId]);
 
   const deleteNotification = useCallback(
     (notificationId: string) => {
-      const current = queryClient.getQueryData<NotificationsBundle>(queryKey);
-      if (!current) return;
-      const target = current.visible.find((item) => item.id === notificationId);
+      if (!userId || !bundle) return;
+      const target = bundle.visible.find((item) => item.id === notificationId);
       const nextState = computeDeleteOneState(
         notificationId,
         target?.createdAtMs ?? 0,
-        current.state,
+        bundle.state,
       );
-      queryClient.setQueryData<NotificationsBundle>(
-        queryKey,
-        buildBundle(current.allActive, nextState, isEarlySupporter, isVerified, isNonAdminUser),
-      );
+      updateNotificationsHubState(userId, nextState);
       stateMutation.mutate(nextState);
     },
-    [isEarlySupporter, isNonAdminUser, isVerified, queryClient, queryKey, stateMutation],
+    [bundle, stateMutation, userId],
   );
 
   const deleteAllNotifications = useCallback(() => {
-    const current = queryClient.getQueryData<NotificationsBundle>(queryKey);
-    if (!current || current.visible.length === 0) return;
-    const nextState = computeDeleteAllState(current.allActive, current.state);
-    queryClient.setQueryData<NotificationsBundle>(
-      queryKey,
-      buildBundle(current.allActive, nextState, isEarlySupporter, isVerified, isNonAdminUser),
-    );
+    if (!userId || !bundle || bundle.visible.length === 0) return;
+    const nextState = computeDeleteAllState(bundle.allActive, bundle.state);
+    updateNotificationsHubState(userId, nextState);
     stateMutation.mutate(nextState);
-  }, [isEarlySupporter, isNonAdminUser, isVerified, queryClient, queryKey, stateMutation]);
-
-  const bundle = notificationsQuery.data;
+  }, [bundle, stateMutation, userId]);
 
   return {
     notifications: bundle?.visible ?? [],
     unreadCount: bundle?.unreadCount ?? 0,
     hasUnread: (bundle?.unreadCount ?? 0) > 0,
-    isLoading: notificationsQuery.isLoading,
-    isError: notificationsQuery.isError,
-    refetch: notificationsQuery.refetch,
+    isLoading: Boolean(userId) && hubSnapshot.loading,
+    isError: Boolean(userId) && hubSnapshot.error,
+    refetch,
     markAllSeen,
     deleteNotification,
     deleteAllNotifications,
