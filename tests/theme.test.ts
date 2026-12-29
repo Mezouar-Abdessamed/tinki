@@ -1,16 +1,21 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
   ACCENT_COLOR_OPTIONS,
   ACCENT_STORAGE_KEY,
+  computeThemeRevealGeometry,
   DEFAULT_ACCENT_COLOR,
   DEFAULT_THEME_PREFERENCE,
+  getThemeTransitionOriginFromEvent,
   isLightAccentColor,
   normalizeAccentColor,
   normalizeThemePreference,
   resolveTheme,
   THEME_INIT_SCRIPT,
   THEME_STORAGE_KEY,
+  THEME_SWITCH_DURATION_MS,
 } from "../src/lib/theme-utils";
 import { AR } from "../src/lib/i18n-ar";
 import { DE } from "../src/lib/i18n-de";
@@ -62,5 +67,71 @@ describe("Theme preference utilities", () => {
         expect(dict[key]?.trim().length, `Missing translation for "${key}"`).toBeGreaterThan(0);
       }
     }
+  });
+
+  it("computes circular reveal geometry covering the farthest viewport corner", () => {
+    expect(THEME_SWITCH_DURATION_MS).toBeGreaterThanOrEqual(300);
+
+    // Default origin falls back to viewport center
+    expect(computeThemeRevealGeometry(1000, 800)).toEqual({
+      x: 500,
+      y: 400,
+      radius: Math.ceil(Math.hypot(500, 400)),
+    });
+
+    // Top-right toggle sweeps across full diagonal to bottom-left corner
+    expect(computeThemeRevealGeometry(1440, 900, { x: 1400, y: 40 })).toEqual({
+      x: 1400,
+      y: 40,
+      radius: Math.ceil(Math.hypot(1400, 860)),
+    });
+
+    // Clamps out-of-bounds origins safely
+    expect(computeThemeRevealGeometry(1200, 800, { x: -50, y: 9999 })).toEqual({
+      x: 0,
+      y: 800,
+      radius: Math.ceil(Math.hypot(1200, 800)),
+    });
+  });
+
+  it("extracts transition origin from pointer clicks and keyboard button center", () => {
+    expect(getThemeTransitionOriginFromEvent(null)).toBeNull();
+    expect(
+      getThemeTransitionOriginFromEvent({
+        detail: 1,
+        clientX: 120,
+        clientY: 45,
+        currentTarget: {
+          getBoundingClientRect: () => ({ left: 100, top: 20, width: 40, height: 40 }),
+        },
+      }),
+    ).toEqual({ x: 120, y: 45 });
+
+    // Keyboard activation (detail === 0) falls back to element center
+    expect(
+      getThemeTransitionOriginFromEvent({
+        detail: 0,
+        clientX: 0,
+        clientY: 0,
+        currentTarget: {
+          getBoundingClientRect: () => ({ left: 100, top: 20, width: 40, height: 40 }),
+        },
+      }),
+    ).toEqual({ x: 120, y: 40 });
+  });
+
+  it("wires circular reveal keyframes, reduced-motion opt-out, and ThemeToggle icon morph", () => {
+    const css = readFileSync(resolve("src/styles.css"), "utf8");
+    const toggle = readFileSync(resolve("src/components/ThemeToggle.tsx"), "utf8");
+
+    expect(css).toContain("@keyframes theme-vt-reveal");
+    expect(css).toContain("clip-path: circle(");
+    expect(css).toContain("pointer-events: none;");
+    expect(css).toContain('data-theme-transition="accent"');
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+
+    expect(toggle).toContain("getThemeTransitionOriginFromEvent(event)");
+    expect(toggle).toContain("dark:rotate-0 dark:scale-100 dark:opacity-100");
+    expect(toggle).toContain("motion-reduce:transition-none");
   });
 });

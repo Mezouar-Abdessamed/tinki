@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Ban, Check, Search, X } from "lucide-react";
 
+import { FlipList } from "@/components/FlipList";
 import { ProfileIconGlyph } from "@/components/ProfilePatternLayer";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +33,7 @@ export function ProfileIconPackPicker({
     getProfileIconPackForId(iconId),
   );
   const [query, setQuery] = useState("");
+  const tablistRef = useRef<HTMLDivElement>(null);
 
   // Follow the saved icon's pack when hydrated asynchronously after first mount.
   useEffect(() => {
@@ -58,7 +61,7 @@ export function ProfileIconPackPicker({
   return (
     <section
       aria-labelledby="profile-icons-heading"
-      className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7"
+      className="dash-card min-w-0 border p-5 sm:p-7"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -76,7 +79,7 @@ export function ProfileIconPackPicker({
         <div className="flex shrink-0 items-center gap-2">
           {selectedIcon ? (
             <span
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/40 bg-primary/10 text-primary"
+              className="dash-card-inner inline-flex h-10 w-10 items-center justify-center border border-primary/40 bg-primary/10 text-primary"
               title={selectedIcon.label}
               aria-label={selectedIcon.label}
             >
@@ -127,10 +130,12 @@ export function ProfileIconPackPicker({
       {/* Telegram-style scrollable pack selector tabs */}
       {!trimmedQuery ? (
         <div
+          ref={tablistRef}
           role="tablist"
           aria-label="Icon packs"
-          className="mt-4 flex gap-1.5 overflow-x-auto border-b border-border pb-3"
+          className="relative mt-4 flex gap-2 overflow-x-auto border-b border-border pb-3"
         >
+          <SlidingIndicator containerRef={tablistRef} activeKey={currentPack.id} variant="pill" />
           {PROFILE_ICON_PACKS.map((pack) => {
             const isActive = pack.id === currentPack.id;
             const packContainsSelection = selectedIcon?.pack === pack.id;
@@ -139,13 +144,14 @@ export function ProfileIconPackPicker({
                 key={pack.id}
                 type="button"
                 role="tab"
+                data-indicator-id={pack.id}
                 aria-selected={isActive}
                 onClick={() => setActivePack(pack.id)}
                 className={cn(
-                  "relative inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm",
+                  "relative z-10 inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-transparent px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm",
                   isActive
-                    ? "border-primary/45 bg-primary/12 text-foreground"
-                    : "border-transparent bg-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                    ? "text-foreground"
+                    : "bg-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground",
                 )}
               >
                 <ProfileIconGlyph
@@ -154,7 +160,7 @@ export function ProfileIconPackPicker({
                 />
                 <span>{pack.label}</span>
                 {packContainsSelection && !isActive ? (
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-primary" />
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
                 ) : null}
               </button>
             );
@@ -164,7 +170,9 @@ export function ProfileIconPackPicker({
 
       {/* Scrollable monochrome icon grid — compact Telegram bottom-sheet feel */}
       {visibleIcons.length > 0 ? (
-        <div
+        <FlipList
+          orderKey={`${activePack}:${trimmedQuery}`}
+          duration={240}
           role={trimmedQuery ? "group" : "tabpanel"}
           aria-label={trimmedQuery ? "Search results" : currentPack.label}
           className="mt-4 grid max-h-72 grid-cols-5 gap-2 overflow-y-auto pe-1 sm:grid-cols-6"
@@ -174,16 +182,17 @@ export function ProfileIconPackPicker({
             return (
               <button
                 key={icon.id}
+                data-flip-id={icon.id}
                 type="button"
                 aria-label={icon.label}
                 title={icon.label}
                 aria-pressed={active}
                 onClick={() => onSelectIcon(active ? null : icon.id)}
                 className={cn(
-                  "group relative flex aspect-square min-h-11 w-full cursor-pointer items-center justify-center rounded-xl border transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  "dash-card-inner group relative flex aspect-square min-h-11 w-full cursor-pointer items-center justify-center border transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                   active
                     ? "border-primary bg-primary/14 text-primary shadow-2xs"
-                    : "border-border/80 bg-background text-foreground/85 hover:border-primary/50 hover:bg-muted/60 hover:text-foreground",
+                    : "text-foreground/85 hover:border-primary/50 hover:bg-muted/60 hover:text-foreground",
                 )}
                 style={active && iconColor ? { color: iconColor } : undefined}
               >
@@ -202,7 +211,7 @@ export function ProfileIconPackPicker({
               </button>
             );
           })}
-        </div>
+        </FlipList>
       ) : (
         <div className="mt-4 flex h-28 items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">
           No icons match
@@ -237,7 +246,7 @@ export function ProfileIconPackPicker({
                     isSelected
                       ? "border-primary ring-2 ring-primary/30"
                       : "border-border hover:border-primary/50",
-                    swatch.color === null ? "bg-background text-foreground" : "w-9 px-0",
+                    swatch.color === null ? "dash-layer-3 text-foreground" : "w-9 px-0",
                   )}
                   style={swatch.color ? { backgroundColor: swatch.color } : undefined}
                 >
@@ -261,7 +270,7 @@ export function ProfileIconPackPicker({
               );
             })}
             <label
-              className="relative flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring"
+              className="dash-layer-3 relative flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring"
               title="Custom color"
             >
               <input

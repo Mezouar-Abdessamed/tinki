@@ -657,15 +657,26 @@ export function useNotifications(
     stateMutation.mutate(nextState);
   }, [bundle, stateMutation, userId]);
 
+  const restoreNotificationState = useCallback(
+    (prevState: UserNotificationState) => {
+      if (!userId) return;
+      updateNotificationsHubState(userId, prevState);
+      stateMutation.mutate(prevState);
+    },
+    [stateMutation, userId],
+  );
+
   return {
     notifications: bundle?.visible ?? [],
     unreadCount: bundle?.unreadCount ?? 0,
     hasUnread: (bundle?.unreadCount ?? 0) > 0,
+    currentState: bundle?.state ?? hubSnapshot.state,
     isLoading: Boolean(userId) && hubSnapshot.loading,
     isError: Boolean(userId) && hubSnapshot.error,
     refetch,
     markAllSeen,
     deleteNotification,
     deleteAllNotifications,
+    restoreNotificationState,
   };
 }

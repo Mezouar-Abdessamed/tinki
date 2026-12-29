@@ -49,7 +49,7 @@ export function DeleteAccountSection({ username }: { username: string }) {
   }
 
   return (
-    <section className="min-w-0 rounded-2xl border border-destructive/40 bg-surface p-5 shadow-2xs sm:p-6">
+    <section className="dash-card min-w-0 border border-destructive/40 p-5 sm:p-6">
       <div className="flex min-w-0 items-center gap-3">
         <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
         <h2 className="truncate font-display text-lg font-semibold tracking-tight">

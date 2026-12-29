@@ -1,9 +1,26 @@
+import type { MouseEvent } from "react";
 import { Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import { getThemeTransitionOriginFromEvent } from "@/lib/theme-utils";
 import { cn } from "@/lib/utils";
+
+function ThemeToggleIcons() {
+  return (
+    <span className="relative inline-flex h-4 w-4 shrink-0 items-center justify-center">
+      <Sun
+        aria-hidden="true"
+        className="absolute h-4 w-4 text-primary -rotate-90 scale-0 opacity-0 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:rotate-0 dark:scale-100 dark:opacity-100 dark:group-hover/theme:rotate-12 motion-reduce:transition-none"
+      />
+      <Moon
+        aria-hidden="true"
+        className="absolute h-4 w-4 text-primary rotate-0 scale-100 opacity-100 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/theme:-rotate-12 dark:rotate-90 dark:scale-0 dark:opacity-0 motion-reduce:transition-none"
+      />
+    </span>
+  );
+}
 
 export function ThemeToggle({
   showLabel = false,
@@ -17,18 +34,24 @@ export function ThemeToggle({
   const isDark = resolvedTheme === "dark";
   const label = isDark ? t("Switch to light mode") : t("Switch to dark mode");
 
+  const handleToggle = (event: MouseEvent<HTMLButtonElement>) => {
+    toggleTheme(getThemeTransitionOriginFromEvent(event));
+  };
+
   if (showLabel) {
     return (
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        onClick={toggleTheme}
+        onClick={handleToggle}
         aria-label={label}
-        className={cn("h-10 w-full justify-start gap-2.5 rounded-xl", className)}
+        className={cn(
+          "group/theme h-10 w-full justify-start gap-2.5 rounded-xl transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] motion-reduce:transition-none",
+          className,
+        )}
       >
-        <Sun className="hidden h-4 w-4 shrink-0 text-primary dark:block" aria-hidden="true" />
-        <Moon className="block h-4 w-4 shrink-0 text-primary dark:hidden" aria-hidden="true" />
+        <ThemeToggleIcons />
         <span className="hidden dark:inline">{t("Light mode")}</span>
         <span className="dark:hidden">{t("Dark mode")}</span>
       </Button>
@@ -40,13 +63,15 @@ export function ThemeToggle({
       type="button"
       variant="outline"
       size="icon-sm"
-      onClick={toggleTheme}
+      onClick={handleToggle}
       aria-label={label}
       title={label}
-      className={cn("shrink-0", className)}
+      className={cn(
+        "group/theme shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 motion-reduce:transition-none",
+        className,
+      )}
     >
-      <Sun className="hidden h-4 w-4 text-primary dark:block" aria-hidden="true" />
-      <Moon className="block h-4 w-4 text-primary dark:hidden" aria-hidden="true" />
+      <ThemeToggleIcons />
     </Button>
   );
 }

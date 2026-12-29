@@ -1,8 +1,12 @@
 import { BarChart3 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { FlipList } from "@/components/FlipList";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { SocialIcon } from "@/components/SocialIcon";
 import { computeIntegerAxisTicks } from "@/lib/analytics-charts";
+import { useLanguage } from "@/lib/i18n";
 import { SOCIAL_PLATFORMS, type SocialKey } from "@/lib/social-platforms";
 
 export function SocialAnalyticsChart({
@@ -16,29 +20,78 @@ export function SocialAnalyticsChart({
   loading?: boolean;
 }) {
   const [hoveredKey, setHoveredKey] = useState<SocialKey | null>(null);
-  const active = new Set(activePlatforms);
-  const data = SOCIAL_PLATFORMS.filter((platform) => active.has(platform.key)).map((platform) => ({
-    key: platform.key,
-    name: platform.label,
-    clicks: byPlatform[platform.key] ?? 0,
-    tint: platform.tint,
-  }));
-  const total = data.reduce((sum, row) => sum + row.clicks, 0);
-  const maxClicks = data.reduce((max, row) => Math.max(max, row.clicks), 0);
+  const [sortBy, setSortBy] = useState<"default" | "clicks">("clicks");
+  const sortRef = useRef<HTMLDivElement>(null);
+  const { t } = useLanguage();
+
+  const baseData = useMemo(() => {
+    const active = new Set(activePlatforms);
+    return SOCIAL_PLATFORMS.filter((platform) => active.has(platform.key)).map((platform) => ({
+      key: platform.key,
+      name: platform.label,
+      clicks: byPlatform[platform.key] ?? 0,
+      tint: platform.tint,
+    }));
+  }, [activePlatforms, byPlatform]);
+
+  const data = useMemo(() => {
+    if (sortBy === "default") return baseData;
+    return [...baseData].sort((a, b) => b.clicks - a.clicks || a.name.localeCompare(b.name));
+  }, [baseData, sortBy]);
+
+  const total = baseData.reduce((sum, row) => sum + row.clicks, 0);
+  const maxClicks = baseData.reduce((max, row) => Math.max(max, row.clicks), 0);
   const ticks = computeIntegerAxisTicks(maxClicks, 4);
   const axisMax = ticks[ticks.length - 1] ?? 1;
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
-      <h2 className="font-display text-lg font-semibold">Social Analytics</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Clicks split across your active social icons.
-      </p>
+    <section className="dash-card min-w-0 overflow-hidden border p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-lg font-semibold">Social Analytics</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Clicks split across your active social icons.
+          </p>
+        </div>
+
+        {total > 0 && !loading ? (
+          <div
+            ref={sortRef}
+            role="group"
+            aria-label={t("Sort by")}
+            className="relative inline-flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-1"
+          >
+            <SlidingIndicator containerRef={sortRef} activeKey={sortBy} variant="layer3" />
+            {(
+              [
+                { key: "clicks", label: "Most clicks" },
+                { key: "default", label: "Default" },
+              ] as const
+            ).map((opt) => {
+              const active = sortBy === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  data-indicator-id={opt.key}
+                  onClick={() => setSortBy(opt.key)}
+                  aria-pressed={active}
+                  className={`relative z-10 cursor-pointer rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                    active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t(opt.label)}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
 
       {loading ? (
-        <div className="mt-6 h-64 animate-pulse rounded-lg bg-muted" />
+        <div className="dash-card-inner dash-well mt-6 h-64 animate-pulse" />
       ) : total === 0 ? (
-        <div className="mt-5 rounded-lg border border-dashed border-border bg-background/60 px-4 py-10 text-center">
+        <div className="dash-card-inner dash-well mt-5 border border-dashed px-4 py-10 text-center">
           <BarChart3 className="mx-auto h-6 w-6 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             {activePlatforms.length === 0
@@ -54,14 +107,15 @@ export function SocialAnalyticsChart({
             role="img"
             aria-label={`Social analytics: ${data.map((row) => `${row.name} ${row.clicks}`).join(", ")}`}
           >
-            <div className="relative space-y-2.5 pb-6 pe-2">
+            <FlipList orderKey={data.map((r) => r.key)} className="relative space-y-3 pb-6 pe-2">
               {data.map((row) => {
                 const widthPct = axisMax > 0 ? Math.max(0, (row.clicks / axisMax) * 100) : 0;
                 const isHovered = hoveredKey === row.key;
                 return (
                   <div
                     key={row.key}
-                    className="group relative grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 rounded-md py-0.5 transition-colors hover:bg-secondary/60"
+                    data-flip-id={row.key}
+                    className="group relative grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 rounded-md py-1 transition-colors hover:bg-secondary/60"
                     onMouseEnter={() => setHoveredKey(row.key)}
                     onMouseLeave={() =>
                       setHoveredKey((current) => (current === row.key ? null : current))
@@ -95,7 +149,7 @@ export function SocialAnalyticsChart({
                       {isHovered ? (
                         <div
                           role="tooltip"
-                          className="pointer-events-none absolute -top-9 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-popover px-2.5 py-1 text-xs text-popover-foreground shadow-md"
+                          className="pointer-events-none absolute -top-9 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-popover px-3 py-1 text-xs text-popover-foreground shadow-md"
                           style={{ left: `${Math.min(Math.max(widthPct, 18), 78)}%` }}
                         >
                           <span className="font-medium">{row.name}:</span>{" "}
@@ -127,23 +181,28 @@ export function SocialAnalyticsChart({
                   ))}
                 </div>
               </div>
-            </div>
+            </FlipList>
           </div>
 
-          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+          <FlipList
+            as="ul"
+            orderKey={data.map((r) => r.key)}
+            className="mt-5 grid gap-2 sm:grid-cols-2"
+          >
             {data.map((row) => (
               <li
                 key={row.key}
-                className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-background px-3 py-2"
+                data-flip-id={row.key}
+                className="dash-card-inner flex min-w-0 items-center gap-3 border px-3 py-2"
               >
                 <SocialIcon platform={row.key} className="h-4 w-4 shrink-0 text-primary" />
                 <span className="truncate text-sm">{row.name}</span>
                 <span className="ms-auto shrink-0 font-mono text-sm font-medium tabular-nums">
-                  {row.clicks}
+                  <AnimatedNumber value={row.clicks} />
                 </span>
               </li>
             ))}
-          </ul>
+          </FlipList>
         </>
       )}
     </section>

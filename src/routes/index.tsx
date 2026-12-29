@@ -18,9 +18,12 @@ import {
   Sparkles,
   Type,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import demoProfileAvatar from "@/assets/demo-profile-avatar.jpg";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { ExpandingButton } from "@/components/ExpandingButton";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
 import {
   AnalyticsMock,
   BrowserFrame,
@@ -70,6 +73,7 @@ import { ensureProfileFontsLoaded } from "@/lib/font-loading";
 import { SOCIAL_PLATFORMS } from "@/lib/social-platforms";
 import type { QrSettings } from "@/lib/qr-settings";
 import { registrationEntryPath } from "@/lib/signup-config";
+import { resolveActiveSectionId } from "@/lib/sliding-indicator";
 
 const TITLE = "Tinki — One link for everywhere you show up";
 const DESCRIPTION =
@@ -121,13 +125,40 @@ function Landing() {
     SUPPORTED_LANGUAGES.find((item) => item.code === lang) ?? SUPPORTED_LANGUAGES[0]!;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
+  const [activeNavHref, setActiveNavHref] = useState<string | null>(null);
+  const [hoveredNavHref, setHoveredNavHref] = useState<string | null>(null);
+  const desktopNavRef = useRef<HTMLElement>(null);
+  const mobileNavRef = useRef<HTMLElement>(null);
+  const themeTabsRef = useRef<HTMLDivElement>(null);
+  const fontWeightTabsRef = useRef<HTMLDivElement>(null);
+  const dotShapesTabsRef = useRef<HTMLDivElement>(null);
+  const eyeShapesTabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     ensureProfileFontsLoaded();
-    const updateScroll = () => setNavScrolled(window.scrollY > 16);
+    const updateScroll = () => {
+      setNavScrolled(window.scrollY > 16);
+      const sectionBounds = LANDING_NAV.map((item) => {
+        const id = item.href.replace(/^#/, "");
+        const el = document.getElementById(id);
+        if (!el) return null;
+        return {
+          id: item.href,
+          top: el.getBoundingClientRect().top + window.scrollY,
+          height: el.offsetHeight,
+        };
+      }).filter((bound): bound is { id: string; top: number; height: number } => bound !== null);
+
+      setActiveNavHref(resolveActiveSectionId(sectionBounds, window.scrollY, window.innerHeight));
+    };
+
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateScroll);
+    window.addEventListener("resize", updateScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("resize", updateScroll);
+    };
   }, []);
 
   const defaultLightTheme = LANDING_THEME_PRESETS[1] ?? LANDING_THEME_PRESETS[0]!;
@@ -252,24 +283,44 @@ function Landing() {
           </div>
 
           <nav
+            ref={desktopNavRef}
             dir={lang === "ar" ? "rtl" : "ltr"}
             aria-label={t("Main")}
-            className="hidden items-center gap-7 lg:flex"
+            onMouseLeave={() => setHoveredNavHref(null)}
+            className="relative hidden items-center gap-1 lg:flex"
           >
-            {LANDING_NAV.map((n, index) => (
-              <a
-                key={n.href}
-                href={n.href}
-                style={{
-                  ["--enter-y" as string]: "-6px",
-                  ["--enter-dur" as string]: "450ms",
-                  ["--enter-delay" as string]: `${100 + index * 45}ms`,
-                }}
-                className="landing-enter-down nav-link-glide shrink-0 py-1.5 text-sm font-medium whitespace-nowrap text-foreground/75 transition-colors hover:text-foreground dark:text-slate-100/82 dark:hover:text-white"
-              >
-                {t(n.label)}
-              </a>
-            ))}
+            <SlidingIndicator
+              containerRef={desktopNavRef}
+              activeKey={hoveredNavHref ?? activeNavHref}
+              variant="navbar"
+            />
+            {LANDING_NAV.map((n, index) => {
+              const isSelected = (hoveredNavHref ?? activeNavHref) === n.href;
+              return (
+                <a
+                  key={n.href}
+                  href={n.href}
+                  data-indicator-id={n.href}
+                  data-tactile-press="true"
+                  aria-current={activeNavHref === n.href ? "location" : undefined}
+                  onMouseEnter={() => setHoveredNavHref(n.href)}
+                  onFocus={() => setHoveredNavHref(n.href)}
+                  onBlur={() => setHoveredNavHref(null)}
+                  style={{
+                    ["--enter-y" as string]: "-6px",
+                    ["--enter-dur" as string]: "450ms",
+                    ["--enter-delay" as string]: `${100 + index * 45}ms`,
+                  }}
+                  className={`landing-enter-down relative z-10 shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                    isSelected
+                      ? "text-foreground dark:text-white"
+                      : "text-foreground/75 hover:text-foreground dark:text-slate-100/82 dark:hover:text-white"
+                  }`}
+                >
+                  {t(n.label)}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="justify-self-center lg:hidden">{renderLanguageMenu("center")}</div>
@@ -305,22 +356,39 @@ function Landing() {
                     </Link>
                   </div>
                   <nav
+                    ref={mobileNavRef}
                     aria-label={t("Main")}
-                    className="flex flex-1 flex-col items-center justify-center gap-2"
+                    className="relative flex flex-1 flex-col items-center justify-center gap-2"
                   >
-                    {LANDING_NAV.map((n) => (
-                      <a
-                        key={n.href}
-                        href={n.href}
-                        onClick={(event) => {
-                          event.preventDefault();
-                          navigateFromSidebar(n.href);
-                        }}
-                        className="flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2.5 text-center text-base font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                      >
-                        {t(n.label)}
-                      </a>
-                    ))}
+                    <SlidingIndicator
+                      containerRef={mobileNavRef}
+                      activeKey={activeNavHref}
+                      variant="pill"
+                      showAccentBar
+                    />
+                    {LANDING_NAV.map((n) => {
+                      const active = activeNavHref === n.href;
+                      return (
+                        <a
+                          key={n.href}
+                          href={n.href}
+                          data-indicator-id={n.href}
+                          data-tactile-press="true"
+                          aria-current={active ? "location" : undefined}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            navigateFromSidebar(n.href);
+                          }}
+                          className={`relative z-10 flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2.5 text-center text-base font-medium transition-colors ${
+                            active
+                              ? "text-foreground"
+                              : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                          }`}
+                        >
+                          {t(n.label)}
+                        </a>
+                      );
+                    })}
                   </nav>
                   <div className="space-y-2 border-t border-border pt-4">
                     <ThemeToggle showLabel />
@@ -478,7 +546,7 @@ function Landing() {
                   className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl"
                   dir="ltr"
                 >
-                  {spec.value}
+                  <AnimatedNumber value={spec.value} duration={780} />
                 </dd>
               </div>
             ))}
@@ -495,22 +563,37 @@ function Landing() {
             />
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
-              {LANDING_THEME_PRESETS.map((preset) => {
-                const active = preset.id === activeTheme.id;
-                return (
-                  <Button
-                    key={preset.id}
-                    type="button"
-                    size="sm"
-                    variant={active ? "default" : "outline"}
-                    onClick={() => setActiveThemeId(preset.id)}
-                    aria-pressed={active}
-                    className="min-h-10 px-4 text-xs"
-                  >
-                    <TinkiInlineText text={t(preset.label)} />
-                  </Button>
-                );
-              })}
+              <div
+                ref={themeTabsRef}
+                role="group"
+                aria-label={t("Theme presets")}
+                className="relative inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-border/80 bg-surface/85 p-1 shadow-2xs"
+              >
+                <SlidingIndicator
+                  containerRef={themeTabsRef}
+                  activeKey={activeTheme.id}
+                  variant="pill"
+                />
+                {LANDING_THEME_PRESETS.map((preset) => {
+                  const active = preset.id === activeTheme.id;
+                  return (
+                    <Button
+                      key={preset.id}
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      data-indicator-id={preset.id}
+                      onClick={() => setActiveThemeId(preset.id)}
+                      aria-pressed={active}
+                      className={`relative z-10 min-h-9 rounded-lg px-3.5 text-xs hover:bg-transparent ${
+                        active ? "text-primary font-semibold" : "text-muted-foreground"
+                      }`}
+                    >
+                      <TinkiInlineText text={t(preset.label)} />
+                    </Button>
+                  );
+                })}
+              </div>
 
               <Button
                 type="button"
@@ -858,35 +941,50 @@ function Landing() {
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {(
-                    [
-                      { weight: 400, label: "Normal" },
-                      { weight: 600, label: "Semibold" },
-                      { weight: 700, label: "Bold" },
-                    ] as const
-                  ).map((w) => {
-                    const active = activeFontWeight === w.weight;
-                    return (
-                      <Button
-                        key={w.weight}
-                        type="button"
-                        size="sm"
-                        variant={active ? "tonal" : "outline"}
-                        onClick={() => setActiveFontWeight(w.weight)}
-                        aria-pressed={active}
-                        className="h-8 px-3 text-xs"
-                      >
-                        {t(w.label)}
-                      </Button>
-                    );
-                  })}
+                  <div
+                    ref={fontWeightTabsRef}
+                    role="group"
+                    aria-label={t("Font weight")}
+                    className="relative inline-flex items-center gap-1 rounded-xl border border-border bg-muted/60 p-1"
+                  >
+                    <SlidingIndicator
+                      containerRef={fontWeightTabsRef}
+                      activeKey={activeFontWeight}
+                      variant="layer3"
+                    />
+                    {(
+                      [
+                        { weight: 400, label: "Normal" },
+                        { weight: 600, label: "Semibold" },
+                        { weight: 700, label: "Bold" },
+                      ] as const
+                    ).map((w) => {
+                      const active = activeFontWeight === w.weight;
+                      return (
+                        <Button
+                          key={w.weight}
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          data-indicator-id={w.weight}
+                          onClick={() => setActiveFontWeight(w.weight)}
+                          aria-pressed={active}
+                          className={`relative z-10 h-8 rounded-md px-3 text-xs hover:bg-transparent ${
+                            active ? "text-foreground" : "text-muted-foreground"
+                          }`}
+                        >
+                          {t(w.label)}
+                        </Button>
+                      );
+                    })}
+                  </div>
                   <Button
                     type="button"
                     size="sm"
                     variant={activeFontItalic ? "tonal" : "outline"}
                     onClick={() => setActiveFontItalic((prev) => !prev)}
                     aria-pressed={activeFontItalic}
-                    className="h-8 px-3 text-xs italic"
+                    className="h-9 px-3 text-xs italic"
                   >
                     {t("Italic")}
                   </Button>
@@ -1041,7 +1139,15 @@ function Landing() {
 
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">{t("Dot shape")}</p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
+                  <div
+                    ref={dotShapesTabsRef}
+                    className="relative mt-2.5 inline-flex flex-wrap gap-1 rounded-xl border border-border bg-muted/50 p-1"
+                  >
+                    <SlidingIndicator
+                      containerRef={dotShapesTabsRef}
+                      activeKey={qrSettings.moduleShape}
+                      variant="layer3"
+                    />
                     {LANDING_DOT_SHAPES.map((shape) => {
                       const active = qrSettings.moduleShape === shape.value;
                       return (
@@ -1049,12 +1155,15 @@ function Landing() {
                           key={shape.value}
                           type="button"
                           size="sm"
-                          variant={active ? "default" : "outline"}
+                          variant="ghost"
+                          data-indicator-id={shape.value}
                           onClick={() =>
                             setQrSettings((curr) => ({ ...curr, moduleShape: shape.value }))
                           }
                           aria-pressed={active}
-                          className="px-3 text-xs"
+                          className={`relative z-10 h-8 rounded-md px-3 text-xs hover:bg-transparent ${
+                            active ? "text-foreground" : "text-muted-foreground"
+                          }`}
                         >
                           {t(shape.label)}
                         </Button>
@@ -1065,7 +1174,15 @@ function Landing() {
 
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">{t("Corner shape")}</p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
+                  <div
+                    ref={eyeShapesTabsRef}
+                    className="relative mt-2.5 inline-flex flex-wrap gap-1 rounded-xl border border-border bg-muted/50 p-1"
+                  >
+                    <SlidingIndicator
+                      containerRef={eyeShapesTabsRef}
+                      activeKey={qrSettings.eyeShape}
+                      variant="layer3"
+                    />
                     {LANDING_EYE_SHAPES.map((eye) => {
                       const active = qrSettings.eyeShape === eye.value;
                       return (
@@ -1073,12 +1190,15 @@ function Landing() {
                           key={eye.value}
                           type="button"
                           size="sm"
-                          variant={active ? "default" : "outline"}
+                          variant="ghost"
+                          data-indicator-id={eye.value}
                           onClick={() =>
                             setQrSettings((curr) => ({ ...curr, eyeShape: eye.value }))
                           }
                           aria-pressed={active}
-                          className="px-3 text-xs"
+                          className={`relative z-10 h-8 rounded-md px-3 text-xs hover:bg-transparent ${
+                            active ? "text-foreground" : "text-muted-foreground"
+                          }`}
                         >
                           {t(eye.label)}
                         </Button>
@@ -1249,16 +1369,16 @@ function Landing() {
               text={`© ${new Date().getFullYear()} Tinki ${t("All rights reserved")}`}
             />
           </p>
-          <Button
-            type="button"
+          <ExpandingButton
             variant="outline"
             size="sm"
+            alwaysExpandedOnMobile
+            icon={<ArrowUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
+            label={t("Back to top")}
+            aria-label={t("Back to top")}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <ArrowUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            <span>{t("Back to top")}</span>
-          </Button>
+            className="text-muted-foreground hover:text-foreground"
+          />
         </div>
       </footer>
     </div>

@@ -12,20 +12,15 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { ExpandingButton } from "@/components/ExpandingButton";
+import { FlipList } from "@/components/FlipList";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
+import { useUndo } from "@/components/UndoProvider";
 import { FeedbackAvatar } from "@/components/dashboard/FeedbackAvatar";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -87,7 +82,7 @@ const LONG_MESSAGE_THRESHOLD = 220;
 function StarRow({ rating, size = "sm" }: { rating: number; size?: "sm" | "md" }) {
   const iconClass = size === "md" ? "size-5" : "size-3.5";
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+    <span className="inline-flex items-center gap-1" aria-label={`${rating} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((value) => {
         const filled = value <= Math.round(rating);
         return (
@@ -112,7 +107,7 @@ function RatingRow({ item, locale }: { item: AppRatingRecord; locale: string }) 
   const dateLabel = formatFeedbackDate(item.updatedAtMs, locale);
   const displayName = item.displayName || item.username;
   return (
-    <li className="flex items-center justify-between gap-3 py-3.5">
+    <li data-flip-id={item.userId} className="flex items-center justify-between gap-3 py-3">
       <div className="flex min-w-0 items-center gap-3">
         <Link
           to="/$username"
@@ -145,7 +140,7 @@ function RatingRow({ item, locale }: { item: AppRatingRecord; locale: string }) 
             </Link>
           </div>
           {dateLabel ? (
-            <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">{dateLabel}</p>
+            <p className="mt-1 text-xs tabular-nums text-muted-foreground">{dateLabel}</p>
           ) : null}
         </div>
       </div>
@@ -163,7 +158,7 @@ function FeedbackRow({
   locale,
   onDeleteRequest,
   onReplySaved,
-  onReplyDeleted,
+  onReplyDeleteRequest,
 }: {
   item: FeedbackRecord;
   reply: FeedbackReplyRecord | null;
@@ -171,7 +166,7 @@ function FeedbackRow({
   locale: string;
   onDeleteRequest: (item: FeedbackRecord) => void;
   onReplySaved: (saved: FeedbackReplyRecord) => void;
-  onReplyDeleted: (feedbackId: string) => void;
+  onReplyDeleteRequest: (feedbackId: string, reply: FeedbackReplyRecord) => void;
 }) {
   const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
@@ -179,7 +174,6 @@ function FeedbackRow({
   const [draft, setDraft] = useState("");
   const [replyError, setReplyError] = useState<string | null>(null);
   const [savingReply, setSavingReply] = useState(false);
-  const [deletingReply, setDeletingReply] = useState(false);
 
   const isLong = item.message.length > LONG_MESSAGE_THRESHOLD;
   const dateLabel = formatFeedbackDate(item.createdAtMs, locale);
@@ -229,23 +223,18 @@ function FeedbackRow({
     }
   }
 
-  async function handleDeleteReply() {
-    if (!reply || deletingReply) return;
-    setDeletingReply(true);
-    try {
-      await deleteFeedbackReply(item.id);
-      onReplyDeleted(item.id);
-      setComposerOpen(false);
-      toast.success(t("Reply deleted"));
-    } catch {
-      toast.error(t("Couldn't delete reply"));
-    } finally {
-      setDeletingReply(false);
-    }
+  function handleDeleteReply() {
+    if (!reply) return;
+    setComposerOpen(false);
+    onReplyDeleteRequest(item.id, reply);
   }
 
   return (
-    <article data-testid={`feedback-review-${item.id}`} className="py-6 first:pt-2 last:pb-2">
+    <article
+      data-flip-id={item.id}
+      data-testid={`feedback-review-${item.id}`}
+      className="py-6 first:pt-2 last:pb-2"
+    >
       <div className="flex items-start gap-3 sm:gap-4">
         <Link
           to="/$username"
@@ -266,7 +255,7 @@ function FeedbackRow({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
                 <Link
                   to="/$username"
@@ -298,21 +287,19 @@ function FeedbackRow({
                 size="sm"
                 data-testid={`feedback-reply-btn-${item.id}`}
                 onClick={openComposer}
-                className="h-9 gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="h-9 gap-2 rounded-lg px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <Reply className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
                 <span className="hidden sm:inline">{t(reply ? "Edit reply" : "Reply")}</span>
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
+              <ExpandingButton
+                variant="destructive"
+                size="sm"
+                icon={<Trash2 className="size-4" aria-hidden="true" />}
+                label={t("Delete")}
                 aria-label={`${t("Delete")} @${item.username}`}
-                className="size-9 shrink-0 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 onClick={() => onDeleteRequest(item)}
-              >
-                <Trash2 className="size-4" aria-hidden="true" />
-              </Button>
+              />
             </div>
           </div>
 
@@ -329,7 +316,7 @@ function FeedbackRow({
             <button
               type="button"
               onClick={() => setExpanded((prev) => !prev)}
-              className="mt-1.5 cursor-pointer text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-2 cursor-pointer text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t(expanded ? "Less" : "More")}
             </button>
@@ -338,10 +325,10 @@ function FeedbackRow({
           {reply && !composerOpen ? (
             <div
               data-testid={`feedback-reply-display-${item.id}`}
-              className="mt-4 max-w-[64ch] space-y-1.5 border-s-2 border-primary/40 ps-3.5"
+              className="mt-4 max-w-[64ch] space-y-2 border-s-2 border-primary/40 ps-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-semibold text-foreground">{t("Your reply")}</span>
                   {replyDateLabel ? (
                     <>
@@ -353,9 +340,8 @@ function FeedbackRow({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    disabled={deletingReply}
                     onClick={openComposer}
-                    className="cursor-pointer font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                    className="cursor-pointer font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {t("Edit reply")}
                   </button>
@@ -365,11 +351,10 @@ function FeedbackRow({
                   <button
                     type="button"
                     data-testid={`feedback-reply-delete-btn-${item.id}`}
-                    disabled={deletingReply}
-                    onClick={() => void handleDeleteReply()}
-                    className="cursor-pointer font-medium text-muted-foreground hover:text-destructive hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                    onClick={handleDeleteReply}
+                    className="cursor-pointer font-medium text-muted-foreground hover:text-destructive hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {t(deletingReply ? "Deleting…" : "Delete reply")}
+                    {t("Delete reply")}
                   </button>
                 </div>
               </div>
@@ -383,7 +368,7 @@ function FeedbackRow({
             <form
               onSubmit={(e) => void submitReply(e)}
               data-testid={`feedback-reply-form-${item.id}`}
-              className="mt-4 max-w-[64ch] space-y-2.5 border-s-2 border-primary/40 ps-3.5"
+              className="mt-4 max-w-[64ch] space-y-3 border-s-2 border-primary/40 ps-4"
               noValidate
             >
               <p className="text-xs text-muted-foreground">
@@ -433,7 +418,7 @@ function FeedbackRow({
                     size="sm"
                     data-testid={`feedback-reply-send-btn-${item.id}`}
                     disabled={savingReply || draft.trim().length < 1}
-                    className="h-8 gap-1.5 px-3.5 text-xs"
+                    className="h-8 gap-2 px-4 text-xs"
                   >
                     <Send className="size-3 rtl:-scale-x-100" aria-hidden="true" />
                     {t(savingReply ? "Sending…" : reply ? "Update reply" : "Send reply")}
@@ -452,6 +437,7 @@ function FeedbacksPage() {
   const { profile } = useMyProfile();
   const { lang, t } = useLanguage();
   const queryClient = useQueryClient();
+  const { scheduleUndo, cancelUndo } = useUndo();
   const isAdmin = isFeedbackAdmin(profile);
   const ratingsQuery = useAdminAppRatings(isAdmin);
   const feedbacksQuery = useAdminFeedbacks(isAdmin);
@@ -468,8 +454,15 @@ function FeedbacksPage() {
 
   const [categoryFilter, setCategoryFilter] = useState<FeedbackCategory | "all">("all");
   const [feedbackSort, setFeedbackSort] = useState<FeedbackSortOption>("newest");
-  const [pendingDelete, setPendingDelete] = useState<FeedbackRecord | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [restoredFeedbackId, setRestoredFeedbackId] = useState<string | null>(null);
+  const categoryFilterRef = useRef<HTMLDivElement>(null);
+
+  function markRestoredFeedback(id: string) {
+    setRestoredFeedbackId(id);
+    window.setTimeout(() => {
+      setRestoredFeedbackId((prev) => (prev === id ? null : prev));
+    }, 600);
+  }
 
   const allRatings = useMemo(() => ratingsQuery.data ?? [], [ratingsQuery.data]);
   const ratingSummary = useMemo(() => computeRatingSummary(allRatings), [allRatings]);
@@ -515,36 +508,110 @@ function FeedbacksPage() {
   }, [repliesQuery.data]);
 
   function handleReplySaved(saved: FeedbackReplyRecord) {
+    cancelUndo(`feedback-reply-del-${saved.feedbackId}`);
     queryClient.setQueryData<FeedbackReplyRecord[]>(ADMIN_FEEDBACK_REPLIES_QUERY_KEY, (prev) => {
       const rest = (prev ?? []).filter((r) => r.feedbackId !== saved.feedbackId);
       return [...rest, saved];
     });
   }
 
-  function handleReplyDeleted(feedbackId: string) {
+  function handleReplyDeleteRequest(feedbackId: string, prevReply: FeedbackReplyRecord) {
     queryClient.setQueryData<FeedbackReplyRecord[]>(ADMIN_FEEDBACK_REPLIES_QUERY_KEY, (prev) =>
       (prev ?? []).filter((r) => r.feedbackId !== feedbackId),
     );
+    scheduleUndo({
+      id: `feedback-reply-del-${feedbackId}`,
+      label: t("Reply deleted"),
+      detail: prevReply.message,
+      onUndo: () => {
+        queryClient.setQueryData<FeedbackReplyRecord[]>(
+          ADMIN_FEEDBACK_REPLIES_QUERY_KEY,
+          (prev) => {
+            const rest = (prev ?? []).filter((r) => r.feedbackId !== feedbackId);
+            return [...rest, prevReply];
+          },
+        );
+        toast.success(t("Reply restored"));
+      },
+      onCommit: async () => {
+        try {
+          await deleteFeedbackReply(feedbackId);
+        } catch {
+          queryClient.setQueryData<FeedbackReplyRecord[]>(
+            ADMIN_FEEDBACK_REPLIES_QUERY_KEY,
+            (prev) => {
+              const rest = (prev ?? []).filter((r) => r.feedbackId !== feedbackId);
+              return [...rest, prevReply];
+            },
+          );
+          toast.error(t("Couldn't delete reply"));
+        }
+      },
+    });
   }
 
-  async function confirmDelete() {
-    if (!pendingDelete || deleting) return;
-    setDeleting(true);
-    try {
-      await deleteFeedback(pendingDelete.id);
-      queryClient.setQueryData<FeedbackRecord[]>(ADMIN_FEEDBACKS_QUERY_KEY, (prev) =>
-        (prev ?? []).filter((item) => item.id !== pendingDelete.id),
-      );
-      queryClient.setQueryData<FeedbackReplyRecord[]>(ADMIN_FEEDBACK_REPLIES_QUERY_KEY, (prev) =>
-        (prev ?? []).filter((item) => item.feedbackId !== pendingDelete.id),
-      );
-      toast.success(t("Feedback deleted"));
-      setPendingDelete(null);
-    } catch {
-      toast.error(t("Couldn't delete feedback"));
-    } finally {
-      setDeleting(false);
-    }
+  function handleDeleteFeedback(target: FeedbackRecord) {
+    const prevFeedbacks =
+      queryClient.getQueryData<FeedbackRecord[]>(ADMIN_FEEDBACKS_QUERY_KEY) ?? [];
+    const prevIndex = prevFeedbacks.findIndex((item) => item.id === target.id);
+    const prevReply = repliesByFeedbackId.get(target.id) ?? null;
+
+    cancelUndo(`feedback-reply-del-${target.id}`);
+    queryClient.setQueryData<FeedbackRecord[]>(ADMIN_FEEDBACKS_QUERY_KEY, (prev) =>
+      (prev ?? []).filter((item) => item.id !== target.id),
+    );
+    queryClient.setQueryData<FeedbackReplyRecord[]>(ADMIN_FEEDBACK_REPLIES_QUERY_KEY, (prev) =>
+      (prev ?? []).filter((item) => item.feedbackId !== target.id),
+    );
+
+    scheduleUndo({
+      id: `feedback-del-${target.id}`,
+      label: t("Feedback deleted"),
+      detail: `@${target.username}`,
+      onUndo: () => {
+        queryClient.setQueryData<FeedbackRecord[]>(ADMIN_FEEDBACKS_QUERY_KEY, (prev) => {
+          const current = prev ?? [];
+          if (current.some((item) => item.id === target.id)) return current;
+          const next = [...current];
+          next.splice(Math.max(0, Math.min(prevIndex, next.length)), 0, target);
+          return next;
+        });
+        if (prevReply) {
+          queryClient.setQueryData<FeedbackReplyRecord[]>(
+            ADMIN_FEEDBACK_REPLIES_QUERY_KEY,
+            (prev) => {
+              const rest = (prev ?? []).filter((r) => r.feedbackId !== target.id);
+              return [...rest, prevReply];
+            },
+          );
+        }
+        markRestoredFeedback(target.id);
+        toast.success(t("Feedback restored"));
+      },
+      onCommit: async () => {
+        try {
+          await deleteFeedback(target.id);
+        } catch {
+          queryClient.setQueryData<FeedbackRecord[]>(ADMIN_FEEDBACKS_QUERY_KEY, (prev) => {
+            const current = prev ?? [];
+            if (current.some((item) => item.id === target.id)) return current;
+            const next = [...current];
+            next.splice(Math.max(0, Math.min(prevIndex, next.length)), 0, target);
+            return next;
+          });
+          if (prevReply) {
+            queryClient.setQueryData<FeedbackReplyRecord[]>(
+              ADMIN_FEEDBACK_REPLIES_QUERY_KEY,
+              (prev) => {
+                const rest = (prev ?? []).filter((r) => r.feedbackId !== target.id);
+                return [...rest, prevReply];
+              },
+            );
+          }
+          toast.error(t("Couldn't delete feedback"));
+        }
+      },
+    });
   }
 
   function refreshAll() {
@@ -584,7 +651,7 @@ function FeedbacksPage() {
           <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             {t("Feedbacks")}
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm text-muted-foreground">
             {t("App ratings and written suggestions sent by Tinki users.")}
           </p>
         </div>
@@ -625,20 +692,20 @@ function FeedbacksPage() {
         </div>
 
         {ratingsQuery.isLoading ? (
-          <div className="grid gap-6 rounded-2xl border border-border bg-surface p-6 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10">
+          <div className="grid gap-6 dash-card border p-6 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10">
             <div className="space-y-2">
               <Skeleton className="h-12 w-24" />
               <Skeleton className="h-4 w-28" />
               <Skeleton className="h-3 w-20" />
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {[5, 4, 3, 2, 1].map((n) => (
                 <Skeleton key={n} className="h-3.5 w-full" />
               ))}
             </div>
           </div>
         ) : ratingsQuery.isError ? (
-          <div role="alert" className="rounded-2xl border border-border bg-surface p-6 text-center">
+          <div role="alert" className="dash-card border p-6 text-center">
             <p className="text-sm font-medium text-foreground">{t("Couldn't load ratings")}</p>
             <Button
               type="button"
@@ -652,7 +719,7 @@ function FeedbacksPage() {
             </Button>
           </div>
         ) : allRatings.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-surface px-6 py-10 text-center">
+          <div className="dash-card border px-6 py-10 text-center">
             <Star className="mx-auto size-8 text-muted-foreground/60" aria-hidden="true" />
             <p className="mt-3 text-sm font-medium text-foreground">{t("No ratings yet")}</p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -660,21 +727,22 @@ function FeedbacksPage() {
             </p>
           </div>
         ) : (
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
+          <div className="dash-card border p-5 sm:p-7">
             <div className="grid gap-6 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10">
               <div className="flex flex-col items-center text-center sm:items-start sm:text-start">
                 <p className="font-display text-5xl font-bold leading-none tracking-tight tabular-nums text-foreground">
-                  {ratingSummary.average.toFixed(1)}
+                  <AnimatedNumber value={ratingSummary.average} decimals={1} useGrouping={false} />
                 </p>
-                <div className="mt-2.5">
+                <div className="mt-3">
                   <StarRow rating={ratingSummary.average} size="md" />
                 </div>
                 <p className="mt-2 text-xs tabular-nums text-muted-foreground">
-                  {ratingSummary.total} {t(ratingSummary.total === 1 ? "rating" : "ratings")}
+                  <AnimatedNumber value={ratingSummary.total} />{" "}
+                  {t(ratingSummary.total === 1 ? "rating" : "ratings")}
                 </p>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {ratingSummary.distribution.map((bucket) => {
                   const active = ratingFilter === bucket.rating;
                   return (
@@ -704,7 +772,7 @@ function FeedbacksPage() {
                         />
                       </span>
                       <span className="w-8 shrink-0 text-end tabular-nums text-muted-foreground">
-                        {bucket.count}
+                        <AnimatedNumber value={bucket.count} />
                       </span>
                     </button>
                   );
@@ -724,7 +792,7 @@ function FeedbacksPage() {
                       <button
                         type="button"
                         onClick={() => setRatingFilter(null)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-400/50 bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-foreground"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-400/50 bg-amber-400/10 px-2 py-1 text-xs font-medium text-foreground"
                       >
                         {ratingFilter}
                         <Star className="size-3 fill-amber-400 text-amber-400" aria-hidden="true" />
@@ -752,11 +820,20 @@ function FeedbacksPage() {
                     {t("No ratings match this star filter")}
                   </p>
                 ) : (
-                  <ul className="divide-y divide-border">
+                  <FlipList
+                    as="ul"
+                    orderKey={[
+                      ratingSort,
+                      ratingFilter ?? "all",
+                      ...visibleRatings.map((item) => item.userId),
+                    ]}
+                    duration={280}
+                    className="divide-y divide-border"
+                  >
                     {visibleRatings.map((item) => (
                       <RatingRow key={item.userId} item={item} locale={lang} />
                     ))}
-                  </ul>
+                  </FlipList>
                 )}
               </div>
             ) : null}
@@ -774,7 +851,7 @@ function FeedbacksPage() {
             {t("Written feedback")}
             {allFeedbacks.length > 0 ? (
               <span className="ms-2 text-sm font-normal tabular-nums text-muted-foreground">
-                · {allFeedbacks.length}
+                · <AnimatedNumber value={allFeedbacks.length} />
               </span>
             ) : null}
           </h2>
@@ -785,7 +862,7 @@ function FeedbacksPage() {
             {[0, 1, 2].map((idx) => (
               <div key={idx} className="flex items-start gap-4 py-6">
                 <Skeleton className="size-11 shrink-0 rounded-full" />
-                <div className="flex-1 space-y-2.5">
+                <div className="flex-1 space-y-3">
                   <Skeleton className="h-4 w-40" />
                   <Skeleton className="h-3 w-36" />
                   <Skeleton className="h-4 w-full" />
@@ -795,7 +872,7 @@ function FeedbacksPage() {
             ))}
           </div>
         ) : feedbacksQuery.isError ? (
-          <div role="alert" className="rounded-2xl border border-border bg-surface p-8 text-center">
+          <div role="alert" className="dash-card border p-8 text-center">
             <h3 className="font-display text-base font-semibold text-foreground">
               {t("Couldn't load feedbacks")}
             </h3>
@@ -813,7 +890,7 @@ function FeedbacksPage() {
             </Button>
           </div>
         ) : allFeedbacks.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-surface px-6 py-14 text-center">
+          <div className="dash-card border px-6 py-14 text-center">
             <MessageSquareQuote
               className="mx-auto size-10 text-muted-foreground/70"
               aria-hidden="true"
@@ -821,7 +898,7 @@ function FeedbacksPage() {
             <h3 className="mt-4 font-display text-base font-semibold text-foreground">
               {t("No feedbacks yet")}
             </h3>
-            <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
+            <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
               {t(
                 "When users submit feedback from Feedback & Review, their messages will show up here.",
               )}
@@ -830,16 +907,29 @@ function FeedbacksPage() {
         ) : (
           <>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:pb-0 [&::-webkit-scrollbar]:hidden">
+              <div
+                ref={categoryFilterRef}
+                role="tablist"
+                aria-label={t("Filter by category")}
+                className="relative flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:pb-0 [&::-webkit-scrollbar]:hidden"
+              >
+                <SlidingIndicator
+                  containerRef={categoryFilterRef}
+                  activeKey={categoryFilter}
+                  variant="pill"
+                />
                 <button
                   type="button"
+                  role="tab"
+                  data-indicator-id="all"
+                  aria-selected={categoryFilter === "all"}
                   aria-pressed={categoryFilter === "all"}
                   onClick={() => setCategoryFilter("all")}
                   className={cn(
-                    "min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "relative z-10 min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     categoryFilter === "all"
-                      ? "border-primary/45 bg-primary/[0.09] text-primary"
-                      : "border-border bg-surface text-muted-foreground hover:text-foreground",
+                      ? "border-transparent text-primary"
+                      : "dash-layer-2 text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {t("All")}
@@ -850,13 +940,16 @@ function FeedbacksPage() {
                     <button
                       key={item}
                       type="button"
+                      role="tab"
+                      data-indicator-id={item}
+                      aria-selected={active}
                       aria-pressed={active}
                       onClick={() => setCategoryFilter(item)}
                       className={cn(
-                        "min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "relative z-10 min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         active
-                          ? "border-primary/45 bg-primary/[0.09] text-primary"
-                          : "border-border bg-surface text-muted-foreground hover:text-foreground",
+                          ? "border-transparent text-primary"
+                          : "dash-layer-2 text-muted-foreground hover:text-foreground",
                       )}
                     >
                       {t(FEEDBACK_CATEGORY_LABELS[item])}
@@ -883,7 +976,7 @@ function FeedbacksPage() {
             </div>
 
             {visibleFeedbacks.length === 0 ? (
-              <div className="rounded-2xl border border-border bg-surface px-6 py-12 text-center">
+              <div className="dash-card border px-6 py-12 text-center">
                 <p className="text-sm font-medium text-foreground">
                   {t("No feedbacks match your filters")}
                 </p>
@@ -898,7 +991,16 @@ function FeedbacksPage() {
                 </Button>
               </div>
             ) : (
-              <div className="divide-y divide-border border-t border-border">
+              <FlipList
+                orderKey={[
+                  categoryFilter,
+                  feedbackSort,
+                  ...visibleFeedbacks.map((item) => item.id),
+                ]}
+                restoredId={restoredFeedbackId}
+                duration={300}
+                className="divide-y divide-border border-t border-border"
+              >
                 {visibleFeedbacks.map((item) => (
                   <FeedbackRow
                     key={item.id}
@@ -906,47 +1008,16 @@ function FeedbacksPage() {
                     reply={repliesByFeedbackId.get(item.id) ?? null}
                     adminUserId={profile.id}
                     locale={lang}
-                    onDeleteRequest={setPendingDelete}
+                    onDeleteRequest={handleDeleteFeedback}
                     onReplySaved={handleReplySaved}
-                    onReplyDeleted={handleReplyDeleted}
+                    onReplyDeleteRequest={handleReplyDeleteRequest}
                   />
                 ))}
-              </div>
+              </FlipList>
             )}
           </>
         )}
       </section>
-
-      <AlertDialog
-        open={Boolean(pendingDelete)}
-        onOpenChange={(open) => {
-          if (!open && !deleting) setPendingDelete(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("Delete feedback?")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {pendingDelete
-                ? `${t("This will permanently remove the feedback from")} @${pendingDelete.username}.`
-                : ""}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>{t("Cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={deleting}
-              onClick={(event) => {
-                event.preventDefault();
-                void confirmDelete();
-              }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {t(deleting ? "Deleting…" : "Delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

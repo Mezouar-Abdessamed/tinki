@@ -1,9 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+
 export function AnalyticsMetricCard({
   label,
   value,
   sublabel,
+  visitorCount,
   hint,
   icon: Icon,
   loading = false,
@@ -11,12 +14,13 @@ export function AnalyticsMetricCard({
   label: string;
   value: number;
   sublabel?: string;
+  visitorCount?: number;
   hint?: string;
   icon: LucideIcon;
   loading?: boolean;
 }) {
   return (
-    <div className="group/metric min-w-0 p-5 transition-colors hover:bg-secondary/35 sm:p-6">
+    <div className="group/metric min-w-0 p-5 transition-colors hover:bg-[var(--dash-layer-3)]/70 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
         <Icon
@@ -29,14 +33,19 @@ export function AnalyticsMetricCard({
       ) : (
         <>
           <p className="mt-2 font-display text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
-            {value.toLocaleString()}
+            <AnimatedNumber value={value} />
           </p>
-          {sublabel ? (
+          {typeof visitorCount === "number" && visitorCount > 0 ? (
+            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+              from <AnimatedNumber value={visitorCount} />{" "}
+              {visitorCount === 1 ? "visitor" : "visitors"}
+            </p>
+          ) : sublabel ? (
             <p className="mt-1 text-xs text-muted-foreground tabular-nums">{sublabel}</p>
           ) : null}
         </>
       )}
-      {hint ? <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

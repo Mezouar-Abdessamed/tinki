@@ -55,7 +55,7 @@ export function VerifiedBadgeColorPicker({ profileId }: { profileId: string }) {
           </p>
         </div>
         <span
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface"
+          className="dash-layer-2 inline-flex size-10 shrink-0 items-center justify-center rounded-xl border"
           aria-label={t("Verified account")}
         >
           <BadgeCheck
@@ -89,11 +89,11 @@ export function VerifiedBadgeColorPicker({ profileId }: { profileId: string }) {
               disabled={saving}
               onClick={() => void commitColor(preset.color)}
               className={cn(
-                "relative flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg border px-2.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                "relative flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg border px-3 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
                 active
                   ? "border-primary ring-2 ring-primary/30"
                   : "border-border hover:border-primary/50",
-                preset.color === null ? "bg-background text-foreground" : "w-9 px-0",
+                preset.color === null ? "dash-layer-2 text-foreground" : "w-9 px-0",
               )}
               style={preset.color ? { backgroundColor: preset.color } : undefined}
             >
@@ -115,7 +115,7 @@ export function VerifiedBadgeColorPicker({ profileId }: { profileId: string }) {
         })}
 
         <label
-          className="relative flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring"
+          className="dash-layer-2 relative flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring"
           title={t("Custom color")}
         >
           <input

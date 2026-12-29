@@ -10,7 +10,7 @@ export function AccountSecurity() {
     <div className="space-y-6">
       <section
         aria-labelledby="account-security-title"
-        className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7"
+        className="dash-card min-w-0 border p-5 sm:p-7"
       >
         <h2
           id="account-security-title"
@@ -20,18 +20,18 @@ export function AccountSecurity() {
           Account &amp; Security
         </h2>
         <dl className="mt-5 grid gap-5 sm:grid-cols-2">
-          <div className="min-w-0 rounded-lg border border-border bg-background p-4">
+          <div className="dash-card-inner min-w-0 border p-4">
             <dt className="flex items-center gap-2 text-xs text-muted-foreground">
               <Mail className="size-3.5" />
               Email
             </dt>
-            <dd dir="ltr" className="mt-1.5 break-all font-mono text-sm">
+            <dd dir="ltr" className="mt-2 break-all font-mono text-sm">
               {user?.email}
             </dd>
           </div>
-          <div className="min-w-0 rounded-lg border border-border bg-background p-4">
+          <div className="dash-card-inner min-w-0 border p-4">
             <dt className="text-xs text-muted-foreground">Connected sign-in methods</dt>
-            <dd className="mt-1.5 flex flex-wrap gap-2 text-sm font-medium">
+            <dd className="mt-2 flex flex-wrap gap-2 text-sm font-medium">
               {providers.map((provider) => (
                 <span key={provider} className="capitalize">
                   {providerNames[provider] ?? provider}

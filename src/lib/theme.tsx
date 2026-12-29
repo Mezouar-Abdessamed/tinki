@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import {
   ACCENT_STORAGE_KEY,
+  computeThemeRevealGeometry,
   DEFAULT_ACCENT_COLOR,
   DEFAULT_THEME_PREFERENCE,
   isLightAccentColor,
@@ -11,6 +12,7 @@ import {
   type AccentColorId,
   type ResolvedTheme,
   type ThemePreference,
+  type ThemeTransitionOrigin,
 } from "./theme-utils";
 
 export type {
@@ -18,6 +20,7 @@ export type {
   AccentColorOption,
   ResolvedTheme,
   ThemePreference,
+  ThemeTransitionOrigin,
 } from "./theme-utils";
 export {
   ACCENT_COLOR_OPTIONS,
@@ -31,9 +34,9 @@ type ThemeContextValue = {
   theme: ThemePreference;
   resolvedTheme: ResolvedTheme;
   accent: AccentColorId;
-  setTheme: (next: ThemePreference) => void;
-  toggleTheme: () => void;
-  setAccent: (next: AccentColorId) => void;
+  setTheme: (next: ThemePreference, origin?: ThemeTransitionOrigin | null) => void;
+  toggleTheme: (origin?: ThemeTransitionOrigin | null) => void;
+  setAccent: (next: AccentColorId, origin?: ThemeTransitionOrigin | null) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue>({
@@ -55,34 +58,66 @@ function readSystemPrefersDark(): boolean {
 }
 
 const THEME_SWITCHING_CLASS = "theme-switching";
+const THEME_TRANSITION_ATTR = "data-theme-transition";
 let wantedDark = false;
+let wantedAccent: AccentColorId | null = null;
 let switchPending = false;
 
-function applyDocumentTheme(resolved: ResolvedTheme, animate = false) {
-  if (typeof document === "undefined") return;
+function isValidOrigin(value: unknown): value is ThemeTransitionOrigin {
+  return (
+    Boolean(value) &&
+    typeof value === "object" &&
+    typeof (value as ThemeTransitionOrigin).x === "number" &&
+    typeof (value as ThemeTransitionOrigin).y === "number"
+  );
+}
+
+function canAnimateThemeTransition(): boolean {
+  return (
+    typeof document !== "undefined" &&
+    document.visibilityState !== "hidden" &&
+    typeof document.startViewTransition === "function" &&
+    !(
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+  );
+}
+
+function clearThemeTransitionVars(html: HTMLElement) {
+  html.classList.remove(THEME_SWITCHING_CLASS);
+  html.removeAttribute(THEME_TRANSITION_ATTR);
+  html.style.removeProperty("--theme-vt-x");
+  html.style.removeProperty("--theme-vt-y");
+  html.style.removeProperty("--theme-vt-r");
+}
+
+function syncDocumentDarkClass(html: HTMLElement, isDark: boolean) {
+  html.classList.toggle("dark", isDark);
+  html.style.colorScheme = isDark ? "dark" : "light";
+}
+
+function syncDocumentAccentAttrs(html: HTMLElement, accent: AccentColorId) {
+  html.setAttribute("data-accent", accent);
+  html.setAttribute("data-accent-tone", isLightAccentColor(accent) ? "light" : "deep");
+}
+
+function runThemeViewTransition(
+  kind: "to-dark" | "to-light" | "accent",
+  origin: ThemeTransitionOrigin | null | undefined,
+  update: () => void,
+) {
   const html = document.documentElement;
-  wantedDark = resolved === "dark";
-  if (switchPending) return; // the pending transition will apply the latest value
-
-  const update = () => {
-    html.classList.toggle("dark", wantedDark);
-    html.style.colorScheme = wantedDark ? "dark" : "light";
-  };
-
-  if (
-    !animate ||
-    html.classList.contains("dark") === wantedDark ||
-    document.visibilityState === "hidden" ||
-    typeof document.startViewTransition !== "function" ||
-    (typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-  ) {
-    update();
-    return;
-  }
-
-  // Cross-fade one GPU-composited snapshot of the page without per-element
-  // transitions or dynamic <style> tag recalculations underneath.
+  const { x, y, radius } = computeThemeRevealGeometry(
+    window.innerWidth,
+    window.innerHeight,
+    origin,
+  );
+  html.style.setProperty("--theme-vt-x", `${x}px`);
+  html.style.setProperty("--theme-vt-y", `${y}px`);
+  html.style.setProperty("--theme-vt-r", `${radius}px`);
+  html.setAttribute(THEME_TRANSITION_ATTR, kind);
   html.classList.add(THEME_SWITCHING_CLASS);
   switchPending = true;
 
@@ -94,26 +129,64 @@ function applyDocumentTheme(resolved: ResolvedTheme, animate = false) {
     });
   } catch {
     switchPending = false;
-    html.classList.remove(THEME_SWITCHING_CLASS);
+    clearThemeTransitionVars(html);
     update();
     return;
   }
 
   transition.ready.catch(() => undefined);
-  void transition.finished.finally(() => {
-    switchPending = false;
-    html.classList.remove(THEME_SWITCHING_CLASS);
-    if (html.classList.contains("dark") !== wantedDark) {
-      update();
-    }
-  });
+  void transition.finished
+    .catch(() => undefined)
+    .finally(() => {
+      switchPending = false;
+      clearThemeTransitionVars(html);
+      if (html.classList.contains("dark") !== wantedDark) {
+        syncDocumentDarkClass(html, wantedDark);
+      }
+      if (wantedAccent && html.getAttribute("data-accent") !== wantedAccent) {
+        syncDocumentAccentAttrs(html, wantedAccent);
+      }
+    });
 }
 
-function applyDocumentAccent(accent: AccentColorId) {
+function applyDocumentTheme(
+  resolved: ResolvedTheme,
+  animate = false,
+  origin?: ThemeTransitionOrigin | null,
+) {
   if (typeof document === "undefined") return;
   const html = document.documentElement;
-  html.setAttribute("data-accent", accent);
-  html.setAttribute("data-accent-tone", isLightAccentColor(accent) ? "light" : "deep");
+  wantedDark = resolved === "dark";
+  if (switchPending) return;
+
+  const update = () => syncDocumentDarkClass(html, wantedDark);
+
+  if (!animate || html.classList.contains("dark") === wantedDark || !canAnimateThemeTransition()) {
+    update();
+    return;
+  }
+
+  runThemeViewTransition(wantedDark ? "to-dark" : "to-light", origin, update);
+}
+
+function applyDocumentAccent(
+  accent: AccentColorId,
+  animate = false,
+  origin?: ThemeTransitionOrigin | null,
+) {
+  if (typeof document === "undefined") return;
+  const html = document.documentElement;
+  wantedAccent = accent;
+  if (switchPending) return;
+
+  const update = () => syncDocumentAccentAttrs(html, wantedAccent ?? accent);
+
+  if (!animate || html.getAttribute("data-accent") === accent || !canAnimateThemeTransition()) {
+    update();
+    return;
+  }
+
+  runThemeViewTransition("accent", origin, update);
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -161,17 +234,25 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     applyDocumentAccent(accent);
   }, [accent]);
 
-  const setTheme = (next: ThemePreference) => {
-    localStorage.setItem(THEME_STORAGE_KEY, next);
+  const setTheme = (next: ThemePreference, origin?: ThemeTransitionOrigin | null) => {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      /* ignore storage errors */
+    }
     setThemeState(next);
-    applyDocumentTheme(resolveTheme(next, readSystemPrefersDark()), true);
+    applyDocumentTheme(
+      resolveTheme(next, readSystemPrefersDark()),
+      true,
+      isValidOrigin(origin) ? origin : null,
+    );
   };
 
-  const toggleTheme = () => {
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
+  const toggleTheme = (origin?: ThemeTransitionOrigin | null) => {
+    setTheme(resolvedTheme === "dark" ? "light" : "dark", isValidOrigin(origin) ? origin : null);
   };
 
-  const setAccent = (next: AccentColorId) => {
+  const setAccent = (next: AccentColorId, origin?: ThemeTransitionOrigin | null) => {
     const normalized = normalizeAccentColor(next);
     try {
       localStorage.setItem(ACCENT_STORAGE_KEY, normalized);
@@ -179,7 +260,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       /* ignore storage errors */
     }
     setAccentState(normalized);
-    applyDocumentAccent(normalized);
+    applyDocumentAccent(normalized, true, isValidOrigin(origin) ? origin : null);
   };
 
   return (

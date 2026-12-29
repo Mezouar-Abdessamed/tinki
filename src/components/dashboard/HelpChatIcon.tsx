@@ -192,7 +192,7 @@ export function HelpChatIconGrid({
     <div
       role="radiogroup"
       aria-label={t("Help chat icon")}
-      className={cn("grid grid-cols-2 gap-2.5 sm:grid-cols-5", className)}
+      className={cn("grid grid-cols-2 gap-3 sm:grid-cols-5", className)}
     >
       {HELP_CHAT_ICON_OPTIONS.map((option) => {
         const selected = value === option.id;
@@ -272,7 +272,7 @@ export function HelpChatIconPickerDialog({
               <DialogTitle className="font-display text-lg font-semibold tracking-tight text-foreground">
                 {t(isOnboarding ? "Choose your chatbot icon" : "Change your chatbot icon")}
               </DialogTitle>
-              <p className="mt-0.5 text-xs font-medium text-muted-foreground">{t(previewLabel)}</p>
+              <p className="mt-1 text-xs font-medium text-muted-foreground">{t(previewLabel)}</p>
             </div>
           </div>
           <DialogDescription className="text-sm leading-relaxed text-muted-foreground">

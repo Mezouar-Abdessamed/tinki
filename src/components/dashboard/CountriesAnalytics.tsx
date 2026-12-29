@@ -1,6 +1,9 @@
 import { ChevronDown, ChevronUp, Globe2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { FlipList } from "@/components/FlipList";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { Button } from "@/components/ui/button";
 import {
   computePieSlicePaths,
@@ -30,10 +33,12 @@ export function CountriesAnalytics({
   loading?: boolean;
 }) {
   const [showAll, setShowAll] = useState(false);
+  const [sortBy, setSortBy] = useState<"views" | "alpha">("views");
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
-  const { lang } = useLanguage();
+  const sortRef = useRef<HTMLDivElement>(null);
+  const { lang, t } = useLanguage();
 
-  const { entries, total, slices, paths } = useMemo(() => {
+  const { entries, sortedVisible, total, slices, paths } = useMemo(() => {
     const nextEntries = Object.entries(byCountry)
       .map(([code, views]) => ({ code, name: formatCountryName(code, lang), views }))
       .sort((a, b) => b.views - a.views || a.name.localeCompare(b.name));
@@ -48,24 +53,72 @@ export function CountriesAnalytics({
         : []),
     ];
     const nextPaths = computePieSlicePaths(nextSlices, PIE_CENTER, PIE_CENTER, PIE_RADIUS);
-    return { entries: nextEntries, total: nextTotal, slices: nextSlices, paths: nextPaths };
-  }, [byCountry, lang]);
+    const baseVisible = showAll ? nextEntries : nextEntries.slice(0, TOP_COUNT);
+    const nextSortedVisible = [...baseVisible].sort((a, b) =>
+      sortBy === "alpha"
+        ? a.name.localeCompare(b.name)
+        : b.views - a.views || a.name.localeCompare(b.name),
+    );
+    return {
+      entries: nextEntries,
+      sortedVisible: nextSortedVisible,
+      total: nextTotal,
+      slices: nextSlices,
+      paths: nextPaths,
+    };
+  }, [byCountry, lang, showAll, sortBy]);
 
-  const visible = showAll ? entries : entries.slice(0, TOP_COUNT);
   const hiddenCount = entries.length - TOP_COUNT;
   const hoveredSlice = hoveredCode ? slices.find((row) => row.code === hoveredCode) : null;
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
-      <h2 className="font-display text-lg font-semibold">Views by Country</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Countries where your visitors opened your page.
-      </p>
+    <section className="dash-card min-w-0 overflow-hidden border p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-lg font-semibold">Views by Country</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Countries where your visitors opened your page.
+          </p>
+        </div>
+
+        {total > 0 && !loading ? (
+          <div
+            ref={sortRef}
+            role="group"
+            aria-label={t("Sort by")}
+            className="relative inline-flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-1"
+          >
+            <SlidingIndicator containerRef={sortRef} activeKey={sortBy} variant="layer3" />
+            {(
+              [
+                { key: "views", label: "Views" },
+                { key: "alpha", label: "A–Z" },
+              ] as const
+            ).map((opt) => {
+              const active = sortBy === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  data-indicator-id={opt.key}
+                  onClick={() => setSortBy(opt.key)}
+                  aria-pressed={active}
+                  className={`relative z-10 cursor-pointer rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                    active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t(opt.label)}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
 
       {loading ? (
-        <div className="mt-6 h-48 animate-pulse rounded-lg bg-muted" />
+        <div className="dash-card-inner dash-well mt-6 h-48 animate-pulse" />
       ) : total === 0 ? (
-        <div className="mt-5 rounded-lg border border-dashed border-border bg-background/60 px-4 py-10 text-center">
+        <div className="dash-card-inner dash-well mt-5 border border-dashed px-4 py-10 text-center">
           <Globe2 className="mx-auto h-6 w-6 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             No country breakdown yet. New visits will appear here automatically.
@@ -93,7 +146,7 @@ export function CountriesAnalytics({
                       key={row.code}
                       d={d}
                       fill={row.color}
-                      stroke="var(--surface)"
+                      stroke="var(--dash-layer-2)"
                       strokeWidth={2}
                       tabIndex={0}
                       className={`cursor-pointer outline-none transition-opacity duration-150 ${
@@ -114,7 +167,7 @@ export function CountriesAnalytics({
               {hoveredSlice ? (
                 <div
                   role="tooltip"
-                  className="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md"
+                  className="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-popover px-3 py-1 text-xs text-popover-foreground shadow-md"
                 >
                   <p className="font-medium">{hoveredSlice.name}</p>
                   <p className="text-muted-foreground tabular-nums">
@@ -123,7 +176,7 @@ export function CountriesAnalytics({
                 </div>
               ) : null}
             </div>
-            <ul className="min-w-0 space-y-2.5" aria-label="Country percentages">
+            <ul className="min-w-0 space-y-3" aria-label="Country percentages">
               {slices.map((row) => (
                 <li
                   key={row.code}
@@ -149,16 +202,21 @@ export function CountriesAnalytics({
             </ul>
           </div>
 
-          <ul className="mt-5 space-y-2">
-            {visible.map((row) => {
+          <FlipList
+            as="ul"
+            orderKey={sortedVisible.map((row) => row.code)}
+            className="mt-5 space-y-2"
+          >
+            {sortedVisible.map((row) => {
               const share = total > 0 ? row.views / total : 0;
               return (
                 <li
                   key={row.code}
-                  className="relative overflow-hidden rounded-lg border border-border bg-background"
+                  data-flip-id={row.code}
+                  className="dash-layer-3 relative overflow-hidden rounded-lg border"
                 >
                   <div
-                    className="absolute inset-y-0 start-0 bg-primary/10"
+                    className="absolute inset-y-0 start-0 bg-primary/10 transition-[width] duration-300 motion-reduce:transition-none"
                     style={{ width: `${Math.max(share * 100, 2)}%` }}
                     aria-hidden
                   />
@@ -171,13 +229,13 @@ export function CountriesAnalytics({
                     </span>
                     <span className="truncate text-sm">{row.name}</span>
                     <span className="ms-auto shrink-0 font-mono text-sm font-medium tabular-nums">
-                      {row.views}
+                      <AnimatedNumber value={row.views} />
                     </span>
                   </div>
                 </li>
               );
             })}
-          </ul>
+          </FlipList>
 
           {hiddenCount > 0 ? (
             <Button

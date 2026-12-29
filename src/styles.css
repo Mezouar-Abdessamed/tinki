@@ -122,6 +122,25 @@
   --shadow-glow: 0 10px 26px -14px color-mix(in oklab, var(--primary) 32%, transparent);
   --shadow-panel: 0 1px 2px oklch(0.2 0.01 250 / 4%), 0 12px 28px -20px oklch(0.2 0.01 250 / 12%);
   --transition-smooth: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Dashboard three-layer depth rule: Layer 1 (canvas) -> Layer 2 (cards) -> Layer 3 (nested / active controls) */
+  --dash-layer-1: oklch(0.948 0.005 85);
+  --dash-layer-2: oklch(0.982 0.003 85);
+  --dash-layer-3: oklch(1 0 0);
+  --dash-border-2: oklch(0.885 0.007 85);
+  --dash-border-3: oklch(0.865 0.008 85);
+  --dash-shadow-2:
+    inset 0 1px 0 oklch(1 0 0 / 0.88),
+    0 1px 2px oklch(0.2 0.01 250 / 0.04),
+    0 10px 24px -18px oklch(0.2 0.01 250 / 0.11);
+  --dash-shadow-2-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.92),
+    0 2px 4px oklch(0.2 0.01 250 / 0.05),
+    0 14px 30px -20px oklch(0.2 0.01 250 / 0.15);
+  --dash-shadow-3:
+    inset 0 1px 0 oklch(1 0 0 / 0.96),
+    0 1px 2px oklch(0.2 0.01 250 / 0.05),
+    0 6px 14px -10px oklch(0.2 0.01 250 / 0.1);
 }
 
 /* Language-specific curated font families (unlayered so they override :root cleanly) */
@@ -208,6 +227,24 @@ h4.font-display {
 
   --shadow-glow: 0 12px 30px -14px color-mix(in oklab, var(--primary) 34%, transparent);
   --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.36), 0 16px 36px -22px rgba(0, 0, 0, 0.55);
+
+  --dash-layer-1: oklch(0.132 0.012 255);
+  --dash-layer-2: oklch(0.184 0.013 255);
+  --dash-layer-3: oklch(0.236 0.015 255);
+  --dash-border-2: oklch(0.272 0.014 255);
+  --dash-border-3: oklch(0.328 0.016 255);
+  --dash-shadow-2:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 3px rgba(0, 0, 0, 0.36),
+    0 14px 28px -18px rgba(0, 0, 0, 0.58);
+  --dash-shadow-2-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.095),
+    0 2px 6px rgba(0, 0, 0, 0.42),
+    0 18px 34px -18px rgba(0, 0, 0, 0.66);
+  --dash-shadow-3:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 2px 4px rgba(0, 0, 0, 0.34),
+    0 8px 16px -10px rgba(0, 0, 0, 0.46);
 }
 
 /* Curated accent color overrides (light + dark tuned, WCAG AA button contrast) */
@@ -628,10 +665,19 @@ html.lenis body {
   .sidebar-glass-action,
   .sidebar-glass-icon-btn,
   .tactile-card,
-  .reveal {
+  .reveal,
+  [data-sliding-indicator="true"] {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  button,
+  [data-slot="button"],
+  [role="button"],
+  [role="tab"],
+  [data-tactile-press] {
+    scale: 1 !important;
+    transition-duration: 0.01ms !important;
   }
   html {
     scroll-behavior: auto !important;
@@ -1056,7 +1102,7 @@ html.lenis body {
   color: #ffffff;
 }
 
-/* Theme switch: static transition freeze + single-layer GPU cross-fade (no midpoint flash) */
+/* Theme switch: static transition freeze + origin-aware GPU circular reveal */
 html.theme-switching,
 html.theme-switching *,
 html.theme-switching *::before,
@@ -1064,13 +1110,17 @@ html.theme-switching *::after {
   transition: none !important;
 }
 
-@keyframes theme-vt-fade-in {
+@keyframes theme-vt-reveal {
   from {
-    opacity: 0;
+    clip-path: circle(0px at var(--theme-vt-x, 50%) var(--theme-vt-y, 50%));
   }
   to {
-    opacity: 1;
+    clip-path: circle(var(--theme-vt-r, 150vmax) at var(--theme-vt-x, 50%) var(--theme-vt-y, 50%));
   }
+}
+
+html.theme-switching::view-transition {
+  pointer-events: none;
 }
 
 html.theme-switching::view-transition-group(root) {
@@ -1085,9 +1135,13 @@ html.theme-switching::view-transition-old(root) {
 }
 
 html.theme-switching::view-transition-new(root) {
-  animation: theme-vt-fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: theme-vt-reveal 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
   z-index: 2;
   mix-blend-mode: normal;
+}
+
+html.theme-switching[data-theme-transition="accent"]::view-transition-new(root) {
+  animation-duration: 360ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1096,3 +1150,123 @@ html.theme-switching::view-transition-new(root) {
     animation: none !important;
   }
 }
+
+/* Global elastic overscroll: prevent double native bounce and keep edge reveal seamless */
+html.elastic-overscroll-active {
+  overscroll-behavior-y: none;
+  background-color: var(--color-background);
+}
+
+/* Dashboard three-layer depth & concentric border-radius system: R_inner = max(8px, R_outer - padding) */
+@layer components {
+  /* Layer 1: Recessed dashboard canvas */
+  .dash-shell {
+    background-color: var(--dash-layer-1);
+  }
+
+  /* Layer 2: Elevated primary cards & flush metric panels */
+  .dash-card {
+    --dash-card-r: 1.75rem; /* 28px on mobile (p-5 = 20px -> inner = 8px) */
+    --dash-card-p: 1.25rem;
+    border-radius: var(--dash-card-r);
+    background-color: var(--dash-layer-2);
+    border-color: var(--dash-border-2);
+    box-shadow: var(--dash-shadow-2);
+  }
+
+  @media (min-width: 640px) {
+    .dash-card {
+      --dash-card-r: 2rem; /* 32px on sm+ (sm:p-6 = 24px -> inner = 8px) */
+      --dash-card-p: 1.5rem;
+    }
+  }
+
+  .dash-card-flush {
+    border-radius: 1.5rem; /* 24px matching the floating glass sidebar */
+    background-color: var(--dash-layer-2);
+    border-color: var(--dash-border-2);
+    box-shadow: var(--dash-shadow-2);
+  }
+
+  .dash-layer-2 {
+    background-color: var(--dash-layer-2);
+    border-color: var(--dash-border-2);
+    box-shadow: var(--dash-shadow-2);
+  }
+
+  /* Layer 3: Nested cards, tiles, and elevated active/floating controls */
+  .dash-card-inner {
+    border-radius: max(0.5rem, calc(var(--dash-card-r, 1.75rem) - var(--dash-card-p, 1.25rem)));
+    background-color: var(--dash-layer-3);
+    border-color: var(--dash-border-3);
+    box-shadow: var(--dash-shadow-3);
+  }
+
+  .dash-layer-3 {
+    background-color: var(--dash-layer-3);
+    border-color: var(--dash-border-3);
+    box-shadow: var(--dash-shadow-3);
+  }
+
+  /* Subtle recessed well inside Layer 2 cards for dashed empty states & loading skeletons */
+  .dash-card-inner.dash-well,
+  .dash-well {
+    background-color: color-mix(in oklab, var(--dash-layer-1) 68%, var(--dash-layer-2));
+    border-color: var(--dash-border-2);
+    box-shadow: inset 0 1px 2px oklch(0.2 0.01 250 / 0.05);
+  }
+
+  .dark .dash-card-inner.dash-well,
+  .dark .dash-well {
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+  }
+
+  .dash-card.tactile-card:hover,
+  .dash-card-flush.tactile-card:hover,
+  .dash-layer-2.tactile-card:hover {
+    border-color: color-mix(in oklab, var(--foreground) 18%, var(--dash-border-2));
+    box-shadow: var(--dash-shadow-2-hover);
+  }
+
+  .dash-card-inner.tactile-card:hover,
+  .dash-layer-3.tactile-card:hover {
+    border-color: color-mix(in oklab, var(--primary) 38%, var(--dash-border-3));
+    box-shadow: var(--dash-shadow-3);
+  }
+
+  /* When sidebar uses the gliding active indicator, let the indicator own the active capsule */
+  [data-has-sliding-indicator="true"] .sidebar-glass-item[data-active="true"],
+  .dark [data-has-sliding-indicator="true"] .sidebar-glass-item[data-active="true"] {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/* Global tactile button press effect across all interactive triggers and link buttons */
+button:not(:disabled):not([aria-disabled="true"]):not([role="switch"]):not([data-no-press]),
+[data-slot="button"]:not(:disabled):not([aria-disabled="true"]):not([data-no-press]),
+[role="button"]:not([aria-disabled="true"]):not([role="switch"]):not([data-no-press]),
+[role="tab"]:not(:disabled):not([aria-disabled="true"]):not([data-no-press]),
+[data-tactile-press]:not(:disabled):not([aria-disabled="true"]) {
+  transition:
+    scale 140ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    color 150ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 150ms ease;
+}
+
+button:not(:disabled):not([aria-disabled="true"]):not([role="switch"]):not([data-no-press]):active,
+[data-slot="button"]:not(:disabled):not([aria-disabled="true"]):not([data-no-press]):active,
+[role="button"]:not([aria-disabled="true"]):not([role="switch"]):not([data-no-press]):active,
+[role="tab"]:not(:disabled):not([aria-disabled="true"]):not([data-no-press]):active,
+[data-tactile-press]:not(:disabled):not([aria-disabled="true"]):active {
+  scale: 0.968;
+}
+
+[data-slot="button"]:not([data-variant="link"]):not(:disabled):not([aria-disabled="true"]):active {
+  box-shadow: inset 0 1px 2px oklch(0.16 0.02 250 / 0.14);
+}
+

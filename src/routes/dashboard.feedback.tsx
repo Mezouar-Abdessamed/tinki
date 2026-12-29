@@ -60,7 +60,7 @@ function FeedbackAndReviewPage() {
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           {t("Feedback & Review")}
         </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">
           {t("Share your rating and written feedback with the Tinki team.")}
         </p>
       </header>

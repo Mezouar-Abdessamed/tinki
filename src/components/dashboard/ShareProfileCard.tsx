@@ -2,6 +2,7 @@ import { Check, Copy, ExternalLink, Share2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ExpandingLabel } from "@/components/ExpandingButton";
 import { Button } from "@/components/ui/button";
 import { splitProfileDisplayUrl } from "@/lib/profiles";
 
@@ -71,21 +72,23 @@ export function ShareProfileCard({
   }
 
   return (
-    <section className="tactile-card min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
+    <section className="dash-card tactile-card min-w-0 overflow-hidden border p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">Your Link</h2>
-      <div className="mt-3 flex w-full items-center rounded-lg border border-border bg-background px-3.5 py-2.5">
+      <div className="dash-card-inner mt-3 flex w-full items-center border px-4 py-2">
         <PublicLinkDisplay url={url} username={username} className="w-full" />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button
           size="sm"
-          className="min-w-[7.5rem] flex-1 sm:flex-none"
+          className="group/expand min-w-[7.5rem] flex-1 gap-0 whitespace-nowrap sm:flex-none"
           onClick={() => {
             copy().catch(() => toast.error("Couldn't copy the link"));
           }}
         >
-          {copied ? <Check className="me-2 h-4 w-4" /> : <Copy className="me-2 h-4 w-4" />}
-          {copied ? "Link copied!" : "Copy Link"}
+          {copied ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
+          <ExpandingLabel expanded className="ms-2">
+            {copied ? "Link copied!" : "Copy Link"}
+          </ExpandingLabel>
         </Button>
         <Button
           variant="tonal"

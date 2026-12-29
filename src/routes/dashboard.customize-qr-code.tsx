@@ -166,10 +166,10 @@ function ShapePicker<T extends string>({
               type="button"
               onClick={() => onChange(option.value)}
               aria-pressed={active}
-              className={`tactile-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-2.5 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.97] ${
+              className={`dash-card-inner tactile-card flex cursor-pointer flex-col items-center gap-2 border p-3 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.97] ${
                 active
                   ? "border-primary/45 bg-primary/12 text-foreground"
-                  : "border-border bg-background hover:border-primary/35 hover:bg-primary/[0.04]"
+                  : "hover:border-primary/35 hover:bg-primary/[0.04]"
               }`}
             >
               <ShapeThumb settings={preview(option.value)} />
@@ -319,7 +319,7 @@ function CustomizeQrCodePage() {
       {/* Live preview — fixed at viewport top from the beginning on desktop, full QR preview visible without scrolling */}
       <section
         aria-label="Live preview"
-        className="tactile-card flex min-w-0 flex-col items-center justify-center gap-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6 lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-5rem)] lg:overflow-hidden"
+        className="dash-card tactile-card flex min-w-0 flex-col items-center justify-center gap-4 border p-5 sm:p-6 lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-5rem)] lg:overflow-hidden"
       >
         <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
         <div className="max-w-full overflow-hidden">
@@ -347,7 +347,7 @@ function CustomizeQrCodePage() {
         </Button>
       </section>
 
-      <section className="min-w-0 space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6 lg:col-start-1 lg:row-start-2">
+      <section className="dash-card min-w-0 space-y-6 border p-5 sm:p-6 lg:col-start-1 lg:row-start-2">
         <div className="space-y-3">
           <Label>Quick styles</Label>
           <div className="flex flex-wrap gap-3">
@@ -356,7 +356,7 @@ function CustomizeQrCodePage() {
                 key={preset.label}
                 type="button"
                 onClick={() => update(preset.patch)}
-                className="tactile-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-border bg-background p-2.5 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:border-primary/35 hover:bg-primary/[0.04] active:scale-[0.97]"
+                className="dash-card-inner tactile-card flex cursor-pointer flex-col items-center gap-2 border p-3 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:border-primary/35 hover:bg-primary/[0.04] active:scale-[0.97]"
               >
                 <ShapeThumb settings={{ ...settings, ...preset.patch, margin: 0 }} />
                 <span className="text-xs text-muted-foreground">{preset.label}</span>

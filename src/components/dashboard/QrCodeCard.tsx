@@ -14,9 +14,9 @@ export function QrCodeCard({
   avatar: QrAvatar;
 }) {
   return (
-    <section className="tactile-card min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
+    <section className="dash-card tactile-card min-w-0 overflow-hidden border p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">My QR Code</h2>
-      <p className="mt-1.5 text-sm text-muted-foreground">
+      <p className="mt-2 text-sm text-muted-foreground">
         Always linked to your current address — ready to print, post, or show on screen.
       </p>
       <div className="mt-6 flex justify-center">

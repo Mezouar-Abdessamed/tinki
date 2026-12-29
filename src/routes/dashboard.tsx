@@ -146,7 +146,7 @@ function DashboardLayout() {
 
   if (loading || !session) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="dash-shell flex min-h-screen items-center justify-center">
         <p className="text-sm text-muted-foreground">Loading…</p>
       </div>
     );
@@ -156,7 +156,7 @@ function DashboardLayout() {
   const requireInitialPassword = requiresInitialPasswordSetup(user);
 
   return (
-    <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-background lg:flex-row">
+    <div className="dash-shell flex min-h-screen w-full flex-col overflow-x-clip lg:flex-row">
       <DashboardSidebar
         onLogout={logout}
         userId={userId}
@@ -165,7 +165,7 @@ function DashboardLayout() {
       <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-8 sm:pt-7 lg:px-12 lg:pt-4 lg:pb-24">
         <div className="mx-auto w-full min-w-0 max-w-6xl">
           <div className="hidden items-center justify-end pb-3 lg:flex">
-            <NotificationCenter className="sidebar-glass-icon-btn h-10 w-10 rounded-xl" />
+            <NotificationCenter className="sidebar-glass-icon-btn h-10 w-10 rounded-lg" />
           </div>
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Loading your page…</p>

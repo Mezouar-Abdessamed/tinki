@@ -144,4 +144,68 @@ export function resolveTheme(
   return systemPrefersDark ? "dark" : "light";
 }
 
+export interface ThemeTransitionOrigin {
+  x: number;
+  y: number;
+}
+
+export interface ThemeRevealGeometry {
+  x: number;
+  y: number;
+  radius: number;
+}
+
+export const THEME_SWITCH_DURATION_MS = 460;
+
+export function computeThemeRevealGeometry(
+  viewportWidth: number,
+  viewportHeight: number,
+  origin?: ThemeTransitionOrigin | null,
+): ThemeRevealGeometry {
+  const safeW = Number.isFinite(viewportWidth) && viewportWidth > 0 ? viewportWidth : 1;
+  const safeH = Number.isFinite(viewportHeight) && viewportHeight > 0 ? viewportHeight : 1;
+  const rawX = origin && Number.isFinite(origin.x) ? origin.x : safeW / 2;
+  const rawY = origin && Number.isFinite(origin.y) ? origin.y : safeH / 2;
+  const x = Math.max(0, Math.min(safeW, rawX));
+  const y = Math.max(0, Math.min(safeH, rawY));
+  const radius = Math.ceil(Math.hypot(Math.max(x, safeW - x), Math.max(y, safeH - y)));
+  return { x: Math.round(x), y: Math.round(y), radius };
+}
+
+type OriginEventLike = {
+  detail?: number;
+  clientX?: number;
+  clientY?: number;
+  currentTarget?: {
+    getBoundingClientRect?: () => { left: number; top: number; width: number; height: number };
+  } | null;
+};
+
+export function getThemeTransitionOriginFromEvent(
+  event?: OriginEventLike | null,
+): ThemeTransitionOrigin | null {
+  if (!event) return null;
+  if (
+    typeof event.detail === "number" &&
+    event.detail > 0 &&
+    typeof event.clientX === "number" &&
+    typeof event.clientY === "number" &&
+    Number.isFinite(event.clientX) &&
+    Number.isFinite(event.clientY)
+  ) {
+    return { x: event.clientX, y: event.clientY };
+  }
+  const rect = event.currentTarget?.getBoundingClientRect?.();
+  if (
+    rect &&
+    Number.isFinite(rect.left) &&
+    Number.isFinite(rect.top) &&
+    Number.isFinite(rect.width) &&
+    Number.isFinite(rect.height)
+  ) {
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+  return null;
+}
+
 export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');var d=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var el=document.documentElement;el.classList.toggle('dark',Boolean(d));el.style.colorScheme=d?'dark':'light';var a=localStorage.getItem('${ACCENT_STORAGE_KEY}');var allowed=${JSON.stringify(ACCENT_COLOR_IDS)};var lights=${JSON.stringify(LIGHT_ACCENT_COLOR_IDS)};var accent=allowed.indexOf(a)!==-1?a:'${DEFAULT_ACCENT_COLOR}';el.setAttribute('data-accent',accent);el.setAttribute('data-accent-tone',lights.indexOf(accent)!==-1?'light':'deep');}catch(e){}})();`;

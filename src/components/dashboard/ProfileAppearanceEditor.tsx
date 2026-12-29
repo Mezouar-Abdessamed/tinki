@@ -15,9 +15,12 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { ExpandingLabel } from "@/components/ExpandingButton";
 import { FittedProfilePreview } from "@/components/dashboard/FittedProfilePreview";
 import { ProfileIconPackPicker } from "@/components/dashboard/ProfileIconPackPicker";
 import { ProfilePreview } from "@/components/dashboard/ProfilePreview";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
+import { useUndo } from "@/components/UndoProvider";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -33,6 +36,7 @@ import {
 import { extensionForType, reencodeAvatar } from "@/lib/avatar-image";
 import { watermarkFor } from "@/lib/upload-preferences";
 import { storageApi } from "@/lib/api-client";
+import { useLanguage } from "@/lib/i18n";
 import {
   profileDecorationQueryKey,
   saveProfileDecoration,
@@ -240,7 +244,7 @@ function TypographyFields({
       </div>
       <ColorField id={`${idPrefix}-color`} label="Text color" value={color} onChange={onColor} />
       <p
-        className="break-words rounded-lg border border-border bg-background px-4 py-3 text-lg"
+        className="dash-layer-3 break-words rounded-lg border px-4 py-3 text-lg"
         style={textTypographyStyle({ family, weight, style, color })}
       >
         The quick brown fox
@@ -303,7 +307,10 @@ export function ProfileAppearanceEditor({
   onSaved: () => void;
   header?: ReactNode;
 }) {
+  const { t } = useLanguage();
+  const { scheduleUndo, cancelUndo } = useUndo();
   const [backgroundOnly, setBackgroundOnly] = useState(false);
+  const previewToggleRef = useRef<HTMLDivElement>(null);
   const initialType =
     profile.card_background_type === "default" ? "solid" : profile.card_background_type;
   const [type, setType] = useState<CardBackgroundType>(initialType);
@@ -424,6 +431,7 @@ export function ProfileAppearanceEditor({
       const savedPath = await storageApi.upload("backgrounds", path, file, file.type);
       stagedPathsRef.current.add(savedPath);
       setLocalPreview(savedPath, file);
+      cancelUndo("appearance-remove-video");
       setVideoUrl(savedPath);
       setMediaType("video");
       setImageEnabled(true);
@@ -624,6 +632,7 @@ export function ProfileAppearanceEditor({
 
   async function save() {
     if (!canSave) return;
+    cancelUndo("appearance-remove-video");
     setSaving(true);
     // An uploaded file is only kept when it is the active background; otherwise its link is cleared so the file can be removed.
     const nextImage = imageUrl.trim() === "" ? null : imageUrl.trim();
@@ -694,7 +703,7 @@ export function ProfileAppearanceEditor({
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
           <span
-            className={`inline-flex items-center gap-1.5 text-xs font-medium ${dirty ? "text-primary" : "text-muted-foreground"}`}
+            className={`inline-flex items-center gap-2 text-xs font-medium ${dirty ? "text-primary" : "text-muted-foreground"}`}
           >
             {dirty ? (
               <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -706,17 +715,26 @@ export function ProfileAppearanceEditor({
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <div
-            className="flex min-w-0 flex-wrap gap-1 rounded-lg border border-border bg-surface p-1"
+            ref={previewToggleRef}
+            className="dash-layer-2 relative flex min-w-0 flex-wrap gap-1 rounded-lg border p-1"
             role="group"
             aria-label="Page preview"
           >
+            <SlidingIndicator
+              containerRef={previewToggleRef}
+              activeKey={backgroundOnly ? "background" : "public"}
+              variant="pill"
+            />
             <Button
               type="button"
               size="sm"
-              variant={backgroundOnly ? "ghost" : "tonal"}
+              variant="ghost"
+              data-indicator-id="public"
               aria-pressed={!backgroundOnly}
               onClick={() => setBackgroundOnly(false)}
-              className="h-auto min-h-8 whitespace-nowrap"
+              className={`relative z-10 h-auto min-h-8 whitespace-nowrap ${
+                !backgroundOnly ? "text-primary hover:bg-transparent" : "hover:bg-transparent"
+              }`}
             >
               <Square className="shrink-0" />
               Public page
@@ -724,10 +742,13 @@ export function ProfileAppearanceEditor({
             <Button
               type="button"
               size="sm"
-              variant={backgroundOnly ? "tonal" : "ghost"}
+              variant="ghost"
+              data-indicator-id="background"
               aria-pressed={backgroundOnly}
               onClick={() => setBackgroundOnly(true)}
-              className="h-auto min-h-8 whitespace-nowrap"
+              className={`relative z-10 h-auto min-h-8 whitespace-nowrap ${
+                backgroundOnly ? "text-primary hover:bg-transparent" : "hover:bg-transparent"
+              }`}
             >
               <ImageIcon className="shrink-0" />
               Background
@@ -738,11 +759,13 @@ export function ProfileAppearanceEditor({
               <Button
                 type="button"
                 variant="outline"
-                size="icon"
+                size="sm"
                 aria-label="Expand preview"
                 title="Expand preview"
+                className="group/expand h-9 px-2 hover:px-3 focus-visible:px-3 transition-[padding,background-color,border-color] duration-200"
               >
-                <Maximize2 />
+                <Maximize2 className="h-4 w-4 shrink-0" />
+                <ExpandingLabel>Expand</ExpandingLabel>
               </Button>
             </DialogTrigger>
             <DialogContent
@@ -792,7 +815,7 @@ export function ProfileAppearanceEditor({
       <div
         className={`min-w-0 space-y-6 ${header ? "xl:col-start-1 xl:row-start-2" : "xl:col-start-1 xl:row-start-1"}`}
       >
-        <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
+        <section className="dash-card min-w-0 border p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Ready-made themes</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Apply a complete color palette across background, card, icons, and text in one tap.
@@ -803,7 +826,7 @@ export function ProfileAppearanceEditor({
                 key={theme.label}
                 type="button"
                 onClick={() => applyTheme(theme)}
-                className="group flex flex-col gap-2 rounded-xl border border-border bg-background p-2 text-start transition-colors hover:border-primary/60"
+                className="dash-layer-3 group flex flex-col gap-2 rounded-xl border p-2 text-start transition-colors hover:border-primary/60"
               >
                 <span
                   className="flex h-16 items-center justify-center rounded-lg"
@@ -815,7 +838,7 @@ export function ProfileAppearanceEditor({
                     className="h-9 w-14 rounded-md"
                     style={{ background: theme.card[0], color: theme.name }}
                   >
-                    <span className="block px-1.5 pt-1 text-[10px] font-semibold">Aa</span>
+                    <span className="block px-2 pt-1 text-[10px] font-semibold">Aa</span>
                   </span>
                 </span>
                 <span className="text-xs font-medium">{theme.label}</span>
@@ -838,7 +861,7 @@ export function ProfileAppearanceEditor({
           )}
         </section>
 
-        <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
+        <section className="dash-card min-w-0 border p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">
             Public page background
           </h2>
@@ -1010,7 +1033,20 @@ export function ProfileAppearanceEditor({
                           type="button"
                           variant="tonalDestructive"
                           size="sm"
-                          onClick={() => setVideoUrl("")}
+                          onClick={() => {
+                            const prevVideoUrl = videoUrl;
+                            setVideoUrl("");
+                            scheduleUndo({
+                              id: "appearance-remove-video",
+                              label: t("Background video removed"),
+                              onUndo: () => {
+                                setVideoUrl(prevVideoUrl);
+                                setMediaType("video");
+                                setImageEnabled(true);
+                                toast.success(t("Restored"));
+                              },
+                            });
+                          }}
                         >
                           Remove video
                         </Button>
@@ -1121,7 +1157,7 @@ export function ProfileAppearanceEditor({
         </section>
 
         {/* Controls */}
-        <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
+        <section className="dash-card min-w-0 border p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Card background</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Pick a solid tone or gradient blend, then dial in exact colors.
@@ -1201,7 +1237,7 @@ export function ProfileAppearanceEditor({
           }}
         />
 
-        <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
+        <section className="dash-card min-w-0 border p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Link icons</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Choose the icon and circle colors for social and custom links
@@ -1223,7 +1259,7 @@ export function ProfileAppearanceEditor({
           </div>
         </section>
 
-        <section className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7">
+        <section className="dash-card min-w-0 border p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">
             Name & bio typography
           </h2>
@@ -1259,7 +1295,7 @@ export function ProfileAppearanceEditor({
           </div>
         </section>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface px-5 py-4 shadow-2xs sm:flex-row sm:items-center">
+        <div className="dash-layer-2 flex flex-col gap-3 rounded-2xl border px-5 py-4 sm:flex-row sm:items-center">
           <Button type="button" onClick={save} disabled={saving || !canSave} className="sm:w-44">
             {saving ? <Loader2 className="animate-spin" /> : <Check />}
             {saving ? "Saving…" : "Save colors"}

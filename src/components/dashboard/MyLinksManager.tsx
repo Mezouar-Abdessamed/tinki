@@ -15,21 +15,15 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { useQuery } from "@tanstack/react-query";
 import { GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { ExpandingButton } from "@/components/ExpandingButton";
+import { FlipList } from "@/components/FlipList";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { SocialIcon } from "@/components/SocialIcon";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { useUndo } from "@/components/UndoProvider";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -74,9 +68,6 @@ import {
 type CustomDraft = { name: string; destination: string; icon: string; linkType: CustomLinkType };
 const EMPTY_CUSTOM: CustomDraft = { name: "", destination: "", icon: "globe", linkType: "link" };
 
-type DeleteTarget =
-  { kind: "social"; platform: SocialPlatform } | { kind: "custom"; link: CustomLink };
-
 function SortableRow({ id, children }: { id: string; children: (handle: ReactNode) => ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
@@ -84,12 +75,14 @@ function SortableRow({ id, children }: { id: string; children: (handle: ReactNod
   return (
     <div
       ref={setNodeRef}
+      data-flip-id={id}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={isDragging ? "relative z-20 min-w-0 opacity-70" : "min-w-0"}
     >
       {children(
         <button
           type="button"
+          data-no-press="true"
           className="flex h-10 w-7 shrink-0 cursor-grab items-center justify-center text-muted-foreground transition-colors hover:text-foreground active:cursor-grabbing"
           aria-label="Drag to reorder"
           {...attributes}
@@ -122,14 +115,14 @@ function LinkRow({
   onDelete?: () => void;
 }) {
   return (
-    <div className="grid min-h-16 min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-2.5 overflow-hidden rounded-xl border border-border bg-surface px-3 py-3 shadow-2xs transition-colors hover:border-foreground/20 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-3.5 sm:px-3.5 sm:py-2.5">
+    <div className="dash-layer-2 grid min-h-16 min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-xl border px-3 py-3 transition-colors hover:border-foreground/20 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-4 sm:px-4 sm:py-2">
       {handle}
-      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border bg-background text-primary">
+      <div className="dash-layer-3 grid h-10 w-10 shrink-0 place-items-center rounded-lg border text-primary">
         {icon}
       </div>
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{title}</p>
-        <p dir="ltr" className="mt-0.5 min-w-0 truncate font-mono text-xs text-muted-foreground">
+        <p dir="ltr" className="mt-1 min-w-0 truncate font-mono text-xs text-muted-foreground">
           {detail || "Not connected"}
         </p>
       </div>
@@ -139,28 +132,26 @@ function LinkRow({
           onCheckedChange={onToggle}
           aria-label={`${enabled ? "Disable" : "Enable"} ${title}`}
         />
-        <Button
-          type="button"
+        <ExpandingButton
           variant="ghost"
-          size="icon-sm"
+          size="sm"
+          icon={<Pencil className="h-3.5 w-3.5" />}
+          label="Edit"
           onClick={onEdit}
           title="Edit"
           aria-label={`Edit ${title}`}
-        >
-          <Pencil />
-        </Button>
+        />
         {onDelete ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
+          <ExpandingButton
+            variant="destructive"
+            size="sm"
+            icon={<Trash2 className="h-3.5 w-3.5" />}
+            label="Delete"
             onClick={onDelete}
             title="Delete"
             aria-label={`Delete ${title}`}
             className="text-destructive hover:bg-destructive/12 hover:text-destructive dark:text-[#f07171] dark:hover:bg-destructive/20 dark:hover:text-[#f07171]"
-          >
-            <Trash2 />
-          </Button>
+          />
         ) : null}
       </div>
     </div>
@@ -175,18 +166,28 @@ export function MyLinksManager({
   onProfileSaved: () => void;
 }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const { scheduleUndo, cancelUndo } = useUndo();
   const [socialSettings, setSocialSettings] = useState<SocialLinkSetting[]>([]);
   const [customLinks, setCustomLinks] = useState<CustomLink[]>([]);
+  const [hiddenSocialKeys, setHiddenSocialKeys] = useState<Set<SocialKey>>(() => new Set());
+  const [activeDragIds, setActiveDragIds] = useState<Set<string>>(() => new Set());
+  const [restoredLinkId, setRestoredLinkId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerMode, setPickerMode] = useState<"social" | "custom">("social");
+  const pickerTabsRef = useRef<HTMLDivElement>(null);
   const [socialEditing, setSocialEditing] = useState<SocialPlatform | null>(null);
   const [socialValue, setSocialValue] = useState("");
   const [customEditing, setCustomEditing] = useState<CustomLink | null>(null);
   const [customDraft, setCustomDraft] = useState<CustomDraft>(EMPTY_CUSTOM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
-  const [deleting, setDeleting] = useState(false);
+
+  function markRestored(id: string) {
+    setRestoredLinkId(id);
+    window.setTimeout(() => {
+      setRestoredLinkId((prev) => (prev === id ? null : prev));
+    }, 600);
+  }
 
   const settingsQuery = useQuery({
     queryKey: ["social-link-settings", profile.id],
@@ -207,6 +208,7 @@ export function MyLinksManager({
   const platforms = useMemo(
     () =>
       SOCIAL_PLATFORMS.filter((platform) => {
+        if (hiddenSocialKeys.has(platform.key)) return false;
         const value = profile[platform.field];
         return typeof value === "string" && value.trim().length > 0;
       }).sort((a, b) => {
@@ -218,7 +220,7 @@ export function MyLinksManager({
           SOCIAL_PLATFORMS.indexOf(b);
         return aPosition - bPosition;
       }),
-    [profile, socialSettings],
+    [hiddenSocialKeys, profile, socialSettings],
   );
 
   async function persistSocialSettings(next: SocialLinkSetting[]) {
@@ -290,6 +292,13 @@ export function MyLinksManager({
     const message = validateSocialUrl(socialEditing, socialValue);
     if (message) return setError(message);
     setSaving(true);
+    cancelUndo(`social-del-${socialEditing.key}`);
+    setHiddenSocialKeys((prev) => {
+      if (!prev.has(socialEditing.key)) return prev;
+      const next = new Set(prev);
+      next.delete(socialEditing.key);
+      return next;
+    });
     const normalized = normalizeSocialUrl(socialValue);
     const profileUpdate: AppTableUpdate<"profiles"> = {};
     profileUpdate[socialEditing.field] = normalized || null;
@@ -313,7 +322,37 @@ export function MyLinksManager({
   }
 
   function removeSocial(platform: SocialPlatform) {
-    setDeleteTarget({ kind: "social", platform });
+    const prevUrl = profile[platform.field];
+    setHiddenSocialKeys((prev) => new Set(prev).add(platform.key));
+    scheduleUndo({
+      id: `social-del-${platform.key}`,
+      label: `${platform.label} link deleted`,
+      detail: prevUrl ?? undefined,
+      onUndo: () => {
+        setHiddenSocialKeys((prev) => {
+          const next = new Set(prev);
+          next.delete(platform.key);
+          return next;
+        });
+        markRestored(platform.key);
+        toast.success("Link restored");
+      },
+      onCommit: async () => {
+        const profileUpdate: AppTableUpdate<"profiles"> = {};
+        profileUpdate[platform.field] = null;
+        try {
+          await updateMyProfile(profileUpdate);
+          onProfileSaved();
+        } catch {
+          setHiddenSocialKeys((prev) => {
+            const next = new Set(prev);
+            next.delete(platform.key);
+            return next;
+          });
+          toast.error("Couldn't delete that link");
+        }
+      },
+    });
   }
 
   function openCustom(link?: CustomLink) {
@@ -379,37 +418,32 @@ export function MyLinksManager({
   }
 
   function removeCustom(link: CustomLink) {
-    setDeleteTarget({ kind: "custom", link });
-  }
-
-  async function confirmDelete() {
-    if (!deleteTarget) return;
-    const target = deleteTarget;
-    setDeleteTarget(null);
-    setDeleting(true);
-    if (target.kind === "social") {
-      const profileUpdate: AppTableUpdate<"profiles"> = {};
-      profileUpdate[target.platform.field] = null;
-      try {
-        await updateMyProfile(profileUpdate);
-        onProfileSaved();
-        toast.success(`${target.platform.label} link deleted`);
-      } catch {
-        toast.error("Couldn't delete that link");
-      } finally {
-        setDeleting(false);
-      }
-      return;
-    }
-    try {
-      await deleteCustomLink(target.link.id);
-      await customQuery.refetch();
-      toast.success("Custom link deleted");
-    } catch {
-      toast.error("Couldn't delete that link");
-    } finally {
-      setDeleting(false);
-    }
+    const prevIndex = customLinks.findIndex((item) => item.id === link.id);
+    setCustomLinks((prev) => prev.filter((item) => item.id !== link.id));
+    scheduleUndo({
+      id: `custom-del-${link.id}`,
+      label: "Link deleted",
+      detail: link.name,
+      onUndo: () => {
+        setCustomLinks((prev) => {
+          if (prev.some((item) => item.id === link.id)) return prev;
+          const next = [...prev];
+          next.splice(Math.max(0, Math.min(prevIndex, next.length)), 0, link);
+          return next;
+        });
+        markRestored(link.id);
+        toast.success("Link restored");
+      },
+      onCommit: async () => {
+        try {
+          await deleteCustomLink(link.id);
+          await customQuery.refetch();
+        } catch {
+          setCustomLinks(customQuery.data ?? []);
+          toast.error("Couldn't delete that link");
+        }
+      },
+    });
   }
 
   return (
@@ -444,14 +478,29 @@ export function MyLinksManager({
             Drag rows to prioritize which icons appear first on your card.
           </p>
         </div>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={endSocialDrag}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={({ active }) => setActiveDragIds(new Set([String(active.id)]))}
+          onDragCancel={() => setActiveDragIds(new Set())}
+          onDragEnd={(event) => {
+            setActiveDragIds(new Set());
+            endSocialDrag(event);
+          }}
+        >
           <SortableContext
             items={platforms.map((item) => item.key)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="grid min-w-0 gap-2.5">
+            <FlipList
+              orderKey={platforms.map((item) => item.key)}
+              skipIds={activeDragIds}
+              restoredId={restoredLinkId}
+              duration={260}
+              className="grid min-w-0 gap-3"
+            >
               {platforms.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border bg-surface/65 px-5 py-8 text-center text-sm text-muted-foreground">
+                <div className="dash-well rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
                   No social links yet. Use Add Link to add one
                 </div>
               ) : null}
@@ -486,7 +535,7 @@ export function MyLinksManager({
                   </SortableRow>
                 );
               })}
-            </div>
+            </FlipList>
           </SortableContext>
         </DndContext>
       </section>
@@ -505,20 +554,31 @@ export function MyLinksManager({
         </div>
         {customQuery.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
         {!customQuery.isLoading && customLinks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-surface/65 px-5 py-8 text-center text-sm text-muted-foreground">
+          <div className="dash-well rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
             No custom links yet
           </div>
         ) : null}
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
-          onDragEnd={(event) => void endCustomDrag(event)}
+          onDragStart={({ active }) => setActiveDragIds(new Set([String(active.id)]))}
+          onDragCancel={() => setActiveDragIds(new Set())}
+          onDragEnd={(event) => {
+            setActiveDragIds(new Set());
+            void endCustomDrag(event);
+          }}
         >
           <SortableContext
             items={customLinks.map((item) => item.id)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="grid min-w-0 gap-2.5">
+            <FlipList
+              orderKey={customLinks.map((item) => item.id)}
+              skipIds={activeDragIds}
+              restoredId={restoredLinkId}
+              duration={260}
+              className="grid min-w-0 gap-3"
+            >
               {customLinks.map((link) => (
                 <SortableRow key={link.id} id={link.id}>
                   {(handle) => (
@@ -535,12 +595,12 @@ export function MyLinksManager({
                   )}
                 </SortableRow>
               ))}
-            </div>
+            </FlipList>
           </SortableContext>
         </DndContext>
       </section>
 
-      <div className="rounded-xl border border-border bg-surface px-4 py-3 text-xs text-muted-foreground">
+      <div className="dash-layer-2 rounded-xl border px-4 py-3 text-xs text-muted-foreground">
         Changes go live on your public profile immediately
       </div>
 
@@ -550,20 +610,38 @@ export function MyLinksManager({
             <DialogTitle>Add a new link</DialogTitle>
             <DialogDescription>Choose what you want to add to your profile</DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-background p-1">
+          <div
+            ref={pickerTabsRef}
+            className="dash-well relative grid grid-cols-2 gap-2 rounded-xl border p-1"
+          >
+            <SlidingIndicator
+              containerRef={pickerTabsRef}
+              activeKey={pickerMode}
+              variant="layer3"
+            />
             <Button
               type="button"
               size="sm"
-              variant={pickerMode === "social" ? "tonal" : "ghost"}
+              variant="ghost"
+              data-indicator-id="social"
+              aria-pressed={pickerMode === "social"}
               onClick={() => setPickerMode("social")}
+              className={`relative z-10 hover:bg-transparent ${
+                pickerMode === "social" ? "text-primary" : ""
+              }`}
             >
               Social / Platform
             </Button>
             <Button
               type="button"
               size="sm"
-              variant={pickerMode === "custom" ? "tonal" : "ghost"}
+              variant="ghost"
+              data-indicator-id="custom"
+              aria-pressed={pickerMode === "custom"}
               onClick={() => setPickerMode("custom")}
+              className={`relative z-10 hover:bg-transparent ${
+                pickerMode === "custom" ? "text-primary" : ""
+              }`}
             >
               Custom Link
             </Button>
@@ -753,7 +831,7 @@ export function MyLinksManager({
                     className={`grid aspect-square cursor-pointer place-items-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.95] ${
                       customDraft.icon === item.key
                         ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-surface text-muted-foreground hover:border-primary/35 hover:bg-primary/[0.06] hover:text-primary"
+                        : "dash-layer-3 text-muted-foreground hover:border-primary/35 hover:bg-primary/[0.06] hover:text-primary"
                     }`}
                   >
                     <item.icon className="h-4 w-4" />
@@ -780,39 +858,6 @@ export function MyLinksManager({
           </form>
         </DialogContent>
       </Dialog>
-
-      <AlertDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {deleteTarget?.kind === "custom"
-                ? `Delete “${deleteTarget.link.name}”?`
-                : deleteTarget
-                  ? `Delete your ${deleteTarget.platform.label} link?`
-                  : "Delete link?"}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              This will remove the link from your public profile. You can add it back later, but the
-              old link settings won't be restored
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => void confirmDelete()}
-              disabled={deleting}
-              className={buttonVariants({ variant: "destructive" })}
-            >
-              {deleting ? "Deleting…" : "Delete"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

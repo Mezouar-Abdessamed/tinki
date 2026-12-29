@@ -1,7 +1,8 @@
 import { CheckCircle2, Send } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { FeedbackAvatar } from "@/components/dashboard/FeedbackAvatar";
 import {
   AlertDialog,
@@ -36,6 +37,7 @@ export function FeedbackSettingsSection({
 }) {
   const { t } = useLanguage();
   const [category, setCategory] = useState<FeedbackCategory>("general");
+  const categoryListRef = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -85,13 +87,13 @@ export function FeedbackSettingsSection({
     return (
       <div
         data-testid="feedback-submitted-state"
-        className="rounded-2xl border border-border bg-surface p-6 text-center sm:p-7"
+        className="dash-card border p-6 text-center sm:p-7"
       >
         <CheckCircle2 className="mx-auto size-10 text-emerald-600 dark:text-emerald-400" />
         <h3 className="mt-3 font-display text-base font-semibold text-foreground">
           {t("Thanks for your feedback!")}
         </h3>
-        <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
+        <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
           {t("Your review was shared with the Tinki team to help improve the app.")}
         </p>
         <Button
@@ -109,11 +111,7 @@ export function FeedbackSettingsSection({
 
   return (
     <>
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6"
-        noValidate
-      >
+      <form onSubmit={handleSubmit} className="dash-card space-y-5 border p-5 sm:p-6" noValidate>
         <div className="space-y-1">
           <p className="text-sm font-medium text-foreground">
             {t("Share your thoughts about Tinki")}
@@ -125,10 +123,12 @@ export function FeedbackSettingsSection({
 
         {/* Category selector */}
         <div
+          ref={categoryListRef}
           role="radiogroup"
           aria-label={t("Feedback category")}
-          className="flex flex-wrap gap-1.5"
+          className="relative flex flex-wrap gap-2"
         >
+          <SlidingIndicator containerRef={categoryListRef} activeKey={category} variant="pill" />
           {FEEDBACK_CATEGORIES.map((item) => {
             const active = category === item;
             return (
@@ -136,14 +136,15 @@ export function FeedbackSettingsSection({
                 key={item}
                 type="button"
                 role="radio"
+                data-indicator-id={item}
                 aria-checked={active}
                 disabled={submitting}
                 onClick={() => setCategory(item)}
                 className={cn(
-                  "min-h-9 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                  "relative z-10 min-h-9 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
                   active
-                    ? "border-primary/45 bg-primary/[0.09] text-primary"
-                    : "border-border bg-background text-muted-foreground hover:border-primary/35 hover:text-foreground",
+                    ? "border-transparent text-primary"
+                    : "dash-card-inner text-muted-foreground hover:border-primary/35 hover:text-foreground",
                 )}
               >
                 {t(FEEDBACK_CATEGORY_LABELS[item])}
@@ -153,7 +154,7 @@ export function FeedbackSettingsSection({
         </div>
 
         {/* Feedback body */}
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Textarea
             aria-label={t("Your feedback")}
             data-testid="feedback-message-input"
@@ -166,7 +167,7 @@ export function FeedbackSettingsSection({
               if (error) setError(null);
             }}
             placeholder={t("What's working well? What could we improve?")}
-            className="resize-y bg-background"
+            className="resize-y bg-[var(--dash-layer-3)]"
           />
           <div className="flex items-center justify-between gap-3 text-xs">
             {error ? (
@@ -184,7 +185,7 @@ export function FeedbackSettingsSection({
 
         {/* Attribution + Submit */}
         <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-2.5 text-xs text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-3 text-xs text-muted-foreground">
             <FeedbackAvatar
               fallbackUrl={avatarUrl}
               avatarPath={profile.avatar_path}
@@ -225,7 +226,7 @@ export function FeedbackSettingsSection({
               {t("Review your message before sending it to the Tinki team.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="space-y-2.5 rounded-xl border border-border bg-muted/40 p-3.5 text-sm">
+          <div className="dash-card-inner dash-well space-y-3 border p-4 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span className="font-medium text-foreground">
                 {t(FEEDBACK_CATEGORY_LABELS[category])}

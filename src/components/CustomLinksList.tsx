@@ -71,7 +71,8 @@ export function CustomLinksList({
               }
               onLinkClick?.(link.id);
             }}
-            className={`group flex w-full items-center gap-3 rounded-xl border border-border bg-secondary/80 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-primary/60 hover:bg-secondary active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${compact ? "min-h-11 px-3.5 py-2.5" : "min-h-14 px-4 py-3"}`}
+            data-tactile-press="true"
+            className={`group flex w-full items-center gap-3 rounded-xl border border-border bg-secondary/80 transition-[transform,scale,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:-translate-y-0.5 hover:border-primary/60 hover:bg-secondary active:translate-y-0 active:scale-[0.975] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${compact ? "min-h-11 px-3.5 py-2.5" : "min-h-14 px-4 py-3"}`}
           >
             <span
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background/80"

@@ -2,6 +2,10 @@ import { AlertTriangle, Bell, Info, Megaphone, MessageSquareReply, Trash2 } from
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { ExpandingButton } from "@/components/ExpandingButton";
+import { FlipList } from "@/components/FlipList";
+import { useUndo } from "@/components/UndoProvider";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,21 +36,32 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
     notifications,
     unreadCount,
     hasUnread,
+    currentState,
     isLoading,
     isError,
     refetch,
     markAllSeen,
     deleteNotification,
     deleteAllNotifications,
+    restoreNotificationState,
   } = useNotifications(
     userId,
     profile?.created_at,
     profile ? isProfileVerified(profile) : false,
     Boolean(profile && !isFeedbackAdmin(profile)),
   );
+  const { scheduleUndo } = useUndo();
 
   const [open, setOpen] = useState(false);
   const [sessionUnreadIds, setSessionUnreadIds] = useState<Set<string>>(() => new Set());
+  const [restoredId, setRestoredId] = useState<string | null>(null);
+
+  function markRestored(id: string) {
+    setRestoredId(id);
+    window.setTimeout(() => {
+      setRestoredId((prev) => (prev === id ? null : prev));
+    }, 600);
+  }
 
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen);
@@ -68,14 +83,40 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
   }, [open, hasUnread, markAllSeen]);
 
   function handleDeleteOne(id: string) {
+    const prevState = currentState;
+    const target = notifications.find((n) => n.id === id);
+    const detail = target
+      ? target.category === "reply" && target.title.startsWith("Reply from ")
+        ? t("Reply from Tinki team")
+        : target.title
+      : undefined;
     deleteNotification(id);
-    toast.success(t("Notification removed"));
+    scheduleUndo({
+      id: `notif-${id}`,
+      label: t("Notification removed"),
+      detail,
+      onUndo: () => {
+        restoreNotificationState(prevState);
+        markRestored(id);
+        toast.success(t("Notification restored"));
+      },
+    });
   }
 
   function handleDeleteAll() {
+    const prevState = currentState;
+    const count = notifications.length;
     deleteAllNotifications();
     setSessionUnreadIds(new Set());
-    toast.success(t("All notifications cleared"));
+    scheduleUndo({
+      id: "notif-clear-all",
+      label: t("All notifications cleared"),
+      detail: `${count} ${t("Notifications")}`,
+      onUndo: () => {
+        restoreNotificationState(prevState);
+        toast.success(t("Notifications restored"));
+      },
+    });
   }
 
   if (!userId) return null;
@@ -124,13 +165,13 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
         className="w-[min(calc(100vw-1.5rem),24rem)] overflow-hidden rounded-2xl border border-border bg-popover/95 p-0 text-popover-foreground shadow-xl backdrop-blur-xl"
       >
         <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <div className="flex min-w-0 items-baseline gap-1.5">
+          <div className="flex min-w-0 items-baseline gap-2">
             <h2 className="font-display text-sm font-semibold tracking-tight text-foreground">
               Notifications
             </h2>
             {notifications.length > 0 ? (
               <span className="text-xs tabular-nums text-muted-foreground">
-                · {notifications.length}
+                · <AnimatedNumber value={notifications.length} duration={450} />
               </span>
             ) : null}
           </div>
@@ -141,7 +182,7 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
               variant="ghost"
               size="sm"
               onClick={handleDeleteAll}
-              className="h-8 shrink-0 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              className="h-8 shrink-0 rounded-lg px-3 text-xs font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
             >
               Delete all
             </Button>
@@ -151,7 +192,7 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
         {isLoading ? (
           <div className="divide-y divide-border" aria-busy="true">
             {[0, 1].map((idx) => (
-              <div key={idx} className="flex items-start gap-3 px-4 py-3.5">
+              <div key={idx} className="flex items-start gap-3 px-4 py-3">
                 <Skeleton className="size-9 shrink-0 rounded-xl" />
                 <div className="min-w-0 flex-1 space-y-2">
                   <Skeleton className="h-3 w-24" />
@@ -188,7 +229,11 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
             </p>
           </div>
         ) : (
-          <ul
+          <FlipList
+            as="ul"
+            orderKey={notifications.map((n) => n.id)}
+            restoredId={restoredId}
+            duration={280}
             aria-label="Notification list"
             className="max-h-[min(65vh,26rem)] divide-y divide-border overflow-y-auto"
           >
@@ -217,12 +262,13 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
               return (
                 <li
                   key={item.id}
+                  data-flip-id={item.id}
                   data-testid={`notification-item-${item.id}`}
-                  className="flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-muted/35"
+                  className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-muted/35"
                 >
                   <div
                     className={cn(
-                      "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl",
+                      "mt-1 flex size-9 shrink-0 items-center justify-center rounded-xl",
                       iconTone,
                     )}
                     aria-hidden="true"
@@ -231,7 +277,7 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
                   </div>
 
                   <div className="min-w-0 flex-1 text-start">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                       <span
                         className={cn(
                           item.category === "issue" && "font-medium text-destructive",
@@ -255,7 +301,7 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
                       ) : null}
                     </div>
 
-                    <p className="mt-0.5 text-sm font-semibold leading-snug text-foreground">
+                    <p className="mt-1 text-sm font-semibold leading-snug text-foreground">
                       {displayTitle}
                     </p>
                     {item.feedbackExcerpt ? (
@@ -268,20 +314,19 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
                     </p>
                   </div>
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
+                  <ExpandingButton
+                    variant="destructive"
+                    size="sm"
+                    icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                    label={t("Delete")}
                     onClick={() => handleDeleteOne(item.id)}
                     aria-label={`${t("Delete notification")}: ${item.title}`}
-                    className="size-9 shrink-0 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Button>
+                    className="shrink-0"
+                  />
                 </li>
               );
             })}
-          </ul>
+          </FlipList>
         )}
       </PopoverContent>
     </Popover>

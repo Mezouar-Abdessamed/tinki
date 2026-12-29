@@ -232,9 +232,10 @@ export function ProfileCard({
                 rel="noopener noreferrer"
                 aria-label={platform.label}
                 title={platform.label}
+                data-tactile-press="true"
                 onClick={() => onSocialClick?.(platform.key)}
-                className="group flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-secondary/85 transition-all hover:-translate-y-0.5 hover:border-primary/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                style={{ ...iconStyles.wrapper, transitionDuration: "200ms" }}
+                className="group flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-secondary/85 transition-all hover:-translate-y-0.5 hover:border-primary/70 active:translate-y-0 active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                style={{ ...iconStyles.wrapper, transitionDuration: "160ms" }}
               >
                 <SocialIcon
                   platform={platform.key}

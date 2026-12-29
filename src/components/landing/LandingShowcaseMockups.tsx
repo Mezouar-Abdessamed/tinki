@@ -9,11 +9,15 @@ import {
   QrCode as QrCodeIcon,
   Share2,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import demoProfileAvatar from "@/assets/demo-profile-avatar.jpg";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { ExpandingLabel } from "@/components/ExpandingButton";
+import { FlipList } from "@/components/FlipList";
 import { ProfileCard, type ProfileCardData } from "@/components/ProfileCard";
 import { QrCode } from "@/components/QrCode";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { SocialIcon } from "@/components/SocialIcon";
 import { TinkiInlineText } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
@@ -241,13 +245,46 @@ export function ShareStrip() {
   }, []);
 
   async function handleCopy() {
+    let ok = false;
+    // Run synchronous execCommand while transient user activation is still live
+    // so sandboxed/headless contexts where navigator.clipboard.writeText rejects still copy.
     try {
-      await navigator.clipboard.writeText(DEMO_URL);
+      const prevActive =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const el = document.createElement("textarea");
+      el.value = DEMO_URL;
+      el.setAttribute("readonly", "");
+      el.style.position = "fixed";
+      el.style.top = "0";
+      el.style.left = "0";
+      el.style.opacity = "0";
+      el.style.pointerEvents = "none";
+      document.body.appendChild(el);
+      el.select();
+      ok = document.execCommand("copy");
+      document.body.removeChild(el);
+      prevActive?.focus({ preventScroll: true });
+    } catch {
+      ok = false;
+    }
+
+    if (ok) {
       setCopied(true);
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
+    }
+
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(DEMO_URL);
+        if (!ok) {
+          setCopied(true);
+          if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+          timerRef.current = window.setTimeout(() => setCopied(false), 2000);
+        }
+      } catch {
+        // Keep the synchronous execCommand result if modern Clipboard API is denied.
+      }
     }
   }
 
@@ -257,18 +294,18 @@ export function ShareStrip() {
       <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground" dir="ltr">
         tinki.app/abdessamed
       </span>
-      <Button type="button" size="sm" onClick={() => void handleCopy()} className="shrink-0">
+      <Button
+        type="button"
+        size="sm"
+        onClick={() => void handleCopy()}
+        className="group/expand shrink-0 gap-0 overflow-hidden px-3"
+      >
         {copied ? (
-          <>
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t("Link copied!")}</span>
-          </>
+          <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         ) : (
-          <>
-            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t("Share")}</span>
-          </>
+          <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         )}
+        <ExpandingLabel expanded>{copied ? t("Link copied!") : t("Share")}</ExpandingLabel>
       </Button>
     </div>
   );
@@ -323,10 +360,13 @@ export function QrDownloadRow({ settings = brandQr }: { settings?: QrSettings })
       size="sm"
       disabled={downloading}
       onClick={() => void handleDownload()}
-      className="gap-2 whitespace-nowrap"
+      className="group/expand gap-2 whitespace-nowrap px-3.5"
     >
-      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+      <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{downloading ? t("Preparing…") : t("Download as PNG")}</span>
+      <ExpandingLabel expanded={downloading} className="ms-0 font-mono text-[11px] opacity-80">
+        {downloading ? "1024px" : "· 1024px"}
+      </ExpandingLabel>
     </Button>
   );
 }
@@ -335,6 +375,9 @@ const weekly = [32, 45, 38, 61, 54, 78, 70];
 
 export function AnalyticsMock() {
   const { t } = useLanguage();
+  const [sortBy, setSortBy] = useState<"top" | "alpha">("top");
+  const sortTabsRef = useRef<HTMLDivElement>(null);
+
   const max = Math.max(...weekly);
   const maxPlatform = ANALYTICS_PLATFORM_MOCK[0]!.value;
   const maxCountry = ANALYTICS_COUNTRY_MOCK[0]!.views;
@@ -344,15 +387,68 @@ export function AnalyticsMock() {
     { label: "Custom Link Clicks", value: "167", icon: Link2 },
   ];
 
+  const sortedPlatforms = useMemo(() => {
+    const items = [...ANALYTICS_PLATFORM_MOCK];
+    if (sortBy === "alpha") {
+      items.sort((a, b) => a.label.localeCompare(b.label));
+    } else {
+      items.sort((a, b) => b.value - a.value);
+    }
+    return items;
+  }, [sortBy]);
+
+  const sortedCountries = useMemo(() => {
+    const items = [...ANALYTICS_COUNTRY_MOCK];
+    if (sortBy === "alpha") {
+      items.sort((a, b) => t(a.name).localeCompare(t(b.name)));
+    } else {
+      items.sort((a, b) => b.views - a.views);
+    }
+    return items;
+  }, [sortBy, t]);
+
   return (
     <div className="tactile-card overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_56px_-24px_rgba(0,0,0,0.65)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
         <p className="flex items-center gap-2 font-display text-sm font-semibold">
           <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" /> {t("Dashboard")}
         </p>
-        <p className="text-xs text-muted-foreground">
-          {t("Sample data")} · {t("Owner visits excluded")}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <div
+            ref={sortTabsRef}
+            role="group"
+            aria-label={t("Sort by")}
+            className="relative inline-flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5"
+          >
+            <SlidingIndicator containerRef={sortTabsRef} activeKey={sortBy} variant="layer3" />
+            {(
+              [
+                { key: "top", label: "Top" },
+                { key: "alpha", label: "A–Z" },
+              ] as const
+            ).map((opt) => {
+              const active = sortBy === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  data-indicator-id={opt.key}
+                  data-testid={`landing-analytics-sort-${opt.key}`}
+                  onClick={() => setSortBy(opt.key)}
+                  aria-pressed={active}
+                  className={`relative z-10 cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                    active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t(opt.label)}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {t("Sample data")} · {t("Owner visits excluded")}
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 divide-y divide-border border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
@@ -362,7 +458,9 @@ export function AnalyticsMock() {
               <p className="truncate text-xs">{t(s.label)}</p>
               <s.icon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
             </div>
-            <p className="mt-2 font-display text-2xl font-bold tabular-nums">{s.value}</p>
+            <p className="mt-2 font-display text-2xl font-bold tabular-nums">
+              <AnimatedNumber value={s.value} triggerOnView duration={760} />
+            </p>
           </div>
         ))}
       </div>
@@ -389,10 +487,15 @@ export function AnalyticsMock() {
           <p className="mt-6 text-xs font-medium text-muted-foreground">
             {t("Clicks by platform")}
           </p>
-          <ul className="mt-3 space-y-2.5">
-            {ANALYTICS_PLATFORM_MOCK.map((p) => (
+          <FlipList
+            as="ul"
+            orderKey={sortedPlatforms.map((p) => p.key)}
+            className="mt-3 space-y-2.5"
+          >
+            {sortedPlatforms.map((p) => (
               <li
                 key={p.key}
+                data-flip-id={p.key}
                 className="flex items-center gap-2.5 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-secondary/50"
               >
                 <SocialIcon platform={p.key} className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -404,11 +507,11 @@ export function AnalyticsMock() {
                   />
                 </span>
                 <span className="w-8 shrink-0 text-end font-mono font-medium tabular-nums">
-                  {p.value}
+                  <AnimatedNumber value={p.value} triggerOnView duration={720} />
                 </span>
               </li>
             ))}
-          </ul>
+          </FlipList>
         </div>
 
         <div className="min-w-0 p-4 sm:p-6">
@@ -416,10 +519,15 @@ export function AnalyticsMock() {
             <Globe2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             {t("Views by Country")}
           </p>
-          <ul className="mt-4 space-y-2">
-            {ANALYTICS_COUNTRY_MOCK.map((country) => (
+          <FlipList
+            as="ul"
+            orderKey={sortedCountries.map((c) => c.code)}
+            className="mt-4 space-y-2"
+          >
+            {sortedCountries.map((country) => (
               <li
                 key={country.code}
+                data-flip-id={country.code}
                 className="relative overflow-hidden rounded-md border border-border bg-background/60 transition-colors hover:border-primary/40"
               >
                 <div
@@ -436,12 +544,12 @@ export function AnalyticsMock() {
                     {country.share}
                   </span>
                   <span className="w-9 shrink-0 text-end font-mono font-semibold tabular-nums">
-                    {country.views}
+                    <AnimatedNumber value={country.views} triggerOnView duration={720} />
                   </span>
                 </div>
               </li>
             ))}
-          </ul>
+          </FlipList>
         </div>
       </div>
     </div>

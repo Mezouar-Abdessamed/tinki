@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Eye, Link2, MousePointerClick } from "lucide-react";
 
+import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { CountriesAnalytics } from "@/components/dashboard/CountriesAnalytics";
 import { SocialAnalyticsChart } from "@/components/dashboard/SocialAnalyticsChart";
 import { AnalyticsMetricCard } from "@/components/dashboard/AnalyticsMetricCard";
@@ -42,6 +43,7 @@ function DashboardHome() {
   const { profile } = useMyProfile();
   const profileId = profile?.id ?? "";
   const [range, setRange] = useState<AnalyticsRange>("all");
+  const rangeGroupRef = useRef<HTMLDivElement>(null);
 
   const analyticsQuery = useQuery({
     queryKey: ["analytics", profileId],
@@ -97,10 +99,17 @@ function DashboardHome() {
         </div>
 
         <div
+          ref={rangeGroupRef}
           role="group"
           aria-label="Time range"
-          className="inline-flex shrink-0 self-start items-center gap-1 rounded-lg border border-border bg-secondary/60 p-1 sm:self-auto"
+          className="dash-layer-2 relative inline-flex shrink-0 self-start items-center gap-1 rounded-lg border p-1 sm:self-auto"
         >
+          <SlidingIndicator
+            containerRef={rangeGroupRef}
+            activeKey={range}
+            variant="layer3"
+            className="dash-layer-3"
+          />
           {ANALYTICS_RANGE_OPTIONS.map((option) => {
             const active = range === option.value;
             return (
@@ -108,11 +117,10 @@ function DashboardHome() {
                 key={option.value}
                 type="button"
                 aria-pressed={active}
+                data-indicator-id={option.value}
                 onClick={() => setRange(option.value)}
-                className={`min-h-10 shrink-0 rounded-sm px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background sm:min-h-9 ${
-                  active
-                    ? "bg-surface text-foreground shadow-2xs"
-                    : "text-muted-foreground hover:text-foreground"
+                className={`relative z-10 min-h-10 shrink-0 rounded-sm border border-transparent px-4 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background sm:min-h-9 ${
+                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {option.label}
@@ -128,7 +136,7 @@ function DashboardHome() {
         </p>
       ) : (
         <>
-          <div className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
+          <div className="dash-card-flush grid divide-y divide-border overflow-hidden border sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
             <AnalyticsMetricCard
               label="Unique Visitors"
               value={analytics?.views ?? 0}
@@ -139,11 +147,7 @@ function DashboardHome() {
             <AnalyticsMetricCard
               label="Social Clicks"
               value={analytics?.clicks ?? 0}
-              sublabel={
-                (analytics?.socialClickVisitors ?? 0) > 0
-                  ? `from ${analytics!.socialClickVisitors.toLocaleString()} ${analytics!.socialClickVisitors === 1 ? "visitor" : "visitors"}`
-                  : undefined
-              }
+              visitorCount={analytics?.socialClickVisitors}
               hint="Total taps across your social icons, including platforms you've hidden or removed."
               icon={MousePointerClick}
               loading={loading}
@@ -151,11 +155,7 @@ function DashboardHome() {
             <AnalyticsMetricCard
               label="Custom Link Clicks"
               value={analytics?.customLinkClicks ?? 0}
-              sublabel={
-                (analytics?.customLinkClickVisitors ?? 0) > 0
-                  ? `from ${analytics!.customLinkClickVisitors.toLocaleString()} ${analytics!.customLinkClickVisitors === 1 ? "visitor" : "visitors"}`
-                  : undefined
-              }
+              visitorCount={analytics?.customLinkClickVisitors}
               hint="Times visitors opened your websites, phone numbers, emails, or custom buttons."
               icon={Link2}
               loading={loading}

@@ -88,7 +88,7 @@ function InlineText({ text }: { text: string }) {
             <code
               key={index}
               dir="ltr"
-              className="mx-0.5 inline-block rounded-md border border-border/60 bg-surface px-1.5 py-0 font-mono text-[11.5px] leading-5 text-foreground align-baseline"
+              className="mx-1 inline-block rounded-md border border-border/60 bg-surface px-2 py-0 font-mono text-[11.5px] leading-5 text-foreground align-baseline"
             >
               {segment.value}
             </code>
@@ -113,7 +113,7 @@ function StreamingCursor() {
     <span
       aria-hidden="true"
       data-testid="help-chat-cursor"
-      className="ms-0.5 inline-block h-[1em] w-[2px] translate-y-[0.15em] rounded-full bg-current align-baseline animate-pulse motion-reduce:animate-none"
+      className="ms-1 inline-block h-[1em] w-[2px] translate-y-[0.15em] rounded-full bg-current align-baseline animate-pulse motion-reduce:animate-none"
     />
   );
 }
@@ -132,7 +132,7 @@ function AssistantMessageBody({
   const routeLinks = streaming ? [] : extractHelpRouteLinks(text);
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       <div dir="auto" translate="no" className="space-y-2 text-start leading-relaxed">
         {blocks.map((block, index) => {
           const isLastBlock = index === blocks.length - 1;
@@ -175,13 +175,13 @@ function AssistantMessageBody({
       </div>
 
       {routeLinks.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 border-t border-border/70 pt-2">
+        <div className="flex flex-wrap gap-2 border-t border-border/70 pt-2">
           {routeLinks.map((route) => (
             <Link
               key={route.to}
               to={route.to}
               onClick={onNavigate}
-              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition-colors duration-150 hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground transition-colors duration-150 hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>{t(route.label)}</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
@@ -644,7 +644,7 @@ export default function AccountHelpChatPanel({
             </div>
           </div>
         ) : (
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <HelpChatIconGraphic iconId={iconId} className="h-[18px] w-[18px]" />
             </span>
@@ -715,7 +715,7 @@ export default function AccountHelpChatPanel({
           className="flex min-h-0 flex-1 flex-col animate-in fade-in-0 slide-in-from-bottom-1.5 duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:animate-none"
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-            <div className="flex items-center gap-3.5 border-b border-border px-4 py-4">
+            <div className="flex items-center gap-4 border-b border-border px-4 py-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm shadow-slate-950/15 dark:shadow-black/40">
                 <HelpChatIconGraphic iconId={draftIconId} className="h-5 w-5" />
               </span>
@@ -727,7 +727,7 @@ export default function AccountHelpChatPanel({
                 >
                   {draftName.trim() || t("Tinki Help")}
                 </p>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                <p className="mt-1 truncate text-xs text-muted-foreground">
                   {t(getHelpChatIconLabel(draftIconId))}
                 </p>
               </div>
@@ -760,13 +760,13 @@ export default function AccountHelpChatPanel({
                     size="sm"
                     onClick={() => setDraftName("")}
                     data-testid="help-chat-name-reset"
-                    className="h-10 shrink-0 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                    className="h-10 shrink-0 px-3 text-xs text-muted-foreground hover:text-foreground"
                   >
                     {t("Reset")}
                   </Button>
                 )}
               </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
                 {t("Leave blank to use the default name.")}
               </p>
             </div>
@@ -778,7 +778,7 @@ export default function AccountHelpChatPanel({
               <HelpChatIconGrid
                 value={draftIconId}
                 onChange={setDraftIconId}
-                className="grid-cols-2 gap-2.5 sm:grid-cols-2"
+                className="grid-cols-2 gap-3 sm:grid-cols-2"
               />
             </div>
           </div>
@@ -811,10 +811,10 @@ export default function AccountHelpChatPanel({
                   <div
                     data-role="assistant"
                     data-testid="help-chat-greeting"
-                    className="max-w-[92%] self-start rounded-2xl rounded-es-md border border-primary/15 bg-primary/10 px-3.5 py-2.5 text-sm leading-relaxed text-foreground dark:border-primary/25 dark:bg-primary/15"
+                    className="max-w-[92%] self-start rounded-2xl rounded-es-md border border-primary/15 bg-primary/10 px-4 py-2 text-sm leading-relaxed text-foreground dark:border-primary/25 dark:bg-primary/15"
                   >
                     <p className="font-semibold text-start text-foreground">{t("Hello 👋")}</p>
-                    <p className="mt-0.5 text-start text-foreground/90">
+                    <p className="mt-1 text-start text-foreground/90">
                       {t("Pick a suggestion or type your question.")}
                     </p>
                   </div>
@@ -848,7 +848,7 @@ export default function AccountHelpChatPanel({
                         <div
                           key={message.id}
                           data-role="user"
-                          className="max-w-[85%] self-end rounded-2xl rounded-ee-sm border border-primary/15 bg-primary/10 px-3.5 py-2.5 text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words dark:border-primary/25 dark:bg-primary/20"
+                          className="max-w-[85%] self-end rounded-2xl rounded-ee-sm border border-primary/15 bg-primary/10 px-4 py-2 text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words dark:border-primary/25 dark:bg-primary/20"
                         >
                           <span dir="auto" translate="no" className="block text-start">
                             {message.text}
@@ -880,7 +880,7 @@ export default function AccountHelpChatPanel({
                             aria-label={isCopied ? t("Copied") : t("Copy reply")}
                             title={isCopied ? t("Copied") : t("Copy reply")}
                             data-testid="help-chat-copy"
-                            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-1.5 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-secondary/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-secondary/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             {isCopied ? (
                               <>
@@ -906,7 +906,7 @@ export default function AccountHelpChatPanel({
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <HelpChatIconGraphic iconId={iconId} className="h-3.5 w-3.5" />
                       </span>
-                      <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-3 text-sm text-muted-foreground">
                         <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
                           <span className="h-1.5 w-1.5 rounded-full bg-primary/70 animate-bounce [animation-delay:0ms] motion-reduce:animate-none" />
                           <span className="h-1.5 w-1.5 rounded-full bg-primary/70 animate-bounce [animation-delay:150ms] motion-reduce:animate-none" />
@@ -923,9 +923,9 @@ export default function AccountHelpChatPanel({
                     <div
                       role="alert"
                       data-testid="help-chat-error"
-                      className="flex items-start gap-2.5 rounded-xl border border-destructive/35 bg-destructive/8 px-3 py-2.5 text-xs text-destructive"
+                      className="flex items-start gap-3 rounded-xl border border-destructive/35 bg-destructive/8 px-3 py-2 text-xs text-destructive"
                     >
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <AlertCircle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
                       <div className="min-w-0 flex-1 space-y-2">
                         <p className="leading-relaxed">{error}</p>
                         {lastFailedPrompt && (
@@ -972,7 +972,7 @@ export default function AccountHelpChatPanel({
                 if ((event.target as HTMLElement).closest("button")) return;
                 inputRef.current?.focus();
               }}
-              className="flex cursor-text flex-col gap-2 rounded-2xl border border-border bg-background px-3.5 pb-2 pt-3 shadow-sm shadow-slate-950/[0.04] transition-[border-color,box-shadow] duration-150 focus-within:border-primary/45 focus-within:ring-2 focus-within:ring-ring/20 motion-reduce:transition-none dark:bg-secondary/40 dark:shadow-black/25 dark:focus-within:border-primary/50"
+              className="flex cursor-text flex-col gap-2 rounded-2xl border border-border bg-background px-4 pb-2 pt-3 shadow-sm shadow-slate-950/[0.04] transition-[border-color,box-shadow] duration-150 focus-within:border-primary/45 focus-within:ring-2 focus-within:ring-ring/20 motion-reduce:transition-none dark:bg-secondary/40 dark:shadow-black/25 dark:focus-within:border-primary/50"
             >
               <textarea
                 ref={inputRef}
@@ -1017,7 +1017,7 @@ export default function AccountHelpChatPanel({
                 )}
               </div>
             </div>
-            <p className="mt-1.5 text-center text-[11px] text-muted-foreground">
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
               {t("Only answers questions about Tinki.")}
             </p>
           </form>

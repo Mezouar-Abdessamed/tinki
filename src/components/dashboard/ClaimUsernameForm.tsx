@@ -96,7 +96,7 @@ export function ClaimUsernameForm({
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+    <div className="dash-card mx-auto max-w-md border p-6 sm:p-8">
       <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
         Pick your username
       </h1>
@@ -110,7 +110,7 @@ export function ClaimUsernameForm({
           <Label htmlFor="claim-username">Username</Label>
           <div
             dir="ltr"
-            className="flex items-center rounded-md border border-input bg-background px-3 focus-within:ring-1 focus-within:ring-ring"
+            className="flex items-center rounded-md border border-input bg-[var(--dash-layer-3)] px-3 focus-within:ring-1 focus-within:ring-ring"
           >
             <span className="font-mono text-sm text-muted-foreground">/</span>
             <Input
@@ -118,7 +118,7 @@ export function ClaimUsernameForm({
               value={username}
               onChange={(event) => setUsername(event.target.value.toLowerCase())}
               placeholder="yourname"
-              className="h-11 border-0 bg-transparent px-1.5 focus-visible:ring-0"
+              className="h-11 border-0 bg-transparent px-2 focus-visible:ring-0"
             />
           </div>
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
@@ -133,7 +133,7 @@ export function ClaimUsernameForm({
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="At least 8 characters"
                 autoComplete="new-password"
-                className="h-11 bg-background"
+                className="h-11 bg-[var(--dash-layer-3)]"
               />
             </div>
             <div className="space-y-2">
@@ -144,7 +144,7 @@ export function ClaimUsernameForm({
                 onChange={(event) => setConfirmPassword(event.target.value)}
                 placeholder="Repeat your password"
                 autoComplete="new-password"
-                className="h-11 bg-background"
+                className="h-11 bg-[var(--dash-layer-3)]"
               />
               {passwordError ? <p className="text-xs text-destructive">{passwordError}</p> : null}
             </div>

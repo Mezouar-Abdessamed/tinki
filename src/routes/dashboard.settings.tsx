@@ -21,6 +21,7 @@ import { QrButtonVisibility } from "@/components/dashboard/QrButtonVisibility";
 import { PublicLinkDisplay } from "@/components/dashboard/ShareProfileCard";
 import { VerifiedBadgeColorPicker } from "@/components/dashboard/VerifiedBadgeColorPicker";
 import { WatermarkToggle } from "@/components/dashboard/WatermarkToggle";
+import { ExpandingLabel } from "@/components/ExpandingButton";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/lib/auth";
@@ -34,6 +35,7 @@ import {
   useTheme,
   type ThemePreference,
 } from "@/lib/theme";
+import { getThemeTransitionOriginFromEvent } from "@/lib/theme-utils";
 
 export const Route = createFileRoute("/dashboard/settings")({
   head: () => ({
@@ -139,7 +141,7 @@ function SettingsPage() {
                   className="size-11 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <UserRound className="size-11 shrink-0 rounded-full border border-border bg-surface p-2.5 text-primary" />
+                <UserRound className="dash-layer-2 size-11 shrink-0 rounded-full border p-3 text-primary" />
               )}
               <dl className="min-w-0 text-sm">
                 <dt className="text-xs text-muted-foreground">Username</dt>
@@ -157,18 +159,21 @@ function SettingsPage() {
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Public link</dt>
-                <dd className="mt-2 flex items-center gap-1.5 rounded-lg border border-border bg-surface py-1.5 ps-3.5 pe-1.5">
+                <dd className="dash-layer-2 mt-2 flex items-center gap-2 rounded-lg border py-1 ps-4 pe-2">
                   <PublicLinkDisplay url={url} username={profile.username} className="flex-1" />
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button
-                        size="icon"
+                        size="sm"
                         variant="ghost"
-                        className="size-9 shrink-0"
+                        className="group/expand h-9 min-w-9 shrink-0 px-2"
                         onClick={() => void copyLink()}
                         aria-label={t(copied ? "Copied" : "Copy Link")}
                       >
                         {copied ? <Check className="text-primary" /> : <Copy />}
+                        <ExpandingLabel expanded={copied} className="text-xs font-medium">
+                          {t(copied ? "Link copied!" : "Copy Link")}
+                        </ExpandingLabel>
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>{t(copied ? "Copied" : "Copy Link")}</TooltipContent>
@@ -216,7 +221,9 @@ function SettingsPage() {
                     key={option.value}
                     type="button"
                     variant={active ? "tonal" : "outline"}
-                    onClick={() => setTheme(option.value)}
+                    onClick={(event) =>
+                      setTheme(option.value, getThemeTransitionOriginFromEvent(event))
+                    }
                     aria-pressed={active}
                     className={`h-auto min-h-11 min-w-0 gap-2 whitespace-normal px-3 py-2 text-sm ${
                       active ? "border-primary/35 font-medium" : ""
@@ -240,9 +247,11 @@ function SettingsPage() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => setAccent(DEFAULT_ACCENT_COLOR)}
+                    onClick={(event) =>
+                      setAccent(DEFAULT_ACCENT_COLOR, getThemeTransitionOriginFromEvent(event))
+                    }
                     data-testid="settings-accent-reset"
-                    className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                    className="h-8 px-3 text-xs text-muted-foreground hover:text-foreground"
                   >
                     {t("Reset")}
                   </Button>
@@ -251,7 +260,7 @@ function SettingsPage() {
               <div
                 role="radiogroup"
                 aria-label={t("Accent color")}
-                className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+                className="grid grid-cols-2 gap-3 sm:grid-cols-4"
               >
                 {ACCENT_COLOR_OPTIONS.map((option) => {
                   const active = accent === option.id;
@@ -264,11 +273,13 @@ function SettingsPage() {
                       role="radio"
                       aria-checked={active}
                       data-testid={`settings-accent-${option.id}`}
-                      onClick={() => setAccent(option.id)}
-                      className={`group flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-start transition-[border-color,background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none ${
+                      onClick={(event) =>
+                        setAccent(option.id, getThemeTransitionOriginFromEvent(event))
+                      }
+                      className={`group flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-start transition-[border-color,background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none ${
                         active
-                          ? "border-primary/55 bg-primary/[0.08]"
-                          : "border-border bg-surface hover:border-primary/35 hover:bg-secondary/50"
+                          ? "dash-layer-3 border-primary/55 bg-primary/[0.08]"
+                          : "dash-layer-2 hover:border-primary/35 hover:bg-[var(--dash-layer-3)]"
                       }`}
                     >
                       <span
@@ -315,7 +326,7 @@ function SettingsPage() {
                 variant={lang === code ? "tonal" : "outline"}
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
-                className={`h-auto min-h-11 min-w-0 gap-1.5 whitespace-normal px-2 py-2 text-sm ${
+                className={`h-auto min-h-11 min-w-0 gap-2 whitespace-normal px-2 py-2 text-sm ${
                   lang === code ? "border-primary/35 font-medium" : ""
                 }`}
               >
@@ -354,7 +365,7 @@ function SettingsPage() {
                 key={s.to}
                 asChild
                 variant="ghost"
-                className="h-auto w-full justify-start gap-3 whitespace-normal px-2.5 py-4 text-start text-foreground hover:text-foreground"
+                className="h-auto w-full justify-start gap-3 whitespace-normal px-3 py-4 text-start text-foreground hover:text-foreground"
               >
                 <Link to={s.to}>
                   <s.icon className="size-4 shrink-0 text-primary" />
@@ -386,7 +397,7 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal px-2.5 py-3 text-start text-foreground hover:text-foreground"
+              className="h-auto w-full justify-start gap-3 whitespace-normal px-3 py-3 text-start text-foreground hover:text-foreground"
             >
               <Link to="/dashboard/informations">
                 <UserRound className="text-primary" />
@@ -397,7 +408,7 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal px-2.5 py-3 text-start text-foreground hover:text-foreground"
+              className="h-auto w-full justify-start gap-3 whitespace-normal px-3 py-3 text-start text-foreground hover:text-foreground"
             >
               <Link to="/dashboard/informations" search={{ tab: "security" }}>
                 <ShieldCheck className="text-primary" />

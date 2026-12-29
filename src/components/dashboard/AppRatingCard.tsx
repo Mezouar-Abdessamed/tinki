@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { useUndo } from "@/components/UndoProvider";
 import {
   deleteMyAppRating,
   myAppRatingQueryKey,
@@ -19,11 +20,13 @@ const STARS = [1, 2, 3, 4, 5] as const;
 export function AppRatingCard({ profile }: { profile: Profile }) {
   const queryClient = useQueryClient();
   const { t } = useLanguage();
+  const { scheduleUndo, cancelUndo } = useUndo();
   const ratingQuery = useMyAppRating(profile.id);
   const [selected, setSelected] = useState<number>(0);
   const [hovered, setHovered] = useState<number>(0);
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const undoId = `app-rating-remove-${profile.id}`;
 
   useEffect(() => {
     if (ratingQuery.data !== undefined) {
@@ -41,6 +44,7 @@ export function AppRatingCard({ profile }: { profile: Profile }) {
 
   async function commitRating(value: (typeof STARS)[number]) {
     if (busy || value === ratingQuery.data?.rating) return;
+    cancelUndo(undoId);
     const previous = selected;
     setSelected(value);
     setSaving(true);
@@ -63,29 +67,43 @@ export function AppRatingCard({ profile }: { profile: Profile }) {
     }
   }
 
-  async function removeRating() {
+  function removeRating() {
     if (busy || !hasSavedRating) return;
     const previous = ratingQuery.data ?? null;
+    if (!previous) return;
     setSelected(0);
     setHovered(0);
-    setRemoving(true);
-    try {
-      await deleteMyAppRating(profile.id);
-      queryClient.setQueryData<AppRatingRecord | null>(myAppRatingQueryKey(profile.id), null);
-      toast.success(t("Your rating was removed"));
-    } catch {
-      setSelected(previous?.rating ?? 0);
-      toast.error(t("Couldn't remove your rating"));
-    } finally {
-      setRemoving(false);
-    }
+    queryClient.setQueryData<AppRatingRecord | null>(myAppRatingQueryKey(profile.id), null);
+
+    scheduleUndo({
+      id: undoId,
+      label: t("Your rating was removed"),
+      detail: `${previous.rating}/5 · ${t(FEEDBACK_RATING_LABELS[previous.rating as 1 | 2 | 3 | 4 | 5])}`,
+      onUndo: () => {
+        setSelected(previous.rating);
+        queryClient.setQueryData<AppRatingRecord | null>(myAppRatingQueryKey(profile.id), previous);
+        toast.success(t("Rating restored"));
+      },
+      onCommit: async () => {
+        setRemoving(true);
+        try {
+          await deleteMyAppRating(profile.id);
+        } catch {
+          setSelected(previous.rating);
+          queryClient.setQueryData<AppRatingRecord | null>(
+            myAppRatingQueryKey(profile.id),
+            previous,
+          );
+          toast.error(t("Couldn't remove your rating"));
+        } finally {
+          setRemoving(false);
+        }
+      },
+    });
   }
 
   return (
-    <div
-      data-testid="app-rating-card"
-      className="rounded-2xl border border-border bg-surface p-5 sm:p-6"
-    >
+    <div data-testid="app-rating-card" className="dash-card border p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-medium text-foreground">{t("Rate Tinki")}</p>
@@ -98,11 +116,11 @@ export function AppRatingCard({ profile }: { profile: Profile }) {
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-col sm:items-end sm:gap-1">
+        <div className="flex shrink-0 flex-wrap items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
           <div
             role="radiogroup"
             aria-label={t("Your rating")}
-            className="flex items-center gap-0.5"
+            className="flex items-center gap-1"
             onMouseLeave={() => setHovered(0)}
           >
             {STARS.map((value) => {
@@ -136,7 +154,7 @@ export function AppRatingCard({ profile }: { profile: Profile }) {
               );
             })}
           </div>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground sm:justify-end">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:justify-end">
             <p>
               {saving
                 ? t("Saving…")

@@ -19,6 +19,10 @@ import { THEME_INIT_SCRIPT, ThemeProvider } from "@/lib/theme";
 import { isDynamicImportError, tryConsumeChunkReloadAllowance } from "@/lib/route-error-recovery";
 import { CORE_UI_FONT_STYLESHEET } from "@/lib/font-loading";
 import { DEFAULT_PUBLIC_APP_ORIGIN } from "@/lib/profile-query-keys";
+import { MotionConfig } from "motion/react";
+
+import { ElasticOverscroll } from "@/components/ElasticOverscroll";
+import { UndoProvider } from "@/components/UndoProvider";
 
 function NotFoundComponent() {
   return (
@@ -167,16 +171,21 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <LanguageProvider>
-          <AuthProvider>
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-            <Toaster />
-          </AuthProvider>
-        </LanguageProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <LanguageProvider>
+            <AuthProvider>
+              <UndoProvider>
+                <ElasticOverscroll />
+                {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+                <Outlet />
+                <Toaster />
+              </UndoProvider>
+            </AuthProvider>
+          </LanguageProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </MotionConfig>
   );
 }

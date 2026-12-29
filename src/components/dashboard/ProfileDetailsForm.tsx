@@ -4,6 +4,8 @@ import { useBlocker } from "@tanstack/react-router";
 import { BadgeCheck, Camera, ImagePlus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { CoverBanner } from "@/components/CoverBanner";
+import { ExpandingButton } from "@/components/ExpandingButton";
+import { useUndo } from "@/components/UndoProvider";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -111,6 +113,7 @@ export function ProfileDetailsForm({
   onDirtyChange?: (dirty: boolean) => void;
 }) {
   const { t } = useLanguage();
+  const { scheduleUndo, cancelUndo } = useUndo();
   const verified = isProfileVerified(profile);
   const badgeColorQuery = useVerifiedBadgeColor(verified ? profile.id : null);
   const customBadgeColor = normalizeVerifiedBadgeColor(badgeColorQuery.data);
@@ -205,6 +208,7 @@ export function ProfileDetailsForm({
       setAvatarError("That picture is larger than 3 MB");
       return;
     }
+    cancelUndo("profile-avatar-remove");
     setAvatarError(null);
     setPickedFile(file);
     setRemoveAvatar(false);
@@ -220,6 +224,7 @@ export function ProfileDetailsForm({
       setCoverError("Cover photo must be 5 MB or less");
       return;
     }
+    cancelUndo("profile-cover-remove");
     setCoverError(null);
     setCoverFile(file);
     setRemoveCover(false);
@@ -228,6 +233,8 @@ export function ProfileDetailsForm({
   }
 
   function cancel() {
+    cancelUndo("profile-avatar-remove");
+    cancelUndo("profile-cover-remove");
     setUsername(profile.username);
     setDisplayName(profile.display_name ?? "");
     setBio(profile.bio ?? "");
@@ -245,6 +252,8 @@ export function ProfileDetailsForm({
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (!dirty || busy) return;
+    cancelUndo("profile-avatar-remove");
+    cancelUndo("profile-cover-remove");
     setError(null);
     const parsed = usernameSchema.safeParse(username);
     if (!parsed.success) {
@@ -343,7 +352,7 @@ export function ProfileDetailsForm({
       <form onSubmit={save} className="space-y-6" noValidate>
         <section
           aria-labelledby="edit-information-title"
-          className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-7"
+          className="dash-card min-w-0 border p-5 sm:p-7"
         >
           <h2
             id="edit-information-title"
@@ -369,34 +378,47 @@ export function ProfileDetailsForm({
                   }
                 />
                 <div className="absolute end-3 top-3 flex gap-2">
-                  <Button
-                    type="button"
+                  <ExpandingButton
                     variant="outline"
-                    size="icon-sm"
+                    size="sm"
+                    icon={<ImagePlus className="size-4" />}
+                    label={t(hasCover ? "Change Cover Photo" : "Upload Cover Photo")}
                     className="border-white/30 bg-surface/88 text-foreground shadow-sm backdrop-blur-md hover:border-primary/40 hover:bg-surface dark:border-white/15 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-900"
                     title={t(hasCover ? "Change Cover Photo" : "Upload Cover Photo")}
                     aria-label={t(hasCover ? "Change Cover Photo" : "Upload Cover Photo")}
                     onClick={() => coverInput.current?.click()}
-                  >
-                    <ImagePlus className="size-4" />
-                  </Button>
+                  />
                   {hasCover && (
-                    <Button
-                      type="button"
+                    <ExpandingButton
                       variant="outline"
-                      size="icon-sm"
+                      size="sm"
+                      icon={<Trash2 className="size-4" />}
+                      label={t("Remove Cover Photo")}
                       className="border-white/30 bg-surface/88 text-foreground shadow-sm backdrop-blur-md hover:border-destructive/40 hover:bg-surface hover:text-destructive dark:border-white/15 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-900 dark:hover:text-rose-400"
                       title={t("Remove Cover Photo")}
                       aria-label={t("Remove Cover Photo")}
                       onClick={() => {
+                        const prevFile = coverFile;
+                        const prevRemove = removeCover;
+                        const prevX = coverX;
+                        const prevY = coverY;
                         setCoverFile(null);
                         setRemoveCover(true);
                         setCoverX(50);
                         setCoverY(50);
+                        scheduleUndo({
+                          id: "profile-cover-remove",
+                          label: t("Cover photo removed"),
+                          onUndo: () => {
+                            setCoverFile(prevFile);
+                            setRemoveCover(prevRemove);
+                            setCoverX(prevX);
+                            setCoverY(prevY);
+                            toast.success(t("Restored"));
+                          },
+                        });
                       }}
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
+                    />
                   )}
                 </div>
                 {verified && (
@@ -414,7 +436,7 @@ export function ProfileDetailsForm({
                 <div className="relative">
                   <div
                     data-profile-avatar
-                    className="size-24 overflow-hidden rounded-full border-2 border-surface bg-muted shadow-md sm:size-28"
+                    className="size-24 overflow-hidden rounded-full border-2 border-[var(--dash-layer-2)] bg-muted shadow-md sm:size-28"
                   >
                     {shownAvatar ? (
                       <img
@@ -466,8 +488,19 @@ export function ProfileDetailsForm({
                     size="sm"
                     className="mt-2"
                     onClick={() => {
+                      const prevFile = pickedFile;
+                      const prevRemove = removeAvatar;
                       setPickedFile(null);
                       setRemoveAvatar(true);
+                      scheduleUndo({
+                        id: "profile-avatar-remove",
+                        label: t("Profile picture removed"),
+                        onUndo: () => {
+                          setPickedFile(prevFile);
+                          setRemoveAvatar(prevRemove);
+                          toast.success(t("Restored"));
+                        },
+                      });
                     }}
                   >
                     <Trash2 className="size-3.5" />
@@ -563,6 +596,7 @@ export function ProfileDetailsForm({
                   onChange={(e) => setUsername(e.target.value.toLowerCase())}
                   placeholder="yourname"
                   autoComplete="username"
+                  className="bg-[var(--dash-layer-3)]"
                 />
                 <p className="break-all text-xs text-muted-foreground">
                   {`Your page lives at /${username || "…"}`}
@@ -577,6 +611,7 @@ export function ProfileDetailsForm({
                   placeholder="Your name"
                   maxLength={60}
                   autoComplete="name"
+                  className="bg-[var(--dash-layer-3)]"
                 />
                 <p className="text-xs text-muted-foreground">Emojis aren't allowed in your name</p>
               </div>
@@ -589,6 +624,7 @@ export function ProfileDetailsForm({
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Say something about yourself"
+                  className="bg-[var(--dash-layer-3)]"
                 />
                 <p className="text-end text-xs tabular-nums text-muted-foreground">
                   {bio.length}/{BIO_MAX}
@@ -597,7 +633,7 @@ export function ProfileDetailsForm({
             </div>
           </fieldset>
         </section>
-        <div className="sticky bottom-3 z-20 flex flex-col gap-3 rounded-xl border border-border bg-surface/95 px-4 py-3.5 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
+        <div className="dash-layer-3 sticky bottom-3 z-20 flex flex-col gap-3 rounded-xl border bg-[var(--dash-layer-3)]/95 px-4 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
           <div aria-live="polite" className="min-w-0 text-sm">
             <p className={dirty ? "text-primary" : "text-muted-foreground"}>
               {dirty ? "Unsaved changes" : "Up to date"}

@@ -42,7 +42,7 @@ export function QrButtonVisibility({
         <p
           role="status"
           aria-live="polite"
-          className="mt-1 flex min-h-5 items-center gap-1.5 text-xs text-muted-foreground"
+          className="mt-1 flex min-h-5 items-center gap-2 text-xs text-muted-foreground"
         >
           {saving ? (
             <>

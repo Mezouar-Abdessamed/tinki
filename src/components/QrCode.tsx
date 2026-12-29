@@ -1,6 +1,7 @@
 import { Download } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
+import { ExpandingLabel } from "@/components/ExpandingButton";
 import { Button } from "@/components/ui/button";
 import { QR_CENTER_LOGO_URL, renderQrPng, renderQrSvg, type QrAvatar } from "@/lib/qr-render";
 import { DEFAULT_QR_SETTINGS, type QrSettings } from "@/lib/qr-settings";
@@ -91,9 +92,18 @@ export function QrCode({
         )}
       </div>
       {showDownload && (
-        <Button variant="tonal" size="sm" onClick={download} disabled={downloading}>
-          <Download className="me-2 h-4 w-4" />
-          {downloading ? "Preparing…" : "Download QR Code"}
+        <Button
+          variant="tonal"
+          size="sm"
+          onClick={download}
+          disabled={downloading}
+          className="group/expand"
+        >
+          <Download className="me-2 h-4 w-4 shrink-0" />
+          <span>{downloading ? "Preparing…" : "Download QR Code"}</span>
+          <ExpandingLabel expanded={downloading} className="ms-0 font-mono text-[11px] opacity-80">
+            {downloading ? "1024px" : "· 1024px"}
+          </ExpandingLabel>
         </Button>
       )}
     </div>

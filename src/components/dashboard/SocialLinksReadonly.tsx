@@ -15,11 +15,11 @@ export function SocialLinksReadonly({ profile }: Props) {
   });
 
   return (
-    <section className="tactile-card min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
+    <section className="dash-card tactile-card min-w-0 overflow-hidden border p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">Your Social Links</h2>
 
       {links.length === 0 ? (
-        <div className="mt-4 rounded-lg border border-dashed border-border bg-background/60 px-4 py-8 text-center">
+        <div className="dash-card-inner dash-well mt-4 border border-dashed px-4 py-8 text-center">
           <LinkIcon className="mx-auto h-5 w-5 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             You haven't added any social links yet
@@ -33,7 +33,7 @@ export function SocialLinksReadonly({ profile }: Props) {
           {links.map((platform) => (
             <li
               key={platform.key}
-              className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border border-border bg-background px-3.5 py-2.5 transition-colors hover:border-primary/40 sm:grid-cols-[auto_auto_minmax(0,1fr)]"
+              className="dash-card-inner grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border px-4 py-2 transition-colors hover:border-primary/40 sm:grid-cols-[auto_auto_minmax(0,1fr)]"
             >
               <SocialIcon platform={platform.key} className="h-4 w-4 shrink-0 text-primary" />
               <span className="truncate text-sm font-medium">{platform.label}</span>

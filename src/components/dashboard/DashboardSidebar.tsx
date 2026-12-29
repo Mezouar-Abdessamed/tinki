@@ -12,8 +12,9 @@ import {
   ShieldUser,
   UserCog,
 } from "lucide-react";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
+import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { NotificationCenter } from "@/components/dashboard/NotificationCenter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TinkiBrand } from "@/components/TinkiBrand";
@@ -70,13 +71,20 @@ function NavLinks({
 }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const groups = getDashboardNavGroups(isFeedbackAdmin);
+  const navRef = useRef<HTMLElement>(null);
 
   return (
-    <nav aria-label="Dashboard navigation" className="flex flex-col gap-1">
+    <nav
+      ref={navRef}
+      data-has-sliding-indicator="true"
+      aria-label="Dashboard navigation"
+      className="relative flex flex-col gap-1"
+    >
+      <SlidingIndicator containerRef={navRef} activeKey={pathname} variant="sidebar" />
       {groups.map((group, groupIndex) => (
         <Fragment key={group[0].to}>
           {groupIndex > 0 && (
-            <hr className="mx-2 my-1.5 border-slate-900/[0.08] dark:border-white/[0.08]" />
+            <hr className="mx-2 my-2 border-slate-900/[0.08] dark:border-white/[0.08]" />
           )}
           {group.map((item) => {
             const active = pathname === item.to;
@@ -92,7 +100,9 @@ function NavLinks({
                 aria-current={active ? "page" : undefined}
                 aria-label={feedbackBadge ? `${item.label} (${newFeedbackCount} new)` : undefined}
                 data-active={active ? "true" : "false"}
-                className={`sidebar-glass-item group/nav flex min-h-11 min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-sm lg:min-h-10 ${
+                data-indicator-id={item.to}
+                data-tactile-press="true"
+                className={`sidebar-glass-item group/nav flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-sm lg:min-h-10 relative z-10 ${
                   active ? "font-medium" : ""
                 }`}
               >
@@ -108,7 +118,7 @@ function NavLinks({
                     data-testid="sidebar-feedbacks-new-badge"
                     aria-hidden="true"
                     className={`flex h-5 min-w-5 shrink-0 select-none items-center justify-center whitespace-nowrap rounded-full bg-red-600 text-[11px] font-semibold leading-none tracking-tight text-white tabular-nums ${
-                      feedbackBadge.length > 1 ? "px-1.5" : ""
+                      feedbackBadge.length > 1 ? "px-2" : ""
                     }`}
                   >
                     {feedbackBadge}
@@ -139,7 +149,7 @@ function Brand({
     <Link
       to="/dashboard"
       onClick={onNavigate}
-      className="inline-flex min-h-10 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex min-h-10 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <TinkiBrand size={size} />
     </Link>
@@ -224,19 +234,19 @@ export function DashboardSidebar({
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
-  const glassIconButtonClass = "sidebar-glass-icon-btn h-11 w-11 rounded-xl";
+  const glassIconButtonClass = "sidebar-glass-icon-btn h-11 w-11 rounded-lg";
   const utilityActionClass =
-    "sidebar-glass-action h-11 w-full justify-start gap-3 rounded-xl px-3 text-sm font-normal lg:h-10";
+    "sidebar-glass-action h-11 w-full justify-start gap-3 rounded-lg px-3 text-sm font-normal lg:h-10";
 
   return (
     <>
       {/* Desktop: persistent floating frosted-glass sidebar */}
       <aside
         data-scrolled={navScrolled ? "true" : "false"}
-        className="sidebar-glass hidden w-64 shrink-0 rounded-[24px] lg:sticky lg:top-4 lg:my-4 lg:ms-4 lg:flex lg:h-[calc(100vh-2rem)] lg:flex-col lg:justify-between lg:gap-4 lg:overflow-y-auto lg:px-3.5 lg:py-4 lg:[scrollbar-width:none] lg:[-ms-overflow-style:none] lg:[&::-webkit-scrollbar]:hidden"
+        className="sidebar-glass hidden w-64 shrink-0 rounded-[24px] lg:sticky lg:top-4 lg:my-4 lg:ms-4 lg:flex lg:h-[calc(100vh-2rem)] lg:flex-col lg:justify-between lg:gap-4 lg:overflow-y-auto lg:px-4 lg:py-4 lg:[scrollbar-width:none] lg:[-ms-overflow-style:none] lg:[&::-webkit-scrollbar]:hidden"
       >
         <div className="space-y-4">
-          <div className="px-2 pt-0.5">
+          <div className="px-2 pt-1">
             <Brand size="md" />
           </div>
           <NavLinks isFeedbackAdmin={isFeedbackAdmin} newFeedbackCount={newFeedbackCount} />
@@ -254,7 +264,7 @@ export function DashboardSidebar({
       <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4 lg:hidden">
         <div
           data-scrolled={navScrolled ? "true" : "false"}
-          className="sidebar-glass pointer-events-auto relative mx-auto grid h-14 w-full grid-cols-[auto_1fr_auto] items-center gap-2 rounded-[20px] px-2.5 sm:h-16 sm:gap-3 sm:rounded-[24px] sm:px-4"
+          className="sidebar-glass pointer-events-auto relative mx-auto grid h-14 w-full grid-cols-[auto_1fr_auto] items-center gap-2 rounded-[20px] px-3 sm:h-16 sm:gap-3 sm:rounded-[24px] sm:px-4"
         >
           <div className="justify-self-start">
             <Sheet open={open} onOpenChange={setOpen}>
@@ -282,13 +292,13 @@ export function DashboardSidebar({
               <SheetContent
                 side={lang === "ar" ? "right" : "left"}
                 overlayClassName="bg-slate-950/24 backdrop-blur-[6px] dark:bg-slate-950/60"
-                closeClassName="sidebar-glass-icon-btn end-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl opacity-100 data-[state=open]:bg-transparent"
+                closeClassName="sidebar-glass-icon-btn end-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg opacity-100 data-[state=open]:bg-transparent"
                 className="sidebar-glass-drawer flex w-[min(18.5rem,86vw)] flex-col overflow-y-auto p-4 sm:p-5"
               >
                 <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
                 <div className="flex flex-1 flex-col justify-between gap-6">
                   <div className="space-y-5">
-                    <div className="px-2 pe-12 pt-0.5">
+                    <div className="px-2 pe-12 pt-1">
                       <Brand size="md" onNavigate={() => setOpen(false)} />
                     </div>
                     <NavLinks
@@ -316,7 +326,7 @@ export function DashboardSidebar({
           <div className="justify-self-center">
             <Brand size="sm" />
           </div>
-          <div className="flex items-center gap-1.5 justify-self-end">
+          <div className="flex items-center gap-2 justify-self-end">
             <NotificationCenter className={glassIconButtonClass} />
             <ThemeToggle className={glassIconButtonClass} />
           </div>
