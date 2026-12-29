@@ -31,8 +31,9 @@ export function LinkPreviewCard({
   const cardTitle = displayName?.trim()
     ? `${displayName.trim()} (@${username}) — Tinki`
     : `@${username} — Tinki`;
+  const trimmedBio = bio?.trim() ?? "";
   const cardDescription =
-    bio?.trim() || `Find every social account of @${username} in one place, or scan their QR code.`;
+    trimmedBio || `Find every social account of @${username} in one place, or scan their QR code.`;
 
   return (
     <section className="dash-card tactile-card min-w-0 overflow-hidden border p-5 sm:p-6">
@@ -64,7 +65,13 @@ export function LinkPreviewCard({
             {cleanHost}
           </p>
           <p className="truncate text-sm font-semibold text-foreground">{cardTitle}</p>
-          <p className="line-clamp-2 text-xs text-muted-foreground">{cardDescription}</p>
+          <p
+            translate={trimmedBio ? "no" : undefined}
+            data-no-i18n={trimmedBio ? "" : undefined}
+            className="line-clamp-2 text-xs text-muted-foreground"
+          >
+            {cardDescription}
+          </p>
         </div>
       </div>
     </section>

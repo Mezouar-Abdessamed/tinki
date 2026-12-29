@@ -213,7 +213,7 @@ function PublicProfilePage() {
 
   if (profileQuery.isError) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+      <main className="flex min-h-dvh items-center justify-center bg-background px-6 py-10">
         <div
           className="tactile-card w-full max-w-md rounded-2xl border border-border bg-surface p-8 text-start shadow-sm"
           role="alert"
@@ -236,7 +236,7 @@ function PublicProfilePage() {
 
   if (!profile) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+      <main className="flex min-h-dvh items-center justify-center bg-background px-6 py-10">
         <div className="tactile-card w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-sm sm:p-10">
           <p className="font-display text-5xl font-bold tracking-tight text-foreground">404</p>
           <h1 className="mt-4 font-display text-xl font-semibold text-foreground">No page here</h1>
@@ -268,7 +268,7 @@ function PublicProfilePage() {
 
   return (
     <main
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 sm:py-14"
+      className="relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip bg-background px-4 py-8 sm:py-10"
       style={pageBackground}
     >
       {pageVideo ? <PageBackgroundVideo src={pageVideo} /> : null}
@@ -317,7 +317,7 @@ function PublicProfilePage() {
           tilt
         />
 
-        <div className="mt-7 flex flex-col items-center gap-3">
+        <div className="mt-6 flex flex-col items-center gap-3">
           <Button
             asChild
             variant="outline"

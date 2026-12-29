@@ -243,7 +243,7 @@ export function DashboardSidebar({
       {/* Desktop: persistent floating frosted-glass sidebar */}
       <aside
         data-scrolled={navScrolled ? "true" : "false"}
-        className="sidebar-glass hidden w-64 shrink-0 rounded-[24px] lg:sticky lg:top-4 lg:my-4 lg:ms-4 lg:flex lg:h-[calc(100vh-2rem)] lg:flex-col lg:justify-between lg:gap-4 lg:overflow-y-auto lg:px-4 lg:py-4 lg:[scrollbar-width:none] lg:[-ms-overflow-style:none] lg:[&::-webkit-scrollbar]:hidden"
+        className="sidebar-glass hidden w-64 shrink-0 rounded-[24px] lg:sticky lg:top-4 lg:my-4 lg:ms-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:justify-between lg:gap-4 lg:overflow-y-auto lg:px-4 lg:py-4 lg:[scrollbar-width:none] lg:[-ms-overflow-style:none] lg:[&::-webkit-scrollbar]:hidden"
       >
         <div className="space-y-4">
           <div className="px-2 pt-1">

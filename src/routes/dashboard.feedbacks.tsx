@@ -645,8 +645,8 @@ function FeedbacksPage() {
   const isRefreshing = ratingsQuery.isFetching || feedbacksQuery.isFetching;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+    <div className="mx-auto max-w-4xl space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             {t("Feedbacks")}

@@ -263,7 +263,7 @@ function Landing() {
   const faqColumns = [LANDING_FAQ.slice(0, faqMidpoint), LANDING_FAQ.slice(faqMidpoint)];
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
+    <div className="relative min-h-dvh overflow-x-clip bg-background text-foreground">
       <SmoothScroll />
 
       {/* Top Navigation */}
@@ -403,8 +403,8 @@ function Landing() {
 
       <main className="relative z-10">
         {/* Hero Split + Full-Width Proof Specs */}
-        <section className="w-full px-5 pt-10 pb-12 sm:px-8 lg:flex lg:min-h-[calc(100svh-4rem)] lg:flex-col lg:justify-between lg:px-14 lg:py-12 xl:px-20">
-          <div className="my-auto grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <section className="w-full px-5 pt-8 pb-10 sm:px-8 lg:px-14 lg:pt-12 lg:pb-12 xl:px-20">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="flex flex-col items-center text-center lg:col-span-7 lg:items-start lg:text-start">
               <h1
                 style={{
@@ -533,7 +533,7 @@ function Landing() {
           </div>
 
           {/* 4-column Architectural Specs Strip */}
-          <dl className="mt-14 grid grid-cols-2 border-y border-border sm:grid-cols-4">
+          <dl className="mt-10 grid grid-cols-2 border-y border-border sm:grid-cols-4 lg:mt-12">
             {HERO_SPECS.map((spec, index) => (
               <div
                 key={spec.label}
@@ -555,14 +555,14 @@ function Landing() {
 
         {/* Live Interactive Showcase (BrowserFrame + DemoPublicProfile) */}
         <section className="border-t border-border bg-secondary/35">
-          <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
+          <div className="w-full px-5 py-12 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
             <SectionHead
               center
               title="See your page adapt in real time"
               body="Switch between themes below to watch the background, card surface, typography, and icons update together — no guesswork before you publish."
             />
 
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
               <div
                 ref={themeTabsRef}
                 role="group"
@@ -640,13 +640,13 @@ function Landing() {
 
         {/* Capabilities Bento */}
         <section id="features" className="scroll-mt-20 border-t border-border">
-          <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
+          <div className="w-full px-5 py-12 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
             <SectionHead
               title="Every detail visitors notice, built in"
               body="From link order and cover framing to readable QR codes and country insights, every piece works in harmony so your page feels finished."
             />
 
-            <div className="mt-12 grid overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_12px_36px_-24px_rgba(15,23,42,0.12)] lg:grid-cols-12">
+            <div className="mt-8 grid overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_12px_36px_-24px_rgba(15,23,42,0.12)] lg:mt-10 lg:grid-cols-12">
               {/* Socials + Custom Links */}
               <ScrollReveal className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-background/50 sm:p-8 lg:col-span-7 lg:border-e">
                 <div className="min-w-0">
@@ -884,7 +884,7 @@ function Landing() {
 
         {/* Customization, Video Backgrounds & Interactive Typography Studio */}
         <section id="customization" className="scroll-mt-20 border-t border-border bg-secondary/35">
-          <div className="grid w-full items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:px-14 lg:py-24 xl:px-20">
+          <div className="grid w-full items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-2 lg:px-14 lg:py-16 xl:px-20">
             <div className="min-w-0">
               <SectionHead
                 title="Give your page a voice of its own"
@@ -1084,7 +1084,7 @@ function Landing() {
 
         {/* Interactive Branded QR Studio */}
         <section id="qr-studio" className="scroll-mt-20 border-t border-border">
-          <div className="grid w-full items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-14 lg:py-24 xl:px-20">
+          <div className="grid w-full items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-14 lg:py-16 xl:px-20">
             <ScrollReveal className="flex min-w-0 flex-col items-center">
               <div className="tactile-card flex w-full max-w-xs flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-6 shadow-[0_20px_48px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_54px_-24px_rgba(0,0,0,0.68)]">
                 <DemoQr size={196} settings={qrSettings} />
@@ -1227,7 +1227,7 @@ function Landing() {
 
         {/* Analytics */}
         <section id="analytics" className="scroll-mt-20 border-t border-border bg-secondary/35">
-          <div className="grid w-full items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:px-14 lg:py-24 xl:px-20">
+          <div className="grid w-full items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:px-14 lg:py-16 xl:px-20">
             <SectionHead
               title="Know what connects with your audience"
               body="See who opened your page, which links earned clicks, and which countries tuned in — with your own visits automatically excluded."
@@ -1243,13 +1243,13 @@ function Landing() {
 
         {/* Three Steps */}
         <section id="how-it-works" className="scroll-mt-20 border-t border-border">
-          <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
+          <div className="w-full px-5 py-12 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
             <SectionHead
               title="From blank page to live link in minutes"
               body="No clutter, no complicated builders — just three clear steps from signup to sharing."
             />
 
-            <ol className="mt-12 grid gap-8 md:grid-cols-3">
+            <ol className="mt-8 grid gap-8 lg:mt-10 md:grid-cols-3">
               {WORKFLOW_STEPS.map((s, i) => (
                 <ScrollReveal key={s.title} delay={i * 70}>
                   <li className="border-t-2 border-border pt-6">
@@ -1268,9 +1268,9 @@ function Landing() {
 
         {/* FAQ Accordion */}
         <section id="faq" className="scroll-mt-20 border-t border-border bg-secondary/35">
-          <div className="w-full px-5 py-20 sm:px-8 lg:px-14 lg:py-24 xl:px-20">
+          <div className="w-full px-5 py-12 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
             <SectionHead title="Straight answers" />
-            <ScrollReveal className="mt-12 grid gap-x-10 lg:grid-cols-2">
+            <ScrollReveal className="mt-8 grid gap-x-10 lg:mt-10 lg:grid-cols-2">
               {faqColumns.map((column, colIdx) => (
                 <Accordion
                   key={colIdx}
@@ -1298,7 +1298,7 @@ function Landing() {
 
         {/* Final CTA */}
         <section className="border-t border-border">
-          <ScrollReveal className="w-full px-5 py-20 sm:px-8 lg:px-14 xl:px-20">
+          <ScrollReveal className="w-full px-5 py-12 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
             <div className="tactile-card flex flex-col items-start justify-between gap-8 rounded-2xl border border-border bg-surface p-7 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_52px_-26px_rgba(0,0,0,0.65)] sm:p-12 md:flex-row md:items-center">
               <div className="max-w-xl">
                 <h2 className="font-display text-3xl font-semibold text-balance text-foreground sm:text-4xl">
@@ -1323,7 +1323,7 @@ function Landing() {
 
       {/* Quiet Footer */}
       <footer className="relative z-10 border-t border-border bg-background">
-        <div className="grid w-full gap-10 px-5 py-14 sm:grid-cols-[1.5fr_1fr_1fr] sm:px-8 lg:px-14 xl:px-20">
+        <div className="grid w-full gap-10 px-5 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:px-8 lg:px-14 xl:px-20">
           <div>
             <Link to="/" className="inline-flex items-center">
               <TinkiBrand size="lg" />

@@ -10,6 +10,7 @@ import {
   collectMutationWork,
   COMPILED_PATTERN_COUNT,
   formatFromVisitorsTranslation,
+  formatUniqueVisitorsTranslation,
   translateTrimmedCached,
   translateWithPatterns,
 } from "../src/lib/i18n-engine";
@@ -130,5 +131,76 @@ describe("2.2 LanguageProvider static optimization boundaries", () => {
     expect(src).toContain("hasTranslatedAnyNode");
     expect(src).toContain("finally {");
     expect(src).not.toContain("new Intl.PluralRules");
+  });
+
+  it("protects user bio text from translation in ProfileCard and LinkPreviewCard", () => {
+    const profileCard = readFileSync(resolve(rootDir, "src/components/ProfileCard.tsx"), "utf8");
+    const bioSection = profileCard.slice(
+      profileCard.indexOf("{profile.bio ?"),
+      profileCard.indexOf("{profile.bio ?") + 260,
+    );
+    expect(bioSection).toContain('translate="no"');
+    expect(bioSection).toContain('data-no-i18n=""');
+
+    const linkPreview = readFileSync(
+      resolve(rootDir, "src/components/dashboard/LinkPreviewCard.tsx"),
+      "utf8",
+    );
+    expect(linkPreview).toContain('translate={trimmedBio ? "no" : undefined}');
+    expect(linkPreview).toContain('data-no-i18n={trimmedBio ? "" : undefined}');
+  });
+
+  it("translates visitor counts, About labels, password feedback, and skeleton labels across all locales", () => {
+    expect(formatUniqueVisitorsTranslation(FR, "1 unique visitor", "fr")).toBe("1 visiteur unique");
+    expect(formatUniqueVisitorsTranslation(ES, "4 unique visitors", "es")).toBe(
+      "4 visitantes únicos",
+    );
+    expect(formatUniqueVisitorsTranslation(DE, "3 unique visitors", "de")).toBe(
+      "3 eindeutige Besucher",
+    );
+    expect(formatUniqueVisitorsTranslation(AR, "1 unique visitor", "ar")).toBe("زائر فريد واحد");
+    expect(formatUniqueVisitorsTranslation(AR, "2 unique visitors", "ar")).toBe("زائران فريدان");
+    expect(formatUniqueVisitorsTranslation(AR, "5 unique visitors", "ar")).toBe("5 زوار فريدين");
+
+    expect(translateWithPatterns("About Unique Visitors", "ar", AR)).toBe(
+      `حول ${AR["Unique Visitors"]}`,
+    );
+    expect(translateWithPatterns("About Social Clicks", "fr", FR)).toBe(
+      `À propos de ${FR["Social Clicks"]}`,
+    );
+    expect(translateWithPatterns("About Custom Link Clicks", "es", ES)).toBe(
+      `Acerca de ${ES["Custom Link Clicks"]}`,
+    );
+    expect(translateWithPatterns("About Unique Visitors", "de", DE)).toBe(
+      `Über ${DE["Unique Visitors"]}`,
+    );
+
+    const requiredKeys = [
+      "visitor",
+      "visitors",
+      "Password strength",
+      "Same as current",
+      "Weak",
+      "Fair",
+      "Strong",
+      "Very strong",
+      "At least one letter",
+      "At least one number",
+      "Choose a different password from your current one",
+      "Passwords match",
+      "Use 8+ characters with at least one letter and one number.",
+      "Loading page",
+      "Loading dashboard",
+      "Loading profile",
+      "Loading",
+      "Loading links",
+      "Edit",
+      "Delete",
+    ];
+    for (const dict of [AR, FR, ES, DE]) {
+      for (const key of requiredKeys) {
+        expect(dict[key], `Missing key "${key}"`).toBeTruthy();
+      }
+    }
   });
 });

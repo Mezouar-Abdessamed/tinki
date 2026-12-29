@@ -17,7 +17,7 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <main className="grid min-h-screen bg-background text-foreground lg:grid-cols-12">
+    <main className="grid min-h-dvh bg-background text-foreground lg:grid-cols-12">
       {/* Desktop Left Studio Rail */}
       <aside className="relative hidden flex-col justify-between overflow-hidden border-e border-border bg-sidebar px-10 py-10 lg:col-span-5 lg:flex xl:px-14">
         <div
@@ -56,7 +56,7 @@ export function AuthShell({
       </aside>
 
       {/* Primary Form Canvas */}
-      <section className="flex flex-col justify-between px-5 py-8 sm:px-10 lg:col-span-7 lg:px-16 xl:px-24">
+      <section className="flex flex-col justify-between px-5 py-6 sm:px-10 lg:col-span-7 lg:px-16 xl:px-24">
         <div className="flex items-center justify-between gap-4 lg:hidden">
           <Link to="/" className="inline-flex min-h-11 items-center">
             <TinkiBrand size="md" />
@@ -73,7 +73,7 @@ export function AuthShell({
           </div>
         </div>
 
-        <div className="mx-auto my-auto w-full max-w-[400px] py-10 lg:py-0">
+        <div className="mx-auto my-auto w-full max-w-[400px] py-6 lg:py-4">
           <header className="space-y-2">
             <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               {title}

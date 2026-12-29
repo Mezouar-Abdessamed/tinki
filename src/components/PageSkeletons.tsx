@@ -280,7 +280,7 @@ export function DashboardRouteSkeleton({ pathname = "/dashboard" }: { pathname?:
 export function DashboardShellSkeleton({ pathname = "/dashboard" }: { pathname?: string }) {
   return (
     <div
-      className="dash-shell flex min-h-screen w-full flex-col overflow-x-clip lg:flex-row"
+      className="dash-shell flex min-h-dvh w-full flex-col overflow-x-clip lg:flex-row"
       aria-busy="true"
       aria-label="Loading dashboard"
     >
@@ -297,7 +297,7 @@ export function DashboardShellSkeleton({ pathname = "/dashboard" }: { pathname?:
 
       {/* Desktop floating glass sidebar */}
       <aside className="hidden w-72 shrink-0 p-4 lg:flex">
-        <div className="flex h-full min-h-[calc(100vh-2rem)] w-full flex-col rounded-[24px] border border-border/60 bg-[var(--dash-layer-2)] p-4">
+        <div className="flex h-full min-h-[calc(100dvh-2rem)] w-full flex-col rounded-[24px] border border-border/60 bg-[var(--dash-layer-2)] p-4">
           <Skeleton className="h-8 w-28 rounded-md" />
           <div className="mt-8 flex-1 space-y-2">
             {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
@@ -312,7 +312,7 @@ export function DashboardShellSkeleton({ pathname = "/dashboard" }: { pathname?:
       </aside>
 
       {/* Main canvas */}
-      <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-8 sm:pt-7 lg:px-12 lg:pt-4 lg:pb-24">
+      <main className="min-w-0 flex-1 px-4 pt-5 pb-20 sm:px-8 sm:pt-7 lg:px-12 lg:pt-4 lg:pb-12">
         <div className="mx-auto w-full min-w-0 max-w-6xl">
           <div className="hidden items-center justify-end pb-3 lg:flex">
             <Skeleton className="size-10 rounded-lg" />
@@ -362,7 +362,7 @@ export function PublicProfileCardSkeleton() {
 export function PublicProfileSkeleton() {
   return (
     <main
-      className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10 sm:py-14"
+      className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-8 sm:py-10"
       role="status"
       aria-busy="true"
       aria-label="Loading profile"
@@ -407,7 +407,7 @@ export function AuthFormSkeleton({
 export function RoutePendingSkeleton() {
   return (
     <div
-      className="flex min-h-screen w-full items-center justify-center bg-background px-4 py-12"
+      className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-10"
       role="status"
       aria-busy="true"
       aria-label="Loading"

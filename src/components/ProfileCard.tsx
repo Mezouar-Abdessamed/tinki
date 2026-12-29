@@ -372,6 +372,8 @@ export function ProfileCard({
 
         {profile.bio ? (
           <p
+            translate="no"
+            data-no-i18n=""
             className="mt-4 w-full max-w-sm break-words text-sm leading-relaxed text-muted-foreground"
             style={bioStyle}
           >

@@ -16,7 +16,17 @@ const ARABIC_FROM_KEY_BY_CATEGORY: Record<Intl.LDMLPluralRule, string> = {
   other: "from {count} visitors (other)",
 };
 
+const ARABIC_UNIQUE_KEY_BY_CATEGORY: Record<Intl.LDMLPluralRule, string> = {
+  zero: "{count} unique visitors (other)",
+  one: "{count} unique visitor",
+  two: "{count} unique visitors (two)",
+  few: "{count} unique visitors (few)",
+  many: "{count} unique visitors (many)",
+  other: "{count} unique visitors (other)",
+};
+
 const FROM_VISITORS_RE = /^from (\d[\d.,\u00a0\u202f ]*) visitors?$/;
+const UNIQUE_VISITORS_RE = /^(\d[\d.,\u00a0\u202f ]*) unique visitors?$/;
 
 const PATTERN_TABLES: Record<
   Exclude<Lang, "en">,
@@ -101,6 +111,7 @@ const PATTERN_TABLES: Record<
       /^Yes\. You can add (\d+) platforms including (.+?)\.?$/,
       (m) => `نعم. يمكنك إضافة ${m[1]} منصة، منها ${m[2]}`,
     ],
+    [/^About (.+)$/, (m, dict) => `حول ${dict[m[1]!] ?? m[1]}`],
   ],
   fr: [
     [/^Your page lives at \/(.+)$/, (m) => `Votre page est accessible à /${m[1]}`],
@@ -187,6 +198,7 @@ const PATTERN_TABLES: Record<
       /^Yes\. You can add (\d+) platforms including (.+?)\.?$/,
       (m) => `Oui. Vous pouvez ajouter ${m[1]} plateformes, dont ${m[2]}.`,
     ],
+    [/^About (.+)$/, (m, dict) => `À propos de ${dict[m[1]!] ?? m[1]}`],
   ],
   es: [
     [/^Your page lives at \/(.+)$/, (m) => `Tu página está en /${m[1]}`],
@@ -273,6 +285,7 @@ const PATTERN_TABLES: Record<
       /^Yes\. You can add (\d+) platforms including (.+?)\.?$/,
       (m) => `Sí. Puedes añadir ${m[1]} plataformas, incluyendo ${m[2]}.`,
     ],
+    [/^About (.+)$/, (m, dict) => `Acerca de ${dict[m[1]!] ?? m[1]}`],
   ],
   de: [
     [/^Your page lives at \/(.+)$/, (m) => `Deine Seite ist unter /${m[1]} erreichbar`],
@@ -362,6 +375,7 @@ const PATTERN_TABLES: Record<
       /^Yes\. You can add (\d+) platforms including (.+?)\.?$/,
       (m) => `Ja. Du kannst ${m[1]} Plattformen hinzufügen, darunter ${m[2]}.`,
     ],
+    [/^About (.+)$/, (m, dict) => `Über ${dict[m[1]!] ?? m[1]}`],
   ],
 };
 
@@ -393,6 +407,29 @@ export function formatFromVisitorsTranslation(
   }
 
   const template = numeric === 1 ? dict["from {count} visitor"] : dict["from {count} visitors"];
+  return template ? template.replace("{count}", rawCount) : null;
+}
+
+export function formatUniqueVisitorsTranslation(
+  dict: Dict,
+  trimmed: string,
+  lang: Lang,
+): string | null {
+  if (!trimmed.includes(" unique visitor")) return null;
+  const match = trimmed.match(UNIQUE_VISITORS_RE);
+  if (!match) return null;
+  const rawCount = match[1]!.trim();
+  const numeric = Number.parseInt(rawCount.replace(/\D+/g, ""), 10);
+  if (!Number.isFinite(numeric)) return null;
+
+  if (lang === "ar") {
+    const category = ARABIC_PLURAL_RULES.select(numeric);
+    const template =
+      dict[ARABIC_UNIQUE_KEY_BY_CATEGORY[category]] ?? dict["{count} unique visitors (other)"];
+    return template ? template.replace("{count}", rawCount) : null;
+  }
+
+  const template = numeric === 1 ? dict["{count} unique visitor"] : dict["{count} unique visitors"];
   return template ? template.replace("{count}", rawCount) : null;
 }
 
@@ -433,6 +470,7 @@ export function translateTrimmedCached(trimmed: string, lang: Lang, dict: Dict):
   const hit =
     dict[trimmed] ??
     formatFromVisitorsTranslation(dict, trimmed, lang) ??
+    formatUniqueVisitorsTranslation(dict, trimmed, lang) ??
     translateWithPatterns(trimmed, lang, dict);
   if (cache.size >= TRANSLATION_CACHE_LIMIT) {
     cache.clear();

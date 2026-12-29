@@ -26,7 +26,7 @@ import { UndoProvider } from "@/components/UndoProvider";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-6 py-10">
       <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-sm sm:p-10">
         <p className="font-display text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
           404
@@ -60,7 +60,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error, isModuleFetchError]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-6 py-10">
       <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-sm sm:p-10">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
           This page didn't load
