@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from "react";
 
 import { ExpandingLabel } from "@/components/ExpandingButton";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { QR_CENTER_LOGO_URL, renderQrPng, renderQrSvg, type QrAvatar } from "@/lib/qr-render";
 import { DEFAULT_QR_SETTINGS, type QrSettings } from "@/lib/qr-settings";
 
@@ -85,9 +86,10 @@ export function QrCode({
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         ) : (
-          <div
+          <Skeleton
             style={{ width: size, height: size }}
-            className="max-w-full animate-pulse rounded-md bg-muted"
+            className="max-w-full rounded-md"
+            aria-label="Generating QR code"
           />
         )}
       </div>

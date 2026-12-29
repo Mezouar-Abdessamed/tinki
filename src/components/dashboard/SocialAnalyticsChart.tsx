@@ -5,6 +5,7 @@ import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { FlipList } from "@/components/FlipList";
 import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { SocialIcon } from "@/components/SocialIcon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { computeIntegerAxisTicks } from "@/lib/analytics-charts";
 import { useLanguage } from "@/lib/i18n";
 import { SOCIAL_PLATFORMS, type SocialKey } from "@/lib/social-platforms";
@@ -89,7 +90,25 @@ export function SocialAnalyticsChart({
       </div>
 
       {loading ? (
-        <div className="dash-card-inner dash-well mt-6 h-64 animate-pulse" />
+        <div className="mt-6 space-y-6" aria-busy="true">
+          <div className="space-y-3">
+            {["88%", "68%", "52%", "38%", "24%"].map((width, idx) => (
+              <div key={idx} className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2">
+                <Skeleton className="ms-auto h-3 w-12 rounded-sm" />
+                <Skeleton className="h-4 rounded-sm" style={{ width }} />
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="dash-card-inner flex items-center gap-3 border px-3 py-2">
+                <Skeleton className="size-4 shrink-0 rounded-sm" />
+                <Skeleton className="h-3 w-20 rounded-sm" />
+                <Skeleton className="ms-auto h-3 w-8 rounded-sm" />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : total === 0 ? (
         <div className="dash-card-inner dash-well mt-5 border border-dashed px-4 py-10 text-center">
           <BarChart3 className="mx-auto h-6 w-6 text-muted-foreground" />

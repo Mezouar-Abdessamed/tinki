@@ -4,6 +4,7 @@ import { KeyRound, Mail } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { PasswordMatchFeedback, PasswordStrengthFeedback } from "@/components/PasswordFeedback";
 import { PasswordInput } from "@/components/PasswordInput";
 import { Label } from "@/components/ui/label";
 import { authApi } from "@/lib/api-client";
@@ -65,7 +66,10 @@ export function ChangePasswordForm() {
             <PasswordInput
               id="current-password"
               value={currentPassword}
-              onChange={(event) => setCurrentPassword(event.target.value)}
+              onChange={(event) => {
+                setCurrentPassword(event.target.value);
+                if (error) setError(null);
+              }}
               autoComplete="current-password"
               className="h-11 bg-[var(--dash-layer-3)]"
             />
@@ -75,20 +79,28 @@ export function ChangePasswordForm() {
             <PasswordInput
               id="new-password"
               value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
+              onChange={(event) => {
+                setNewPassword(event.target.value);
+                if (error) setError(null);
+              }}
               autoComplete="new-password"
               className="h-11 bg-[var(--dash-layer-3)]"
             />
+            <PasswordStrengthFeedback password={newPassword} currentPassword={currentPassword} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="confirm-password">Confirm Password</Label>
             <PasswordInput
               id="confirm-password"
               value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
+              onChange={(event) => {
+                setConfirmPassword(event.target.value);
+                if (error) setError(null);
+              }}
               autoComplete="new-password"
               className="h-11 bg-[var(--dash-layer-3)]"
             />
+            <PasswordMatchFeedback password={newPassword} confirmPassword={confirmPassword} />
           </div>
           {error ? (
             <p role="alert" className="text-xs text-destructive">

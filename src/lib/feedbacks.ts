@@ -707,9 +707,17 @@ export function retainAdminFeedbackBadgeListeners(
     let unsubReadState: (() => void) | null = null;
 
     entry.cleanup = () => {
-      unsubFeedbacks?.();
+      const safeUnsub = (fn: (() => void) | null) => {
+        if (!fn) return;
+        try {
+          fn();
+        } catch {
+          /* ignore teardown errors if Firestore AsyncQueue has already failed */
+        }
+      };
+      safeUnsub(unsubFeedbacks);
       unsubFeedbacks = null;
-      unsubReadState?.();
+      safeUnsub(unsubReadState);
       unsubReadState = null;
     };
 

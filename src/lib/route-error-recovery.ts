@@ -56,3 +56,34 @@ export function tryConsumeChunkReloadAllowance(
     return false;
   }
 }
+
+export const FIRESTORE_ASSERTION_RELOAD_STORAGE_KEY = "tinki:firestore-assertion-reload-attempted";
+export const FIRESTORE_ASSERTION_RELOAD_COOLDOWN_MS = 30_000;
+
+const FIRESTORE_INTERNAL_ASSERTION_PATTERN = /FIRESTORE\s*\([^)]*\)\s*INTERNAL ASSERTION FAILED/i;
+
+export function isFirestoreInternalAssertionError(error: unknown): boolean {
+  const message = extractErrorMessage(error);
+  return FIRESTORE_INTERNAL_ASSERTION_PATTERN.test(message);
+}
+
+export function tryConsumeFirestoreAssertionReloadAllowance(
+  storage: StorageLike | null | undefined,
+  nowMs: number = Date.now(),
+  cooldownMs: number = FIRESTORE_ASSERTION_RELOAD_COOLDOWN_MS,
+): boolean {
+  if (!storage) return false;
+  try {
+    const raw = storage.getItem(FIRESTORE_ASSERTION_RELOAD_STORAGE_KEY);
+    if (raw) {
+      const previousTs = Number(raw);
+      if (Number.isFinite(previousTs) && nowMs - previousTs < cooldownMs) {
+        return false;
+      }
+    }
+    storage.setItem(FIRESTORE_ASSERTION_RELOAD_STORAGE_KEY, String(nowMs));
+    return true;
+  } catch {
+    return false;
+  }
+}

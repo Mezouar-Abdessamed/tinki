@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { PasswordMatchFeedback, PasswordStrengthFeedback } from "@/components/PasswordFeedback";
 import { PasswordInput } from "@/components/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -130,22 +131,30 @@ export function ClaimUsernameForm({
               <PasswordInput
                 id="claim-password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  if (passwordError) setPasswordError(null);
+                }}
                 placeholder="At least 8 characters"
                 autoComplete="new-password"
                 className="h-11 bg-[var(--dash-layer-3)]"
               />
+              <PasswordStrengthFeedback password={password} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="claim-password-confirm">Confirm password</Label>
               <PasswordInput
                 id="claim-password-confirm"
                 value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
+                onChange={(event) => {
+                  setConfirmPassword(event.target.value);
+                  if (passwordError) setPasswordError(null);
+                }}
                 placeholder="Repeat your password"
                 autoComplete="new-password"
                 className="h-11 bg-[var(--dash-layer-3)]"
               />
+              <PasswordMatchFeedback password={password} confirmPassword={confirmPassword} />
               {passwordError ? <p className="text-xs text-destructive">{passwordError}</p> : null}
             </div>
           </>

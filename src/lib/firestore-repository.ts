@@ -400,21 +400,33 @@ export async function checkUsernameAvailableFirestore(username: string): Promise
   return false;
 }
 
+const NETWORK_NUDGE_COOLDOWN_MS = 30_000;
+let lastNetworkNudgeAt = 0;
+
 function nudgeFirestoreNetworkOnline(): void {
   if (typeof window === "undefined") return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+  const now = Date.now();
+  if (now - lastNetworkNudgeAt < NETWORK_NUDGE_COOLDOWN_MS) return;
+  lastNetworkNudgeAt = now;
   void import("firebase/firestore").then((mod) => mod.enableNetwork?.(db)).catch(() => undefined);
 }
 
 const PROFILE_SDK_STALL_THRESHOLD_MS = 1_500;
 
-async function fetchProfileViaRestFallback(uid: string): Promise<Profile | null | undefined> {
+async function fetchProfileViaRestFallback(
+  uid: string,
+  nudgeNetwork = false,
+): Promise<Profile | null | undefined> {
   const bearerToken =
     auth.currentUser?.uid === uid
       ? await auth.currentUser.getIdToken().catch(() => undefined)
       : undefined;
   const restRes = await getFirestoreDocumentViaRest("profiles", uid, bearerToken);
   if (!restRes.ok) return undefined;
-  nudgeFirestoreNetworkOnline();
+  if (nudgeNetwork) {
+    nudgeFirestoreNetworkOnline();
+  }
   return restRes.exists ? docToProfile(restRes.id, restRes.data) : null;
 }
 
@@ -442,7 +454,7 @@ export async function fetchProfileByIdFirestore(uid: string): Promise<Profile | 
     },
     async (error): Promise<Profile | null> => {
       if (isClientOfflineError(error)) {
-        const restProfile = await fetchProfileViaRestFallback(uid);
+        const restProfile = await fetchProfileViaRestFallback(uid, true);
         if (restProfile !== undefined) {
           settled = true;
           return restProfile;

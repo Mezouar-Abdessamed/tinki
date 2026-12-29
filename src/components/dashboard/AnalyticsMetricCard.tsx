@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function AnalyticsMetricCard({
   label,
@@ -29,7 +30,10 @@ export function AnalyticsMetricCard({
         />
       </div>
       {loading ? (
-        <div className="mt-3 h-9 w-24 animate-pulse rounded-md bg-muted" />
+        <div className="mt-3 space-y-2" aria-busy="true">
+          <Skeleton className="h-9 w-24 rounded-md" />
+          <Skeleton className="h-3 w-20 rounded-md" />
+        </div>
       ) : (
         <>
           <p className="mt-2 font-display text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">

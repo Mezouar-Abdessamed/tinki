@@ -159,11 +159,19 @@ function startHubListeners(entry: NotificationsHubEntry): void {
   let unsubState: (() => void) | null = null;
 
   entry.cleanup = () => {
-    unsubRemote?.();
+    const safeUnsub = (fn: (() => void) | null) => {
+      if (!fn) return;
+      try {
+        fn();
+      } catch {
+        /* ignore teardown errors if Firestore AsyncQueue has already failed */
+      }
+    };
+    safeUnsub(unsubRemote);
     unsubRemote = null;
-    unsubReplies?.();
+    safeUnsub(unsubReplies);
     unsubReplies = null;
-    unsubState?.();
+    safeUnsub(unsubState);
     unsubState = null;
   };
 

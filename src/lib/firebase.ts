@@ -2,6 +2,10 @@ import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore, initializeFirestore } from "firebase/firestore";
 import existingConfig from "../../firebase-applet-config.json";
+import {
+  isFirestoreInternalAssertionError,
+  tryConsumeFirestoreAssertionReloadAllowance,
+} from "./route-error-recovery";
 
 export const firebaseConfig = existingConfig;
 
@@ -24,3 +28,50 @@ function initFirestore() {
 }
 
 export const db = initFirestore();
+
+let recoveryTriggered = false;
+
+/**
+ * Firestore's JS SDK watch-stream assertion failures (e.g. ID: ca9 -> b815)
+ * permanently wedge the client AsyncQueue until the tab reloads. Recover once
+ * per cooldown window rather than leaving the user stuck on broken queries.
+ */
+export function tryRecoverFromFirestoreAssertion(error: unknown): boolean {
+  if (typeof window === "undefined" || !isFirestoreInternalAssertionError(error)) {
+    return false;
+  }
+  if (recoveryTriggered) return true;
+  recoveryTriggered = true;
+  try {
+    if (tryConsumeFirestoreAssertionReloadAllowance(window.sessionStorage)) {
+      window.location.reload();
+      return true;
+    }
+  } catch {
+    /* sessionStorage unavailable; fall through without looping */
+  }
+  return false;
+}
+
+const GUARD_KEY = "__tinkiFirestoreAssertionGuardInstalled__";
+
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  const win = window as unknown as Record<string, unknown>;
+  if (!win[GUARD_KEY]) {
+    win[GUARD_KEY] = true;
+    window.addEventListener("error", (event) => {
+      if (isFirestoreInternalAssertionError(event.error ?? event.message)) {
+        if (tryRecoverFromFirestoreAssertion(event.error ?? event.message)) {
+          event.preventDefault();
+        }
+      }
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      if (isFirestoreInternalAssertionError(event.reason)) {
+        if (tryRecoverFromFirestoreAssertion(event.reason)) {
+          event.preventDefault();
+        }
+      }
+    });
+  }
+}

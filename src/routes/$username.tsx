@@ -4,6 +4,7 @@ import { ArrowUpRight, QrCode as QrCodeIcon, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PageBackgroundVideo } from "@/components/PageBackgroundVideo";
+import { PublicProfileSkeleton } from "@/components/PageSkeletons";
 import { ProfileCard } from "@/components/ProfileCard";
 import { QrCode } from "@/components/QrCode";
 import { TinkiInlineText } from "@/components/TinkiBrand";
@@ -207,11 +208,7 @@ function PublicProfilePage() {
   }, [profileId, userId, isOwner, authLoading]);
 
   if (profileQuery.isLoading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-background px-4">
-        <p className="text-sm text-muted-foreground">Loading…</p>
-      </main>
-    );
+    return <PublicProfileSkeleton />;
   }
 
   if (profileQuery.isError) {
@@ -276,7 +273,7 @@ function PublicProfilePage() {
     >
       {pageVideo ? <PageBackgroundVideo src={pageVideo} /> : null}
 
-      <div className="relative z-10 w-full max-w-md">
+      <div className="page-transition relative z-10 w-full max-w-md">
         {profile.show_qr_button !== false && (
           <Dialog open={showQr} onOpenChange={setShowQr}>
             <DialogTrigger asChild>

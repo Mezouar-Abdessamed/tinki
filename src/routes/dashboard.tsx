@@ -1,7 +1,14 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { Outlet, createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
+import {
+  Outlet,
+  createFileRoute,
+  useNavigate,
+  redirect,
+  useRouterState,
+} from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { DashboardRouteSkeleton, DashboardShellSkeleton } from "@/components/PageSkeletons";
 import { AccountHelpChat } from "@/components/dashboard/AccountHelpChat";
 import { ClaimUsernameForm } from "@/components/dashboard/ClaimUsernameForm";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
@@ -122,6 +129,7 @@ export const Route = createFileRoute("/dashboard")({
 
 function DashboardLayout() {
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { session, user, loading } = useAuth();
   const { userId, profile, isLoading, refetch } = useMyProfile();
 
@@ -145,11 +153,7 @@ function DashboardLayout() {
   }
 
   if (loading || !session) {
-    return (
-      <div className="dash-shell flex min-h-screen items-center justify-center">
-        <p className="text-sm text-muted-foreground">Loading…</p>
-      </div>
-    );
+    return <DashboardShellSkeleton pathname={pathname} />;
   }
 
   // Social accounts without an email password or profile claim their username and password here.
@@ -168,15 +172,19 @@ function DashboardLayout() {
             <NotificationCenter className="sidebar-glass-icon-btn h-10 w-10 rounded-lg" />
           </div>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading your page…</p>
+            <DashboardRouteSkeleton pathname={pathname} />
           ) : !profile ? (
-            <ClaimUsernameForm
-              userId={userId}
-              requirePassword={requireInitialPassword}
-              onDone={() => void refetch()}
-            />
+            <div className="page-transition">
+              <ClaimUsernameForm
+                userId={userId}
+                requirePassword={requireInitialPassword}
+                onDone={() => void refetch()}
+              />
+            </div>
           ) : (
-            <Outlet />
+            <div key={pathname} className="page-transition">
+              <Outlet />
+            </div>
           )}
         </div>
       </main>

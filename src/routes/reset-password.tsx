@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AuthShell } from "@/components/AuthShell";
+import { AuthFormSkeleton } from "@/components/PageSkeletons";
+import { PasswordMatchFeedback, PasswordStrengthFeedback } from "@/components/PasswordFeedback";
 import { PasswordInput } from "@/components/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -126,7 +128,7 @@ function ResetPasswordPage() {
   if (oobCode && verifyingOobCode) {
     return (
       <AuthShell title="Checking reset link…" subtitle="One moment while we verify your request">
-        <p className="text-center text-sm text-muted-foreground">Please wait…</p>
+        <AuthFormSkeleton fields={2} />
       </AuthShell>
     );
   }
@@ -162,20 +164,28 @@ function ResetPasswordPage() {
           <PasswordInput
             id="password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              if (error) setError(null);
+            }}
             autoComplete="new-password"
             className="h-11 bg-surface"
           />
+          <PasswordStrengthFeedback password={password} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="confirm">Confirm new password</Label>
           <PasswordInput
             id="confirm"
             value={confirm}
-            onChange={(event) => setConfirm(event.target.value)}
+            onChange={(event) => {
+              setConfirm(event.target.value);
+              if (error) setError(null);
+            }}
             autoComplete="new-password"
             className="h-11 bg-surface"
           />
+          <PasswordMatchFeedback password={password} confirmPassword={confirm} />
         </div>
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
         <Button type="submit" size="lg" className="w-full" disabled={submitting}>

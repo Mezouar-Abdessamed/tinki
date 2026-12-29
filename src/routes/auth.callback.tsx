@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { AuthShell } from "@/components/AuthShell";
+import { AuthFormSkeleton } from "@/components/PageSkeletons";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 
@@ -53,7 +54,7 @@ function AuthCallbackPage() {
 
   return (
     <AuthShell title="Signing you in…" subtitle="One moment, opening your dashboard">
-      <p className="text-center text-sm text-muted-foreground">Please wait…</p>
+      <AuthFormSkeleton fields={1} compact />
     </AuthShell>
   );
 }

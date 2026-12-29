@@ -5,6 +5,7 @@ import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { FlipList } from "@/components/FlipList";
 import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   computePieSlicePaths,
   formatCountryName,
@@ -116,7 +117,32 @@ export function CountriesAnalytics({
       </div>
 
       {loading ? (
-        <div className="dash-card-inner dash-well mt-6 h-48 animate-pulse" />
+        <div className="mt-6 space-y-5" aria-busy="true">
+          <div className="grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <Skeleton className="mx-auto size-44 rounded-full sm:size-48" />
+            <div className="space-y-3">
+              {[0, 1, 2, 3].map((idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <Skeleton className="size-3 shrink-0 rounded-xs" />
+                  <Skeleton className="h-3 flex-1 rounded-sm" />
+                  <Skeleton className="h-3 w-10 shrink-0 rounded-sm" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-2">
+            {[0, 1, 2].map((idx) => (
+              <div
+                key={idx}
+                className="dash-layer-3 flex items-center gap-3 rounded-lg border px-3 py-2"
+              >
+                <Skeleton className="h-3 w-8 shrink-0 rounded-sm" />
+                <Skeleton className="h-4 w-28 rounded-sm" />
+                <Skeleton className="ms-auto h-4 w-8 shrink-0 rounded-sm" />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : total === 0 ? (
         <div className="dash-card-inner dash-well mt-5 border border-dashed px-4 py-10 text-center">
           <Globe2 className="mx-auto h-6 w-6 text-muted-foreground" />

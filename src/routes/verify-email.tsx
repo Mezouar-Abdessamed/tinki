@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AuthShell } from "@/components/AuthShell";
+import { AuthFormSkeleton } from "@/components/PageSkeletons";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import {
@@ -193,10 +194,7 @@ function VerifyEmailPage() {
         title="Confirming your email…"
         subtitle="One moment while we check your confirmation status"
       >
-        <div className="flex flex-col items-center gap-3 py-4 text-center">
-          <RefreshCw className="h-6 w-6 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">Please wait…</p>
-        </div>
+        <AuthFormSkeleton fields={1} compact />
       </AuthShell>
     );
   }

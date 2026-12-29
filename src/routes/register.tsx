@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { AuthShell } from "@/components/AuthShell";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { PasswordMatchFeedback, PasswordStrengthFeedback } from "@/components/PasswordFeedback";
 import { PasswordInput } from "@/components/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -206,10 +207,14 @@ function RegisterPage() {
           <PasswordInput
             id="password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
+            }}
             autoComplete="new-password"
             className="h-11 bg-surface"
           />
+          <PasswordStrengthFeedback password={password} />
           {errors.password ? <p className="text-xs text-destructive">{errors.password}</p> : null}
         </div>
 
@@ -218,10 +223,14 @@ function RegisterPage() {
           <PasswordInput
             id="confirm"
             value={confirm}
-            onChange={(event) => setConfirm(event.target.value)}
+            onChange={(event) => {
+              setConfirm(event.target.value);
+              if (errors.confirm) setErrors((prev) => ({ ...prev, confirm: undefined }));
+            }}
             autoComplete="new-password"
             className="h-11 bg-surface"
           />
+          <PasswordMatchFeedback password={password} confirmPassword={confirm} />
           {errors.confirm ? <p className="text-xs text-destructive">{errors.confirm}</p> : null}
         </div>
 

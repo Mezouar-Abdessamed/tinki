@@ -20,6 +20,7 @@ import { toast } from "sonner";
 
 import { ExpandingButton } from "@/components/ExpandingButton";
 import { FlipList } from "@/components/FlipList";
+import { InlineLinkListSkeleton } from "@/components/PageSkeletons";
 import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { SocialIcon } from "@/components/SocialIcon";
 import { useUndo } from "@/components/UndoProvider";
@@ -552,7 +553,7 @@ export function MyLinksManager({
             Direct links to your site, portfolio, inbox, phone, or store.
           </p>
         </div>
-        {customQuery.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+        {customQuery.isLoading ? <InlineLinkListSkeleton rows={2} /> : null}
         {!customQuery.isLoading && customLinks.length === 0 ? (
           <div className="dash-well rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
             No custom links yet
