@@ -7,13 +7,11 @@ import { ClaimUsernameForm } from "@/components/dashboard/ClaimUsernameForm";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { NotificationCenter } from "@/components/dashboard/NotificationCenter";
 import { requiresInitialPasswordSetup } from "@/lib/account-helpers";
-import { fetchMyAnalyticsEvents, markOwnerBrowser } from "@/lib/analytics";
+import { markOwnerBrowser } from "@/lib/analytics";
 import { authApi } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
 import { isFeedbackAdmin } from "@/lib/feedbacks-logic";
 import { signOutFirebaseGoogle } from "@/lib/firebase-auth";
-import { fetchMyProfile, getAvatarUrl } from "@/lib/profiles";
-import { fetchSocialLinkSettings } from "@/lib/social-link-settings";
 import { ensureProfileFontsLoaded } from "@/lib/font-loading";
 import { useMyProfile } from "@/hooks/use-my-profile";
 
@@ -40,17 +38,31 @@ async function ensureDashboardAuth(): Promise<DashboardAuthHandle> {
   return authReadyPromise;
 }
 
+const DASHBOARD_QUERY_STALE_MS = 5 * 60_000;
+
+function isQueryFresh(
+  queryClient: QueryClient,
+  queryKey: readonly unknown[],
+  staleTimeMs = DASHBOARD_QUERY_STALE_MS,
+): boolean {
+  const state = queryClient.getQueryState(queryKey);
+  if (!state || state.data === undefined || state.isInvalidated) return false;
+  return Date.now() - state.dataUpdatedAt < staleTimeMs;
+}
+
 function prefetchDashboardData(queryClient: QueryClient, uid: string, pathname: string): void {
   if (!uid) return;
-  if (!queryClient.getQueryData(["my-profile", uid]) && !profilePrefetchInFlight.has(uid)) {
-    const task = fetchMyProfile(uid)
-      .then((existing) => {
+  if (!isQueryFresh(queryClient, ["my-profile", uid]) && !profilePrefetchInFlight.has(uid)) {
+    const task = import("@/lib/profiles")
+      .then(async ({ fetchMyProfile, getAvatarUrl }) => {
+        const existing = await fetchMyProfile(uid);
         if (!existing) return;
         queryClient.setQueryData(["my-profile", uid], existing);
-        if (existing.avatar_path) {
+        if (existing.avatar_path && !isQueryFresh(queryClient, ["avatar", existing.avatar_path])) {
           void queryClient.prefetchQuery({
             queryKey: ["avatar", existing.avatar_path],
             queryFn: () => getAvatarUrl(existing.avatar_path),
+            staleTime: DASHBOARD_QUERY_STALE_MS,
           });
         }
       })
@@ -61,26 +73,39 @@ function prefetchDashboardData(queryClient: QueryClient, uid: string, pathname: 
     profilePrefetchInFlight.set(uid, task);
   }
 
-  if (pathname === "/dashboard" || pathname === "/dashboard/") {
+  if (
+    (pathname === "/dashboard" || pathname === "/dashboard/") &&
+    !isQueryFresh(queryClient, ["analytics", uid])
+  ) {
     void queryClient.prefetchQuery({
       queryKey: ["analytics", uid],
-      queryFn: () => fetchMyAnalyticsEvents(uid),
-      staleTime: 5 * 60_000,
+      queryFn: () => import("@/lib/analytics").then((m) => m.fetchMyAnalyticsEvents(uid)),
+      staleTime: DASHBOARD_QUERY_STALE_MS,
     });
   }
 
-  void queryClient.prefetchQuery({
-    queryKey: ["social-link-settings", uid],
-    queryFn: () => fetchSocialLinkSettings(uid),
-  });
+  if (!isQueryFresh(queryClient, ["social-link-settings", uid])) {
+    void queryClient.prefetchQuery({
+      queryKey: ["social-link-settings", uid],
+      queryFn: () =>
+        import("@/lib/social-link-settings").then((m) => m.fetchSocialLinkSettings(uid)),
+      staleTime: DASHBOARD_QUERY_STALE_MS,
+    });
+  }
 }
 
 export const Route = createFileRoute("/dashboard")({
   ssr: false,
-  beforeLoad: async ({ context, location }) => {
-    const auth = cachedAuth ?? (await ensureDashboardAuth());
-    if (!auth.currentUser) throw redirect({ to: "/login", replace: true });
-    prefetchDashboardData(context.queryClient, auth.currentUser.uid, location.pathname);
+  beforeLoad: ({ context, location }) => {
+    if (cachedAuth) {
+      if (!cachedAuth.currentUser) throw redirect({ to: "/login", replace: true });
+      prefetchDashboardData(context.queryClient, cachedAuth.currentUser.uid, location.pathname);
+      return;
+    }
+    return ensureDashboardAuth().then((auth) => {
+      if (!auth.currentUser) throw redirect({ to: "/login", replace: true });
+      prefetchDashboardData(context.queryClient, auth.currentUser.uid, location.pathname);
+    });
   },
   head: () => ({
     meta: [

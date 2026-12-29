@@ -11,6 +11,7 @@ import {
   normalizeProfilePatternColor,
   type ProfileIconId,
 } from "@/lib/profile-icon-packs";
+import { profileDecorationQueryKey } from "@/lib/profile-query-keys";
 
 export const PROFILE_DECORATIONS_COLLECTION = "profile_decorations";
 
@@ -35,9 +36,7 @@ export function normalizeProfileDecoration(data: unknown): ProfileDecoration {
   };
 }
 
-export function profileDecorationQueryKey(userId: string | null | undefined) {
-  return ["profile-decoration", userId ?? ""] as const;
-}
+export { profileDecorationQueryKey };
 
 export async function fetchProfileDecoration(
   userId: string | null | undefined,
@@ -139,7 +138,7 @@ export function useProfileDecoration(
     queryKey: profileDecorationQueryKey(userId),
     queryFn: () => fetchProfileDecoration(userId),
     enabled: Boolean(userId),
-    staleTime: 60_000,
+    staleTime: 5 * 60_000,
     ...(options?.initialData !== undefined ? { initialData: options.initialData } : {}),
     ...(options?.initialDataUpdatedAt !== undefined
       ? { initialDataUpdatedAt: options.initialDataUpdatedAt }

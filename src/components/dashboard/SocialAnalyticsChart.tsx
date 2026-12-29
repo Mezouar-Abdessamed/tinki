@@ -1,17 +1,9 @@
 import { BarChart3 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { useState } from "react";
 
 import { SocialIcon } from "@/components/SocialIcon";
-import { SOCIAL_PLATFORMS, type SocialKey } from "@/lib/profile-validation";
+import { computeIntegerAxisTicks } from "@/lib/analytics-charts";
+import { SOCIAL_PLATFORMS, type SocialKey } from "@/lib/social-platforms";
 
 export function SocialAnalyticsChart({
   activePlatforms,
@@ -23,6 +15,7 @@ export function SocialAnalyticsChart({
   byPlatform: Record<string, number>;
   loading?: boolean;
 }) {
+  const [hoveredKey, setHoveredKey] = useState<SocialKey | null>(null);
   const active = new Set(activePlatforms);
   const data = SOCIAL_PLATFORMS.filter((platform) => active.has(platform.key)).map((platform) => ({
     key: platform.key,
@@ -31,6 +24,9 @@ export function SocialAnalyticsChart({
     tint: platform.tint,
   }));
   const total = data.reduce((sum, row) => sum + row.clicks, 0);
+  const maxClicks = data.reduce((max, row) => Math.max(max, row.clicks), 0);
+  const ticks = computeIntegerAxisTicks(maxClicks, 4);
+  const axisMax = ticks[ticks.length - 1] ?? 1;
 
   return (
     <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
@@ -52,46 +48,86 @@ export function SocialAnalyticsChart({
         </div>
       ) : (
         <>
-          <div className="mt-6 h-56 w-full sm:h-64" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={data}
-                layout="vertical"
-                margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-                <XAxis
-                  type="number"
-                  allowDecimals={false}
-                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={76}
-                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: "var(--secondary)" }}
-                  contentStyle={{
-                    background: "var(--popover)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "0.5rem",
-                    fontSize: "0.8rem",
-                    color: "var(--popover-foreground)",
-                  }}
-                />
-                <Bar dataKey="clicks" radius={[0, 4, 4, 0]} barSize={16}>
-                  {data.map((row) => (
-                    <Cell key={row.key} fill={row.tint} />
+          <div
+            className="mt-6 min-h-56 w-full sm:min-h-64"
+            dir="ltr"
+            role="img"
+            aria-label={`Social analytics: ${data.map((row) => `${row.name} ${row.clicks}`).join(", ")}`}
+          >
+            <div className="relative space-y-2.5 pb-6 pe-2">
+              {data.map((row) => {
+                const widthPct = axisMax > 0 ? Math.max(0, (row.clicks / axisMax) * 100) : 0;
+                const isHovered = hoveredKey === row.key;
+                return (
+                  <div
+                    key={row.key}
+                    className="group relative grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 rounded-md py-0.5 transition-colors hover:bg-secondary/60"
+                    onMouseEnter={() => setHoveredKey(row.key)}
+                    onMouseLeave={() =>
+                      setHoveredKey((current) => (current === row.key ? null : current))
+                    }
+                    onFocus={() => setHoveredKey(row.key)}
+                    onBlur={() =>
+                      setHoveredKey((current) => (current === row.key ? null : current))
+                    }
+                    tabIndex={0}
+                  >
+                    <span className="truncate pe-1 text-end text-[11px] text-muted-foreground">
+                      {row.name}
+                    </span>
+                    <div className="relative flex h-5 items-center">
+                      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                        {ticks.map((tick) => (
+                          <span
+                            key={tick}
+                            className="absolute inset-y-[-5px] border-s border-dashed border-border"
+                            style={{ left: `${axisMax > 0 ? (tick / axisMax) * 100 : 0}%` }}
+                          />
+                        ))}
+                      </div>
+                      <div
+                        className="relative h-4 rounded-e-sm transition-[width] duration-200 motion-reduce:transition-none"
+                        style={{
+                          width: `${widthPct}%`,
+                          backgroundColor: row.tint,
+                        }}
+                      />
+                      {isHovered ? (
+                        <div
+                          role="tooltip"
+                          className="pointer-events-none absolute -top-9 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-popover px-2.5 py-1 text-xs text-popover-foreground shadow-md"
+                          style={{ left: `${Math.min(Math.max(widthPct, 18), 78)}%` }}
+                        >
+                          <span className="font-medium">{row.name}:</span>{" "}
+                          <span className="font-mono tabular-nums">{row.clicks}</span>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div className="grid grid-cols-[76px_minmax(0,1fr)] gap-2 pt-1" aria-hidden="true">
+                <span />
+                <div className="relative h-4">
+                  {ticks.map((tick, index) => (
+                    <span
+                      key={tick}
+                      className={`absolute text-[11px] tabular-nums text-muted-foreground ${
+                        index === 0
+                          ? "translate-x-0"
+                          : index === ticks.length - 1
+                            ? "-translate-x-full"
+                            : "-translate-x-1/2"
+                      }`}
+                      style={{ left: `${axisMax > 0 ? (tick / axisMax) * 100 : 0}%` }}
+                    >
+                      {tick}
+                    </span>
                   ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
           </div>
 
           <ul className="mt-5 grid gap-2 sm:grid-cols-2">

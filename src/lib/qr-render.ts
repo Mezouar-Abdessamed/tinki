@@ -177,29 +177,69 @@ export function renderQrSvg(
   ].join("");
 }
 
-async function imageUrlToDataUrl(url: string): Promise<string> {
-  if (url.startsWith("data:")) return url;
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Avatar fetch failed [${response.status}]`);
-  const blob = await response.blob();
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () =>
-      typeof reader.result === "string"
-        ? resolve(reader.result)
-        : reject(new Error("Avatar read failed"));
-    reader.onerror = () => reject(new Error("Avatar read failed"));
-    reader.readAsDataURL(blob);
+const DATA_URL_CACHE_LIMIT = 24;
+const dataUrlCache = new Map<string, Promise<string>>();
+
+function rememberDataUrl(url: string, pending: Promise<string>): Promise<string> {
+  if (dataUrlCache.size >= DATA_URL_CACHE_LIMIT && !dataUrlCache.has(url)) {
+    const oldestKey = dataUrlCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      dataUrlCache.delete(oldestKey);
+    }
+  }
+  const tracked = pending.catch((error) => {
+    // Evict failed fetches so a later retry or refreshed signed URL can succeed.
+    if (dataUrlCache.get(url) === tracked) {
+      dataUrlCache.delete(url);
+    }
+    throw error;
   });
+  dataUrlCache.set(url, tracked);
+  return tracked;
 }
 
-/** Rasterises the SVG to a PNG data URL for downloads. */
-export async function renderQrPng(
+/** Clears the in-memory QR asset data URL cache (used by tests). */
+export function clearQrAssetCache(): void {
+  dataUrlCache.clear();
+}
+
+export async function imageUrlToDataUrl(url: string): Promise<string> {
+  if (url.startsWith("data:")) return url;
+  const cached = dataUrlCache.get(url);
+  if (cached) {
+    // Refresh insertion order for simple LRU eviction.
+    dataUrlCache.delete(url);
+    dataUrlCache.set(url, cached);
+    return cached;
+  }
+  const pending = (async () => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Avatar fetch failed [${response.status}]`);
+    const blob = await response.blob();
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () =>
+        typeof reader.result === "string"
+          ? resolve(reader.result)
+          : reject(new Error("Avatar read failed"));
+      reader.onerror = () => reject(new Error("Avatar read failed"));
+      reader.readAsDataURL(blob);
+    });
+  })();
+  return rememberDataUrl(url, pending);
+}
+
+/**
+ * Resolves embedded avatar/logo assets once (via the in-memory cache) and loads
+ * the rendered SVG directly into an HTMLImageElement so callers like the
+ * readability scanner can draw it straight to canvas without encoding a PNG.
+ */
+export async function renderQrSvgImage(
   value: string,
   settings: QrSettings,
   width: number,
   avatar?: QrAvatar,
-): Promise<string> {
+): Promise<{ image: HTMLImageElement; width: number; height: number }> {
   let embeddedAvatar = avatar;
   if (avatar?.url) {
     try {
@@ -212,7 +252,7 @@ export async function renderQrPng(
   try {
     embeddedLogo = await imageUrlToDataUrl(QR_CENTER_LOGO_URL);
   } catch {
-    // Keep downloads functional if the bundled logo cannot be loaded.
+    // Keep downloads and scans functional if the bundled logo cannot be loaded.
   }
   const svg = renderQrSvg(value, settings, width, embeddedAvatar, embeddedLogo);
   const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -223,14 +263,25 @@ export async function renderQrPng(
     image.onerror = () => reject(new Error("QR render failed"));
     image.src = url;
   });
-  const outputHeight = Math.ceil(image.naturalHeight || width);
+  const height = Math.ceil(image.naturalHeight || width);
+  return { image, width, height };
+}
+
+/** Rasterises the SVG to a PNG data URL for downloads. */
+export async function renderQrPng(
+  value: string,
+  settings: QrSettings,
+  width: number,
+  avatar?: QrAvatar,
+): Promise<string> {
+  const { image, height } = await renderQrSvgImage(value, settings, width, avatar);
   const canvas = document.createElement("canvas");
   canvas.width = width;
-  canvas.height = outputHeight;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("QR render failed");
   // The SVG supplies its own background. Leave the canvas transparent outside
   // its rounded corners, including the space alongside an overlapping avatar.
-  ctx.drawImage(image, 0, 0, width, outputHeight);
+  ctx.drawImage(image, 0, 0, width, height);
   return canvas.toDataURL("image/png");
 }

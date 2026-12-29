@@ -2,13 +2,19 @@ import { useQuery } from "@tanstack/react-query";
 
 import { PageBackgroundVideo } from "@/components/PageBackgroundVideo";
 import { ProfileCard, type ProfileCardData } from "@/components/ProfileCard";
-import { fetchCustomLinks } from "@/lib/custom-links";
+import { fetchCustomLinks, type CustomLink } from "@/lib/custom-links";
 import { isProfileVerified } from "@/lib/early-supporters";
 import { useProfileDecoration } from "@/lib/profile-decorations";
 import { fetchSocialLinkSettings } from "@/lib/social-link-settings";
 import { getCoverUrl, profilePageBackgroundStyle, profilePageVideoUrl } from "@/lib/profiles";
 import { useVerifiedBadgeColor } from "@/lib/verified-badge";
 import { cn } from "@/lib/utils";
+
+const PREVIEW_QUERY_STALE_MS = 5 * 60_000;
+
+function selectEnabledCustomLinks(links: CustomLink[]): CustomLink[] {
+  return links.filter((link) => link.enabled);
+}
 
 /**
  * Read-only rendering of the public profile, exactly as visitors see it.
@@ -35,16 +41,20 @@ export function ProfilePreview({
 }) {
   const customLinksQuery = useQuery({
     queryKey: ["custom-links", profile.id],
-    queryFn: () => fetchCustomLinks(profile.id, true),
+    queryFn: () => fetchCustomLinks(profile.id, false),
+    select: selectEnabledCustomLinks,
+    staleTime: PREVIEW_QUERY_STALE_MS,
   });
   const socialSettingsQuery = useQuery({
     queryKey: ["social-link-settings", profile.id],
     queryFn: () => fetchSocialLinkSettings(profile.id),
+    staleTime: PREVIEW_QUERY_STALE_MS,
   });
   const coverQuery = useQuery({
     queryKey: ["cover", profile.cover_photo_path],
     queryFn: () => getCoverUrl(profile.cover_photo_path),
     enabled: Boolean(profile.cover_photo_path),
+    staleTime: PREVIEW_QUERY_STALE_MS,
   });
   const decorationQuery = useProfileDecoration(patternIconId === undefined ? profile.id : null);
   const badgeColorQuery = useVerifiedBadgeColor(

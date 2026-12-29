@@ -23,6 +23,8 @@ import { useAdminFeedbackBadge } from "@/lib/feedbacks";
 import { useLanguage } from "@/lib/i18n";
 import { formatUnreadBadgeCount } from "@/lib/notifications-logic";
 
+const preloadedDashboardRoutes = new Set<string>();
+
 const OVERVIEW_NAV = [{ to: "/dashboard", label: "Dashboard", icon: BarChart3 }] as const;
 
 const PAGE_NAV = [
@@ -169,15 +171,30 @@ export function DashboardSidebar({
     const navConnection = (navigator as { connection?: { saveData?: boolean } }).connection;
     if (navConnection?.saveData) return;
 
+    let cancelled = false;
     const groups = getDashboardNavGroups(isFeedbackAdmin);
-    const preloadAll = () => {
-      for (const group of groups) {
-        for (const item of group) {
-          if (item.to !== pathname) {
-            void router.preloadRoute({ to: item.to }).catch(() => {});
-          }
+    const pending: string[] = [];
+    for (const group of groups) {
+      for (const item of group) {
+        if (item.to !== pathname && !preloadedDashboardRoutes.has(item.to)) {
+          pending.push(item.to);
         }
       }
+    }
+    if (pending.length === 0) return;
+
+    const preloadAll = () => {
+      void (async () => {
+        for (const to of pending) {
+          if (cancelled || preloadedDashboardRoutes.has(to)) continue;
+          preloadedDashboardRoutes.add(to);
+          try {
+            await router.preloadRoute({ to });
+          } catch {
+            preloadedDashboardRoutes.delete(to);
+          }
+        }
+      })();
     };
 
     const win = window as Window & {
@@ -186,11 +203,17 @@ export function DashboardSidebar({
     };
     if (typeof win.requestIdleCallback === "function") {
       const id = win.requestIdleCallback(preloadAll, { timeout: 2000 });
-      return () => win.cancelIdleCallback?.(id);
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(id);
+      };
     }
     const timer = window.setTimeout(preloadAll, 800);
-    return () => window.clearTimeout(timer);
-    // Warm sidebar route chunks once per role change; hover/focus handles the rest.
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+    // Warm each uncached sidebar route chunk once per session; hover/focus handles the rest.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router, isFeedbackAdmin]);
 

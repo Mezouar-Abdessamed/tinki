@@ -13,7 +13,7 @@ import {
   type AnalyticsRange,
 } from "@/lib/analytics";
 import { fetchSocialLinkSettings } from "@/lib/social-link-settings";
-import { SOCIAL_PLATFORMS } from "@/lib/profile-validation";
+import { SOCIAL_PLATFORMS } from "@/lib/social-platforms";
 import { useMyProfile } from "@/hooks/use-my-profile";
 
 export const Route = createFileRoute("/dashboard/")({

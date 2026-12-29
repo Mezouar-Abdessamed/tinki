@@ -6,6 +6,7 @@ import {
   isClientOfflineError,
   setFirestoreDocumentViaRest,
 } from "@/lib/firestore-rest-fallback";
+import { verifiedBadgeColorQueryKey } from "@/lib/profile-query-keys";
 
 export const VERIFIED_BADGE_COLLECTION = "verified_badge_preferences";
 
@@ -35,9 +36,7 @@ export function normalizeVerifiedBadgeColor(value: unknown): string | null {
   return HEX_COLOR_RE.test(trimmed) ? trimmed.toUpperCase() : null;
 }
 
-export function verifiedBadgeColorQueryKey(userId: string | null | undefined) {
-  return ["verified-badge-color", userId ?? ""] as const;
-}
+export { verifiedBadgeColorQueryKey };
 
 export async function fetchVerifiedBadgeColor(
   userId: string | null | undefined,
@@ -132,7 +131,7 @@ export function useVerifiedBadgeColor(
     queryKey: verifiedBadgeColorQueryKey(userId),
     queryFn: () => fetchVerifiedBadgeColor(userId),
     enabled: Boolean(userId),
-    staleTime: 60_000,
+    staleTime: 5 * 60_000,
     ...(options?.initialData !== undefined ? { initialData: options.initialData } : {}),
     ...(options?.initialDataUpdatedAt !== undefined
       ? { initialDataUpdatedAt: options.initialDataUpdatedAt }

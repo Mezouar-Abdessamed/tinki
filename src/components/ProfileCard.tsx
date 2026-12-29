@@ -6,7 +6,7 @@ import { SocialIcon } from "@/components/SocialIcon";
 import { CustomLinksList } from "@/components/CustomLinksList";
 import type { CustomLink } from "@/lib/custom-links";
 import { isProfileVerified } from "@/lib/early-supporters";
-import { SOCIAL_PLATFORMS, type SocialField, type SocialKey } from "@/lib/profile-validation";
+import { SOCIAL_PLATFORMS, type SocialField, type SocialKey } from "@/lib/social-platforms";
 import type { SocialLinkSetting } from "@/lib/social-link-settings";
 import { normalizeVerifiedBadgeColor } from "@/lib/verified-badge";
 import {

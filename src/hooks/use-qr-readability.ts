@@ -51,17 +51,24 @@ export function useQrReadability(
   useEffect(() => {
     const id = requestId.current + 1;
     requestId.current = id;
+    const controller = new AbortController();
     setDecode("checking");
     const timer = setTimeout(() => {
       void decodeRenderedQr(
         value,
         settings,
         avatarUrl || avatarFallback ? { url: avatarUrl, fallback: avatarFallback } : undefined,
+        { signal: controller.signal },
       ).then((result) => {
-        if (requestId.current === id) setDecode(result);
+        if (!controller.signal.aborted && requestId.current === id) {
+          setDecode(result);
+        }
       });
     }, 350);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     value,

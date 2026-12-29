@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "@tanstack/react-router";
 import { BadgeCheck, Camera, ImagePlus, Save, Trash2, X } from "lucide-react";
@@ -123,7 +124,13 @@ export function ProfileDetailsForm({
   const [removeAvatar, setRemoveAvatar] = useState(false);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
-  const [savedCoverUrl, setSavedCoverUrl] = useState<string | null>(null);
+  const coverQuery = useQuery({
+    queryKey: ["cover", profile.cover_photo_path],
+    queryFn: () => getCoverUrl(profile.cover_photo_path),
+    enabled: Boolean(profile.cover_photo_path),
+    staleTime: 5 * 60_000,
+  });
+  const savedCoverUrl = profile.cover_photo_path ? (coverQuery.data ?? null) : null;
   const [removeCover, setRemoveCover] = useState(false);
   const [coverX, setCoverX] = useState(profile.cover_photo_x ?? 50);
   const [coverY, setCoverY] = useState(profile.cover_photo_y ?? 50);
@@ -177,24 +184,6 @@ export function ProfileDetailsForm({
     setPreviewUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [pickedFile]);
-
-  useEffect(() => {
-    let active = true;
-    if (!profile.cover_photo_path) {
-      setSavedCoverUrl(null);
-      return;
-    }
-    void getCoverUrl(profile.cover_photo_path)
-      .then((url) => {
-        if (active) setSavedCoverUrl(url);
-      })
-      .catch(() => {
-        if (active) setSavedCoverUrl(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [profile.cover_photo_path]);
 
   useEffect(() => {
     if (!coverFile) {

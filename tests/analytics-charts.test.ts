@@ -1,0 +1,120 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import {
+  computeIntegerAxisTicks,
+  computePieSlicePaths,
+  formatCountryName,
+  formatSharePercentage,
+} from "../src/lib/analytics-charts";
+
+describe("formatCountryName", () => {
+  it("formats valid ISO region codes and falls back on invalid codes", () => {
+    expect(formatCountryName("US", "en")).toBe("United States");
+    expect(formatCountryName("FR", "en")).toBe("France");
+    expect(formatCountryName("INVALID_CODE", "en")).toBe("INVALID_CODE");
+  });
+
+  it("caches Intl.DisplayNames instances per locale", () => {
+    const OriginalDisplayNames = Intl.DisplayNames;
+    let constructorCalls = 0;
+
+    class CountingDisplayNames extends OriginalDisplayNames {
+      constructor(locales?: string | string[], options?: Intl.DisplayNamesOptions) {
+        constructorCalls += 1;
+        super(locales, options);
+      }
+    }
+
+    Object.defineProperty(Intl, "DisplayNames", {
+      value: CountingDisplayNames,
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      const first = formatCountryName("DE", "de-x-test-cache");
+      const second = formatCountryName("JP", "de-x-test-cache");
+      expect(first).toBeTruthy();
+      expect(second).toBeTruthy();
+      expect(constructorCalls).toBe(1);
+    } finally {
+      Object.defineProperty(Intl, "DisplayNames", {
+        value: OriginalDisplayNames,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
+});
+
+describe("formatSharePercentage", () => {
+  it("handles zero totals, tiny non-zero shares, and normal percentages", () => {
+    expect(formatSharePercentage(0, 0)).toBe("0%");
+    expect(formatSharePercentage(10, 0)).toBe("0%");
+    expect(formatSharePercentage(1, 5000)).toBe("<0.1%");
+    expect(formatSharePercentage(421, 1000)).toBe("42.1%");
+    expect(formatSharePercentage(50, 50)).toBe("100.0%");
+  });
+});
+
+describe("computeIntegerAxisTicks", () => {
+  it("returns clean ascending integer ticks starting at 0 and covering maxValue", () => {
+    expect(computeIntegerAxisTicks(0)).toEqual([0]);
+    expect(computeIntegerAxisTicks(-5)).toEqual([0]);
+    expect(computeIntegerAxisTicks(1)).toEqual([0, 1]);
+    expect(computeIntegerAxisTicks(3)).toEqual([0, 1, 2, 3]);
+    expect(computeIntegerAxisTicks(4)).toEqual([0, 1, 2, 3, 4]);
+
+    for (const max of [7, 23, 55, 140, 1234]) {
+      const ticks = computeIntegerAxisTicks(max);
+      expect(ticks[0]).toBe(0);
+      expect(ticks[ticks.length - 1]).toBeGreaterThanOrEqual(max);
+      for (let i = 0; i < ticks.length; i += 1) {
+        expect(Number.isInteger(ticks[i])).toBe(true);
+        if (i > 0) {
+          expect(ticks[i]).toBeGreaterThan(ticks[i - 1]!);
+        }
+      }
+    }
+  });
+});
+
+describe("computePieSlicePaths", () => {
+  it("returns empty paths when total is zero", () => {
+    expect(computePieSlicePaths([{ views: 0 }, { views: 0 }], 100, 100, 80)).toEqual(["", ""]);
+  });
+
+  it("uses two 180-degree arcs for a single non-zero 100% slice", () => {
+    const paths = computePieSlicePaths([{ views: 10 }, { views: 0 }], 100, 100, 80);
+    expect(paths[1]).toBe("");
+    const arcCount = (paths[0]?.match(/\bA\b/g) ?? []).length;
+    expect(arcCount).toBe(2);
+    expect(paths[0]?.endsWith(" Z")).toBe(true);
+  });
+
+  it("produces closed wedge paths for multiple non-zero slices", () => {
+    const paths = computePieSlicePaths([{ views: 75 }, { views: 25 }], 100, 100, 80);
+    expect(paths).toHaveLength(2);
+    expect(paths[0]).toMatch(/^M 100 100 L .+ A 80 80 0 1 1 .+ Z$/);
+    expect(paths[1]).toMatch(/^M 100 100 L .+ A 80 80 0 0 1 .+ Z$/);
+  });
+});
+
+describe("dashboard chart import boundaries", () => {
+  const rootDir = resolve(import.meta.dirname, "..");
+
+  it("does not import recharts in dashboard analytics chart components", () => {
+    const files = [
+      "src/components/dashboard/SocialAnalyticsChart.tsx",
+      "src/components/dashboard/CountriesAnalytics.tsx",
+    ];
+    const rechartsImportRe = /from\s+["']recharts["']|import\(["']recharts["']\)/;
+
+    for (const relPath of files) {
+      const source = readFileSync(resolve(rootDir, relPath), "utf8");
+      expect(source, `${relPath} must not import recharts`).not.toMatch(rechartsImportRe);
+    }
+  });
+});

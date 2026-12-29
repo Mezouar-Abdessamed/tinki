@@ -67,7 +67,7 @@ import {
 } from "@/lib/landing-content";
 import { textTypographyStyle, type FontFamilyKey } from "@/lib/profiles";
 import { ensureProfileFontsLoaded } from "@/lib/font-loading";
-import { SOCIAL_PLATFORMS } from "@/lib/profile-validation";
+import { SOCIAL_PLATFORMS } from "@/lib/social-platforms";
 import type { QrSettings } from "@/lib/qr-settings";
 import { registrationEntryPath } from "@/lib/signup-config";
 

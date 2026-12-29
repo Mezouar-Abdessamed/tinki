@@ -1,4 +1,4 @@
-import { SOCIAL_PLATFORMS } from "@/lib/profile-validation";
+import { SOCIAL_PLATFORMS } from "@/lib/social-platforms";
 import {
   TINKI_ICON_PATH,
   TINKI_LOGO_PATH,

@@ -28,13 +28,17 @@ import {
 import { qrSettingsFromProfile } from "@/lib/qr-settings";
 import { fetchCustomLinks } from "@/lib/custom-links";
 import { isProfileVerified } from "@/lib/early-supporters";
-import { profileDecorationQueryKey, useProfileDecoration } from "@/lib/profile-decorations";
+import { useProfileDecoration } from "@/lib/profile-decorations";
 import { fetchSocialLinkSettings } from "@/lib/social-link-settings";
 import { registrationEntryPath } from "@/lib/signup-config";
-import { useVerifiedBadgeColor, verifiedBadgeColorQueryKey } from "@/lib/verified-badge";
+import { useVerifiedBadgeColor } from "@/lib/verified-badge";
 import { fetchPublicProfileOgMeta } from "@/lib/og-meta";
 import { buildProfileFontStylesheetUrl } from "@/lib/font-loading";
-import { DEFAULT_PUBLIC_APP_ORIGIN } from "@/lib/profiles";
+import {
+  DEFAULT_PUBLIC_APP_ORIGIN,
+  profileDecorationQueryKey,
+  verifiedBadgeColorQueryKey,
+} from "@/lib/profile-query-keys";
 
 function normalizeRouteUsername(raw: string): string {
   return raw.trim().replace(/^@/, "").toLowerCase() || raw;

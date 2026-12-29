@@ -18,6 +18,7 @@ export function useMyProfile() {
       return createProfileFromStoredUsername(userId, user?.user_metadata?.["username"]);
     },
     enabled: Boolean(userId),
+    staleTime: 5 * 60_000,
   });
 
   const profile = profileQuery.data ?? null;
@@ -26,6 +27,7 @@ export function useMyProfile() {
     queryKey: ["avatar", profile?.avatar_path],
     queryFn: () => getAvatarUrl(profile?.avatar_path),
     enabled: Boolean(profile?.avatar_path),
+    staleTime: 5 * 60_000,
   });
 
   return {

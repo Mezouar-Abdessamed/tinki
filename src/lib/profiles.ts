@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { apiFetch, storageApi } from "@/lib/api-client";
+import { DEFAULT_PUBLIC_APP_ORIGIN } from "@/lib/profile-query-keys";
 import type { SocialField } from "@/lib/profile-validation";
 
 export type Profile = {
@@ -335,7 +336,7 @@ export function isUsernameTakenError(error: unknown): boolean {
   return uniqueViolation && (text.includes("username") || text.includes("taken"));
 }
 
-export const DEFAULT_PUBLIC_APP_ORIGIN = "https://tinki-my.ai.studio";
+export { DEFAULT_PUBLIC_APP_ORIGIN };
 
 /**
  * Resolves the public origin used for shareable profile links and QR codes.

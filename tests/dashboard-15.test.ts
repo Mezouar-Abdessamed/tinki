@@ -348,7 +348,8 @@ describe("1.5 immediate chat launcher & lazy panel split", () => {
       resolve(rootDir, "src/components/dashboard/AccountHelpChatPanel.tsx"),
       "utf8",
     );
-    expect(panelSrc).toContain("motion/react");
+    expect(panelSrc).not.toContain("motion/react");
+    expect(panelSrc).toContain("motion-reduce:animate-none");
     expect(panelSrc).toContain('data-testid="help-chat-panel"');
   });
 });
