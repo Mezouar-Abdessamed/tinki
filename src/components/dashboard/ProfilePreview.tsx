@@ -108,6 +108,7 @@ export function ProfilePreview({
           patternIconColor={resolvedPatternIconColor}
           verifiedBadgeColor={resolvedVerifiedBadgeColor}
           compact={!fullPage}
+          tilt
         />
       </div>
     </div>

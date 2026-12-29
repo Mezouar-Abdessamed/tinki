@@ -1,9 +1,15 @@
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { BadgeCheck } from "lucide-react";
 import { CoverBanner } from "@/components/CoverBanner";
 import { ProfilePatternLayer } from "@/components/ProfilePatternLayer";
 
 import { SocialIcon } from "@/components/SocialIcon";
 import { CustomLinksList } from "@/components/CustomLinksList";
+import {
+  PROFILE_CARD_MAX_TILT_DEG,
+  computeCardTilt,
+  formatCardTiltTransform,
+} from "@/lib/card-tilt";
 import type { CustomLink } from "@/lib/custom-links";
 import { isProfileVerified } from "@/lib/early-supporters";
 import { SOCIAL_PLATFORMS, type SocialField, type SocialKey } from "@/lib/social-platforms";
@@ -54,7 +60,18 @@ type ProfileCardProps = {
   patternIconId?: string | null | undefined;
   patternIconColor?: string | null | undefined;
   verifiedBadgeColor?: string | null | undefined;
+  tilt?: boolean;
 };
+
+const TILT_TRACK_TRANSITION = "transform 110ms ease-out";
+const TILT_RESET_TRANSITION = "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)";
+const TILT_RESET_CLEAR_MS = 440;
+const NEUTRAL_TILT_TRANSFORM = formatCardTiltTransform({ rotateX: 0, rotateY: 0 });
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 function initials(profile: ProfileCardData) {
   const source = (profile.display_name || profile.username || "?").trim();
@@ -108,7 +125,90 @@ export function ProfileCard({
   patternIconId,
   patternIconColor,
   verifiedBadgeColor,
+  tilt = false,
 }: ProfileCardProps) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null && typeof window !== "undefined") {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      if (resetTimerRef.current !== null && typeof window !== "undefined") {
+        window.clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleTiltPointerEnter = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!tilt || event.pointerType !== "mouse" || prefersReducedMotion()) return;
+    const card = cardRef.current;
+    if (!card) return;
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+    card.style.willChange = "transform";
+    card.style.transition = TILT_TRACK_TRANSITION;
+  };
+
+  const handleTiltPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!tilt || event.pointerType !== "mouse" || prefersReducedMotion()) return;
+    const wrapper = wrapperRef.current;
+    const card = cardRef.current;
+    if (!wrapper || !card) return;
+    const { clientX, clientY } = event;
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+    }
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      const rect = wrapper.getBoundingClientRect();
+      const angles = computeCardTilt({
+        clientX,
+        clientY,
+        rect,
+        maxDeg: PROFILE_CARD_MAX_TILT_DEG,
+      });
+      card.style.willChange = "transform";
+      card.style.transition = TILT_TRACK_TRANSITION;
+      card.style.transform = formatCardTiltTransform(angles);
+    });
+  };
+
+  const handleTiltPointerLeave = () => {
+    if (!tilt) return;
+    const card = cardRef.current;
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (!card) return;
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+    if (prefersReducedMotion()) {
+      card.style.transition = "";
+      card.style.transform = "";
+      card.style.willChange = "";
+      return;
+    }
+    card.style.transition = TILT_RESET_TRANSITION;
+    card.style.transform = NEUTRAL_TILT_TRANSFORM;
+    resetTimerRef.current = window.setTimeout(() => {
+      resetTimerRef.current = null;
+      if (cardRef.current) {
+        cardRef.current.style.willChange = "";
+      }
+    }, TILT_RESET_CLEAR_MS);
+  };
+
   const settings = new Map(socialLinkSettings.map((item) => [item.platform, item]));
   const links = SOCIAL_PLATFORMS.filter((platform) => {
     const value = profile[platform.field];
@@ -141,8 +241,10 @@ export function ProfileCard({
     color: profile.bio_color ?? (darkCard ? "#cbd5e1" : null),
   });
 
-  return (
+  const cardNode = (
     <div
+      ref={cardRef}
+      data-profile-tilt-card={tilt ? "true" : undefined}
       className={`panel relative overflow-hidden text-center ${profile.cover_photo_path || coverUrl ? "" : compact ? "p-5 sm:p-6" : "p-5 sm:p-10"}`}
       style={background ? { background } : undefined}
     >
@@ -255,6 +357,21 @@ export function ProfileCard({
           iconStyles={iconStyles}
         />
       </div>
+    </div>
+  );
+
+  if (!tilt) return cardNode;
+
+  return (
+    <div
+      ref={wrapperRef}
+      data-profile-tilt-wrapper="true"
+      onPointerEnter={handleTiltPointerEnter}
+      onPointerMove={handleTiltPointerMove}
+      onPointerLeave={handleTiltPointerLeave}
+      onPointerCancel={handleTiltPointerLeave}
+    >
+      {cardNode}
     </div>
   );
 }

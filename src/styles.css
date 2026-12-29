@@ -66,7 +66,8 @@
 :root {
   --radius: 0.75rem;
   --app-font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --app-font-subtitle: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --app-font-subtitle:
+    "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --app-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   --background: oklch(0.985 0.004 85);
@@ -130,16 +131,13 @@
   --dash-border-2: oklch(0.885 0.007 85);
   --dash-border-3: oklch(0.865 0.008 85);
   --dash-shadow-2:
-    inset 0 1px 0 oklch(1 0 0 / 0.88),
-    0 1px 2px oklch(0.2 0.01 250 / 0.04),
+    inset 0 1px 0 oklch(1 0 0 / 0.88), 0 1px 2px oklch(0.2 0.01 250 / 0.04),
     0 10px 24px -18px oklch(0.2 0.01 250 / 0.11);
   --dash-shadow-2-hover:
-    inset 0 1px 0 oklch(1 0 0 / 0.92),
-    0 2px 4px oklch(0.2 0.01 250 / 0.05),
+    inset 0 1px 0 oklch(1 0 0 / 0.92), 0 2px 4px oklch(0.2 0.01 250 / 0.05),
     0 14px 30px -20px oklch(0.2 0.01 250 / 0.15);
   --dash-shadow-3:
-    inset 0 1px 0 oklch(1 0 0 / 0.96),
-    0 1px 2px oklch(0.2 0.01 250 / 0.05),
+    inset 0 1px 0 oklch(1 0 0 / 0.96), 0 1px 2px oklch(0.2 0.01 250 / 0.05),
     0 6px 14px -10px oklch(0.2 0.01 250 / 0.1);
 }
 
@@ -164,7 +162,8 @@ html[lang="de"] {
 
 html[lang="ar"],
 html[dir="rtl"] {
-  --app-font-display: "Alexandria", "Readex Pro", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --app-font-display:
+    "Alexandria", "Readex Pro", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --app-font-subtitle: "Readex Pro", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --app-font-sans: "IBM Plex Sans Arabic", "Readex Pro", ui-sans-serif, system-ui, sans-serif;
 }
@@ -234,16 +233,13 @@ h4.font-display {
   --dash-border-2: oklch(0.272 0.014 255);
   --dash-border-3: oklch(0.328 0.016 255);
   --dash-shadow-2:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 1px 3px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 3px rgba(0, 0, 0, 0.36),
     0 14px 28px -18px rgba(0, 0, 0, 0.58);
   --dash-shadow-2-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.095),
-    0 2px 6px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.095), 0 2px 6px rgba(0, 0, 0, 0.42),
     0 18px 34px -18px rgba(0, 0, 0, 0.66);
   --dash-shadow-3:
-    inset 0 1px 0 rgba(255, 255, 255, 0.11),
-    0 2px 4px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 2px 4px rgba(0, 0, 0, 0.34),
     0 8px 16px -10px rgba(0, 0, 0, 0.46);
 }
 
@@ -693,7 +689,7 @@ html.lenis body {
   letter-spacing: 0;
 }
 @container (max-width: 380px) {
-  .profile-page-preview-card > .panel > .flex {
+  .profile-page-preview-card .panel > .flex {
     padding-inline: 1.5rem;
   }
 }
@@ -959,11 +955,7 @@ html.lenis body {
 
 .dark .sidebar-glass-drawer {
   background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.05) 0%,
-      rgba(255, 255, 255, 0) 26%
-    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 26%),
     linear-gradient(
       165deg,
       rgba(22, 29, 44, 0.84) 0%,
@@ -1344,5 +1336,3 @@ button:not(:disabled):not([aria-disabled="true"]):not([role="switch"]):not([data
     animation: none !important;
   }
 }
-
-

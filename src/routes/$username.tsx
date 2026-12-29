@@ -314,6 +314,7 @@ function PublicProfilePage() {
           verifiedBadgeColor={badgeColorQuery.data}
           onSocialClick={(platform) => trackSocialClick(profile.id, platform, isOwner)}
           onCustomLinkClick={(linkId) => trackCustomLinkClick(profile.id, linkId, isOwner)}
+          tilt
         />
 
         <div className="mt-7 flex flex-col items-center gap-3">

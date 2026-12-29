@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 /** Shared crop and loading treatment for the public card and the edit preview. */
 export function CoverBanner({
@@ -14,7 +14,6 @@ export function CoverBanner({
   className?: string;
   onPositionChange?: ((x: number, y: number) => void) | undefined;
 }) {
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const drag = useRef<{
     pointerId: number;
     startX: number;
@@ -90,8 +89,7 @@ export function CoverBanner({
           alt="Cover photo"
           draggable={false}
           onContextMenu={(event) => event.preventDefault()}
-          onLoad={() => setLoadedUrl(url)}
-          className={`h-full w-full select-none [-webkit-touch-callout:none] object-cover transition-opacity duration-300 motion-reduce:transition-none ${loadedUrl === url ? "opacity-100" : "opacity-0"}`}
+          className="h-full w-full select-none object-cover [-webkit-touch-callout:none]"
           style={{ objectPosition: `${x}% ${y}%` }}
         />
       )}

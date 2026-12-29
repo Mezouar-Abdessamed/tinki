@@ -463,10 +463,30 @@ export async function handleApiOrMediaRequest(
         return json({ error: "Method not allowed" }, 405);
       }
       // Deterrent only: refuse opening the file as a page and hotlinking from other sites.
-      if (
-        request.headers.get("sec-fetch-dest") === "document" ||
-        request.headers.get("sec-fetch-site") === "cross-site"
-      ) {
+      const fetchDest = request.headers.get("sec-fetch-dest");
+      const fetchSite = request.headers.get("sec-fetch-site");
+      const isDocumentFetch = fetchDest === "document";
+      const isThirdPartyHotlink = (() => {
+        if (fetchSite !== "cross-site") return false;
+        const referer = request.headers.get("referer");
+        if (!referer) {
+          return fetchDest !== "image" && fetchDest !== "video";
+        }
+        try {
+          const refHost = new URL(referer).host.toLowerCase();
+          const forwardedHost = (request.headers.get("x-forwarded-host") ?? "")
+            .split(",")[0]
+            ?.trim()
+            .toLowerCase();
+          const requestHost = (forwardedHost || request.headers.get("host") || url.host)
+            .trim()
+            .toLowerCase();
+          return refHost !== requestHost;
+        } catch {
+          return true;
+        }
+      })();
+      if (isDocumentFetch || isThirdPartyHotlink) {
         return new Response("Forbidden", {
           status: 403,
           headers: { "cache-control": "no-store" },
