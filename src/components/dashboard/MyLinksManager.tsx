@@ -1,6 +1,8 @@
 import {
   DndContext,
-  PointerSensor,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
   closestCenter,
   useSensor,
   useSensors,
@@ -9,6 +11,7 @@ import {
 import {
   SortableContext,
   arrayMove,
+  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
@@ -84,7 +87,7 @@ function SortableRow({ id, children }: { id: string; children: (handle: ReactNod
         <button
           type="button"
           data-no-press="true"
-          className="flex h-10 w-7 shrink-0 cursor-grab items-center justify-center text-muted-foreground transition-colors hover:text-foreground active:cursor-grabbing"
+          className="flex h-10 w-9 shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground active:cursor-grabbing active:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Drag to reorder"
           {...attributes}
           {...listeners}
@@ -166,7 +169,11 @@ export function MyLinksManager({
   profile: Profile;
   onProfileSaved: () => void;
 }) {
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 80, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
   const { scheduleUndo, cancelUndo } = useUndo();
   const [socialSettings, setSocialSettings] = useState<SocialLinkSetting[]>([]);
   const [customLinks, setCustomLinks] = useState<CustomLink[]>([]);

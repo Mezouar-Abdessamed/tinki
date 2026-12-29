@@ -131,9 +131,11 @@ export function ProfileCard({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const resetTimerRef = useRef<number | null>(null);
+  const activeTouchPointerIdRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
+      activeTouchPointerIdRef.current = null;
       if (rafRef.current !== null && typeof window !== "undefined") {
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -145,24 +147,18 @@ export function ProfileCard({
     };
   }, []);
 
-  const handleTiltPointerEnter = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!tilt || event.pointerType !== "mouse" || prefersReducedMotion()) return;
-    const card = cardRef.current;
-    if (!card) return;
+  const clearResetTimer = () => {
     if (resetTimerRef.current !== null) {
       window.clearTimeout(resetTimerRef.current);
       resetTimerRef.current = null;
     }
-    card.style.willChange = "transform";
-    card.style.transition = TILT_TRACK_TRANSITION;
   };
 
-  const handleTiltPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!tilt || event.pointerType !== "mouse" || prefersReducedMotion()) return;
+  const scheduleTiltUpdate = (clientX: number, clientY: number) => {
     const wrapper = wrapperRef.current;
     const card = cardRef.current;
     if (!wrapper || !card) return;
-    const { clientX, clientY } = event;
+    clearResetTimer();
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
     }
@@ -181,18 +177,14 @@ export function ProfileCard({
     });
   };
 
-  const handleTiltPointerLeave = () => {
-    if (!tilt) return;
+  const resetTilt = () => {
     const card = cardRef.current;
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
     if (!card) return;
-    if (resetTimerRef.current !== null) {
-      window.clearTimeout(resetTimerRef.current);
-      resetTimerRef.current = null;
-    }
+    clearResetTimer();
     if (prefersReducedMotion()) {
       card.style.transition = "";
       card.style.transform = "";
@@ -207,6 +199,69 @@ export function ProfileCard({
         cardRef.current.style.willChange = "";
       }
     }, TILT_RESET_CLEAR_MS);
+  };
+
+  const handleTiltPointerEnter = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!tilt || event.pointerType !== "mouse" || prefersReducedMotion()) return;
+    const card = cardRef.current;
+    if (!card) return;
+    clearResetTimer();
+    card.style.willChange = "transform";
+    card.style.transition = TILT_TRACK_TRANSITION;
+  };
+
+  const handleTiltPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!tilt || event.pointerType === "mouse" || prefersReducedMotion()) return;
+    if (
+      activeTouchPointerIdRef.current !== null &&
+      activeTouchPointerIdRef.current !== event.pointerId
+    ) {
+      return;
+    }
+    activeTouchPointerIdRef.current = event.pointerId;
+    scheduleTiltUpdate(event.clientX, event.clientY);
+  };
+
+  const handleTiltPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!tilt || prefersReducedMotion()) return;
+    if (event.pointerType === "mouse") {
+      scheduleTiltUpdate(event.clientX, event.clientY);
+      return;
+    }
+    if (
+      activeTouchPointerIdRef.current !== null &&
+      activeTouchPointerIdRef.current !== event.pointerId
+    ) {
+      return;
+    }
+    activeTouchPointerIdRef.current = event.pointerId;
+    scheduleTiltUpdate(event.clientX, event.clientY);
+  };
+
+  const handleTiltPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!tilt || event.pointerType === "mouse") return;
+    if (
+      activeTouchPointerIdRef.current !== null &&
+      activeTouchPointerIdRef.current !== event.pointerId
+    ) {
+      return;
+    }
+    activeTouchPointerIdRef.current = null;
+    resetTilt();
+  };
+
+  const handleTiltPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!tilt) return;
+    if (event.pointerType !== "mouse") {
+      if (
+        activeTouchPointerIdRef.current !== null &&
+        activeTouchPointerIdRef.current !== event.pointerId
+      ) {
+        return;
+      }
+      activeTouchPointerIdRef.current = null;
+    }
+    resetTilt();
   };
 
   const settings = new Map(socialLinkSettings.map((item) => [item.platform, item]));
@@ -367,7 +422,9 @@ export function ProfileCard({
       ref={wrapperRef}
       data-profile-tilt-wrapper="true"
       onPointerEnter={handleTiltPointerEnter}
+      onPointerDown={handleTiltPointerDown}
       onPointerMove={handleTiltPointerMove}
+      onPointerUp={handleTiltPointerUp}
       onPointerLeave={handleTiltPointerLeave}
       onPointerCancel={handleTiltPointerLeave}
     >

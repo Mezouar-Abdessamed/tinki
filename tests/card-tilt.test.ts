@@ -72,4 +72,13 @@ describe("profile card 3D tilt", () => {
     expect(preview).toMatch(/<ProfileCard[\s\S]*?\btilt\b[\s\S]*?\/>/);
     expect(landing).not.toMatch(/\btilt\b/);
   });
+
+  it("supports touch tilt on mobile without blocking scrolling", () => {
+    const card = readFileSync("src/components/ProfileCard.tsx", "utf8");
+    expect(card).toContain("onPointerDown={handleTiltPointerDown}");
+    expect(card).toContain("onPointerMove={handleTiltPointerMove}");
+    expect(card).toContain("onPointerUp={handleTiltPointerUp}");
+    expect(card).toContain("onPointerCancel={handleTiltPointerLeave}");
+    expect(card).not.toContain("touch-none");
+  });
 });
