@@ -16,6 +16,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { ExpandingLabel } from "@/components/ExpandingButton";
+import { EditActionBar } from "@/components/dashboard/EditActionBar";
 import { FittedProfilePreview } from "@/components/dashboard/FittedProfilePreview";
 import { ProfileIconPackPicker } from "@/components/dashboard/ProfileIconPackPicker";
 import { ProfilePreview } from "@/components/dashboard/ProfilePreview";
@@ -628,6 +629,41 @@ export function ProfileAppearanceEditor({
     const dark = luminance(firstColor) > 0.4;
     setNameColor(dark ? "#0D1117" : "#F8FAFC");
     setBioColor(dark ? "#334155" : "#CBD5E1");
+  }
+
+  function cancel() {
+    cancelUndo("appearance-remove-video");
+    if (stagedPathsRef.current.size > 0) {
+      removeBackgroundFiles([...stagedPathsRef.current]);
+      stagedPathsRef.current = new Set();
+    }
+    setType(initialType);
+    setFirstColor(profile.card_background_color);
+    setSecondColor(profile.card_gradient_color);
+    setAngle(profile.card_gradient_angle);
+    setSocialIconColor(profile.social_icon_color ?? "#E8EDF4");
+    setSocialIconBgColor(profile.social_icon_bg_color ?? "#252A38");
+    setPageType(
+      profile.page_background_type === "default" ? "solid" : profile.page_background_type,
+    );
+    setPageFirstColor(profile.page_background_color);
+    setPageSecondColor(profile.page_gradient_color);
+    setPageAngle(profile.page_gradient_angle);
+    setImageEnabled(profile.page_background_use_image ?? false);
+    setImageUrl(profile.page_background_image_url ?? PAGE_BACKGROUND_PRESETS[0]!.url);
+    setImageMode((profile.page_background_image_mode as PageImageMode) ?? "cover");
+    setMediaType((profile.page_background_media_type as PageMediaType) ?? "image");
+    setVideoUrl(profile.page_background_video_url ?? "");
+    setNameFontFamily(profile.name_font_family ?? "display");
+    setNameFontWeight(profile.name_font_weight ?? 600);
+    setNameFontStyle(profile.name_font_style ?? "normal");
+    setBioFontFamily(profile.bio_font_family ?? "sans");
+    setBioFontWeight(profile.bio_font_weight ?? 400);
+    setBioFontStyle(profile.bio_font_style ?? "normal");
+    setNameColor(profile.name_color ?? DEFAULT_NAME_COLOR);
+    setBioColor(profile.bio_color ?? DEFAULT_BIO_COLOR);
+    setPatternIconId(savedPatternIconId);
+    setPatternIconColor(savedPatternIconColor);
   }
 
   async function save() {
@@ -1295,17 +1331,20 @@ export function ProfileAppearanceEditor({
           </div>
         </section>
 
-        <div className="dash-layer-2 flex flex-col gap-3 rounded-2xl border px-5 py-4 sm:flex-row sm:items-center">
-          <Button type="button" onClick={save} disabled={saving || !canSave} className="sm:w-44">
-            {saving ? <Loader2 className="animate-spin" /> : <Check />}
-            {saving ? "Saving…" : "Save colors"}
-          </Button>
-          <p className="text-xs text-muted-foreground" aria-live="polite">
-            {canSave
+        <EditActionBar
+          dirty={dirty}
+          saving={saving}
+          canSave={canSave}
+          onCancel={cancel}
+          onSave={save}
+          saveLabel="Save appearance"
+          dirtyDescription={
+            canSave
               ? "Changes are visible in the preview before saving"
-              : "Enter a complete hex color like #1A2B3C to enable saving"}
-          </p>
-        </div>
+              : "Enter a complete hex color like #1A2B3C to enable saving"
+          }
+          cleanDescription="Your page appearance is up to date"
+        />
       </div>
     </div>
   );

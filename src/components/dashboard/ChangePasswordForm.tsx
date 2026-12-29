@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { KeyRound, Mail } from "lucide-react";
+import { KeyRound, Loader2, Mail, Save, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,15 @@ export function ChangePasswordForm() {
     } finally {
       setSaving(false);
     }
+  }
+
+  const hasInput = Boolean(currentPassword || newPassword || confirmPassword);
+
+  function cancel() {
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setError(null);
   }
 
   return (
@@ -107,10 +116,38 @@ export function ChangePasswordForm() {
               {error}
             </p>
           ) : null}
-          <div>
-            <Button type="submit" disabled={saving}>
-              {saving ? "Saving…" : "Save changes"}
-            </Button>
+          <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-muted-foreground" aria-live="polite">
+              {saving
+                ? "Saving changes…"
+                : hasInput
+                  ? "Ready to save your new password"
+                  : "Clear the fields to undo your changes"}
+            </p>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!hasInput || saving}
+                onClick={cancel}
+                className="min-h-10 flex-1 gap-2 px-4 sm:flex-none"
+              >
+                <X className="size-4 shrink-0" aria-hidden="true" />
+                <span>Cancel</span>
+              </Button>
+              <Button
+                type="submit"
+                disabled={!hasInput || saving}
+                className="min-h-10 flex-1 gap-2 px-4 sm:flex-none"
+              >
+                {saving ? (
+                  <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Save className="size-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{saving ? "Saving…" : "Save password"}</span>
+              </Button>
+            </div>
           </div>
         </form>
         <div className="mt-6 space-y-3 border-t border-border pt-5">

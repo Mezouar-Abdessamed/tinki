@@ -60,7 +60,14 @@ describe("dashboard three-layer depth system", () => {
     const home = readFileSync(resolve("src/routes/dashboard.index.tsx"), "utf8");
     expect(home).toContain("dash-layer-2");
     expect(home).toContain("dash-layer-3");
-    expect(home).toContain("dash-card-flush");
+    expect(home).toContain("grid gap-4 sm:grid-cols-3");
+    expect(home).not.toContain("dash-card-flush");
+
+    const metricCard = readFileSync(
+      resolve("src/components/dashboard/AnalyticsMetricCard.tsx"),
+      "utf8",
+    );
+    expect(metricCard).toContain("dash-card");
 
     const links = readFileSync(resolve("src/components/dashboard/MyLinksManager.tsx"), "utf8");
     expect(links).toContain("dash-layer-2");

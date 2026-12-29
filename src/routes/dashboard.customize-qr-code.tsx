@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertTriangle, CheckCircle2, Copy, Loader2, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Copy, Loader2, RotateCcw, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { EditActionBar } from "@/components/dashboard/EditActionBar";
 import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -272,6 +273,19 @@ function CustomizeQrCodePage() {
   );
   const readability = useQrReadability(url || "https://example.com/u", settings, avatar, 220);
 
+  const savedSettings = useMemo(
+    () => (profile ? qrSettingsFromProfile(profile) : DEFAULT_QR_SETTINGS),
+    [profile],
+  );
+  const dirty = useMemo(
+    () => JSON.stringify(settings) !== JSON.stringify(savedSettings),
+    [settings, savedSettings],
+  );
+  const isDefault = useMemo(
+    () => JSON.stringify(settings) === JSON.stringify(DEFAULT_QR_SETTINGS),
+    [settings],
+  );
+
   if (!profile) return null;
 
   function update(patch: Partial<QrSettings>) {
@@ -401,24 +415,30 @@ function CustomizeQrCodePage() {
           onFix={() => setSettings(readability.safeSettings)}
         />
 
-        <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+        <div className="flex items-center justify-end">
           <Button
-            onClick={() => void save()}
-            disabled={saving || readability.unsafe || readability.decode === "checking"}
-            className="w-full sm:w-auto"
-          >
-            {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-            Save QR style
-          </Button>
-          <Button
-            variant="secondary"
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setSettings(DEFAULT_QR_SETTINGS)}
-            disabled={saving}
-            className="w-full sm:w-auto"
+            disabled={saving || isDefault}
+            className="gap-2 text-xs text-muted-foreground hover:text-foreground"
           >
+            <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
             Reset to default
           </Button>
         </div>
+
+        <EditActionBar
+          dirty={dirty}
+          saving={saving}
+          canSave={!readability.unsafe && readability.decode !== "checking"}
+          onCancel={() => setSettings(savedSettings)}
+          onSave={() => void save()}
+          saveLabel="Save QR style"
+          dirtyDescription="Preview passes readability checks when enabled"
+          cleanDescription="Your QR code style is live"
+        />
       </section>
     </div>
   );

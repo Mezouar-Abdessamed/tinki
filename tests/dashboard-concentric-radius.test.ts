@@ -32,7 +32,7 @@ describe("dashboard concentric border radius system", () => {
 
   it("applies dash-card and dash-card-inner classes across dashboard cards", () => {
     const cardFiles = [
-      "src/routes/dashboard.index.tsx",
+      "src/components/dashboard/AnalyticsMetricCard.tsx",
       "src/routes/dashboard.customize-qr-code.tsx",
       "src/routes/dashboard.feedbacks.tsx",
       "src/components/dashboard/SocialAnalyticsChart.tsx",

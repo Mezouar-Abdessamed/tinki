@@ -136,7 +136,7 @@ function DashboardHome() {
         </p>
       ) : (
         <>
-          <div className="dash-card-flush grid divide-y divide-border overflow-hidden border sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
+          <div className="grid gap-4 sm:grid-cols-3 lg:gap-6">
             <AnalyticsMetricCard
               label="Unique Visitors"
               value={analytics?.views ?? 0}

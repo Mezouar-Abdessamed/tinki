@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "@tanstack/react-router";
-import { BadgeCheck, Camera, ImagePlus, Save, Trash2, X } from "lucide-react";
+import { BadgeCheck, Camera, ImagePlus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { CoverBanner } from "@/components/CoverBanner";
+import { EditActionBar } from "@/components/dashboard/EditActionBar";
 import { ExpandingButton } from "@/components/ExpandingButton";
 import { useUndo } from "@/components/UndoProvider";
 
@@ -633,38 +634,16 @@ export function ProfileDetailsForm({
             </div>
           </fieldset>
         </section>
-        <div className="dash-layer-3 sticky bottom-3 z-20 flex flex-col gap-3 rounded-xl border bg-[var(--dash-layer-3)]/95 px-4 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
-          <div aria-live="polite" className="min-w-0 text-sm">
-            <p className={dirty ? "text-primary" : "text-muted-foreground"}>
-              {dirty ? "Unsaved changes" : "Up to date"}
-            </p>
-            {error && (
-              <p role="alert" className="mt-1 text-destructive">
-                {t(error)}
-              </p>
-            )}
-          </div>
-          <div className="flex min-w-0 gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={!dirty || busy}
-              onClick={cancel}
-              className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal py-2 sm:flex-none"
-            >
-              <X className="size-4 shrink-0" />
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={!dirty || busy}
-              className="h-auto min-h-9 min-w-0 flex-1 whitespace-normal py-2 sm:flex-none"
-            >
-              <Save className="size-4 shrink-0" />
-              {busy ? "Saving…" : "Save Changes"}
-            </Button>
-          </div>
-        </div>
+        <EditActionBar
+          dirty={dirty}
+          saving={busy}
+          error={error ? t(error) : null}
+          onCancel={cancel}
+          saveType="submit"
+          saveLabel="Save changes"
+          dirtyDescription="Save to update your public profile"
+          cleanDescription="Your profile details are live"
+        />
       </form>
       <AlertDialog
         open={blocker.status === "blocked"}

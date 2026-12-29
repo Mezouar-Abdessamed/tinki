@@ -692,15 +692,25 @@ function FeedbacksPage() {
         </div>
 
         {ratingsQuery.isLoading ? (
-          <div className="grid gap-6 dash-card border p-6 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10">
-            <div className="space-y-2">
-              <Skeleton className="h-12 w-24" />
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-3 w-20" />
+          <div className="grid gap-6 dash-card border p-5 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10 sm:p-7">
+            <div className="flex flex-col items-center gap-3 sm:items-start">
+              <Skeleton className="h-12 w-24 rounded-lg" />
+              <div className="flex gap-1">
+                {[0, 1, 2, 3, 4].map((idx) => (
+                  <Skeleton key={idx} className="size-5 rounded-sm" />
+                ))}
+              </div>
+              <Skeleton className="h-3 w-20 rounded-sm" />
             </div>
             <div className="space-y-3">
-              {[5, 4, 3, 2, 1].map((n) => (
-                <Skeleton key={n} className="h-3.5 w-full" />
+              {["76%", "52%", "28%", "16%", "10%"].map((barWidth, n) => (
+                <div key={n} className="flex items-center gap-3">
+                  <Skeleton className="h-3 w-3 shrink-0 rounded-xs" />
+                  <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
+                    <Skeleton className="h-full rounded-full" style={{ width: barWidth }} />
+                  </div>
+                  <Skeleton className="h-3 w-8 shrink-0 rounded-xs" />
+                </div>
               ))}
             </div>
           </div>
@@ -858,15 +868,26 @@ function FeedbacksPage() {
         </div>
 
         {feedbacksQuery.isLoading ? (
-          <div className="divide-y divide-border">
+          <div className="divide-y divide-border border-t border-border">
             {[0, 1, 2].map((idx) => (
               <div key={idx} className="flex items-start gap-4 py-6">
                 <Skeleton className="size-11 shrink-0 rounded-full" />
-                <div className="flex-1 space-y-3">
-                  <Skeleton className="h-4 w-40" />
-                  <Skeleton className="h-3 w-36" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-4/5" />
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Skeleton className="h-4 w-28 rounded-md" />
+                        <Skeleton className="h-3 w-20 rounded-sm" />
+                      </div>
+                      <Skeleton className="h-3 w-36 rounded-sm" />
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Skeleton className="h-9 w-20 rounded-lg" />
+                      <Skeleton className="size-9 rounded-lg" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-4 w-full rounded-md" />
+                  <Skeleton className="h-4 w-4/5 rounded-md" />
                 </div>
               </div>
             ))}

@@ -22,7 +22,7 @@ export function AnalyticsMetricCard({
   loading?: boolean;
 }) {
   return (
-    <div className="group/metric flex min-w-0 flex-col justify-between p-5 transition-colors hover:bg-[var(--dash-layer-3)]/70 sm:p-6">
+    <div className="dash-card tactile-card group/metric flex min-w-0 flex-col justify-between border p-5 transition-colors sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1">
           <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
@@ -58,7 +58,10 @@ export function AnalyticsMetricCard({
       {loading ? (
         <div className="mt-3 flex items-end justify-between gap-3" aria-busy="true">
           <Skeleton className="h-9 w-24 rounded-md" />
-          <Skeleton className="h-4 w-20 rounded-md" />
+          <div className="flex items-center gap-2 pb-1">
+            <Skeleton className="size-3 rounded-full" />
+            <Skeleton className="h-3 w-16 rounded-sm" />
+          </div>
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">

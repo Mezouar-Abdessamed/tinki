@@ -119,9 +119,15 @@ export function CountriesAnalytics({
       {loading ? (
         <div className="mt-6 space-y-5" aria-busy="true">
           <div className="grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <Skeleton className="mx-auto size-44 rounded-full sm:size-48" />
+            <div className="relative mx-auto flex size-44 items-center justify-center sm:size-48">
+              <Skeleton className="size-full rounded-full" />
+              <div className="absolute flex size-24 flex-col items-center justify-center gap-2 rounded-full border border-border/40 bg-[var(--dash-layer-2)]">
+                <Skeleton className="h-5 w-10 rounded-md" />
+                <Skeleton className="h-3 w-12 rounded-sm opacity-75" />
+              </div>
+            </div>
             <div className="space-y-3">
-              {[0, 1, 2, 3].map((idx) => (
+              {[0, 1, 2, 3, 4].map((idx) => (
                 <div key={idx} className="flex items-center gap-2">
                   <Skeleton className="size-3 shrink-0 rounded-xs" />
                   <Skeleton className="h-3 flex-1 rounded-sm" />
@@ -131,14 +137,19 @@ export function CountriesAnalytics({
             </div>
           </div>
           <div className="space-y-2">
-            {[0, 1, 2].map((idx) => (
+            {["78%", "56%", "36%"].map((barWidth, idx) => (
               <div
                 key={idx}
-                className="dash-layer-3 flex items-center gap-3 rounded-lg border px-3 py-2"
+                className="dash-layer-3 relative flex items-center gap-3 overflow-hidden rounded-lg border px-3 py-2"
               >
-                <Skeleton className="h-3 w-8 shrink-0 rounded-sm" />
-                <Skeleton className="h-4 w-28 rounded-sm" />
-                <Skeleton className="ms-auto h-4 w-8 shrink-0 rounded-sm" />
+                <div
+                  className="pointer-events-none absolute inset-y-0 start-0 bg-primary/5"
+                  style={{ width: barWidth }}
+                  aria-hidden="true"
+                />
+                <Skeleton className="relative h-3 w-8 shrink-0 rounded-sm" />
+                <Skeleton className="relative h-4 w-28 rounded-sm" />
+                <Skeleton className="relative ms-auto h-4 w-8 shrink-0 rounded-sm" />
               </div>
             ))}
           </div>

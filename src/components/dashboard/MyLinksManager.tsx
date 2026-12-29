@@ -17,7 +17,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useQuery } from "@tanstack/react-query";
-import { GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { GripVertical, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -720,12 +720,28 @@ export function MyLinksManager({
               />
             </div>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={() => setSocialEditing(null)}>
-                Cancel
+            <DialogFooter className="gap-2 border-t border-border pt-4 sm:gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saving}
+                onClick={() => setSocialEditing(null)}
+                className="min-h-10 flex-1 gap-2 px-4 sm:flex-none"
+              >
+                <X className="size-4 shrink-0" aria-hidden="true" />
+                <span>Cancel</span>
               </Button>
-              <Button type="submit" disabled={saving}>
-                {saving ? "Saving…" : "Save Changes"}
+              <Button
+                type="submit"
+                disabled={saving}
+                className="min-h-10 flex-1 gap-2 px-4 sm:flex-none"
+              >
+                {saving ? (
+                  <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Save className="size-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{saving ? "Saving…" : "Save changes"}</span>
               </Button>
             </DialogFooter>
           </form>
@@ -848,19 +864,33 @@ export function MyLinksManager({
               </div>
             </div>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
-            <DialogFooter>
+            <DialogFooter className="gap-2 border-t border-border pt-4 sm:gap-2">
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
+                disabled={saving}
                 onClick={() => {
                   setCustomEditing(null);
                   setCustomDraft(EMPTY_CUSTOM);
                 }}
+                className="min-h-10 flex-1 gap-2 px-4 sm:flex-none"
               >
-                Cancel
+                <X className="size-4 shrink-0" aria-hidden="true" />
+                <span>Cancel</span>
               </Button>
-              <Button type="submit" disabled={saving}>
-                {saving ? "Saving…" : customEditing ? "Save Changes" : "Add Link"}
+              <Button
+                type="submit"
+                disabled={saving}
+                className="min-h-10 flex-1 gap-2 px-4 sm:flex-none"
+              >
+                {saving ? (
+                  <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+                ) : customEditing ? (
+                  <Save className="size-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Plus className="size-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{saving ? "Saving…" : customEditing ? "Save changes" : "Add link"}</span>
               </Button>
             </DialogFooter>
           </form>

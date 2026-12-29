@@ -92,12 +92,31 @@ export function SocialAnalyticsChart({
       {loading ? (
         <div className="mt-6 space-y-6" aria-busy="true">
           <div className="space-y-3">
-            {["88%", "68%", "52%", "38%", "24%"].map((width, idx) => (
-              <div key={idx} className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2">
-                <Skeleton className="ms-auto h-3 w-12 rounded-sm" />
-                <Skeleton className="h-4 rounded-sm" style={{ width }} />
+            {[
+              { labelWidth: "w-14", barWidth: "88%" },
+              { labelWidth: "w-12", barWidth: "68%" },
+              { labelWidth: "w-16", barWidth: "52%" },
+              { labelWidth: "w-12", barWidth: "38%" },
+              { labelWidth: "w-14", barWidth: "24%" },
+            ].map((row, idx) => (
+              <div
+                key={idx}
+                className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 py-1"
+              >
+                <Skeleton className={`ms-auto h-3 ${row.labelWidth} rounded-sm`} />
+                <div className="flex h-5 items-center">
+                  <Skeleton className="h-4 rounded-e-sm" style={{ width: row.barWidth }} />
+                </div>
               </div>
             ))}
+            <div className="grid grid-cols-[76px_minmax(0,1fr)] gap-2 pt-1">
+              <span />
+              <div className="flex justify-between">
+                {[0, 1, 2, 3, 4].map((tick) => (
+                  <Skeleton key={tick} className="h-3 w-4 rounded-xs opacity-70" />
+                ))}
+              </div>
+            </div>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             {[0, 1, 2, 3].map((idx) => (
