@@ -2,9 +2,9 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { AppleSignInButton } from "@/components/AppleSignInButton";
 import { AuthShell } from "@/components/AuthShell";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { IosInAppBrowserNotice } from "@/components/IosInAppBrowserNotice";
 import { PasswordInput } from "@/components/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,6 @@ import { ApiError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
 import {
   completeGoogleRedirectIfPending,
-  signInWithApplePopup,
   signInWithEmailPasswordFirebase,
   signInWithGooglePopup,
   warmUpFirebaseAuth,
@@ -55,7 +54,6 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [appleLoading, setAppleLoading] = useState(false);
   const [needsConfirmationEmail, setNeedsConfirmationEmail] = useState<string | null>(null);
 
   useEffect(() => {
@@ -68,8 +66,7 @@ function LoginPage() {
     completeGoogleRedirectIfPending()
       .then((redirectSession) => {
         if (!active || !redirectSession) return;
-        const usedApple = redirectSession.user.identities.some((i) => i.provider === "apple");
-        toast.success(usedApple ? "Signed in with Apple" : "Signed in with Google");
+        toast.success("Signed in with Google");
         navigate({ to: "/dashboard" });
       })
       .catch((error: unknown) => {
@@ -120,22 +117,6 @@ function LoginPage() {
       toast.error(message);
     } finally {
       setGoogleLoading(false);
-    }
-  }
-
-  async function handleApple() {
-    setAppleLoading(true);
-    try {
-      await signInWithApplePopup();
-      toast.success("Signed in with Apple");
-      navigate({ to: "/dashboard" });
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Apple sign-in didn't work. Please try again";
-      if (message.toLowerCase().includes("cancelled")) return;
-      toast.error(message);
-    } finally {
-      setAppleLoading(false);
     }
   }
 
@@ -190,7 +171,7 @@ function LoginPage() {
           type="submit"
           size="lg"
           className="w-full rounded-lg"
-          disabled={submitting || googleLoading || appleLoading}
+          disabled={submitting || googleLoading}
         >
           {submitting ? "Logging in…" : "Log in"}
         </Button>
@@ -213,18 +194,12 @@ function LoginPage() {
         <span>or</span>
       </div>
 
-      <div className="space-y-3">
-        <GoogleSignInButton
-          loading={googleLoading}
-          disabled={submitting || appleLoading}
-          onClick={() => void handleGoogle()}
-        />
-        <AppleSignInButton
-          loading={appleLoading}
-          disabled={submitting || googleLoading}
-          onClick={() => void handleApple()}
-        />
-      </div>
+      <GoogleSignInButton
+        loading={googleLoading}
+        disabled={submitting}
+        onClick={() => void handleGoogle()}
+      />
+      <IosInAppBrowserNotice />
     </AuthShell>
   );
 }

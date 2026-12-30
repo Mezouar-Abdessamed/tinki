@@ -151,18 +151,60 @@ export function isFirebaseAuthorizedDomain(hostname: string, domains: unknown): 
   });
 }
 
+const IOS_IN_APP_BROWSER_RE =
+  /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|TikTok|BytedanceWebview|musical_ly|ByteLocale|Snapchat|Twitter|LinkedInApp|Line\/|WhatsApp|Telegram|Pinterest|Reddit|Discord|GSA\/|Outlook-iOS/i;
+
+const IOS_NAMED_BROWSER_RE = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|Brave|Safari\//i;
+
+export function isIosDevice(userAgent = "", maxTouchPoints = 0, platform = ""): boolean {
+  if (/iPhone|iPad|iPod/i.test(userAgent)) return true;
+  if (/Macintosh/i.test(userAgent) && /Mobile/i.test(userAgent)) return true;
+  return platform === "MacIntel" && maxTouchPoints > 1;
+}
+
+export function isIosStandaloneMode(
+  userAgent = "",
+  navigatorStandalone = false,
+  displayModeStandalone = false,
+  maxTouchPoints = 0,
+  platform = "",
+): boolean {
+  if (!isIosDevice(userAgent, maxTouchPoints, platform)) return false;
+  return navigatorStandalone === true || displayModeStandalone === true;
+}
+
+export function isIosInAppBrowser(userAgent = "", maxTouchPoints = 0, platform = ""): boolean {
+  if (!isIosDevice(userAgent, maxTouchPoints, platform)) return false;
+  if (IOS_IN_APP_BROWSER_RE.test(userAgent)) return true;
+  // Generic embedded WKWebView on iOS omits "Safari/" and known browser tokens.
+  return /AppleWebKit/i.test(userAgent) && !IOS_NAMED_BROWSER_RE.test(userAgent);
+}
+
+export function extractFirebaseAuthErrorCode(error: unknown): string {
+  return typeof error === "object" && error !== null && "code" in error
+    ? String((error as { code: unknown }).code)
+    : "";
+}
+
+export function shouldFallbackToGoogleRedirect(errorCode: string, isTopLevel: boolean): boolean {
+  if (!isTopLevel) return false;
+  return (
+    errorCode === "auth/popup-blocked" ||
+    errorCode === "auth/operation-not-supported-in-this-environment" ||
+    errorCode === "auth/network-request-failed"
+  );
+}
+
 export function mapFirebaseAuthError(
   error: unknown,
   providerLabel: "Google" | "Apple" | "Email" = "Google",
 ): MappedFirebaseAuthError {
-  const code =
-    typeof error === "object" && error !== null && "code" in error
-      ? String((error as { code: unknown }).code)
-      : "";
+  const code = extractFirebaseAuthErrorCode(error);
 
   if (code === "auth/popup-blocked") {
     return {
-      message: "Pop-up was blocked by your browser. Allow pop-ups and try again",
+      message:
+        "Pop-up was blocked by your browser. On iPhone, allow pop-ups in Settings → Safari → Block Pop-ups and try again",
       isCancelled: false,
       isNetworkError: false,
     };
@@ -242,7 +284,23 @@ export function mapFirebaseAuthError(
   if (code === "auth/web-storage-unsupported") {
     return {
       message:
-        "Your browser is blocking third-party storage needed for sign-in. Enable cookies or open the app in a regular tab",
+        "Safari is blocking storage needed for Google sign-in. Open this page in a regular tab (not Private Browsing), or turn off Prevent Cross-Site Tracking in Settings → Safari",
+      isCancelled: false,
+      isNetworkError: false,
+    };
+  }
+  if (code === "auth/operation-not-supported-in-this-environment") {
+    return {
+      message:
+        "Google sign-in is not supported in this browser view. Open this page in Safari and try again",
+      isCancelled: false,
+      isNetworkError: false,
+    };
+  }
+  if (code === "auth/internal-error") {
+    return {
+      message:
+        "Sign-in could not finish. On iPhone, try opening this page in a regular Safari tab and turning off Prevent Cross-Site Tracking in Settings → Safari",
       isCancelled: false,
       isNetworkError: false,
     };

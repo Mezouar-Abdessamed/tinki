@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { AuthShell } from "@/components/AuthShell";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { IosInAppBrowserNotice } from "@/components/IosInAppBrowserNotice";
 import { PasswordMatchFeedback, PasswordStrengthFeedback } from "@/components/PasswordFeedback";
 import { PasswordInput } from "@/components/PasswordInput";
 import { Button } from "@/components/ui/button";
@@ -262,6 +263,7 @@ function RegisterPage() {
         disabled={submitting}
         onClick={() => void handleGoogle()}
       />
+      <IosInAppBrowserNotice />
     </AuthShell>
   );
 }

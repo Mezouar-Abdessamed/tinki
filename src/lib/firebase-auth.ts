@@ -42,10 +42,14 @@ import {
   OAUTH_REDIRECT_PENDING_KEY,
   buildEmailVerificationContinueUrl,
   buildSessionFromFirebaseUser,
+  extractFirebaseAuthErrorCode,
   hasPendingOAuthRedirect,
   isFirebaseAuthorizedDomain,
+  isIosInAppBrowser,
+  isIosStandaloneMode,
   mapFirebaseAuthError,
   mergeSessionWithFirebaseUser,
+  shouldFallbackToGoogleRedirect,
   toFirebaseProxyUrl,
 } from "@/lib/firebase-auth-helpers";
 import type { Profile } from "@/lib/profiles";
@@ -60,6 +64,7 @@ const PENDING_VERIFICATION_STORAGE_KEY = "tinki_pending_verification";
 let fetchProviderConfigured = false;
 let warmUpPromise: Promise<void> | null = null;
 let googleDomainAuthorized: boolean | null = null;
+let pendingRedirectCompletion: Promise<AuthSession | null> | null = null;
 const migrationInFlight = new Map<string, Promise<void>>();
 const syncedAccountUids = new Set<string>();
 
@@ -377,10 +382,12 @@ export function warmUpFirebaseAuth(): Promise<void> {
       const auth = getFirebaseAuth();
       // Check public settings before initializing the popup so an unauthorized
       // address cannot leave the button waiting on Firebase's hidden iframe.
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), DIRECT_FETCH_TIMEOUT_MS);
       try {
         const response = await fetch(
           `https://identitytoolkit.googleapis.com/v1/projects?key=${encodeURIComponent(auth.config.apiKey)}`,
-          { signal: AbortSignal.timeout(DIRECT_FETCH_TIMEOUT_MS) },
+          { signal: controller.signal },
         );
         if (response.ok) {
           const settings = (await response.json()) as { authorizedDomains?: unknown };
@@ -391,6 +398,8 @@ export function warmUpFirebaseAuth(): Promise<void> {
         }
       } catch {
         // Unknown settings must not block Firebase's normal sign-in flow.
+      } finally {
+        window.clearTimeout(timeoutId);
       }
       if (googleDomainAuthorized === false) return;
       const internal = _castAuth(auth) as unknown as {
@@ -417,6 +426,7 @@ function safeSessionStorage(): Storage | null {
 }
 
 function markOAuthRedirectPending(): void {
+  pendingRedirectCompletion = null;
   try {
     safeSessionStorage()?.setItem(OAUTH_REDIRECT_PENDING_KEY, "1");
   } catch {
@@ -432,23 +442,87 @@ function clearOAuthRedirectPending(): void {
   }
 }
 
+function readNavigatorEnvironment() {
+  if (typeof navigator === "undefined" || typeof window === "undefined") {
+    return {
+      userAgent: "",
+      maxTouchPoints: 0,
+      platform: "",
+      navigatorStandalone: false,
+      displayModeStandalone: false,
+    };
+  }
+  const nav = navigator as Navigator & { standalone?: boolean };
+  const displayModeStandalone =
+    typeof window.matchMedia === "function"
+      ? window.matchMedia("(display-mode: standalone)").matches
+      : false;
+  return {
+    userAgent: nav.userAgent ?? "",
+    maxTouchPoints: nav.maxTouchPoints ?? 0,
+    platform: nav.platform ?? "",
+    navigatorStandalone: nav.standalone === true,
+    displayModeStandalone,
+  };
+}
+
+export function isCurrentIosInAppBrowser(): boolean {
+  const env = readNavigatorEnvironment();
+  return isIosInAppBrowser(env.userAgent, env.maxTouchPoints, env.platform);
+}
+
+export function isCurrentIosStandaloneMode(): boolean {
+  const env = readNavigatorEnvironment();
+  return isIosStandaloneMode(
+    env.userAgent,
+    env.navigatorStandalone,
+    env.displayModeStandalone,
+    env.maxTouchPoints,
+    env.platform,
+  );
+}
+
 export async function completeGoogleRedirectIfPending(): Promise<AuthSession | null> {
   if (typeof window === "undefined") return null;
   const storage = safeSessionStorage();
   const search = window.location?.search ?? "";
   if (!hasPendingOAuthRedirect(storage, search)) {
-    return null;
+    return pendingRedirectCompletion ?? null;
+  }
+  if (pendingRedirectCompletion) {
+    clearOAuthRedirectPending();
+    return pendingRedirectCompletion;
   }
   clearOAuthRedirectPending();
+  const task = (async () => {
+    try {
+      const auth = getFirebaseAuth();
+      const result = await getRedirectResult(auth);
+      if (result) {
+        return await syncSessionFromFirebaseUser(result.user);
+      }
+      if (auth.currentUser) {
+        return await syncSessionFromFirebaseUser(auth.currentUser);
+      }
+      return null;
+    } catch (error) {
+      const mapped = mapFirebaseAuthError(error);
+      if (mapped.isCancelled) return null;
+      throw new Error(mapped.message);
+    }
+  })();
+  pendingRedirectCompletion = task;
   try {
-    const auth = getFirebaseAuth();
-    const result = await getRedirectResult(auth);
-    if (!result) return null;
-    return await syncSessionFromFirebaseUser(result.user);
-  } catch (error) {
-    const mapped = mapFirebaseAuthError(error);
-    if (mapped.isCancelled) return null;
-    throw new Error(mapped.message);
+    return await task;
+  } finally {
+    if (pendingRedirectCompletion === task) {
+      // Allow subsequent redirect attempts while keeping concurrent callers deduplicated.
+      queueMicrotask(() => {
+        if (pendingRedirectCompletion === task) {
+          pendingRedirectCompletion = null;
+        }
+      });
+    }
   }
 }
 
@@ -461,23 +535,49 @@ function isTopLevelWindow(): boolean {
 }
 
 export async function signInWithGooglePopup(): Promise<AuthSession> {
+  if (isCurrentIosInAppBrowser()) {
+    throw new Error(
+      "Google blocks sign-in inside in-app browsers. Tap the menu and choose Open in Safari to sign in with Google",
+    );
+  }
+
   // Validate at attempt time: the warm-up result can predate a newly authorized domain.
   const auth = getFirebaseAuth();
   const provider = createGoogleProvider();
+
+  // Firebase Auth's popup helper returns AuthPopup(null) on iOS Home Screen PWAs,
+  // leaving the sign-in button stuck spinning. Use the redirect flow directly there.
+  if (isCurrentIosStandaloneMode() && isTopLevelWindow()) {
+    markOAuthRedirectPending();
+    await signInWithRedirect(auth, provider);
+    return new Promise<AuthSession>(() => {});
+  }
 
   try {
     const result = await signInWithPopup(auth, provider);
     return await syncSessionFromFirebaseUser(result.user);
   } catch (firstError: unknown) {
+    const firstCode = extractFirebaseAuthErrorCode(firstError);
     const firstMapped = mapFirebaseAuthError(firstError);
+
+    if (
+      !firstMapped.isNetworkError &&
+      shouldFallbackToGoogleRedirect(firstCode, isTopLevelWindow())
+    ) {
+      markOAuthRedirectPending();
+      await signInWithRedirect(auth, provider);
+      return new Promise<AuthSession>(() => {});
+    }
+
     if (firstMapped.isNetworkError) {
       warmUpPromise = null;
       try {
         const retryResult = await signInWithPopup(auth, provider);
         return await syncSessionFromFirebaseUser(retryResult.user);
       } catch (retryError: unknown) {
+        const retryCode = extractFirebaseAuthErrorCode(retryError);
         const retryMapped = mapFirebaseAuthError(retryError);
-        if (retryMapped.isNetworkError && isTopLevelWindow()) {
+        if (shouldFallbackToGoogleRedirect(retryCode, isTopLevelWindow())) {
           markOAuthRedirectPending();
           await signInWithRedirect(auth, provider);
           return new Promise<AuthSession>(() => {});
