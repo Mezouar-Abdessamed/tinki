@@ -32,9 +32,9 @@ function HelpChatPanelFallback({
       aria-modal="false"
       aria-busy="true"
       data-testid="help-chat-panel"
-      className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden bg-surface sm:inset-auto sm:bottom-20 sm:end-5 sm:h-[min(75dvh,44rem)] sm:w-[25rem] sm:rounded-2xl sm:border sm:border-border sm:shadow-xl sm:shadow-slate-950/12 dark:sm:shadow-black/45"
+      className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden bg-surface sm:inset-auto sm:bottom-20 sm:end-5 sm:h-[min(75dvh,44rem)] sm:w-[25rem] sm:rounded-2xl sm:shadow-xl sm:shadow-slate-950/12 dark:sm:shadow-black/45"
     >
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
+      <header className="flex shrink-0 items-center justify-between gap-3 bg-[color-mix(in_oklab,var(--dash-layer-1)_45%,var(--dash-layer-2))] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <HelpChatIconGraphic iconId={iconId} className="h-[18px] w-[18px]" />
@@ -133,7 +133,7 @@ export function AccountHelpChat() {
         aria-label={open ? t("Close help chat") : t("Open help chat")}
         title={displayName}
         data-testid="help-chat-launcher"
-        className="group/expand fixed bottom-4 end-4 z-40 flex h-12 min-w-12 cursor-pointer items-center justify-center rounded-2xl border border-primary/20 bg-primary px-3 text-primary-foreground shadow-lg shadow-slate-950/15 transition-[transform,filter,box-shadow,padding] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] hover:px-4 hover:brightness-105 active:scale-[0.95] focus-visible:px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:bottom-5 sm:end-5 dark:shadow-black/45"
+        className="group/expand fixed bottom-4 end-4 z-40 flex h-12 min-w-12 cursor-pointer items-center justify-center rounded-2xl bg-primary px-3 text-primary-foreground shadow-lg shadow-slate-950/15 transition-[transform,filter,box-shadow,padding] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] hover:px-4 hover:brightness-105 active:scale-[0.95] focus-visible:px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:bottom-5 sm:end-5 dark:shadow-black/45"
       >
         {open ? (
           <X className="h-5 w-5 shrink-0" aria-hidden="true" />

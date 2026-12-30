@@ -114,8 +114,8 @@ function SettingsPage() {
 
   return (
     <TooltipProvider>
-      <div className="mx-auto max-w-4xl">
-        <header className="border-b border-border pb-6">
+      <div className="mx-auto max-w-4xl space-y-6">
+        <header className="pb-2">
           <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             Settings
           </h1>
@@ -123,13 +123,13 @@ function SettingsPage() {
 
         <section
           aria-labelledby="settings-account"
-          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
+          className="dash-card grid min-w-0 gap-5 p-5 sm:grid-cols-[170px_minmax(0,1fr)] sm:p-6 lg:gap-10"
         >
           <h2
             id="settings-account"
             className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
           >
-            <UserRound className="size-4 text-primary" />
+            <UserRound className="size-4 text-muted-foreground" />
             Account overview
           </h2>
           <div className="min-w-0 space-y-5">
@@ -141,7 +141,7 @@ function SettingsPage() {
                   className="size-11 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <UserRound className="dash-layer-2 size-11 shrink-0 rounded-full border p-3 text-primary" />
+                <UserRound className="dash-layer-3 size-11 shrink-0 rounded-full p-3 text-muted-foreground" />
               )}
               <dl className="min-w-0 text-sm">
                 <dt className="text-xs text-muted-foreground">Username</dt>
@@ -159,7 +159,7 @@ function SettingsPage() {
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Public link</dt>
-                <dd className="dash-layer-2 mt-2 flex items-center gap-2 rounded-lg border py-1 ps-4 pe-2">
+                <dd className="dash-card-inner dash-layer-3 mt-2 flex items-center gap-2 py-1 ps-4 pe-2">
                   <PublicLinkDisplay url={url} username={profile.username} className="flex-1" />
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -202,16 +202,16 @@ function SettingsPage() {
 
         <section
           aria-labelledby="settings-appearance"
-          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
+          className="dash-card grid min-w-0 gap-5 p-5 sm:grid-cols-[170px_minmax(0,1fr)] sm:p-6 lg:gap-10"
         >
           <h2
             id="settings-appearance"
             className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
           >
-            <Sun className="size-4 text-primary" />
+            <Sun className="size-4 text-muted-foreground" />
             Appearance
           </h2>
-          <div className="min-w-0 space-y-6">
+          <div className="min-w-0 space-y-5">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {THEME_OPTIONS.map((option) => {
                 const Icon = option.icon;
@@ -226,7 +226,9 @@ function SettingsPage() {
                     }
                     aria-pressed={active}
                     className={`h-auto min-h-11 min-w-0 gap-2 whitespace-normal px-3 py-2 text-sm ${
-                      active ? "border-primary/35 font-medium" : ""
+                      active
+                        ? "font-medium"
+                        : "dash-layer-3 bg-[var(--dash-layer-3)] dark:bg-[var(--dash-layer-3)] dark:hover:bg-[var(--dash-layer-3-hover)]"
                     }`}
                   >
                     <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -239,7 +241,7 @@ function SettingsPage() {
               })}
             </div>
 
-            <div className="border-t border-border pt-6">
+            <div className="rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_45%,var(--dash-layer-2))] p-4">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <p className="text-sm font-medium text-foreground">{t("Accent color")}</p>
                 {accent !== DEFAULT_ACCENT_COLOR && (
@@ -276,10 +278,8 @@ function SettingsPage() {
                       onClick={(event) =>
                         setAccent(option.id, getThemeTransitionOriginFromEvent(event))
                       }
-                      className={`group flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-start transition-[border-color,background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none ${
-                        active
-                          ? "dash-layer-3 border-primary/55 bg-primary/[0.08]"
-                          : "dash-layer-2 hover:border-primary/35 hover:bg-[var(--dash-layer-3)]"
+                      className={`dash-card-inner dash-layer-3 group flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2 text-start transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none ${
+                        active ? "bg-primary/14 dark:bg-primary/18" : ""
                       }`}
                     >
                       <span
@@ -309,13 +309,13 @@ function SettingsPage() {
 
         <section
           aria-labelledby="settings-language"
-          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
+          className="dash-card grid min-w-0 gap-5 p-5 sm:grid-cols-[170px_minmax(0,1fr)] sm:p-6 lg:gap-10"
         >
           <h2
             id="settings-language"
             className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
           >
-            <Languages className="size-4 text-primary" />
+            <Languages className="size-4 text-muted-foreground" />
             Language
           </h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -327,7 +327,9 @@ function SettingsPage() {
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
                 className={`h-auto min-h-11 min-w-0 gap-2 whitespace-normal px-2 py-2 text-sm ${
-                  lang === code ? "border-primary/35 font-medium" : ""
+                  lang === code
+                    ? "font-medium"
+                    : "dash-layer-3 bg-[var(--dash-layer-3)] dark:bg-[var(--dash-layer-3)] dark:hover:bg-[var(--dash-layer-3-hover)]"
                 }`}
               >
                 <span className="size-4 shrink-0">
@@ -341,16 +343,16 @@ function SettingsPage() {
 
         <section
           aria-labelledby="settings-public-page"
-          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
+          className="dash-card grid min-w-0 gap-5 p-5 sm:grid-cols-[170px_minmax(0,1fr)] sm:p-6 lg:gap-10"
         >
           <h2
             id="settings-public-page"
             className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
           >
-            <QrCode className="size-4 text-primary" />
+            <QrCode className="size-4 text-muted-foreground" />
             Public page
           </h2>
-          <div className="min-w-0 divide-y divide-border">
+          <div className="min-w-0 space-y-2">
             <QrButtonVisibility
               profileId={profile.id}
               initial={profile.show_qr_button !== false}
@@ -365,10 +367,10 @@ function SettingsPage() {
                 key={s.to}
                 asChild
                 variant="ghost"
-                className="h-auto w-full justify-start gap-3 whitespace-normal px-3 py-4 text-start text-foreground hover:text-foreground"
+                className="dash-card-inner dash-layer-3 h-auto w-full justify-start gap-3 whitespace-normal px-4 py-3 text-start text-foreground hover:bg-[var(--dash-layer-3-hover)] hover:text-foreground"
               >
                 <Link to={s.to}>
-                  <s.icon className="size-4 shrink-0 text-primary" />
+                  <s.icon className="size-4 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{s.label}</span>
                     <span className="mt-1 block text-xs font-normal text-muted-foreground">
@@ -384,23 +386,23 @@ function SettingsPage() {
 
         <section
           aria-labelledby="settings-security"
-          className="grid gap-5 border-b border-border py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
+          className="dash-card grid min-w-0 gap-5 p-5 sm:grid-cols-[170px_minmax(0,1fr)] sm:p-6 lg:gap-10"
         >
           <h2
             id="settings-security"
             className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
           >
-            <ShieldCheck className="size-4 text-primary" />
+            <ShieldCheck className="size-4 text-muted-foreground" />
             Account &amp; Security
           </h2>
-          <div className="min-w-0 divide-y divide-border">
+          <div className="min-w-0 space-y-2">
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal px-3 py-3 text-start text-foreground hover:text-foreground"
+              className="dash-card-inner dash-layer-3 h-auto w-full justify-start gap-3 whitespace-normal px-4 py-3 text-start text-foreground hover:bg-[var(--dash-layer-3-hover)] hover:text-foreground"
             >
               <Link to="/dashboard/informations">
-                <UserRound className="text-primary" />
+                <UserRound className="text-muted-foreground" />
                 <span className="min-w-0 flex-1">Edit My Information</span>
                 <ChevronRight className="text-muted-foreground rtl:rotate-180" />
               </Link>
@@ -408,10 +410,10 @@ function SettingsPage() {
             <Button
               asChild
               variant="ghost"
-              className="h-auto w-full justify-start gap-3 whitespace-normal px-3 py-3 text-start text-foreground hover:text-foreground"
+              className="dash-card-inner dash-layer-3 h-auto w-full justify-start gap-3 whitespace-normal px-4 py-3 text-start text-foreground hover:bg-[var(--dash-layer-3-hover)] hover:text-foreground"
             >
               <Link to="/dashboard/informations" search={{ tab: "security" }}>
-                <ShieldCheck className="text-primary" />
+                <ShieldCheck className="text-muted-foreground" />
                 <span className="min-w-0 flex-1">Account &amp; Security</span>
                 <ChevronRight className="text-muted-foreground rtl:rotate-180" />
               </Link>
@@ -421,7 +423,7 @@ function SettingsPage() {
 
         <section
           aria-labelledby="settings-deletion"
-          className="grid gap-5 py-8 sm:grid-cols-[170px_minmax(0,1fr)] lg:gap-10"
+          className="dash-card grid min-w-0 gap-5 p-5 sm:grid-cols-[170px_minmax(0,1fr)] sm:p-6 lg:gap-10"
         >
           <h2
             id="settings-deletion"

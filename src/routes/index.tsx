@@ -232,9 +232,9 @@ function Landing() {
           variant="ghost"
           size="sm"
           aria-label={t("Language")}
-          className="h-8.5 gap-1.5 rounded-xl px-2.5 text-xs font-medium whitespace-nowrap text-foreground/75 hover:bg-white/60 hover:text-foreground dark:text-slate-100/85 dark:hover:bg-[rgba(80,160,255,0.12)] dark:hover:text-white"
+          className="h-9 gap-2 rounded-lg px-3 text-xs font-medium whitespace-nowrap text-foreground/75 hover:bg-white/65 hover:text-foreground dark:text-slate-100/85 dark:hover:bg-[var(--landing-layer-3)] dark:hover:text-white"
         >
-          <Languages className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+          <Languages className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className="hidden sm:inline" lang={lang}>
             {currentLanguage.label}
           </span>
@@ -263,7 +263,7 @@ function Landing() {
   const faqColumns = [LANDING_FAQ.slice(0, faqMidpoint), LANDING_FAQ.slice(faqMidpoint)];
 
   return (
-    <div className="relative min-h-dvh overflow-x-clip bg-background text-foreground">
+    <div className="landing-shell relative min-h-dvh overflow-x-clip text-foreground">
       <SmoothScroll />
 
       {/* Top Navigation */}
@@ -271,12 +271,12 @@ function Landing() {
         <div
           dir="ltr"
           data-scrolled={navScrolled ? "true" : "false"}
-          className="nav-telegram-glass landing-enter-down pointer-events-auto relative mx-auto grid h-14 w-full max-w-[1360px] grid-cols-[auto_1fr_auto] items-center gap-2 rounded-[22px] px-3 sm:h-16 sm:gap-3 sm:rounded-[26px] sm:px-6 lg:flex lg:justify-between lg:px-7"
+          className="nav-telegram-glass landing-enter-down pointer-events-auto relative mx-auto grid h-14 w-full max-w-[1360px] grid-cols-[auto_1fr_auto] items-center gap-2 rounded-[20px] px-2 sm:h-16 sm:gap-3 sm:rounded-[24px] sm:px-3 lg:flex lg:justify-between lg:px-4"
         >
           <div className="justify-self-start">
             <Link
               to="/"
-              className="inline-flex min-h-11 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-11 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <TinkiBrand size="md" />
             </Link>
@@ -311,7 +311,7 @@ function Landing() {
                     ["--enter-dur" as string]: "450ms",
                     ["--enter-delay" as string]: `${100 + index * 45}ms`,
                   }}
-                  className={`landing-enter-down relative z-10 shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                  className={`landing-enter-down relative z-10 shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
                     isSelected
                       ? "text-foreground dark:text-white"
                       : "text-foreground/75 hover:text-foreground dark:text-slate-100/82 dark:hover:text-white"
@@ -325,11 +325,11 @@ function Landing() {
 
           <div className="justify-self-center lg:hidden">{renderLanguageMenu("center")}</div>
 
-          <div className="flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2">
+          <div className="flex shrink-0 items-center gap-2 justify-self-end sm:gap-2">
             <div className="hidden lg:block">{renderLanguageMenu("end")}</div>
-            <ThemeToggle className="h-10 w-10 rounded-xl border-white/55 bg-white/45 text-foreground hover:bg-white/75 dark:border-[rgba(80,160,255,0.18)] dark:bg-white/[0.04] dark:text-slate-100 dark:hover:border-[rgba(100,195,255,0.28)] dark:hover:bg-[rgba(80,160,255,0.12)] lg:h-9 lg:w-9" />
+            <ThemeToggle className="h-10 w-10 rounded-lg bg-white/55 text-foreground hover:bg-white/80 dark:bg-[var(--landing-layer-3)] dark:text-slate-100 dark:hover:bg-[var(--landing-layer-3-hover)] lg:h-9 lg:w-9" />
             <div className="hidden sm:block">
-              {authActions("rounded-xl px-4 whitespace-nowrap")}
+              {authActions("rounded-lg px-4 whitespace-nowrap")}
             </div>
             <div className="lg:hidden">
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -339,7 +339,7 @@ function Landing() {
                     variant="ghost"
                     size="icon"
                     aria-label={t("Open menu")}
-                    className="h-10 w-10 rounded-xl border border-white/55 bg-white/45 text-foreground hover:bg-white/75 dark:border-[rgba(80,160,255,0.18)] dark:bg-white/[0.04] dark:text-slate-100 dark:hover:border-[rgba(100,195,255,0.28)] dark:hover:bg-[rgba(80,160,255,0.12)] sm:h-11 sm:w-11"
+                    className="h-10 w-10 rounded-lg bg-white/55 text-foreground hover:bg-white/80 dark:bg-[var(--landing-layer-3)] dark:text-slate-100 dark:hover:bg-[var(--landing-layer-3-hover)] sm:h-11 sm:w-11"
                   >
                     <Menu className="h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -379,7 +379,7 @@ function Landing() {
                             event.preventDefault();
                             navigateFromSidebar(n.href);
                           }}
-                          className={`relative z-10 flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2.5 text-center text-base font-medium transition-colors ${
+                          className={`relative z-10 flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-3 text-center text-base font-medium transition-colors ${
                             active
                               ? "text-foreground"
                               : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
@@ -390,7 +390,7 @@ function Landing() {
                       );
                     })}
                   </nav>
-                  <div className="space-y-2 border-t border-border pt-4">
+                  <div className="space-y-2 rounded-xl bg-[color-mix(in_oklab,var(--landing-layer-1)_50%,var(--landing-layer-3))] p-3">
                     <ThemeToggle showLabel />
                     {authActions("w-full justify-center")}
                   </div>
@@ -438,12 +438,12 @@ function Landing() {
                   ["--enter-dur" as string]: "600ms",
                   ["--enter-delay" as string]: "280ms",
                 }}
-                className="landing-enter-up mt-8 flex w-full flex-col items-center gap-3.5 sm:w-auto sm:flex-row sm:flex-wrap lg:items-center"
+                className="landing-enter-up mt-8 flex w-full flex-col items-center gap-4 sm:w-auto sm:flex-row sm:flex-wrap lg:items-center"
               >
                 <Button
                   asChild
                   size="lg"
-                  className="group h-12 w-full px-7 whitespace-nowrap sm:w-auto"
+                  className="group h-12 w-full rounded-lg px-7 whitespace-nowrap sm:w-auto"
                 >
                   {primaryCta}
                 </Button>
@@ -452,16 +452,16 @@ function Landing() {
                     asChild
                     variant="outline"
                     size="lg"
-                    className="h-12 w-full px-6 whitespace-nowrap sm:w-auto"
+                    className="landing-layer-3 h-12 w-full rounded-lg bg-[var(--landing-layer-3)] px-6 whitespace-nowrap sm:w-auto dark:bg-[var(--landing-layer-3)] dark:hover:bg-[var(--landing-layer-3-hover)]"
                   >
                     <Link to="/login">{t("Log in")}</Link>
                   </Button>
                 )}
                 <Button
                   asChild
-                  variant="tonal"
+                  variant="ghost"
                   size="lg"
-                  className="h-12 w-full px-6 whitespace-nowrap sm:w-auto"
+                  className="h-12 w-full rounded-lg px-6 whitespace-nowrap sm:w-auto"
                 >
                   <a href="#features">{t("See what it does")}</a>
                 </Button>
@@ -473,7 +473,7 @@ function Landing() {
                   ["--enter-dur" as string]: "550ms",
                   ["--enter-delay" as string]: "360ms",
                 }}
-                className="landing-enter-up mt-9 flex flex-wrap items-center justify-center gap-3.5 text-muted-foreground lg:justify-start"
+                className="landing-enter-up mt-9 flex flex-wrap items-center justify-center gap-4 text-muted-foreground lg:justify-start"
                 aria-label={t("Supported platforms include")}
               >
                 {(
@@ -519,7 +519,7 @@ function Landing() {
                   ["--enter-dur" as string]: "600ms",
                   ["--enter-delay" as string]: "400ms",
                 }}
-                className="landing-enter-up tactile-card absolute -bottom-4 -start-4 z-20 hidden items-center gap-3 rounded-xl border border-border bg-surface p-2.5 text-start shadow-[0_18px_40px_-20px_rgba(15,23,42,0.18)] dark:shadow-[0_22px_48px_-20px_rgba(0,0,0,0.75)] sm:flex lg:-start-12 xl:-start-16"
+                className="landing-enter-up tactile-card landing-layer-3 absolute bottom-3 -start-4 z-20 hidden items-center gap-3 rounded-[20px] p-3 text-start sm:flex sm:-start-10 lg:-start-28 xl:-start-32"
               >
                 <DemoQr size={64} />
                 <div className="pe-2">
@@ -533,13 +533,11 @@ function Landing() {
           </div>
 
           {/* 4-column Architectural Specs Strip */}
-          <dl className="mt-10 grid grid-cols-2 border-y border-border sm:grid-cols-4 lg:mt-12">
-            {HERO_SPECS.map((spec, index) => (
+          <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:mt-12">
+            {HERO_SPECS.map((spec) => (
               <div
                 key={spec.label}
-                className={`py-5 ${index % 2 === 1 ? "border-s border-border ps-5 sm:ps-6" : "pe-4"} ${
-                  index >= 2 ? "border-t border-border sm:border-t-0 sm:border-s sm:ps-6" : ""
-                } ${index === 1 ? "sm:pe-6" : ""}`}
+                className="landing-layer-2 rounded-xl px-4 py-4 sm:px-5 sm:py-5"
               >
                 <dt className="text-xs text-muted-foreground">{t(spec.label)}</dt>
                 <dd
@@ -554,7 +552,7 @@ function Landing() {
         </section>
 
         {/* Live Interactive Showcase (BrowserFrame + DemoPublicProfile) */}
-        <section className="border-t border-border bg-secondary/35">
+        <section className="landing-band-alt">
           <div className="w-full px-5 py-12 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
             <SectionHead
               center
@@ -562,17 +560,18 @@ function Landing() {
               body="Switch between themes below to watch the background, card surface, typography, and icons update together — no guesswork before you publish."
             />
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <div
                 ref={themeTabsRef}
                 role="group"
                 aria-label={t("Theme presets")}
-                className="relative inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-border/80 bg-surface/85 p-1 shadow-2xs"
+                className="landing-layer-2 relative inline-flex flex-wrap items-center justify-center gap-1 rounded-xl p-1"
               >
                 <SlidingIndicator
                   containerRef={themeTabsRef}
                   activeKey={activeTheme.id}
                   variant="pill"
+                  className="rounded-lg"
                 />
                 {LANDING_THEME_PRESETS.map((preset) => {
                   const active = preset.id === activeTheme.id;
@@ -585,7 +584,7 @@ function Landing() {
                       data-indicator-id={preset.id}
                       onClick={() => setActiveThemeId(preset.id)}
                       aria-pressed={active}
-                      className={`relative z-10 min-h-9 rounded-lg px-3.5 text-xs hover:bg-transparent ${
+                      className={`relative z-10 min-h-9 rounded-lg px-4 text-xs hover:bg-transparent ${
                         active ? "text-primary font-semibold" : "text-muted-foreground"
                       }`}
                     >
@@ -601,11 +600,17 @@ function Landing() {
                 variant="outline"
                 onClick={() => setPreviewCover((current) => !current)}
                 aria-pressed={previewCover}
-                className="min-h-10 gap-1.5 px-4 text-xs"
+                className="landing-layer-3 min-h-10 gap-2 rounded-lg bg-[var(--landing-layer-3)] px-4 text-xs dark:bg-[var(--landing-layer-3)] dark:hover:bg-[var(--landing-layer-3-hover)]"
               >
-                <ImageIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <ImageIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                 <span>{t("Cover banner")}:</span>
-                <span className="font-semibold text-primary">
+                <span
+                  className={
+                    previewCover
+                      ? "font-semibold text-primary"
+                      : "font-medium text-muted-foreground"
+                  }
+                >
                   {t(previewCover ? "Visible" : "Hidden")}
                 </span>
               </Button>
@@ -616,11 +621,17 @@ function Landing() {
                 variant="outline"
                 onClick={() => setPreviewQrButton((current) => !current)}
                 aria-pressed={previewQrButton}
-                className="min-h-10 gap-1.5 px-4 text-xs"
+                className="landing-layer-3 min-h-10 gap-2 rounded-lg bg-[var(--landing-layer-3)] px-4 text-xs dark:bg-[var(--landing-layer-3)] dark:hover:bg-[var(--landing-layer-3-hover)]"
               >
-                <QrCodeIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <QrCodeIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                 <span>{t("Public QR button")}:</span>
-                <span className="font-semibold text-primary">
+                <span
+                  className={
+                    previewQrButton
+                      ? "font-semibold text-primary"
+                      : "font-medium text-muted-foreground"
+                  }
+                >
                   {t(previewQrButton ? "Visible" : "Hidden")}
                 </span>
               </Button>
@@ -639,16 +650,16 @@ function Landing() {
         </section>
 
         {/* Capabilities Bento */}
-        <section id="features" className="scroll-mt-20 border-t border-border">
+        <section id="features" className="scroll-mt-20">
           <div className="w-full px-5 py-12 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
             <SectionHead
               title="Every detail visitors notice, built in"
               body="From link order and cover framing to readable QR codes and country insights, every piece works in harmony so your page feels finished."
             />
 
-            <div className="mt-8 grid overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_12px_36px_-24px_rgba(15,23,42,0.12)] lg:mt-10 lg:grid-cols-12">
+            <div className="mt-8 grid gap-4 lg:mt-10 lg:grid-cols-12">
               {/* Socials + Custom Links */}
-              <ScrollReveal className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-background/50 sm:p-8 lg:col-span-7 lg:border-e">
+              <ScrollReveal className="landing-card flex min-w-0 flex-col justify-between p-5 transition-colors sm:p-7 lg:col-span-7">
                 <div className="min-w-0">
                   <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
                     {t("One home for every link")}
@@ -680,8 +691,8 @@ function Landing() {
                           title={platform.label}
                           className={
                             active
-                              ? "border-primary/35"
-                              : "text-muted-foreground hover:text-primary"
+                              ? "rounded-sm font-medium"
+                              : "landing-card-inner bg-[var(--landing-layer-3)] text-muted-foreground hover:text-primary dark:bg-[var(--landing-layer-3)] dark:hover:bg-[var(--landing-layer-3-hover)]"
                           }
                         >
                           <SocialIcon platform={platform.key} className="h-4 w-4" />
@@ -690,7 +701,7 @@ function Landing() {
                     })}
                   </div>
 
-                  <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border bg-background/70 px-3.5 py-2.5 text-xs">
+                  <div className="landing-card-inner flex min-w-0 items-center justify-between gap-3 px-4 py-3 text-xs">
                     <div className="flex shrink-0 items-center gap-2">
                       <SocialIcon
                         platform={selectedPlatform.key}
@@ -705,7 +716,7 @@ function Landing() {
                     </span>
                   </div>
 
-                  <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background/50">
+                  <div className="space-y-2">
                     {DEMO_LINK_ROWS.map((row) => {
                       const RowIcon =
                         row.linkType === "email"
@@ -714,12 +725,15 @@ function Landing() {
                             ? Phone
                             : BriefcaseBusiness;
                       return (
-                        <div key={row.title} className="flex items-center gap-3 px-3.5 py-2.5">
+                        <div
+                          key={row.title}
+                          className="landing-card-inner flex items-center gap-3 px-4 py-3"
+                        >
                           <GripVertical
                             className="h-4 w-4 shrink-0 text-muted-foreground"
                             aria-hidden="true"
                           />
-                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-border bg-surface text-primary">
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-sm bg-[color-mix(in_oklab,var(--landing-layer-1)_52%,var(--landing-layer-2))] text-foreground/80">
                             <RowIcon className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0 flex-1">
@@ -733,7 +747,7 @@ function Landing() {
                               {row.detail}
                             </p>
                           </div>
-                          <span className="shrink-0 text-xs font-medium text-primary">
+                          <span className="shrink-0 text-xs font-medium text-muted-foreground">
                             {t("Active")}
                           </span>
                         </div>
@@ -746,7 +760,7 @@ function Landing() {
               {/* Cover Banner Focal Crop + Public QR Button */}
               <ScrollReveal
                 delay={60}
-                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-background/50 sm:p-8 lg:col-span-5"
+                className="landing-card flex min-w-0 flex-col justify-between p-5 transition-colors sm:p-7 lg:col-span-5"
               >
                 <div className="min-w-0">
                   <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
@@ -762,22 +776,22 @@ function Landing() {
                   </p>
                 </div>
 
-                <div className="tactile-card mt-6 overflow-hidden rounded-xl border border-border bg-background">
-                  <div className="relative aspect-[851/315] overflow-hidden border-b border-border">
+                <div className="tactile-card landing-card-inner mt-6 overflow-hidden">
+                  <div className="relative aspect-[851/315] overflow-hidden">
                     <img
                       src="/presets/geometric.svg"
                       alt=""
                       className="h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-105"
                     />
-                    <span className="absolute start-3 top-3 grid h-8 w-8 place-items-center rounded-lg border border-border/80 bg-surface/92 text-foreground shadow-xs backdrop-blur-md">
-                      <QrCodeIcon className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <span className="landing-layer-3 absolute start-3 top-3 grid h-8 w-8 place-items-center rounded-sm text-foreground shadow-xs backdrop-blur-md">
+                      <QrCodeIcon className="h-4 w-4 text-foreground/85" aria-hidden="true" />
                     </span>
                   </div>
                   <div className="-mt-7 flex flex-wrap items-end justify-between gap-2 px-4 pb-3">
                     <img
                       src={demoProfileAvatar}
                       alt=""
-                      className="relative z-10 h-14 w-14 rounded-full border-2 border-surface object-cover shadow-xs"
+                      className="relative z-10 h-14 w-14 rounded-full object-cover shadow-xs ring-2 ring-[var(--landing-layer-3)]"
                     />
                     <span
                       className="font-mono text-xs text-muted-foreground tabular-nums"
@@ -786,7 +800,7 @@ function Landing() {
                       {t("Focal crop")} · 50% / 48%
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-[color-mix(in_oklab,var(--landing-layer-1)_42%,var(--landing-layer-2))] px-4 py-3 text-xs text-muted-foreground">
                     <span>{t("Public QR button")}</span>
                     <span className="font-medium text-primary">{t("Visible")}</span>
                   </div>
@@ -796,7 +810,7 @@ function Landing() {
               {/* Five Languages & Arabic RTL */}
               <ScrollReveal
                 delay={90}
-                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-background/50 sm:p-6 lg:col-span-4 lg:border-e lg:border-b-0"
+                className="landing-card flex min-w-0 flex-col justify-between p-5 transition-colors sm:p-6 lg:col-span-4"
               >
                 <div className="min-w-0">
                   <h3 className="font-display text-lg font-semibold text-foreground">
@@ -820,7 +834,11 @@ function Landing() {
                       variant={lang === item.code ? "tonal" : "outline"}
                       onClick={() => setLang(item.code)}
                       aria-pressed={lang === item.code}
-                      className="min-h-10 px-3 text-xs"
+                      className={`min-h-10 rounded-sm px-3 text-xs ${
+                        lang === item.code
+                          ? "font-medium"
+                          : "landing-layer-3 bg-[var(--landing-layer-3)] dark:bg-[var(--landing-layer-3)] dark:hover:bg-[var(--landing-layer-3-hover)]"
+                      }`}
                     >
                       <span lang={item.code}>{item.label}</span>
                     </Button>
@@ -831,7 +849,7 @@ function Landing() {
               {/* Safety Checks */}
               <ScrollReveal
                 delay={120}
-                className="flex min-w-0 flex-col justify-between border-b border-border p-5 transition-colors hover:bg-background/50 sm:p-6 lg:col-span-4 lg:border-e lg:border-b-0"
+                className="landing-card flex min-w-0 flex-col justify-between p-5 transition-colors sm:p-6 lg:col-span-4"
               >
                 <div className="min-w-0">
                   <h3 className="font-display text-lg font-semibold text-foreground">
@@ -846,7 +864,7 @@ function Landing() {
                     )}
                   </p>
                 </div>
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
+                <div className="landing-card-inner mt-5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
                   <span className="flex min-w-0 items-center gap-2 font-medium text-primary">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{t("Readable — scanned and verified")}</span>
@@ -858,7 +876,7 @@ function Landing() {
               {/* Auth & Account Control */}
               <ScrollReveal
                 delay={150}
-                className="flex min-w-0 flex-col justify-between p-5 transition-colors hover:bg-background/50 sm:p-6 lg:col-span-4"
+                className="landing-card flex min-w-0 flex-col justify-between p-5 transition-colors sm:p-6 lg:col-span-4"
               >
                 <div className="min-w-0">
                   <h3 className="font-display text-lg font-semibold text-foreground">
@@ -873,8 +891,11 @@ function Landing() {
                     )}
                   </p>
                 </div>
-                <div className="mt-5 flex items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <div className="landing-card-inner mt-5 flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
+                  <ShieldCheck
+                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                   <span>{t("My Information & Security")}</span>
                 </div>
               </ScrollReveal>
@@ -883,7 +904,7 @@ function Landing() {
         </section>
 
         {/* Customization, Video Backgrounds & Interactive Typography Studio */}
-        <section id="customization" className="scroll-mt-20 border-t border-border bg-secondary/35">
+        <section id="customization" className="landing-band-alt scroll-mt-20">
           <div className="grid w-full items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-2 lg:px-14 lg:py-16 xl:px-20">
             <div className="min-w-0">
               <SectionHead
@@ -891,17 +912,17 @@ function Landing() {
                 body="Start with a curated theme or shape every surface yourself — gradients, patterns, looping video, typefaces, and icon palettes."
               />
 
-              <div className="mt-8 divide-y divide-border border-y border-border">
+              <div className="mt-8 space-y-2">
                 {BACKGROUND_MODES.map((mode) => {
                   const ModeIcon =
                     mode.key === "video" ? Film : mode.key === "pattern" ? ImageIcon : Sparkles;
                   return (
                     <div
                       key={mode.key}
-                      className="flex items-start gap-4 rounded-sm px-2 py-4 transition-colors hover:bg-surface/60"
+                      className="flex items-start gap-4 rounded-xl bg-[color-mix(in_oklab,var(--landing-layer-1)_38%,var(--landing-layer-2))] px-4 py-4 transition-colors hover:bg-[var(--landing-layer-2)]"
                     >
                       <ModeIcon
-                        className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                        className="mt-1 h-4 w-4 shrink-0 text-muted-foreground"
                         aria-hidden="true"
                       />
                       <div>
@@ -917,14 +938,14 @@ function Landing() {
                 })}
               </div>
 
-              <div className="mt-8 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+              <div className="landing-card mt-8 p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                    <Type className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <Type className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     <span>{t("Typography for name & bio")}</span>
                   </div>
                   <span
-                    className="text-sm font-medium text-primary"
+                    className="text-sm font-medium text-foreground"
                     style={textTypographyStyle({
                       family: activeFont.family,
                       weight: activeFontWeight,
@@ -934,7 +955,7 @@ function Landing() {
                     {activeFont.label}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   {t(
                     "Choose from 5 curated typefaces with custom weights, italic styles, colors and live contrast checking",
                   )}
@@ -945,12 +966,13 @@ function Landing() {
                     ref={fontWeightTabsRef}
                     role="group"
                     aria-label={t("Font weight")}
-                    className="relative inline-flex items-center gap-1 rounded-xl border border-border bg-muted/60 p-1"
+                    className="relative inline-flex items-center gap-1 rounded-lg bg-[color-mix(in_oklab,var(--landing-layer-1)_68%,var(--landing-layer-2))] p-1"
                   >
                     <SlidingIndicator
                       containerRef={fontWeightTabsRef}
                       activeKey={activeFontWeight}
                       variant="layer3"
+                      className="rounded-sm"
                     />
                     {(
                       [
@@ -969,7 +991,7 @@ function Landing() {
                           data-indicator-id={w.weight}
                           onClick={() => setActiveFontWeight(w.weight)}
                           aria-pressed={active}
-                          className={`relative z-10 h-8 rounded-md px-3 text-xs hover:bg-transparent ${
+                          className={`relative z-10 h-8 rounded-sm px-3 text-xs hover:bg-transparent ${
                             active ? "text-foreground" : "text-muted-foreground"
                           }`}
                         >
@@ -984,7 +1006,11 @@ function Landing() {
                     variant={activeFontItalic ? "tonal" : "outline"}
                     onClick={() => setActiveFontItalic((prev) => !prev)}
                     aria-pressed={activeFontItalic}
-                    className="h-9 px-3 text-xs italic"
+                    className={`h-9 rounded-sm px-3 text-xs italic ${
+                      activeFontItalic
+                        ? "font-medium"
+                        : "landing-layer-3 bg-[var(--landing-layer-3)] dark:bg-[var(--landing-layer-3)] dark:hover:bg-[var(--landing-layer-3-hover)]"
+                    }`}
                   >
                     {t("Italic")}
                   </Button>
@@ -999,10 +1025,10 @@ function Landing() {
                         type="button"
                         onClick={() => setActiveFontFamily(font.family)}
                         aria-pressed={selected}
-                        className={`min-h-11 cursor-pointer rounded-xl border px-3 py-2 text-start transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98] ${
+                        className={`landing-card-inner min-h-11 cursor-pointer px-3 py-2 text-start transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98] ${
                           selected
-                            ? "border-primary/40 bg-primary/10 text-foreground"
-                            : "border-border bg-background hover:border-primary/35 hover:bg-primary/[0.04]"
+                            ? "bg-primary/14 text-foreground dark:bg-primary/18"
+                            : "hover:bg-[var(--landing-layer-3-hover)]"
                         }`}
                       >
                         <p
@@ -1015,7 +1041,7 @@ function Landing() {
                         >
                           {font.label}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">{t(font.sample)}</p>
+                        <p className="mt-1 text-[11px] text-muted-foreground">{t(font.sample)}</p>
                       </button>
                     );
                   })}
@@ -1034,12 +1060,12 @@ function Landing() {
                   isVideo: false,
                 },
                 {
-                  bg: "url('/presets/geometric.svg') center / cover no-repeat, #111827",
+                  bg: "url('/presets/geometric.svg') center / cover no-repeat, oklch(0.22 0.02 250)",
                   label: "Photo preset",
                   isVideo: false,
                 },
                 {
-                  bg: "radial-gradient(circle at top, oklch(0.68 0.14 70), oklch(0.25 0.04 255))",
+                  bg: "radial-gradient(circle at top, oklch(0.68 0.14 70), oklch(0.25 0.04 250))",
                   label: "Looping video",
                   isVideo: true,
                 },
@@ -1049,7 +1075,7 @@ function Landing() {
                   className={`mx-auto w-full max-w-[220px] sm:max-w-none ${i === 1 ? "sm:translate-y-6" : ""}`}
                 >
                   <div
-                    className="tactile-card relative aspect-[9/16] rounded-2xl border border-border p-2.5 shadow-sm sm:p-3"
+                    className="tactile-card relative aspect-[9/16] rounded-3xl p-3 shadow-sm sm:p-3"
                     style={{ background: card.bg }}
                   >
                     {card.isVideo && (
@@ -1057,23 +1083,25 @@ function Landing() {
                         <Film className="h-3.5 w-3.5" />
                       </span>
                     )}
-                    <div className="flex h-full flex-col items-center rounded-xl bg-surface/95 p-2.5 pt-4 shadow-xs sm:p-3 sm:pt-5">
-                      <span className="h-9 w-9 shrink-0 rounded-full bg-secondary ring-2 ring-primary/40 sm:h-10 sm:w-10" />
+                    <div className="landing-layer-2 flex h-full flex-col items-center rounded-lg p-3 pt-4 sm:p-3 sm:pt-5">
+                      <span className="h-9 w-9 shrink-0 rounded-full bg-secondary shadow-xs sm:h-10 sm:w-10" />
                       <span className="mt-3 h-2 w-3/4 max-w-16 rounded-full bg-foreground/75" />
-                      <span className="mt-2 h-1.5 w-4/5 max-w-20 rounded-full bg-muted-foreground/35" />
-                      <div className="mt-4 flex gap-1.5">
+                      <span className="mt-2 h-1 w-4/5 max-w-20 rounded-full bg-muted-foreground/35" />
+                      <div className="mt-4 flex gap-2">
                         {[0, 1, 2].map((d) => (
                           <span
                             key={d}
-                            className="h-4 w-4 rounded-full bg-primary/80 sm:h-5 sm:w-5"
+                            className={`h-4 w-4 rounded-full sm:h-5 sm:w-5 ${
+                              d === 0 ? "bg-primary/80" : "bg-foreground/15"
+                            }`}
                           />
                         ))}
                       </div>
-                      <span className="mt-4 h-4 w-full rounded-md bg-secondary sm:h-5" />
-                      <span className="mt-2 h-4 w-full rounded-md bg-secondary sm:h-5" />
+                      <span className="mt-4 h-4 w-full rounded-sm bg-secondary sm:h-5" />
+                      <span className="mt-2 h-4 w-full rounded-sm bg-secondary sm:h-5" />
                     </div>
                   </div>
-                  <figcaption className="mt-2.5 text-center text-xs font-medium text-muted-foreground">
+                  <figcaption className="mt-3 text-center text-xs font-medium text-muted-foreground">
                     {t(card.label)}
                   </figcaption>
                 </figure>
@@ -1083,12 +1111,12 @@ function Landing() {
         </section>
 
         {/* Interactive Branded QR Studio */}
-        <section id="qr-studio" className="scroll-mt-20 border-t border-border">
+        <section id="qr-studio" className="scroll-mt-20">
           <div className="grid w-full items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-14 lg:py-16 xl:px-20">
             <ScrollReveal className="flex min-w-0 flex-col items-center">
-              <div className="tactile-card flex w-full max-w-xs flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-6 shadow-[0_20px_48px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_54px_-24px_rgba(0,0,0,0.68)]">
+              <div className="landing-card tactile-card flex w-full max-w-xs flex-col items-center gap-4 p-5 sm:p-6">
                 <DemoQr size={196} settings={qrSettings} />
-                <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                <div className="flex items-center gap-2 text-xs font-medium text-primary">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{t("Readable — scanned and verified")}</span>
                 </div>
@@ -1102,10 +1130,10 @@ function Landing() {
                 body="Customize colors, dot geometry, and corner shapes — the center emblem adapts automatically while keeping every scan fast and reliable."
               />
 
-              <div className="mt-8 space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+              <div className="landing-card mt-8 space-y-5 p-5 sm:p-6">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">{t("Quick styles")}</p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     {LANDING_QR_PRESETS.map((preset) => {
                       const active = matchedQrPresetId === preset.id;
                       return (
@@ -1118,10 +1146,14 @@ function Landing() {
                             setQrSettings((curr) => ({ ...curr, ...preset.patch }));
                           }}
                           aria-pressed={active}
-                          className="gap-2 px-3 text-xs"
+                          className={`gap-2 rounded-sm px-3 text-xs ${
+                            active
+                              ? "font-medium"
+                              : "landing-layer-3 bg-[var(--landing-layer-3)] dark:bg-[var(--landing-layer-3)] dark:hover:bg-[var(--landing-layer-3-hover)]"
+                          }`}
                         >
                           <span
-                            className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-xs border border-foreground/20"
+                            className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-xs shadow-xs ring-1 ring-foreground/15"
                             style={{ backgroundColor: preset.patch.backgroundColor }}
                             aria-hidden="true"
                           >
@@ -1141,12 +1173,13 @@ function Landing() {
                   <p className="text-xs font-medium text-muted-foreground">{t("Dot shape")}</p>
                   <div
                     ref={dotShapesTabsRef}
-                    className="relative mt-2.5 inline-flex flex-wrap gap-1 rounded-xl border border-border bg-muted/50 p-1"
+                    className="relative mt-3 inline-flex flex-wrap gap-1 rounded-lg bg-[color-mix(in_oklab,var(--landing-layer-1)_68%,var(--landing-layer-2))] p-1"
                   >
                     <SlidingIndicator
                       containerRef={dotShapesTabsRef}
                       activeKey={qrSettings.moduleShape}
                       variant="layer3"
+                      className="rounded-sm"
                     />
                     {LANDING_DOT_SHAPES.map((shape) => {
                       const active = qrSettings.moduleShape === shape.value;
@@ -1161,7 +1194,7 @@ function Landing() {
                             setQrSettings((curr) => ({ ...curr, moduleShape: shape.value }))
                           }
                           aria-pressed={active}
-                          className={`relative z-10 h-8 rounded-md px-3 text-xs hover:bg-transparent ${
+                          className={`relative z-10 h-8 rounded-sm px-3 text-xs hover:bg-transparent ${
                             active ? "text-foreground" : "text-muted-foreground"
                           }`}
                         >
@@ -1176,12 +1209,13 @@ function Landing() {
                   <p className="text-xs font-medium text-muted-foreground">{t("Corner shape")}</p>
                   <div
                     ref={eyeShapesTabsRef}
-                    className="relative mt-2.5 inline-flex flex-wrap gap-1 rounded-xl border border-border bg-muted/50 p-1"
+                    className="relative mt-3 inline-flex flex-wrap gap-1 rounded-lg bg-[color-mix(in_oklab,var(--landing-layer-1)_68%,var(--landing-layer-2))] p-1"
                   >
                     <SlidingIndicator
                       containerRef={eyeShapesTabsRef}
                       activeKey={qrSettings.eyeShape}
                       variant="layer3"
+                      className="rounded-sm"
                     />
                     {LANDING_EYE_SHAPES.map((eye) => {
                       const active = qrSettings.eyeShape === eye.value;
@@ -1196,7 +1230,7 @@ function Landing() {
                             setQrSettings((curr) => ({ ...curr, eyeShape: eye.value }))
                           }
                           aria-pressed={active}
-                          className={`relative z-10 h-8 rounded-md px-3 text-xs hover:bg-transparent ${
+                          className={`relative z-10 h-8 rounded-sm px-3 text-xs hover:bg-transparent ${
                             active ? "text-foreground" : "text-muted-foreground"
                           }`}
                         >
@@ -1208,14 +1242,14 @@ function Landing() {
                 </div>
               </div>
 
-              <ul className="mt-6 grid gap-2.5 text-sm sm:grid-cols-2">
+              <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
                 {[
                   "Logo tinted dynamically to match QR color",
                   "Profile photo medallion centered at top",
                   "Real scan verification before saving",
                   "High-resolution PNG download",
                 ].map((item) => (
-                  <li key={item} className="flex items-center gap-2.5 text-muted-foreground">
+                  <li key={item} className="flex items-center gap-3 text-muted-foreground">
                     <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                     <span>{t(item)}</span>
                   </li>
@@ -1226,7 +1260,7 @@ function Landing() {
         </section>
 
         {/* Analytics */}
-        <section id="analytics" className="scroll-mt-20 border-t border-border bg-secondary/35">
+        <section id="analytics" className="landing-band-alt scroll-mt-20">
           <div className="grid w-full items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:px-14 lg:py-16 xl:px-20">
             <SectionHead
               title="Know what connects with your audience"
@@ -1242,21 +1276,21 @@ function Landing() {
         </section>
 
         {/* Three Steps */}
-        <section id="how-it-works" className="scroll-mt-20 border-t border-border">
+        <section id="how-it-works" className="scroll-mt-20">
           <div className="w-full px-5 py-12 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
             <SectionHead
               title="From blank page to live link in minutes"
               body="No clutter, no complicated builders — just three clear steps from signup to sharing."
             />
 
-            <ol className="mt-8 grid gap-8 lg:mt-10 md:grid-cols-3">
+            <ol className="mt-8 grid gap-6 lg:mt-10 md:grid-cols-3">
               {WORKFLOW_STEPS.map((s, i) => (
                 <ScrollReveal key={s.title} delay={i * 70}>
-                  <li className="border-t-2 border-border pt-6">
+                  <li className="landing-card tactile-card h-full p-5 sm:p-6">
                     <h3 className="font-display text-xl font-semibold text-foreground">
                       {t(s.title)}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                       {t(s.body)}
                     </p>
                   </li>
@@ -1267,19 +1301,14 @@ function Landing() {
         </section>
 
         {/* FAQ Accordion */}
-        <section id="faq" className="scroll-mt-20 border-t border-border bg-secondary/35">
+        <section id="faq" className="landing-band-alt scroll-mt-20">
           <div className="w-full px-5 py-12 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
             <SectionHead title="Straight answers" />
-            <ScrollReveal className="mt-8 grid gap-x-10 lg:mt-10 lg:grid-cols-2">
+            <ScrollReveal className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-2">
               {faqColumns.map((column, colIdx) => (
-                <Accordion
-                  key={colIdx}
-                  type="single"
-                  collapsible
-                  className="border-t border-border"
-                >
+                <Accordion key={colIdx} type="single" collapsible className="space-y-3">
                   {column.map(([q, a]) => (
-                    <AccordionItem key={q} value={q} className="border-b border-border">
+                    <AccordionItem key={q} value={q} className="landing-card px-5 sm:px-6">
                       <AccordionTrigger className="min-h-14 py-5 text-start font-display text-base font-semibold text-foreground hover:text-primary hover:no-underline">
                         <span>
                           <TinkiInlineText text={t(q)} />
@@ -1297,9 +1326,9 @@ function Landing() {
         </section>
 
         {/* Final CTA */}
-        <section className="border-t border-border">
+        <section>
           <ScrollReveal className="w-full px-5 py-12 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
-            <div className="tactile-card flex flex-col items-start justify-between gap-8 rounded-2xl border border-border bg-surface p-7 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_52px_-26px_rgba(0,0,0,0.65)] sm:p-12 md:flex-row md:items-center">
+            <div className="landing-layer-2 tactile-card flex flex-col items-start justify-between gap-8 rounded-[32px] p-5 sm:rounded-[40px] sm:p-7 md:flex-row md:items-center lg:p-10">
               <div className="max-w-xl">
                 <h2 className="font-display text-3xl font-semibold text-balance text-foreground sm:text-4xl">
                   {t("Give your audience one link worth clicking")}
@@ -1312,7 +1341,7 @@ function Landing() {
                 </div>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                <Button asChild size="lg" className="group h-12 px-7 whitespace-nowrap">
+                <Button asChild size="lg" className="group h-12 rounded-lg px-7 whitespace-nowrap">
                   {primaryCta}
                 </Button>
               </div>
@@ -1322,7 +1351,7 @@ function Landing() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="relative z-10 border-t border-border bg-background">
+      <footer className="landing-band-alt relative z-10">
         <div className="grid w-full gap-10 px-5 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:px-8 lg:px-14 xl:px-20">
           <div>
             <Link to="/" className="inline-flex items-center">
@@ -1363,7 +1392,7 @@ function Landing() {
             </ul>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-6 text-xs text-muted-foreground sm:px-8 lg:px-14 xl:px-20">
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-[color-mix(in_oklab,var(--landing-layer-1)_50%,var(--landing-layer-2))] px-5 py-6 text-xs text-muted-foreground sm:px-8 lg:px-14 xl:px-20">
           <p>
             <TinkiInlineText
               text={`© ${new Date().getFullYear()} Tinki ${t("All rights reserved")}`}
@@ -1373,11 +1402,16 @@ function Landing() {
             variant="outline"
             size="sm"
             alwaysExpandedOnMobile
-            icon={<ArrowUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
+            icon={
+              <ArrowUp
+                className="h-3.5 w-3.5 text-muted-foreground transition-colors group-hover/expand:text-primary"
+                aria-hidden="true"
+              />
+            }
             label={t("Back to top")}
             aria-label={t("Back to top")}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="text-muted-foreground hover:text-foreground"
+            className="landing-layer-3 rounded-lg bg-[var(--landing-layer-3)] text-muted-foreground hover:text-foreground dark:bg-[var(--landing-layer-3)] dark:hover:bg-[var(--landing-layer-3-hover)]"
           />
         </div>
       </footer>

@@ -72,9 +72,9 @@ export function ShareProfileCard({
   }
 
   return (
-    <section className="dash-card tactile-card min-w-0 overflow-hidden border p-5 sm:p-6">
+    <section className="dash-card tactile-card min-w-0 overflow-hidden p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">Your Link</h2>
-      <div className="dash-card-inner mt-3 flex w-full items-center border px-4 py-2">
+      <div className="dash-card-inner mt-3 flex w-full items-center px-4 py-2">
         <PublicLinkDisplay url={url} username={username} className="w-full" />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">

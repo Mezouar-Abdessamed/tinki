@@ -35,7 +35,7 @@ function CustomizeProfilePage() {
       avatarUrl={avatarUrl}
       onSaved={() => void refetch()}
       header={
-        <header className="border-b border-border pb-6">
+        <header className="pb-2">
           <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             Customize profile
           </h1>

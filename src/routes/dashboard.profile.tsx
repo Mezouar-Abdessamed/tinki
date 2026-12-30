@@ -36,7 +36,7 @@ function MyProfilePage() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
-      <header className="min-w-0 border-b border-border pb-6 lg:col-start-1 lg:row-start-1">
+      <header className="min-w-0 pb-2 lg:col-start-1 lg:row-start-1">
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           My Profile
         </h1>

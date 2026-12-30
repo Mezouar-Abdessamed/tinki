@@ -23,7 +23,11 @@ describe("buttonVariants", () => {
     }
 
     expect(buttonVariants({ variant: "default" })).toContain("active:scale-[0.97]");
-    expect(buttonVariants({ variant: "secondary" })).toContain("text-primary");
+    expect(buttonVariants({ variant: "secondary" })).toContain("text-secondary-foreground");
+    expect(buttonVariants({ variant: "secondary" })).not.toContain("text-primary");
+    expect(buttonVariants({ variant: "secondary" })).toContain("dark:bg-[oklch(0.238_0.017_250)]");
+    expect(buttonVariants({ variant: "outline" })).not.toContain("text-primary");
+    expect(buttonVariants({ variant: "ghost" })).not.toContain("text-primary");
     expect(buttonVariants({ variant: "tonal" })).toContain("bg-primary/12");
     expect(buttonVariants({ variant: "tonalDestructive" })).toContain("bg-destructive/10");
   });

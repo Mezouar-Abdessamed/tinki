@@ -26,8 +26,8 @@ import { UndoProvider } from "@/components/UndoProvider";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-6 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-sm sm:p-10">
+    <div className="public-shell flex min-h-dvh items-center justify-center px-6 py-10">
+      <div className="public-card public-layer-2 tactile-card w-full max-w-md p-5 sm:p-7">
         <p className="font-display text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
           404
         </p>
@@ -35,8 +35,8 @@ function NotFoundComponent() {
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           That address doesn&apos;t lead anywhere — check the link or head back home.
         </p>
-        <div className="mt-7 border-t border-border pt-6">
-          <Link to="/" className={buttonVariants()}>
+        <div className="mt-6">
+          <Link to="/" className={buttonVariants({ className: "rounded-lg" })}>
             Go home
           </Link>
         </div>
@@ -60,17 +60,17 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error, isModuleFetchError]);
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-6 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-sm sm:p-10">
+    <div className="public-shell flex min-h-dvh items-center justify-center px-6 py-10">
+      <div className="public-card public-layer-2 tactile-card w-full max-w-md p-5 sm:p-7">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
           This page didn't load
         </h1>
-        <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           {isModuleFetchError
             ? "A newer version just rolled out or your connection blinked. Reload to pick up where you left off."
             : "Something tripped on our side. Refresh the page or return home to continue."}
         </p>
-        <div className="mt-7 flex flex-wrap gap-2.5 border-t border-border pt-6">
+        <div className="mt-6 flex flex-wrap gap-3">
           <button
             type="button"
             onClick={() => {
@@ -81,11 +81,18 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className={buttonVariants()}
+            className={buttonVariants({ className: "rounded-lg" })}
           >
             {isModuleFetchError ? "Reload page" : "Try again"}
           </button>
-          <a href="/" className={buttonVariants({ variant: "outline" })}>
+          <a
+            href="/"
+            className={buttonVariants({
+              variant: "outline",
+              className:
+                "public-layer-3 rounded-lg bg-[var(--public-layer-3)] hover:bg-[var(--public-layer-3-hover)] dark:bg-[var(--public-layer-3)] dark:hover:bg-[var(--public-layer-3-hover)]",
+            })}
+          >
             Go home
           </a>
         </div>

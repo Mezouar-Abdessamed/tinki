@@ -300,7 +300,7 @@ export function ProfileCard({
     <div
       ref={cardRef}
       data-profile-tilt-card={tilt ? "true" : undefined}
-      className={`panel relative overflow-hidden text-center ${profile.cover_photo_path || coverUrl ? "" : compact ? "p-5 sm:p-6" : "p-5 sm:p-10"}`}
+      className={`panel relative overflow-hidden text-center ${profile.cover_photo_path || coverUrl ? "" : compact ? "p-5 sm:p-6" : "p-5 sm:p-7"}`}
       style={background ? { background } : undefined}
     >
       <ProfilePatternLayer
@@ -331,11 +331,11 @@ export function ProfileCard({
         ) : null}
       </div>
       <div
-        className={`relative z-10 flex flex-col items-center ${profile.cover_photo_path || coverUrl ? `${compact ? "px-5 pb-6 sm:px-6" : "px-5 pb-6 sm:px-10 sm:pb-10"} ${hideAvatar ? "pt-6" : "-mt-10 sm:-mt-14"}` : ""}`}
+        className={`relative z-10 flex flex-col items-center ${profile.cover_photo_path || coverUrl ? `${compact ? "px-5 pb-6 sm:px-6" : "px-5 pb-5 sm:px-7 sm:pb-7"} ${hideAvatar ? "pt-6" : "-mt-10 sm:-mt-14"}` : ""}`}
       >
         {!hideAvatar && (
           <div
-            className={`overflow-hidden rounded-full border-2 border-surface bg-muted shadow-md ${
+            className={`overflow-hidden rounded-full bg-muted shadow-md ring-2 ring-[var(--public-layer-2)] ${
               compact ? "h-20 w-20" : "h-24 w-24 sm:h-28 sm:w-28"
             }`}
           >
@@ -382,7 +382,7 @@ export function ProfileCard({
         ) : null}
 
         {links.length > 0 ? (
-          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
             {links.map((platform) => (
               <a
                 key={platform.key}
@@ -393,12 +393,20 @@ export function ProfileCard({
                 title={platform.label}
                 data-tactile-press="true"
                 onClick={() => onSocialClick?.(platform.key)}
-                className="group flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-secondary/85 transition-all hover:-translate-y-0.5 hover:border-primary/70 active:translate-y-0 active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className={`group flex h-11 w-11 items-center justify-center rounded-lg transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                  iconStyles.wrapper.backgroundColor
+                    ? ""
+                    : darkCard
+                      ? "bg-white/14 text-white hover:bg-white/22"
+                      : "public-layer-3 hover:bg-[var(--public-layer-3-hover)]"
+                }`}
                 style={{ ...iconStyles.wrapper, transitionDuration: "160ms" }}
               >
                 <SocialIcon
                   platform={platform.key}
-                  className="h-5 w-5 text-secondary-foreground transition-colors group-hover:text-primary"
+                  className={`h-5 w-5 transition-colors group-hover:text-primary ${
+                    darkCard && !iconStyles.icon.color ? "text-white" : "text-secondary-foreground"
+                  }`}
                   style={iconStyles.icon}
                 />
               </a>

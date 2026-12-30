@@ -55,27 +55,27 @@ export function EditActionBar({
   return (
     <div
       className={cn(
-        "dash-layer-3 flex flex-col gap-3 rounded-2xl border bg-[var(--dash-layer-3)]/95 px-4 py-3 shadow-lg shadow-slate-950/8 backdrop-blur-md transition-[border-color,box-shadow] duration-200 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4 dark:shadow-black/35",
+        "dash-layer-3 flex flex-col gap-3 rounded-[20px] p-3 shadow-lg shadow-slate-950/8 backdrop-blur-md transition-[background-color,box-shadow] duration-200 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[24px] sm:p-4 dark:shadow-black/35",
         sticky && "sticky bottom-3 z-20",
         error
-          ? "border-destructive/45 ring-1 ring-destructive/15"
+          ? "bg-[color-mix(in_oklab,var(--destructive)_8%,var(--dash-layer-3))]/95"
           : showDirtyAccent
-            ? "border-primary/40 ring-1 ring-primary/15"
-            : "border-border",
+            ? "bg-[color-mix(in_oklab,var(--primary)_7%,var(--dash-layer-3))]/95"
+            : "bg-[var(--dash-layer-3)]/95",
         className,
       )}
     >
-      <div className="flex min-w-0 items-start gap-3" aria-live="polite">
+      <div className="flex min-w-0 items-center gap-3" aria-live="polite">
         <span
           className={cn(
-            "mt-1 flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors",
+            "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
             error
-              ? "border-destructive/25 bg-destructive/10 text-destructive"
+              ? "bg-destructive/12 text-destructive"
               : saving
-                ? "border-primary/25 bg-primary/10 text-primary"
+                ? "bg-primary/12 text-primary"
                 : dirty
-                  ? "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                  : "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+                  ? "bg-amber-500/12 text-amber-700 dark:text-amber-400"
+                  : "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
           )}
           aria-hidden="true"
         >
@@ -127,7 +127,7 @@ export function EditActionBar({
             variant="outline"
             disabled={!dirty || saving || cancelDisabled}
             onClick={onCancel}
-            className="min-h-10 flex-1 gap-2 px-4 sm:flex-none"
+            className="min-h-10 flex-1 gap-2 rounded-lg px-4 sm:flex-none"
           >
             <X className="size-4 shrink-0" aria-hidden="true" />
             <span>{cancelLabel}</span>
@@ -137,7 +137,7 @@ export function EditActionBar({
           type={saveType}
           onClick={saveType === "button" ? onSave : undefined}
           disabled={!dirty || saving || !canSave}
-          className="min-h-10 flex-1 gap-2 px-4 sm:min-w-36 sm:flex-none"
+          className="min-h-10 flex-1 gap-2 rounded-lg px-4 sm:min-w-36 sm:flex-none"
         >
           {saving ? (
             <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />

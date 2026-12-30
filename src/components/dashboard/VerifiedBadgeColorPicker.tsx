@@ -46,7 +46,7 @@ export function VerifiedBadgeColorPicker({ profileId }: { profileId: string }) {
   }
 
   return (
-    <div className="space-y-4 py-4">
+    <div className="dash-card-inner dash-layer-3 space-y-4 px-4 py-3">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-medium text-foreground">{t("Verified badge color")}</p>
@@ -55,7 +55,7 @@ export function VerifiedBadgeColorPicker({ profileId }: { profileId: string }) {
           </p>
         </div>
         <span
-          className="dash-layer-2 inline-flex size-10 shrink-0 items-center justify-center rounded-xl border"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted/60"
           aria-label={t("Verified account")}
         >
           <BadgeCheck
@@ -89,11 +89,11 @@ export function VerifiedBadgeColorPicker({ profileId }: { profileId: string }) {
               disabled={saving}
               onClick={() => void commitColor(preset.color)}
               className={cn(
-                "relative flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg border px-3 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                "relative flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg px-3 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
                 active
-                  ? "border-primary ring-2 ring-primary/30"
-                  : "border-border hover:border-primary/50",
-                preset.color === null ? "dash-layer-2 text-foreground" : "w-9 px-0",
+                  ? "ring-2 ring-primary ring-offset-2 ring-offset-[var(--dash-layer-3)]"
+                  : "hover:brightness-95 dark:hover:brightness-110",
+                preset.color === null ? "bg-secondary text-foreground" : "w-9 px-0",
               )}
               style={preset.color ? { backgroundColor: preset.color } : undefined}
             >
@@ -115,7 +115,7 @@ export function VerifiedBadgeColorPicker({ profileId }: { profileId: string }) {
         })}
 
         <label
-          className="dash-layer-2 relative flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring"
+          className="relative flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-secondary px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-within:ring-2 focus-within:ring-ring"
           title={t("Custom color")}
         >
           <input
@@ -124,7 +124,7 @@ export function VerifiedBadgeColorPicker({ profileId }: { profileId: string }) {
             value={customPickerValue}
             disabled={saving}
             onChange={(event) => void commitColor(event.target.value)}
-            className="size-5 cursor-pointer appearance-none rounded border-0 bg-transparent p-0"
+            className="size-5 cursor-pointer appearance-none rounded bg-transparent p-0"
           />
           <span>{t("Custom")}</span>
         </label>

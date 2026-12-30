@@ -162,9 +162,9 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
         collisionPadding={12}
         aria-label={t("Notifications")}
         data-testid="notification-center-panel"
-        className="w-[min(calc(100vw-1.5rem),24rem)] overflow-hidden rounded-2xl border border-border bg-popover/95 p-0 text-popover-foreground shadow-xl backdrop-blur-xl"
+        className="w-[min(calc(100vw-1.5rem),24rem)] overflow-hidden rounded-2xl bg-popover/95 p-0 text-popover-foreground shadow-xl backdrop-blur-xl"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <div className="flex items-center justify-between gap-3 bg-[color-mix(in_oklab,var(--muted)_45%,var(--popover))] px-4 py-3">
           <div className="flex min-w-0 items-baseline gap-2">
             <h2 className="font-display text-sm font-semibold tracking-tight text-foreground">
               Notifications
@@ -190,9 +190,12 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
         </div>
 
         {isLoading ? (
-          <div className="divide-y divide-border" aria-busy="true">
+          <div className="space-y-2 p-2" aria-busy="true">
             {[0, 1].map((idx) => (
-              <div key={idx} className="flex items-start gap-3 px-4 py-3">
+              <div
+                key={idx}
+                className="flex items-start gap-3 rounded-xl bg-[color-mix(in_oklab,var(--muted)_38%,transparent)] px-3 py-3"
+              >
                 <Skeleton className="size-9 shrink-0 rounded-xl" />
                 <div className="min-w-0 flex-1 space-y-2">
                   <Skeleton className="h-3 w-24" />
@@ -220,7 +223,7 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
           </div>
         ) : notifications.length === 0 ? (
           <div className="px-6 py-10 text-center" data-testid="notifications-empty-state">
-            <div className="mx-auto flex size-11 items-center justify-center rounded-2xl border border-border bg-muted/40 text-muted-foreground">
+            <div className="mx-auto flex size-11 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
               <Bell className="h-5 w-5" aria-hidden="true" />
             </div>
             <p className="mt-3 text-sm font-medium text-foreground">No notifications</p>
@@ -235,7 +238,7 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
             restoredId={restoredId}
             duration={280}
             aria-label="Notification list"
-            className="max-h-[min(65vh,26rem)] divide-y divide-border overflow-y-auto"
+            className="max-h-[min(65vh,26rem)] space-y-2 overflow-y-auto p-2"
           >
             {notifications.map((item) => {
               const Icon =
@@ -264,7 +267,7 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
                   key={item.id}
                   data-flip-id={item.id}
                   data-testid={`notification-item-${item.id}`}
-                  className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-muted/35"
+                  className="flex items-start gap-3 rounded-xl bg-[color-mix(in_oklab,var(--muted)_38%,transparent)] px-3 py-3 transition-colors hover:bg-muted/65"
                 >
                   <div
                     className={cn(
@@ -305,7 +308,7 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
                       {displayTitle}
                     </p>
                     {item.feedbackExcerpt ? (
-                      <p className="mt-1 line-clamp-2 border-s-2 border-border ps-2 text-[11px] italic text-muted-foreground">
+                      <p className="mt-1 line-clamp-2 rounded-md bg-muted/60 px-2 py-1 text-[11px] italic text-muted-foreground">
                         “{item.feedbackExcerpt}”
                       </p>
                     ) : null}

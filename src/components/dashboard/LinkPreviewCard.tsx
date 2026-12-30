@@ -36,13 +36,13 @@ export function LinkPreviewCard({
     trimmedBio || `Find every social account of @${username} in one place, or scan their QR code.`;
 
   return (
-    <section className="dash-card tactile-card min-w-0 overflow-hidden border p-5 sm:p-6">
+    <section className="dash-card tactile-card min-w-0 overflow-hidden p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold tracking-tight">Link preview</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         How your link looks when shared on WhatsApp, Telegram, X, LinkedIn, or Discord.
       </p>
 
-      <div className="dash-card-inner mt-4 overflow-hidden border">
+      <div className="dash-card-inner mt-4 overflow-hidden">
         <div className="relative aspect-[1200/630] w-full overflow-hidden bg-muted/40">
           {failed ? (
             <div className="flex h-full w-full items-center justify-center px-6 text-center text-sm text-muted-foreground">
@@ -60,7 +60,7 @@ export function LinkPreviewCard({
             />
           )}
         </div>
-        <div className="space-y-1 border-t border-border px-4 py-2 text-start">
+        <div className="space-y-1 bg-[color-mix(in_oklab,var(--dash-layer-2)_36%,var(--dash-layer-3))] px-4 py-3 text-start">
           <p className="truncate font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
             {cleanHost}
           </p>

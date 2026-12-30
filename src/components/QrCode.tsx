@@ -78,7 +78,7 @@ export function QrCode({
 
   return (
     <div className="flex max-w-full flex-col items-center gap-3">
-      <div className="max-w-full overflow-hidden rounded-xl border border-border bg-surface p-3 shadow-sm">
+      <div className="max-w-full overflow-hidden rounded-xl bg-surface p-3 shadow-[var(--dash-shadow-3)]">
         {svg ? (
           <div
             className="block max-w-full [&_svg]:h-auto [&_svg]:max-w-full"

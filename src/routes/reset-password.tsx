@@ -169,7 +169,7 @@ function ResetPasswordPage() {
               if (error) setError(null);
             }}
             autoComplete="new-password"
-            className="h-11 bg-surface"
+            className="h-11 rounded-lg"
           />
           <PasswordStrengthFeedback password={password} />
         </div>
@@ -183,12 +183,12 @@ function ResetPasswordPage() {
               if (error) setError(null);
             }}
             autoComplete="new-password"
-            className="h-11 bg-surface"
+            className="h-11 rounded-lg"
           />
           <PasswordMatchFeedback password={password} confirmPassword={confirm} />
         </div>
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
-        <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+        <Button type="submit" size="lg" className="w-full rounded-lg" disabled={submitting}>
           {submitting ? "Saving…" : "Save new password"}
         </Button>
       </form>

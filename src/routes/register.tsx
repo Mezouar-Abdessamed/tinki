@@ -173,7 +173,7 @@ function RegisterPage() {
           <Label htmlFor="username">Username</Label>
           <div
             dir="ltr"
-            className="flex h-11 items-center gap-2 rounded-md border border-input bg-surface px-3"
+            className="flex h-11 items-center gap-2 rounded-lg bg-[oklch(0.952_0.008_250)] px-3 shadow-[inset_0_1px_2px_oklch(0.2_0.015_250/0.06)] transition-colors focus-within:bg-[oklch(0.992_0.003_250)] focus-within:ring-2 focus-within:ring-ring/45 dark:bg-[oklch(0.232_0.016_250)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_1px_2px_rgba(0,0,0,0.32)] dark:focus-within:bg-[oklch(0.248_0.017_250)]"
           >
             <span className="text-sm text-muted-foreground">/</span>
             <Input
@@ -182,7 +182,7 @@ function RegisterPage() {
               onChange={(event) => setUsername(event.target.value.toLowerCase())}
               placeholder="yourname"
               autoComplete="username"
-              className="h-full border-0 bg-transparent px-0 focus-visible:ring-0"
+              className="h-full bg-transparent px-0 shadow-none focus-visible:bg-transparent focus-visible:ring-0 dark:bg-transparent dark:shadow-none dark:focus-visible:bg-transparent"
             />
           </div>
           {errors.username ? <p className="text-xs text-destructive">{errors.username}</p> : null}
@@ -197,7 +197,7 @@ function RegisterPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
-            className="h-11 bg-surface"
+            className="h-11 rounded-lg"
           />
           {errors.email ? <p className="text-xs text-destructive">{errors.email}</p> : null}
         </div>
@@ -212,7 +212,7 @@ function RegisterPage() {
               if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
             }}
             autoComplete="new-password"
-            className="h-11 bg-surface"
+            className="h-11 rounded-lg"
           />
           <PasswordStrengthFeedback password={password} />
           {errors.password ? <p className="text-xs text-destructive">{errors.password}</p> : null}
@@ -228,7 +228,7 @@ function RegisterPage() {
               if (errors.confirm) setErrors((prev) => ({ ...prev, confirm: undefined }));
             }}
             autoComplete="new-password"
-            className="h-11 bg-surface"
+            className="h-11 rounded-lg"
           />
           <PasswordMatchFeedback password={password} confirmPassword={confirm} />
           {errors.confirm ? <p className="text-xs text-destructive">{errors.confirm}</p> : null}
@@ -237,21 +237,24 @@ function RegisterPage() {
         {submitError ? (
           <div
             role="alert"
-            className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-xs text-destructive"
+            className="rounded-lg bg-destructive/10 px-3 py-3 text-xs text-destructive"
           >
             {submitError}
           </div>
         ) : null}
 
-        <Button type="submit" size="lg" className="w-full" disabled={submitting || googleLoading}>
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full rounded-lg"
+          disabled={submitting || googleLoading}
+        >
           {submitting ? "Sending confirmation email…" : "Create my page"}
         </Button>
       </form>
 
-      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
-        or
-        <span className="h-px flex-1 bg-border" />
+      <div className="my-5 flex items-center justify-center text-xs text-muted-foreground">
+        <span>or</span>
       </div>
 
       <GoogleSignInButton

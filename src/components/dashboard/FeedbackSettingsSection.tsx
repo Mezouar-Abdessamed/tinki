@@ -85,10 +85,7 @@ export function FeedbackSettingsSection({
 
   if (submitted) {
     return (
-      <div
-        data-testid="feedback-submitted-state"
-        className="dash-card border p-6 text-center sm:p-7"
-      >
+      <div data-testid="feedback-submitted-state" className="dash-card p-6 text-center sm:p-7">
         <CheckCircle2 className="mx-auto size-10 text-emerald-600 dark:text-emerald-400" />
         <h3 className="mt-3 font-display text-base font-semibold text-foreground">
           {t("Thanks for your feedback!")}
@@ -111,7 +108,7 @@ export function FeedbackSettingsSection({
 
   return (
     <>
-      <form onSubmit={handleSubmit} className="dash-card space-y-5 border p-5 sm:p-6" noValidate>
+      <form onSubmit={handleSubmit} className="dash-card space-y-5 p-5 sm:p-6" noValidate>
         <div className="space-y-1">
           <p className="text-sm font-medium text-foreground">
             {t("Share your thoughts about Tinki")}
@@ -141,10 +138,10 @@ export function FeedbackSettingsSection({
                 disabled={submitting}
                 onClick={() => setCategory(item)}
                 className={cn(
-                  "relative z-10 min-h-9 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                  "relative z-10 min-h-9 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
                   active
-                    ? "border-transparent text-primary"
-                    : "dash-card-inner text-muted-foreground hover:border-primary/35 hover:text-foreground",
+                    ? "text-primary"
+                    : "dash-card-inner dash-layer-3 text-muted-foreground hover:bg-[var(--dash-layer-3-hover)] hover:text-foreground",
                 )}
               >
                 {t(FEEDBACK_CATEGORY_LABELS[item])}
@@ -184,7 +181,7 @@ export function FeedbackSettingsSection({
         </div>
 
         {/* Attribution + Submit */}
-        <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-2))] p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3 text-xs text-muted-foreground">
             <FeedbackAvatar
               fallbackUrl={avatarUrl}
@@ -226,7 +223,7 @@ export function FeedbackSettingsSection({
               {t("Review your message before sending it to the Tinki team.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="dash-card-inner dash-well space-y-3 border p-4 text-sm">
+          <div className="dash-card-inner dash-well space-y-3 p-4 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span className="font-medium text-foreground">
                 {t(FEEDBACK_CATEGORY_LABELS[category])}

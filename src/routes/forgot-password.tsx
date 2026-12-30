@@ -60,7 +60,7 @@ function ForgotPasswordPage() {
     >
       {sent ? (
         <div className="space-y-4">
-          <p className="rounded-lg border border-border bg-surface p-4 text-sm leading-relaxed text-muted-foreground">
+          <p className="auth-layer-3 rounded-lg p-4 text-sm leading-relaxed text-muted-foreground">
             If an account exists for that email, a password reset link has been sent to your inbox.
             The link works once and expires after an hour
           </p>
@@ -76,11 +76,11 @@ function ForgotPasswordPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
-              className="h-11 bg-surface"
+              className="h-11 rounded-lg"
               required
             />
           </div>
-          <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+          <Button type="submit" size="lg" className="w-full rounded-lg" disabled={submitting}>
             {submitting ? "Sending…" : "Send reset link"}
           </Button>
         </form>

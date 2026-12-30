@@ -54,7 +54,7 @@ function InformationsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <header className="border-b border-border pb-6">
+      <header className="pb-2">
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           My Information &amp; Security
         </h1>
@@ -68,7 +68,7 @@ function InformationsPage() {
           else setTab(next);
         }}
       >
-        <TabsList className="dash-layer-2 mb-6 grid h-auto w-full grid-cols-[1fr_1.6fr] border p-1 sm:w-fit sm:grid-cols-2">
+        <TabsList className="dash-layer-2 mb-6 grid h-auto w-full grid-cols-[1fr_1.6fr] p-1 sm:w-fit sm:grid-cols-2">
           <TabsTrigger value="profile" className="gap-2 whitespace-normal py-2">
             <UserRound className="size-4 shrink-0" />
             Profile

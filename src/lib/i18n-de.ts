@@ -1575,4 +1575,8 @@ export const DE: Record<string, string> = {
     "Bitte warten, während deine Änderungen gespeichert werden",
   "Ready to save your new password": "Bereit, dein neues Passwort zu speichern",
   "Clear the fields to undo your changes": "Felder leeren, um Änderungen zu verwerfen",
+  "Total clicks": "Klicks gesamt",
+  "Top platform": "Top-Plattform",
+  "Total views": "Aufrufe gesamt",
+  Other: "Andere",
 };

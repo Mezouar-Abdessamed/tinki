@@ -64,7 +64,7 @@ export function ChangePasswordForm() {
 
   return (
     <div className="grid gap-6">
-      <section className="dash-card min-w-0 border p-5 sm:p-7">
+      <section className="dash-card min-w-0 p-5 sm:p-7">
         <h2 className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
           <KeyRound className="size-5 text-primary" />
           Change Password
@@ -116,7 +116,7 @@ export function ChangePasswordForm() {
               {error}
             </p>
           ) : null}
-          <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-2))] p-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted-foreground" aria-live="polite">
               {saving
                 ? "Saving changes…"
@@ -150,7 +150,7 @@ export function ChangePasswordForm() {
             </div>
           </div>
         </form>
-        <div className="mt-6 space-y-3 border-t border-border pt-5">
+        <div className="mt-6 space-y-3 rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-2))] p-4">
           <p className="text-sm text-muted-foreground">
             No current password? Set or reset it through your account email
           </p>

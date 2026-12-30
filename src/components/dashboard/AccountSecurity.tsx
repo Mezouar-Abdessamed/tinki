@@ -8,19 +8,16 @@ export function AccountSecurity() {
   const providerNames: Record<string, string> = { google: "Google", email: "Email and password" };
   return (
     <div className="space-y-6">
-      <section
-        aria-labelledby="account-security-title"
-        className="dash-card min-w-0 border p-5 sm:p-7"
-      >
+      <section aria-labelledby="account-security-title" className="dash-card min-w-0 p-5 sm:p-7">
         <h2
           id="account-security-title"
           className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight"
         >
-          <ShieldCheck className="size-5 text-primary" />
+          <ShieldCheck className="size-5 text-muted-foreground" />
           Account &amp; Security
         </h2>
         <dl className="mt-5 grid gap-5 sm:grid-cols-2">
-          <div className="dash-card-inner min-w-0 border p-4">
+          <div className="dash-card-inner dash-layer-3 min-w-0 p-4">
             <dt className="flex items-center gap-2 text-xs text-muted-foreground">
               <Mail className="size-3.5" />
               Email
@@ -29,7 +26,7 @@ export function AccountSecurity() {
               {user?.email}
             </dd>
           </div>
-          <div className="dash-card-inner min-w-0 border p-4">
+          <div className="dash-card-inner dash-layer-3 min-w-0 p-4">
             <dt className="text-xs text-muted-foreground">Connected sign-in methods</dt>
             <dd className="mt-2 flex flex-wrap gap-2 text-sm font-medium">
               {providers.map((provider) => (

@@ -193,11 +193,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemePreference>(DEFAULT_THEME_PREFERENCE);
   const [accent, setAccentState] = useState<AccentColorId>(DEFAULT_ACCENT_COLOR);
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(false);
+  const [hydrated, setHydrated] = useState<boolean>(false);
 
   useEffect(() => {
     setThemeState(normalizeThemePreference(localStorage.getItem(THEME_STORAGE_KEY)));
     setAccentState(normalizeAccentColor(localStorage.getItem(ACCENT_STORAGE_KEY)));
     setSystemPrefersDark(readSystemPrefersDark());
+    setHydrated(true);
 
     const syncFromStorage = (event: StorageEvent) => {
       if (!event.key || event.key === THEME_STORAGE_KEY) {
@@ -227,12 +229,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const resolvedTheme = resolveTheme(theme, systemPrefersDark);
 
   useEffect(() => {
+    if (!hydrated) return;
     applyDocumentTheme(resolvedTheme);
-  }, [resolvedTheme]);
+  }, [hydrated, resolvedTheme]);
 
   useEffect(() => {
+    if (!hydrated) return;
     applyDocumentAccent(accent);
-  }, [accent]);
+  }, [hydrated, accent]);
 
   const setTheme = (next: ThemePreference, origin?: ThemeTransitionOrigin | null) => {
     try {

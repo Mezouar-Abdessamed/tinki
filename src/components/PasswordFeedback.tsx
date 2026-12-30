@@ -65,7 +65,7 @@ export function evaluatePassword(password: string): PasswordEvaluation {
 }
 
 const STRENGTH_BAR_CLASS: Record<PasswordStrengthLevel, string> = {
-  0: "bg-border",
+  0: "bg-muted",
   1: "bg-destructive",
   2: "bg-amber-500",
   3: "bg-emerald-500",
@@ -103,10 +103,7 @@ export function PasswordStrengthFeedback({
 
   return (
     <div
-      className={cn(
-        "feedback-reveal space-y-2 rounded-lg border border-border/80 bg-muted/40 p-3",
-        className,
-      )}
+      className={cn("feedback-reveal dash-layer-3 space-y-2 rounded-lg p-3", className)}
       aria-live="polite"
     >
       <div className="space-y-2">
@@ -129,7 +126,7 @@ export function PasswordStrengthFeedback({
               key={segment}
               className={cn(
                 "h-1 rounded-full transition-colors duration-200",
-                segment <= evaluation.level ? STRENGTH_BAR_CLASS[evaluation.level] : "bg-border",
+                segment <= evaluation.level ? STRENGTH_BAR_CLASS[evaluation.level] : "bg-muted",
               )}
             />
           ))}

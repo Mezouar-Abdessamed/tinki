@@ -12,11 +12,11 @@ function ThemeToggleIcons() {
     <span className="relative inline-flex h-4 w-4 shrink-0 items-center justify-center">
       <Sun
         aria-hidden="true"
-        className="absolute h-4 w-4 text-primary -rotate-90 scale-0 opacity-0 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:rotate-0 dark:scale-100 dark:opacity-100 dark:group-hover/theme:rotate-12 motion-reduce:transition-none"
+        className="absolute h-4 w-4 text-foreground/80 -rotate-90 scale-0 opacity-0 transition-[transform,opacity,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:rotate-0 dark:scale-100 dark:opacity-100 dark:group-hover/theme:rotate-12 dark:group-hover/theme:text-primary motion-reduce:transition-none"
       />
       <Moon
         aria-hidden="true"
-        className="absolute h-4 w-4 text-primary rotate-0 scale-100 opacity-100 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/theme:-rotate-12 dark:rotate-90 dark:scale-0 dark:opacity-0 motion-reduce:transition-none"
+        className="absolute h-4 w-4 text-foreground/80 rotate-0 scale-100 opacity-100 transition-[transform,opacity,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/theme:-rotate-12 group-hover/theme:text-primary dark:rotate-90 dark:scale-0 dark:opacity-0 motion-reduce:transition-none"
       />
     </span>
   );
@@ -47,7 +47,7 @@ export function ThemeToggle({
         onClick={handleToggle}
         aria-label={label}
         className={cn(
-          "group/theme h-10 w-full justify-start gap-2.5 rounded-xl transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] motion-reduce:transition-none",
+          "group/theme h-10 w-full justify-start gap-3 rounded-xl transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] motion-reduce:transition-none",
           className,
         )}
       >

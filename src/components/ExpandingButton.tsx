@@ -14,16 +14,14 @@ export interface ExpandingButtonProps extends ButtonHTMLAttributes<HTMLButtonEle
 }
 
 const VARIANT_CLASSES: Record<NonNullable<ExpandingButtonProps["variant"]>, string> = {
-  ghost:
-    "border border-transparent bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
+  ghost: "bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
   outline:
-    "border border-border bg-surface text-foreground hover:bg-accent/60 hover:border-foreground/20 shadow-2xs",
-  surface: "dash-layer-3 border text-foreground hover:border-primary/40 hover:bg-accent/50",
-  primary:
-    "border border-primary/80 bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs",
+    "bg-secondary/85 text-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.8),0_1px_2px_oklch(0.2_0.015_250/0.06)] hover:bg-accent",
+  surface: "dash-layer-3 text-foreground hover:bg-[var(--dash-layer-3-hover)]",
+  primary: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs",
   destructive:
-    "border border-transparent bg-transparent text-muted-foreground hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive",
-  pill: "border border-border/80 bg-background/85 text-foreground backdrop-blur-md hover:border-primary/40 hover:bg-background shadow-sm",
+    "bg-transparent text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
+  pill: "bg-background/85 text-foreground backdrop-blur-md hover:bg-background shadow-sm",
 };
 
 /**
@@ -54,7 +52,7 @@ export function ExpandingButton({
         "group/expand inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg font-medium select-none",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
         "disabled:pointer-events-none disabled:opacity-50",
-        "transition-[background-color,border-color,color,box-shadow,padding] duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+        "transition-[background-color,color,box-shadow,padding] duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
         heightCls,
         textCls,
         VARIANT_CLASSES[variant],

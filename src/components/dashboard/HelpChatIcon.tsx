@@ -205,10 +205,10 @@ export function HelpChatIconGrid({
             data-testid={`help-chat-icon-option-${option.id}`}
             onClick={() => onChange(option.id)}
             className={cn(
-              "relative flex min-h-[4.75rem] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-xs font-medium transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none",
+              "relative flex min-h-[4.75rem] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl px-2 py-3 text-xs font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none",
               selected
-                ? "border-primary bg-primary/8 text-primary"
-                : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-secondary/60",
+                ? "bg-primary/14 text-primary shadow-2xs"
+                : "bg-background text-foreground hover:bg-secondary/80",
             )}
           >
             {selected && (
@@ -261,11 +261,11 @@ export function HelpChatIconPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-testid={isOnboarding ? "help-chat-icon-onboarding" : "help-chat-icon-settings-dialog"}
-        className="max-w-lg rounded-2xl border-border bg-surface p-5 sm:p-6"
+        className="max-w-lg rounded-2xl bg-surface p-5 sm:p-6"
       >
         <DialogHeader className="text-start">
           <div className="mb-2 flex items-center gap-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary text-primary-foreground shadow-md shadow-slate-950/15 dark:shadow-black/40">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md shadow-slate-950/15 dark:shadow-black/40">
               <HelpChatIconGraphic iconId={draftIconId} className="h-5 w-5" />
             </span>
             <div className="min-w-0">

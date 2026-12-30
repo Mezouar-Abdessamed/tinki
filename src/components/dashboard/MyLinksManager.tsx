@@ -119,9 +119,9 @@ function LinkRow({
   onDelete?: () => void;
 }) {
   return (
-    <div className="dash-layer-2 grid min-h-16 min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-xl border px-3 py-3 transition-colors hover:border-foreground/20 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-4 sm:px-4 sm:py-2">
+    <div className="dash-layer-2 grid min-h-16 min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-xl px-3 py-3 transition-colors hover:bg-[var(--dash-layer-2-hover)] sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-4 sm:px-4 sm:py-2">
       {handle}
-      <div className="dash-layer-3 grid h-10 w-10 shrink-0 place-items-center rounded-lg border text-primary">
+      <div className="dash-layer-3 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-foreground/80">
         {icon}
       </div>
       <div className="min-w-0">
@@ -130,7 +130,7 @@ function LinkRow({
           {detail || "Not connected"}
         </p>
       </div>
-      <div className="col-span-full flex shrink-0 items-center justify-end gap-1 border-t border-border/50 pt-2 sm:col-span-1 sm:border-t-0 sm:pt-0">
+      <div className="col-span-full flex shrink-0 items-center justify-end gap-1 pt-2 sm:col-span-1 sm:pt-0">
         <Switch
           checked={enabled}
           onCheckedChange={onToggle}
@@ -456,7 +456,7 @@ export function MyLinksManager({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 pb-2 sm:flex-row sm:items-center sm:justify-between">
         <header className="min-w-0">
           <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             My Links
@@ -508,7 +508,7 @@ export function MyLinksManager({
               className="grid min-w-0 gap-3"
             >
               {platforms.length === 0 ? (
-                <div className="dash-well rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
+                <div className="dash-well rounded-xl px-5 py-8 text-center text-sm text-muted-foreground">
                   No social links yet. Use Add Link to add one
                 </div>
               ) : null}
@@ -562,7 +562,7 @@ export function MyLinksManager({
         </div>
         {customQuery.isLoading ? <InlineLinkListSkeleton rows={2} /> : null}
         {!customQuery.isLoading && customLinks.length === 0 ? (
-          <div className="dash-well rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
+          <div className="dash-well rounded-xl px-5 py-8 text-center text-sm text-muted-foreground">
             No custom links yet
           </div>
         ) : null}
@@ -608,7 +608,7 @@ export function MyLinksManager({
         </DndContext>
       </section>
 
-      <div className="dash-layer-2 rounded-xl border px-4 py-3 text-xs text-muted-foreground">
+      <div className="dash-layer-2 rounded-xl px-4 py-3 text-xs text-muted-foreground">
         Changes go live on your public profile immediately
       </div>
 
@@ -620,7 +620,7 @@ export function MyLinksManager({
           </DialogHeader>
           <div
             ref={pickerTabsRef}
-            className="dash-well relative grid grid-cols-2 gap-2 rounded-xl border p-1"
+            className="dash-well relative grid grid-cols-2 gap-2 rounded-xl p-1"
           >
             <SlidingIndicator
               containerRef={pickerTabsRef}
@@ -720,7 +720,7 @@ export function MyLinksManager({
               />
             </div>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
-            <DialogFooter className="gap-2 border-t border-border pt-4 sm:gap-2">
+            <DialogFooter className="gap-2 pt-2 sm:gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -852,10 +852,10 @@ export function MyLinksManager({
                     onClick={() => setCustomDraft((value) => ({ ...value, icon: item.key }))}
                     aria-label={item.label}
                     title={item.label}
-                    className={`grid aspect-square cursor-pointer place-items-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.95] ${
+                    className={`grid aspect-square cursor-pointer place-items-center rounded-xl transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.95] ${
                       customDraft.icon === item.key
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "dash-layer-3 text-muted-foreground hover:border-primary/35 hover:bg-primary/[0.06] hover:text-primary"
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "dash-layer-3 text-muted-foreground hover:bg-primary/10 hover:text-primary"
                     }`}
                   >
                     <item.icon className="h-4 w-4" />
@@ -864,7 +864,7 @@ export function MyLinksManager({
               </div>
             </div>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
-            <DialogFooter className="gap-2 border-t border-border pt-4 sm:gap-2">
+            <DialogFooter className="gap-2 pt-2 sm:gap-2">
               <Button
                 type="button"
                 variant="outline"

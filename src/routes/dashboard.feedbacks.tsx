@@ -107,7 +107,10 @@ function RatingRow({ item, locale }: { item: AppRatingRecord; locale: string }) 
   const dateLabel = formatFeedbackDate(item.updatedAtMs, locale);
   const displayName = item.displayName || item.username;
   return (
-    <li data-flip-id={item.userId} className="flex items-center justify-between gap-3 py-3">
+    <li
+      data-flip-id={item.userId}
+      className="flex items-center justify-between gap-3 rounded-lg bg-[var(--dash-layer-3)] px-3 py-3"
+    >
       <div className="flex min-w-0 items-center gap-3">
         <Link
           to="/$username"
@@ -233,7 +236,7 @@ function FeedbackRow({
     <article
       data-flip-id={item.id}
       data-testid={`feedback-review-${item.id}`}
-      className="py-6 first:pt-2 last:pb-2"
+      className="dash-card p-5 sm:p-6"
     >
       <div className="flex items-start gap-3 sm:gap-4">
         <Link
@@ -325,7 +328,7 @@ function FeedbackRow({
           {reply && !composerOpen ? (
             <div
               data-testid={`feedback-reply-display-${item.id}`}
-              className="mt-4 max-w-[64ch] space-y-2 border-s-2 border-primary/40 ps-4"
+              className="mt-4 max-w-[64ch] space-y-2 rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-3))] p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -337,7 +340,7 @@ function FeedbackRow({
                     </>
                   ) : null}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={openComposer}
@@ -345,9 +348,6 @@ function FeedbackRow({
                   >
                     {t("Edit reply")}
                   </button>
-                  <span aria-hidden="true" className="text-border">
-                    |
-                  </span>
                   <button
                     type="button"
                     data-testid={`feedback-reply-delete-btn-${item.id}`}
@@ -368,7 +368,7 @@ function FeedbackRow({
             <form
               onSubmit={(e) => void submitReply(e)}
               data-testid={`feedback-reply-form-${item.id}`}
-              className="mt-4 max-w-[64ch] space-y-3 border-s-2 border-primary/40 ps-4"
+              className="mt-4 max-w-[64ch] space-y-3 rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-3))] p-4"
               noValidate
             >
               <p className="text-xs text-muted-foreground">
@@ -646,7 +646,7 @@ function FeedbacksPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 pb-2">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             {t("Feedbacks")}
@@ -692,7 +692,7 @@ function FeedbacksPage() {
         </div>
 
         {ratingsQuery.isLoading ? (
-          <div className="grid gap-6 dash-card border p-5 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10 sm:p-7">
+          <div className="grid gap-6 dash-card p-5 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10 sm:p-7">
             <div className="flex flex-col items-center gap-3 sm:items-start">
               <Skeleton className="h-12 w-24 rounded-lg" />
               <div className="flex gap-1">
@@ -715,7 +715,7 @@ function FeedbacksPage() {
             </div>
           </div>
         ) : ratingsQuery.isError ? (
-          <div role="alert" className="dash-card border p-6 text-center">
+          <div role="alert" className="dash-card p-6 text-center">
             <p className="text-sm font-medium text-foreground">{t("Couldn't load ratings")}</p>
             <Button
               type="button"
@@ -729,7 +729,7 @@ function FeedbacksPage() {
             </Button>
           </div>
         ) : allRatings.length === 0 ? (
-          <div className="dash-card border px-6 py-10 text-center">
+          <div className="dash-card px-6 py-10 text-center">
             <Star className="mx-auto size-8 text-muted-foreground/60" aria-hidden="true" />
             <p className="mt-3 text-sm font-medium text-foreground">{t("No ratings yet")}</p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -737,7 +737,7 @@ function FeedbacksPage() {
             </p>
           </div>
         ) : (
-          <div className="dash-card border p-5 sm:p-7">
+          <div className="dash-card p-5 sm:p-7">
             <div className="grid gap-6 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10">
               <div className="flex flex-col items-center text-center sm:items-start sm:text-start">
                 <p className="font-display text-5xl font-bold leading-none tracking-tight tabular-nums text-foreground">
@@ -791,7 +791,7 @@ function FeedbacksPage() {
             </div>
 
             {showRatingsList ? (
-              <div className="mt-6 border-t border-border pt-5">
+              <div className="mt-5 rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_45%,var(--dash-layer-2))] p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span className="tabular-nums">
@@ -802,7 +802,7 @@ function FeedbacksPage() {
                       <button
                         type="button"
                         onClick={() => setRatingFilter(null)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-400/50 bg-amber-400/10 px-2 py-1 text-xs font-medium text-foreground"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-amber-400/14 px-2 py-1 text-xs font-medium text-foreground"
                       >
                         {ratingFilter}
                         <Star className="size-3 fill-amber-400 text-amber-400" aria-hidden="true" />
@@ -838,7 +838,7 @@ function FeedbacksPage() {
                       ...visibleRatings.map((item) => item.userId),
                     ]}
                     duration={280}
-                    className="divide-y divide-border"
+                    className="space-y-2"
                   >
                     {visibleRatings.map((item) => (
                       <RatingRow key={item.userId} item={item} locale={lang} />
@@ -868,9 +868,9 @@ function FeedbacksPage() {
         </div>
 
         {feedbacksQuery.isLoading ? (
-          <div className="divide-y divide-border border-t border-border">
+          <div className="space-y-4">
             {[0, 1, 2].map((idx) => (
-              <div key={idx} className="flex items-start gap-4 py-6">
+              <div key={idx} className="dash-card flex items-start gap-4 p-5 sm:p-6">
                 <Skeleton className="size-11 shrink-0 rounded-full" />
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex items-start justify-between gap-3">
@@ -893,7 +893,7 @@ function FeedbacksPage() {
             ))}
           </div>
         ) : feedbacksQuery.isError ? (
-          <div role="alert" className="dash-card border p-8 text-center">
+          <div role="alert" className="dash-card p-8 text-center">
             <h3 className="font-display text-base font-semibold text-foreground">
               {t("Couldn't load feedbacks")}
             </h3>
@@ -911,7 +911,7 @@ function FeedbacksPage() {
             </Button>
           </div>
         ) : allFeedbacks.length === 0 ? (
-          <div className="dash-card border px-6 py-14 text-center">
+          <div className="dash-card px-6 py-14 text-center">
             <MessageSquareQuote
               className="mx-auto size-10 text-muted-foreground/70"
               aria-hidden="true"
@@ -947,9 +947,9 @@ function FeedbacksPage() {
                   aria-pressed={categoryFilter === "all"}
                   onClick={() => setCategoryFilter("all")}
                   className={cn(
-                    "relative z-10 min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "relative z-10 min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     categoryFilter === "all"
-                      ? "border-transparent text-primary"
+                      ? "text-primary"
                       : "dash-layer-2 text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -967,9 +967,9 @@ function FeedbacksPage() {
                       aria-pressed={active}
                       onClick={() => setCategoryFilter(item)}
                       className={cn(
-                        "relative z-10 min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "relative z-10 min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         active
-                          ? "border-transparent text-primary"
+                          ? "text-primary"
                           : "dash-layer-2 text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -997,7 +997,7 @@ function FeedbacksPage() {
             </div>
 
             {visibleFeedbacks.length === 0 ? (
-              <div className="dash-card border px-6 py-12 text-center">
+              <div className="dash-card px-6 py-12 text-center">
                 <p className="text-sm font-medium text-foreground">
                   {t("No feedbacks match your filters")}
                 </p>
@@ -1020,7 +1020,7 @@ function FeedbacksPage() {
                 ]}
                 restoredId={restoredFeedbackId}
                 duration={300}
-                className="divide-y divide-border border-t border-border"
+                className="space-y-4"
               >
                 {visibleFeedbacks.map((item) => (
                   <FeedbackRow

@@ -12,13 +12,13 @@ import { cn } from "@/lib/utils";
 export type SlidingIndicatorVariant = "pill" | "layer3" | "underline" | "sidebar" | "navbar";
 
 const VARIANT_CLASSES: Record<SlidingIndicatorVariant, string> = {
-  pill: "rounded-lg bg-primary/12 border border-primary/35 shadow-2xs",
-  layer3: "dash-layer-3 rounded-md border",
+  pill: "rounded-lg bg-primary/14 shadow-2xs",
+  layer3: "dash-layer-3 rounded-md",
   underline: "pointer-events-none",
   sidebar:
-    "rounded-lg border border-[color-mix(in_oklab,var(--primary)_26%,rgba(15,23,42,0.08))] bg-gradient-to-br from-white/95 to-[color-mix(in_oklab,var(--primary)_10%,rgba(255,255,255,0.82))] shadow-[0_2px_8px_-4px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.96)] dark:border-[color-mix(in_oklab,var(--primary)_32%,rgba(255,255,255,0.09))] dark:from-[color-mix(in_oklab,var(--primary)_17%,rgba(255,255,255,0.06))] dark:to-[color-mix(in_oklab,var(--primary)_9%,rgba(255,255,255,0.03))] dark:shadow-[0_6px_16px_-8px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.14)]",
+    "rounded-lg bg-gradient-to-br from-white/95 to-[color-mix(in_oklab,var(--primary)_12%,rgba(255,255,255,0.82))] shadow-[0_2px_8px_-4px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.96)] dark:from-[color-mix(in_oklab,var(--primary)_20%,rgba(255,255,255,0.06))] dark:to-[color-mix(in_oklab,var(--primary)_10%,rgba(255,255,255,0.03))] dark:shadow-[0_6px_16px_-8px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.14)]",
   navbar:
-    "rounded-full bg-[color-mix(in_oklab,var(--primary)_13%,transparent)] border border-[color-mix(in_oklab,var(--primary)_26%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-[color-mix(in_oklab,var(--primary)_16%,rgba(255,255,255,0.03))] dark:border-[color-mix(in_oklab,var(--primary)_32%,rgba(255,255,255,0.08))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]",
+    "rounded-full bg-[color-mix(in_oklab,var(--primary)_14%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-[color-mix(in_oklab,var(--primary)_18%,rgba(255,255,255,0.04))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]",
 };
 
 const INDICATOR_SPRING: Partial<SpringConfig> = {

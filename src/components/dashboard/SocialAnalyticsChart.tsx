@@ -1,4 +1,4 @@
-import { BarChart3 } from "lucide-react";
+import { BarChart3, MousePointerClick, Trophy } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 
 import { AnimatedNumber } from "@/components/AnimatedNumber";
@@ -6,7 +6,7 @@ import { FlipList } from "@/components/FlipList";
 import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { SocialIcon } from "@/components/SocialIcon";
 import { Skeleton } from "@/components/ui/skeleton";
-import { computeIntegerAxisTicks } from "@/lib/analytics-charts";
+import { computeIntegerAxisTicks, formatSharePercentage } from "@/lib/analytics-charts";
 import { useLanguage } from "@/lib/i18n";
 import { SOCIAL_PLATFORMS, type SocialKey } from "@/lib/social-platforms";
 
@@ -20,7 +20,7 @@ export function SocialAnalyticsChart({
   byPlatform: Record<string, number>;
   loading?: boolean;
 }) {
-  const [hoveredKey, setHoveredKey] = useState<SocialKey | null>(null);
+  const [activeKey, setActiveKey] = useState<SocialKey | null>(null);
   const [sortBy, setSortBy] = useState<"default" | "clicks">("clicks");
   const sortRef = useRef<HTMLDivElement>(null);
   const { t } = useLanguage();
@@ -40,18 +40,26 @@ export function SocialAnalyticsChart({
     return [...baseData].sort((a, b) => b.clicks - a.clicks || a.name.localeCompare(b.name));
   }, [baseData, sortBy]);
 
+  const topLeader = useMemo(() => {
+    return (
+      [...baseData].sort((a, b) => b.clicks - a.clicks || a.name.localeCompare(b.name))[0] ?? null
+    );
+  }, [baseData]);
+
   const total = baseData.reduce((sum, row) => sum + row.clicks, 0);
   const maxClicks = baseData.reduce((max, row) => Math.max(max, row.clicks), 0);
   const ticks = computeIntegerAxisTicks(maxClicks, 4);
   const axisMax = ticks[ticks.length - 1] ?? 1;
 
   return (
-    <section className="dash-card min-w-0 overflow-hidden border p-5 sm:p-6">
+    <section className="dash-card min-w-0 overflow-hidden p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold">Social Analytics</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight">
+            {t("Social Analytics")}
+          </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Clicks split across your active social icons.
+            {t("Clicks split across your active social icons.")}
           </p>
         </div>
 
@@ -60,9 +68,14 @@ export function SocialAnalyticsChart({
             ref={sortRef}
             role="group"
             aria-label={t("Sort by")}
-            className="relative inline-flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-1"
+            className="dash-layer-2 relative inline-flex items-center gap-1 rounded-lg p-1"
           >
-            <SlidingIndicator containerRef={sortRef} activeKey={sortBy} variant="layer3" />
+            <SlidingIndicator
+              containerRef={sortRef}
+              activeKey={sortBy}
+              variant="layer3"
+              className="rounded-sm"
+            />
             {(
               [
                 { key: "clicks", label: "Most clicks" },
@@ -77,7 +90,7 @@ export function SocialAnalyticsChart({
                   data-indicator-id={opt.key}
                   onClick={() => setSortBy(opt.key)}
                   aria-pressed={active}
-                  className={`relative z-10 cursor-pointer rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`relative z-10 cursor-pointer rounded-sm px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                     active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -90,118 +103,182 @@ export function SocialAnalyticsChart({
       </div>
 
       {loading ? (
-        <div className="mt-6 space-y-6" aria-busy="true">
-          <div className="space-y-3">
+        <div className="mt-5 space-y-5" aria-busy="true">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[0, 1].map((idx) => (
+              <div
+                key={idx}
+                className="dash-card-inner flex items-center justify-between gap-3 px-4 py-3"
+              >
+                <div className="space-y-2">
+                  <Skeleton className="h-3 w-20 rounded-sm" />
+                  <Skeleton className="h-5 w-24 rounded-sm" />
+                </div>
+                <Skeleton className="size-8 shrink-0 rounded-sm" />
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-2">
             {[
-              { labelWidth: "w-14", barWidth: "88%" },
-              { labelWidth: "w-12", barWidth: "68%" },
-              { labelWidth: "w-16", barWidth: "52%" },
-              { labelWidth: "w-12", barWidth: "38%" },
-              { labelWidth: "w-14", barWidth: "24%" },
+              { labelWidth: "w-16", barWidth: "88%" },
+              { labelWidth: "w-14", barWidth: "68%" },
+              { labelWidth: "w-20", barWidth: "52%" },
+              { labelWidth: "w-14", barWidth: "38%" },
+              { labelWidth: "w-16", barWidth: "24%" },
             ].map((row, idx) => (
               <div
                 key={idx}
-                className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 py-1"
+                className="grid grid-cols-[112px_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-2 sm:grid-cols-[128px_minmax(0,1fr)_88px]"
               >
-                <Skeleton className={`ms-auto h-3 ${row.labelWidth} rounded-sm`} />
-                <div className="flex h-5 items-center">
-                  <Skeleton className="h-4 rounded-e-sm" style={{ width: row.barWidth }} />
+                <div className="flex items-center gap-2">
+                  <Skeleton className="size-7 shrink-0 rounded-sm" />
+                  <Skeleton className={`h-3 ${row.labelWidth} rounded-sm`} />
                 </div>
+                <div className="h-5 overflow-hidden rounded-sm bg-muted/55">
+                  <Skeleton className="h-full rounded-none" style={{ width: row.barWidth }} />
+                </div>
+                <Skeleton className="ms-auto h-3 w-12 rounded-sm" />
               </div>
             ))}
-            <div className="grid grid-cols-[76px_minmax(0,1fr)] gap-2 pt-1">
+            <div className="grid grid-cols-[112px_minmax(0,1fr)_auto] gap-3 pt-1 sm:grid-cols-[128px_minmax(0,1fr)_88px]">
               <span />
               <div className="flex justify-between">
                 {[0, 1, 2, 3, 4].map((tick) => (
                   <Skeleton key={tick} className="h-3 w-4 rounded-xs opacity-70" />
                 ))}
               </div>
+              <span />
             </div>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {[0, 1, 2, 3].map((idx) => (
-              <div key={idx} className="dash-card-inner flex items-center gap-3 border px-3 py-2">
-                <Skeleton className="size-4 shrink-0 rounded-sm" />
-                <Skeleton className="h-3 w-20 rounded-sm" />
-                <Skeleton className="ms-auto h-3 w-8 rounded-sm" />
-              </div>
-            ))}
           </div>
         </div>
       ) : total === 0 ? (
-        <div className="dash-card-inner dash-well mt-5 border border-dashed px-4 py-10 text-center">
-          <BarChart3 className="mx-auto h-6 w-6 text-muted-foreground" />
+        <div className="dash-card-inner dash-well mt-5 px-4 py-10 text-center">
+          <BarChart3 className="mx-auto h-6 w-6 text-muted-foreground" aria-hidden="true" />
           <p className="mt-3 text-sm text-muted-foreground">
             {activePlatforms.length === 0
-              ? "Add or enable a social icon to track clicks here."
-              : "No clicks yet. Share your link to start seeing what resonates."}
+              ? t("Add or enable a social icon to track clicks here.")
+              : t("No clicks yet. Share your link to start seeing what resonates.")}
           </p>
         </div>
       ) : (
-        <>
+        <div className="mt-5 space-y-5">
+          {/* High-signal summary strip */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {topLeader && topLeader.clicks > 0 ? (
+              <div className="dash-card-inner flex min-w-0 items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">{t("Top platform")}</p>
+                  <div className="mt-1 flex min-w-0 items-center gap-2">
+                    <SocialIcon platform={topLeader.key} className="size-4 shrink-0 text-primary" />
+                    <span className="truncate text-sm font-semibold text-foreground">
+                      {topLeader.name}
+                    </span>
+                    <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                      · {formatSharePercentage(topLeader.clicks, total)}
+                    </span>
+                  </div>
+                </div>
+                <span className="dash-layer-3 grid size-8 shrink-0 place-items-center rounded-sm text-primary">
+                  <Trophy className="size-4" aria-hidden="true" />
+                </span>
+              </div>
+            ) : null}
+
+            <div className="dash-card-inner flex min-w-0 items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">{t("Total clicks")}</p>
+                <p className="mt-1 font-display text-lg font-semibold leading-none tracking-tight tabular-nums text-foreground">
+                  <AnimatedNumber value={total} />
+                </p>
+              </div>
+              <span className="dash-layer-3 grid size-8 shrink-0 place-items-center rounded-sm text-primary">
+                <MousePointerClick className="size-4" aria-hidden="true" />
+              </span>
+            </div>
+          </div>
+
+          {/* Interactive horizontal bar plot with icon labels, full track & inline values */}
           <div
-            className="mt-6 min-h-56 w-full sm:min-h-64"
-            dir="ltr"
+            className="w-full"
             role="img"
             aria-label={`Social analytics: ${data.map((row) => `${row.name} ${row.clicks}`).join(", ")}`}
           >
-            <FlipList orderKey={data.map((r) => r.key)} className="relative space-y-3 pb-6 pe-2">
+            <FlipList orderKey={data.map((r) => r.key)} className="space-y-2">
               {data.map((row) => {
                 const widthPct = axisMax > 0 ? Math.max(0, (row.clicks / axisMax) * 100) : 0;
-                const isHovered = hoveredKey === row.key;
+                const visualPct = row.clicks > 0 ? Math.max(widthPct, 3) : 0;
+                const isActive = activeKey === row.key;
+                const isDimmed = activeKey !== null && !isActive;
+
                 return (
                   <div
                     key={row.key}
                     data-flip-id={row.key}
-                    className="group relative grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 rounded-md py-1 transition-colors hover:bg-secondary/60"
-                    onMouseEnter={() => setHoveredKey(row.key)}
-                    onMouseLeave={() =>
-                      setHoveredKey((current) => (current === row.key ? null : current))
-                    }
-                    onFocus={() => setHoveredKey(row.key)}
-                    onBlur={() =>
-                      setHoveredKey((current) => (current === row.key ? null : current))
-                    }
                     tabIndex={0}
+                    onMouseEnter={() => setActiveKey(row.key)}
+                    onMouseLeave={() =>
+                      setActiveKey((current) => (current === row.key ? null : current))
+                    }
+                    onFocus={() => setActiveKey(row.key)}
+                    onBlur={() => setActiveKey((current) => (current === row.key ? null : current))}
+                    onClick={() =>
+                      setActiveKey((current) => (current === row.key ? null : row.key))
+                    }
+                    className={`grid cursor-pointer grid-cols-[112px_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-2 transition-[opacity,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[128px_minmax(0,1fr)_88px] ${
+                      isActive ? "dash-layer-3 bg-primary/10" : "hover:bg-[var(--dash-layer-3)]"
+                    } ${isDimmed ? "opacity-55" : "opacity-100"}`}
                   >
-                    <span className="truncate pe-1 text-end text-[11px] text-muted-foreground">
-                      {row.name}
-                    </span>
-                    <div className="relative flex h-5 items-center">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="dash-layer-3 grid size-7 shrink-0 place-items-center rounded-sm text-primary">
+                        <SocialIcon platform={row.key} className="size-4" />
+                      </span>
+                      <span className="truncate text-xs font-medium text-foreground sm:text-sm">
+                        {row.name}
+                      </span>
+                    </div>
+
+                    <div
+                      dir="ltr"
+                      className="relative flex h-5 min-w-0 items-center overflow-hidden rounded-sm bg-muted/60"
+                    >
                       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-                        {ticks.map((tick) => (
+                        {ticks.slice(1, -1).map((tick) => (
                           <span
                             key={tick}
-                            className="absolute inset-y-[-5px] border-s border-dashed border-border"
+                            className="absolute inset-y-0 w-px bg-foreground/10"
                             style={{ left: `${axisMax > 0 ? (tick / axisMax) * 100 : 0}%` }}
                           />
                         ))}
                       </div>
                       <div
-                        className="relative h-4 rounded-e-sm transition-[width] duration-200 motion-reduce:transition-none"
+                        className="relative h-full rounded-none transition-[width] duration-300 ease-out motion-reduce:transition-none"
                         style={{
-                          width: `${widthPct}%`,
+                          width: `${visualPct}%`,
                           backgroundColor: row.tint,
                         }}
                       />
-                      {isHovered ? (
-                        <div
-                          role="tooltip"
-                          className="pointer-events-none absolute -top-9 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-popover px-3 py-1 text-xs text-popover-foreground shadow-md"
-                          style={{ left: `${Math.min(Math.max(widthPct, 18), 78)}%` }}
-                        >
-                          <span className="font-medium">{row.name}:</span>{" "}
-                          <span className="font-mono tabular-nums">{row.clicks}</span>
-                        </div>
-                      ) : null}
+                    </div>
+
+                    <div className="flex shrink-0 items-baseline justify-end gap-1 font-mono tabular-nums">
+                      <span className="text-xs font-semibold text-foreground sm:text-sm">
+                        <AnimatedNumber value={row.clicks} />
+                      </span>
+                      <span className="hidden text-[11px] text-muted-foreground sm:inline">
+                        · {formatSharePercentage(row.clicks, total)}
+                      </span>
                     </div>
                   </div>
                 );
               })}
 
-              <div className="grid grid-cols-[76px_minmax(0,1fr)] gap-2 pt-1" aria-hidden="true">
+              {/* Integer X-axis scale aligned directly beneath the bar column */}
+              <div
+                className="grid grid-cols-[112px_minmax(0,1fr)_auto] gap-3 px-3 pt-1 sm:grid-cols-[128px_minmax(0,1fr)_88px]"
+                aria-hidden="true"
+              >
                 <span />
-                <div className="relative h-4">
+                <div dir="ltr" className="relative h-4">
                   {ticks.map((tick, index) => (
                     <span
                       key={tick}
@@ -218,30 +295,11 @@ export function SocialAnalyticsChart({
                     </span>
                   ))}
                 </div>
+                <span />
               </div>
             </FlipList>
           </div>
-
-          <FlipList
-            as="ul"
-            orderKey={data.map((r) => r.key)}
-            className="mt-5 grid gap-2 sm:grid-cols-2"
-          >
-            {data.map((row) => (
-              <li
-                key={row.key}
-                data-flip-id={row.key}
-                className="dash-card-inner flex min-w-0 items-center gap-3 border px-3 py-2"
-              >
-                <SocialIcon platform={row.key} className="h-4 w-4 shrink-0 text-primary" />
-                <span className="truncate text-sm">{row.name}</span>
-                <span className="ms-auto shrink-0 font-mono text-sm font-medium tabular-nums">
-                  <AnimatedNumber value={row.clicks} />
-                </span>
-              </li>
-            ))}
-          </FlipList>
-        </>
+        </div>
       )}
     </section>
   );

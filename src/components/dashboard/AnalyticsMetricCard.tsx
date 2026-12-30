@@ -22,7 +22,7 @@ export function AnalyticsMetricCard({
   loading?: boolean;
 }) {
   return (
-    <div className="dash-card tactile-card group/metric flex min-w-0 flex-col justify-between border p-5 transition-colors sm:p-6">
+    <div className="dash-card tactile-card group/metric flex min-w-0 flex-col justify-between p-5 transition-colors sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1">
           <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
@@ -34,7 +34,7 @@ export function AnalyticsMetricCard({
                     type="button"
                     aria-label={`About ${label}`}
                     onClick={(event) => event.preventDefault()}
-                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Info className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -42,7 +42,7 @@ export function AnalyticsMetricCard({
                 <TooltipContent
                   align="start"
                   sideOffset={8}
-                  className="max-w-64 rounded-lg border border-border bg-popover p-3 text-xs leading-relaxed text-popover-foreground shadow-md"
+                  className="max-w-64 rounded-lg bg-popover p-3 text-xs leading-relaxed text-popover-foreground shadow-lg"
                 >
                   {hint}
                 </TooltipContent>
@@ -51,7 +51,7 @@ export function AnalyticsMetricCard({
           ) : null}
         </div>
         <Icon
-          className="h-4 w-4 shrink-0 text-primary transition-transform duration-150 group-hover/metric:scale-110"
+          className="h-4 w-4 shrink-0 text-muted-foreground transition-[transform,color] duration-150 group-hover/metric:scale-110 group-hover/metric:text-foreground"
           aria-hidden="true"
         />
       </div>

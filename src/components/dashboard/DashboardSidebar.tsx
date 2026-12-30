@@ -83,55 +83,54 @@ function NavLinks({
       <SlidingIndicator containerRef={navRef} activeKey={pathname} variant="sidebar" />
       {groups.map((group, groupIndex) => (
         <Fragment key={group[0].to}>
-          {groupIndex > 0 && (
-            <hr className="mx-2 my-2 border-slate-900/[0.08] dark:border-white/[0.08]" />
-          )}
-          {group.map((item) => {
-            const active = pathname === item.to;
-            const feedbackBadge =
-              isFeedbackAdmin && item.to === "/dashboard/feedbacks"
-                ? formatUnreadBadgeCount(newFeedbackCount)
-                : "";
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                aria-label={feedbackBadge ? `${item.label} (${newFeedbackCount} new)` : undefined}
-                data-active={active ? "true" : "false"}
-                data-indicator-id={item.to}
-                data-tactile-press="true"
-                className={`sidebar-glass-item group/nav flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-sm lg:min-h-10 relative z-10 ${
-                  active ? "font-medium" : ""
-                }`}
-              >
-                <item.icon
-                  className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover/nav:scale-105 ${
-                    active ? "text-primary" : ""
+          <div className={groupIndex > 0 ? "mt-3 flex flex-col gap-1" : "flex flex-col gap-1"}>
+            {group.map((item) => {
+              const active = pathname === item.to;
+              const feedbackBadge =
+                isFeedbackAdmin && item.to === "/dashboard/feedbacks"
+                  ? formatUnreadBadgeCount(newFeedbackCount)
+                  : "";
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  aria-label={feedbackBadge ? `${item.label} (${newFeedbackCount} new)` : undefined}
+                  data-active={active ? "true" : "false"}
+                  data-indicator-id={item.to}
+                  data-tactile-press="true"
+                  className={`sidebar-glass-item group/nav flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-sm lg:min-h-10 relative z-10 ${
+                    active ? "font-medium" : ""
                   }`}
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                {feedbackBadge ? (
-                  <span
-                    data-testid="sidebar-feedbacks-new-badge"
-                    aria-hidden="true"
-                    className={`flex h-5 min-w-5 shrink-0 select-none items-center justify-center whitespace-nowrap rounded-full bg-red-600 text-[11px] font-semibold leading-none tracking-tight text-white tabular-nums ${
-                      feedbackBadge.length > 1 ? "px-2" : ""
+                >
+                  <item.icon
+                    className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover/nav:scale-105 ${
+                      active ? "text-primary" : ""
                     }`}
-                  >
-                    {feedbackBadge}
-                  </span>
-                ) : active ? (
-                  <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
                     aria-hidden="true"
                   />
-                ) : null}
-              </Link>
-            );
-          })}
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  {feedbackBadge ? (
+                    <span
+                      data-testid="sidebar-feedbacks-new-badge"
+                      aria-hidden="true"
+                      className={`flex h-5 min-w-5 shrink-0 select-none items-center justify-center whitespace-nowrap rounded-full bg-red-600 text-[11px] font-semibold leading-none tracking-tight text-white tabular-nums ${
+                        feedbackBadge.length > 1 ? "px-2" : ""
+                      }`}
+                    >
+                      {feedbackBadge}
+                    </span>
+                  ) : active ? (
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
         </Fragment>
       ))}
     </nav>
@@ -251,7 +250,7 @@ export function DashboardSidebar({
           </div>
           <NavLinks isFeedbackAdmin={isFeedbackAdmin} newFeedbackCount={newFeedbackCount} />
         </div>
-        <div className="space-y-1 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.08]">
+        <div className="space-y-1 rounded-xl bg-foreground/[0.035] p-1 dark:bg-white/[0.04]">
           <ThemeToggle showLabel className={utilityActionClass} />
           <Button variant="ghost" size="sm" className={utilityActionClass} onClick={onLogout}>
             <LogOut className="h-4 w-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
@@ -307,7 +306,7 @@ export function DashboardSidebar({
                       onNavigate={() => setOpen(false)}
                     />
                   </div>
-                  <div className="space-y-1 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.08]">
+                  <div className="space-y-1 rounded-xl bg-foreground/[0.035] p-1 dark:bg-white/[0.04]">
                     <ThemeToggle showLabel className={utilityActionClass} />
                     <Button
                       variant="ghost"

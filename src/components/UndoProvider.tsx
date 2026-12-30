@@ -181,9 +181,9 @@ export function UndoProvider({ children }: { children: ReactNode }) {
               onBlurCapture={() => queue.resume(entry.id)}
               data-testid={`undo-item-${entry.id}`}
               className={cn(
-                "pointer-events-auto relative flex w-full max-w-md items-center justify-between gap-3 overflow-hidden rounded-2xl border px-4 py-3 text-sm shadow-xl backdrop-blur-xl",
-                "border-border/90 bg-popover/95 text-popover-foreground",
-                "dark:border-white/14 dark:bg-[color-mix(in_oklab,var(--dash-layer-3)_92%,black)]",
+                "pointer-events-auto relative flex w-full max-w-md items-center justify-between gap-3 overflow-hidden rounded-2xl px-4 py-3 text-sm shadow-xl backdrop-blur-xl",
+                "bg-popover/95 text-popover-foreground",
+                "dark:bg-[color-mix(in_oklab,var(--dash-layer-3)_92%,black)]",
               )}
             >
               <div className="flex min-w-0 flex-1 items-center gap-3">

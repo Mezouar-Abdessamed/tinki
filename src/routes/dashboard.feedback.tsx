@@ -56,7 +56,7 @@ function FeedbackAndReviewPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <header className="border-b border-border pb-5">
+      <header className="pb-2">
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           {t("Feedback & Review")}
         </h1>

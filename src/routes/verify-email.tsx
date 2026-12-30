@@ -206,13 +206,13 @@ function VerifyEmailPage() {
         subtitle="Your email has been verified. Log in to continue to your profile"
       >
         <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/10 p-3.5 text-sm">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+          <div className="flex items-start gap-3 rounded-lg bg-primary/12 p-4 text-sm">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
             <p className="text-foreground">
               Your email address is verified. Log in below to open your profile.
             </p>
           </div>
-          <Button asChild className="w-full">
+          <Button asChild className="w-full rounded-lg">
             <Link to="/login" search={resolvedEmail ? { email: resolvedEmail } : {}}>
               Log in to open your profile
             </Link>
@@ -235,11 +235,19 @@ function VerifyEmailPage() {
       >
         <div className="space-y-3">
           {EMAIL_SIGNUP_ENABLED ? (
-            <Button asChild className="w-full">
+            <Button asChild className="w-full rounded-lg">
               <Link to={registrationEntryPath()}>Create your page</Link>
             </Button>
           ) : null}
-          <Button asChild variant={EMAIL_SIGNUP_ENABLED ? "outline" : "default"} className="w-full">
+          <Button
+            asChild
+            variant={EMAIL_SIGNUP_ENABLED ? "outline" : "default"}
+            className={
+              EMAIL_SIGNUP_ENABLED
+                ? "auth-layer-3 w-full rounded-lg bg-[var(--auth-layer-3)] dark:bg-[var(--auth-layer-3)] dark:hover:bg-[var(--auth-layer-3-hover)]"
+                : "w-full rounded-lg"
+            }
+          >
             <Link to="/login">Log in</Link>
           </Button>
         </div>
@@ -269,8 +277,8 @@ function VerifyEmailPage() {
         : {})}
     >
       <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-lg border border-border bg-surface p-4">
-          <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+        <div className="auth-layer-3 flex items-start gap-3 rounded-lg p-4">
+          <MailCheck className="h-5 w-5 shrink-0 text-primary" />
           <div className="space-y-1 text-sm">
             <p className="font-medium text-foreground">
               Open the email and click the confirmation link
@@ -288,7 +296,7 @@ function VerifyEmailPage() {
             <Button
               type="button"
               size="lg"
-              className="w-full"
+              className="w-full rounded-lg"
               disabled={manualChecking}
               onClick={() => void runVerificationCheck({ silent: false })}
             >
@@ -299,7 +307,7 @@ function VerifyEmailPage() {
               type="button"
               variant="outline"
               size="lg"
-              className="w-full"
+              className="auth-layer-3 w-full rounded-lg bg-[var(--auth-layer-3)] dark:bg-[var(--auth-layer-3)] dark:hover:bg-[var(--auth-layer-3-hover)]"
               disabled={resending || cooldownSeconds > 0}
               onClick={() => void handleResend()}
             >
@@ -311,7 +319,7 @@ function VerifyEmailPage() {
             </Button>
           </>
         ) : (
-          <Button asChild size="lg" className="w-full">
+          <Button asChild size="lg" className="w-full rounded-lg">
             <Link to="/login" search={resolvedEmail ? { email: resolvedEmail } : {}}>
               Already confirmed? Log in to your profile
             </Link>

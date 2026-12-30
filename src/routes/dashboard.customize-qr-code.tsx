@@ -167,10 +167,10 @@ function ShapePicker<T extends string>({
               type="button"
               onClick={() => onChange(option.value)}
               aria-pressed={active}
-              className={`dash-card-inner tactile-card flex cursor-pointer flex-col items-center gap-2 border p-3 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.97] ${
+              className={`dash-card-inner tactile-card flex cursor-pointer flex-col items-center gap-2 p-3 transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.97] ${
                 active
-                  ? "border-primary/45 bg-primary/12 text-foreground"
-                  : "hover:border-primary/35 hover:bg-primary/[0.04]"
+                  ? "bg-primary/14 text-foreground dark:bg-primary/18"
+                  : "hover:bg-[var(--dash-layer-3-hover)]"
               }`}
             >
               <ShapeThumb settings={preview(option.value)} />
@@ -228,9 +228,7 @@ function ReadabilityIssues({
   const blocked = readability.unsafe;
   return (
     <div
-      className={`space-y-3 rounded-lg border p-4 ${
-        blocked ? "border-destructive/50 bg-destructive/8" : "border-amber-600/35 bg-amber-500/10"
-      }`}
+      className={`space-y-3 rounded-lg p-4 ${blocked ? "bg-destructive/12" : "bg-amber-500/12"}`}
       role={blocked ? "alert" : "status"}
     >
       <p className="flex items-center gap-2 text-sm font-semibold">
@@ -320,7 +318,7 @@ function CustomizeQrCodePage() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
-      <header className="min-w-0 border-b border-border pb-6 lg:col-start-1 lg:row-start-1">
+      <header className="min-w-0 pb-2 lg:col-start-1 lg:row-start-1">
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           Customize QR Code
         </h1>
@@ -333,7 +331,7 @@ function CustomizeQrCodePage() {
       {/* Live preview — fixed at viewport top from the beginning on desktop, full QR preview visible without scrolling */}
       <section
         aria-label="Live preview"
-        className="dash-card tactile-card flex min-w-0 flex-col items-center justify-center gap-4 border p-5 sm:p-6 lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-5rem)] lg:overflow-hidden"
+        className="dash-card tactile-card flex min-w-0 flex-col items-center justify-center gap-4 p-5 sm:p-6 lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-5rem)] lg:overflow-hidden"
       >
         <h2 className="font-display text-lg font-semibold tracking-tight">Live preview</h2>
         <div className="max-w-full overflow-hidden">
@@ -361,7 +359,7 @@ function CustomizeQrCodePage() {
         </Button>
       </section>
 
-      <section className="dash-card min-w-0 space-y-6 border p-5 sm:p-6 lg:col-start-1 lg:row-start-2">
+      <section className="dash-card min-w-0 space-y-6 p-5 sm:p-6 lg:col-start-1 lg:row-start-2">
         <div className="space-y-3">
           <Label>Quick styles</Label>
           <div className="flex flex-wrap gap-3">
@@ -370,7 +368,7 @@ function CustomizeQrCodePage() {
                 key={preset.label}
                 type="button"
                 onClick={() => update(preset.patch)}
-                className="dash-card-inner tactile-card flex cursor-pointer flex-col items-center gap-2 border p-3 transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:border-primary/35 hover:bg-primary/[0.04] active:scale-[0.97]"
+                className="dash-card-inner tactile-card flex cursor-pointer flex-col items-center gap-2 p-3 transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--dash-layer-3-hover)] active:scale-[0.97]"
               >
                 <ShapeThumb settings={{ ...settings, ...preset.patch, margin: 0 }} />
                 <span className="text-xs text-muted-foreground">{preset.label}</span>

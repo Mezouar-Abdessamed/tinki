@@ -245,7 +245,7 @@ function TypographyFields({
       </div>
       <ColorField id={`${idPrefix}-color`} label="Text color" value={color} onChange={onColor} />
       <p
-        className="dash-layer-3 break-words rounded-lg border px-4 py-3 text-lg"
+        className="dash-layer-3 break-words rounded-lg px-4 py-3 text-lg"
         style={textTypographyStyle({ family, weight, style, color })}
       >
         The quick brown fox
@@ -752,7 +752,7 @@ export function ProfileAppearanceEditor({
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <div
             ref={previewToggleRef}
-            className="dash-layer-2 relative flex min-w-0 flex-wrap gap-1 rounded-lg border p-1"
+            className="dash-layer-2 relative flex min-w-0 flex-wrap gap-1 rounded-lg p-1"
             role="group"
             aria-label="Page preview"
           >
@@ -798,7 +798,7 @@ export function ProfileAppearanceEditor({
                 size="sm"
                 aria-label="Expand preview"
                 title="Expand preview"
-                className="group/expand h-9 px-2 hover:px-3 focus-visible:px-3 transition-[padding,background-color,border-color] duration-200"
+                className="group/expand h-9 px-2 hover:px-3 focus-visible:px-3 transition-[padding,background-color] duration-200"
               >
                 <Maximize2 className="h-4 w-4 shrink-0" />
                 <ExpandingLabel>Expand</ExpandingLabel>
@@ -808,7 +808,7 @@ export function ProfileAppearanceEditor({
               aria-describedby={undefined}
               className="flex max-h-[94dvh] w-[calc(100vw-1.5rem)] max-w-6xl flex-col gap-0 overflow-hidden rounded-xl p-0"
             >
-              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 pe-12">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 bg-[color-mix(in_oklab,var(--dash-layer-1)_45%,var(--dash-layer-2))] px-5 py-4 pe-12">
                 <DialogTitle>Page preview</DialogTitle>
                 <Button
                   type="button"
@@ -851,7 +851,7 @@ export function ProfileAppearanceEditor({
       <div
         className={`min-w-0 space-y-6 ${header ? "xl:col-start-1 xl:row-start-2" : "xl:col-start-1 xl:row-start-1"}`}
       >
-        <section className="dash-card min-w-0 border p-5 sm:p-7">
+        <section className="dash-card min-w-0 p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Ready-made themes</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Apply a complete color palette across background, card, icons, and text in one tap.
@@ -862,7 +862,7 @@ export function ProfileAppearanceEditor({
                 key={theme.label}
                 type="button"
                 onClick={() => applyTheme(theme)}
-                className="dash-layer-3 group flex flex-col gap-2 rounded-xl border p-2 text-start transition-colors hover:border-primary/60"
+                className="dash-layer-3 group flex flex-col gap-2 rounded-xl p-2 text-start transition-colors hover:bg-[var(--dash-layer-3-hover)]"
               >
                 <span
                   className="flex h-16 items-center justify-center rounded-lg"
@@ -884,7 +884,7 @@ export function ProfileAppearanceEditor({
           {lowContrast && (
             <div
               role="status"
-              className="mt-5 flex flex-wrap items-center gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-3 text-sm"
+              className="mt-5 flex flex-wrap items-center gap-3 rounded-lg bg-destructive/10 p-3 text-sm"
             >
               <AlertTriangle className="h-4 w-4 text-destructive" />
               <span className="flex-1">
@@ -897,7 +897,7 @@ export function ProfileAppearanceEditor({
           )}
         </section>
 
-        <section className="dash-card min-w-0 border p-5 sm:p-7">
+        <section className="dash-card min-w-0 p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">
             Public page background
           </h2>
@@ -965,7 +965,7 @@ export function ProfileAppearanceEditor({
             </div>
           ) : null}
 
-          <div className="mt-8 border-t border-border pt-6">
+          <div className="mt-7 rounded-2xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-2))] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-display text-base font-semibold">Background photo or video</h3>
@@ -1055,7 +1055,7 @@ export function ProfileAppearanceEditor({
 
                     {videoUrl ? (
                       <div className="space-y-3">
-                        <div className="overflow-hidden rounded-xl border border-border">
+                        <div className="overflow-hidden rounded-xl">
                           <video
                             src={displayUrl(videoUrl) ?? undefined}
                             className="h-40 w-full bg-muted object-cover"
@@ -1101,7 +1101,7 @@ export function ProfileAppearanceEditor({
                             onClick={() => setImageUrl(preset.url)}
                             aria-pressed={active}
                             aria-label={preset.label}
-                            className={`tactile-card relative aspect-square overflow-hidden rounded-xl border-2 transition-colors ${active ? "border-primary" : "border-border hover:border-primary/50"}`}
+                            className={`tactile-card relative aspect-square overflow-hidden rounded-xl transition-all ${active ? "ring-2 ring-primary ring-offset-2 ring-offset-[var(--dash-layer-2)]" : "opacity-90 hover:opacity-100"}`}
                           >
                             <img
                               src={preset.url}
@@ -1193,7 +1193,7 @@ export function ProfileAppearanceEditor({
         </section>
 
         {/* Controls */}
-        <section className="dash-card min-w-0 border p-5 sm:p-7">
+        <section className="dash-card min-w-0 p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Card background</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Pick a solid tone or gradient blend, then dial in exact colors.
@@ -1273,7 +1273,7 @@ export function ProfileAppearanceEditor({
           }}
         />
 
-        <section className="dash-card min-w-0 border p-5 sm:p-7">
+        <section className="dash-card min-w-0 p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">Link icons</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Choose the icon and circle colors for social and custom links
@@ -1295,7 +1295,7 @@ export function ProfileAppearanceEditor({
           </div>
         </section>
 
-        <section className="dash-card min-w-0 border p-5 sm:p-7">
+        <section className="dash-card min-w-0 p-5 sm:p-7">
           <h2 className="font-display text-lg font-semibold tracking-tight">
             Name & bio typography
           </h2>

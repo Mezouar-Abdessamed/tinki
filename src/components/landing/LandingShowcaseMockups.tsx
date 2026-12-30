@@ -148,18 +148,14 @@ export function DemoPublicProfile({
             size="icon"
             tabIndex={-1}
             aria-label={t("Show QR code")}
-            className={`absolute z-20 rounded-full border-border/80 bg-surface/92 text-foreground shadow-md backdrop-blur-md ${
+            className={`absolute z-20 rounded-full bg-surface/92 text-foreground shadow-md backdrop-blur-md ${
               compact ? "start-2 top-2 h-8 w-8" : "start-3 top-3"
             }`}
           >
             <QrCodeIcon className={compact ? "h-4 w-4" : "h-5 w-5"} />
           </Button>
         )}
-        <div
-          className={`rounded-xl ${
-            isLightPageBg ? "[&_.panel]:border-black/10" : "[&_.panel]:border-white/15"
-          }`}
-        >
+        <div className="rounded-xl">
           <ProfileCard
             profile={styledProfile}
             avatarUrl={demoProfileAvatar}
@@ -170,7 +166,7 @@ export function DemoPublicProfile({
         </div>
         <p
           className={`mt-4 text-center text-xs ${
-            isLightPageBg ? "text-zinc-700" : "text-white/85 drop-shadow-xs"
+            isLightPageBg ? "text-slate-700" : "text-white/85 drop-shadow-xs"
           }`}
         >
           <TinkiInlineText text={t("Powered by Tinki")} />
@@ -188,14 +184,14 @@ export function PhoneFrame({
   className?: string;
 }) {
   return (
-    <div
-      className={`tactile-card rounded-[2.25rem] border border-border bg-surface p-2 shadow-[0_24px_56px_-22px_rgba(15,23,42,0.18)] dark:shadow-[0_28px_64px_-22px_rgba(0,0,0,0.7)] ${className}`}
-    >
-      <div className="overflow-hidden rounded-[1.75rem] border border-border/80 bg-background">
-        <div className="flex justify-center py-2.5">
+    <div className={`landing-layer-2 tactile-card rounded-[36px] p-2 ${className}`}>
+      <div className="overflow-hidden rounded-[28px] bg-[var(--landing-layer-1)]">
+        <div className="flex justify-center py-3">
           <span className="h-1 w-14 rounded-full bg-foreground/15" />
         </div>
-        <div className="px-2.5 pb-3.5">{children}</div>
+        <div className="px-3 pb-4">
+          <div className="overflow-hidden rounded-xl">{children}</div>
+        </div>
       </div>
     </div>
   );
@@ -212,22 +208,22 @@ export function BrowserFrame({
 }) {
   return (
     <div
-      className={`tactile-card overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_24px_60px_-24px_rgba(15,23,42,0.16)] dark:shadow-[0_28px_64px_-24px_rgba(0,0,0,0.7)] ${className}`}
+      className={`landing-layer-2 tactile-card overflow-hidden rounded-[24px] sm:rounded-[28px] ${className}`}
     >
       <div
-        className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2.5"
+        className="flex items-center gap-3 bg-[color-mix(in_oklab,var(--landing-layer-1)_36%,var(--landing-layer-2))] px-4 py-3"
         dir="ltr"
       >
-        <div className="flex gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
+        <div className="flex gap-2" aria-hidden="true">
+          <span className="h-2 w-2 rounded-full bg-foreground/15" />
+          <span className="h-2 w-2 rounded-full bg-foreground/15" />
+          <span className="h-2 w-2 rounded-full bg-foreground/15" />
         </div>
-        <span className="min-w-0 flex-1 truncate rounded-md border border-border bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
+        <span className="landing-layer-3 min-w-0 flex-1 truncate rounded-lg px-3 py-1 font-mono text-xs text-muted-foreground">
           {url}
         </span>
       </div>
-      <div className="bg-background">{children}</div>
+      <div className="bg-[var(--landing-layer-1)]">{children}</div>
     </div>
   );
 }
@@ -289,8 +285,8 @@ export function ShareStrip() {
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border bg-background p-1.5 ps-3 text-sm transition-colors hover:border-primary/45">
-      <Link2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+    <div className="landing-layer-3 flex items-center gap-2 rounded-xl p-2 ps-3 text-sm transition-colors hover:bg-[var(--landing-layer-3-hover)]">
+      <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground" dir="ltr">
         tinki.app/abdessamed
       </span>
@@ -298,7 +294,7 @@ export function ShareStrip() {
         type="button"
         size="sm"
         onClick={() => void handleCopy()}
-        className="group/expand shrink-0 gap-0 overflow-hidden px-3"
+        className="group/expand shrink-0 gap-0 overflow-hidden rounded-sm px-3"
       >
         {copied ? (
           <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -360,7 +356,7 @@ export function QrDownloadRow({ settings = brandQr }: { settings?: QrSettings })
       size="sm"
       disabled={downloading}
       onClick={() => void handleDownload()}
-      className="group/expand gap-2 whitespace-nowrap px-3.5"
+      className="group/expand gap-2 whitespace-nowrap rounded-sm px-4"
     >
       <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{downloading ? t("Preparing…") : t("Download as PNG")}</span>
@@ -408,19 +404,25 @@ export function AnalyticsMock() {
   }, [sortBy, t]);
 
   return (
-    <div className="tactile-card overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_56px_-24px_rgba(0,0,0,0.65)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+    <div className="landing-card tactile-card overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[color-mix(in_oklab,var(--landing-layer-1)_34%,var(--landing-layer-2))] px-5 py-4 sm:px-6">
         <p className="flex items-center gap-2 font-display text-sm font-semibold">
-          <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" /> {t("Dashboard")}
+          <BarChart3 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />{" "}
+          {t("Dashboard")}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <div
             ref={sortTabsRef}
             role="group"
             aria-label={t("Sort by")}
-            className="relative inline-flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5"
+            className="relative inline-flex items-center gap-1 rounded-lg bg-[color-mix(in_oklab,var(--landing-layer-1)_68%,var(--landing-layer-2))] p-1"
           >
-            <SlidingIndicator containerRef={sortTabsRef} activeKey={sortBy} variant="layer3" />
+            <SlidingIndicator
+              containerRef={sortTabsRef}
+              activeKey={sortBy}
+              variant="layer3"
+              className="rounded-sm"
+            />
             {(
               [
                 { key: "top", label: "Top" },
@@ -436,7 +438,7 @@ export function AnalyticsMock() {
                   data-testid={`landing-analytics-sort-${opt.key}`}
                   onClick={() => setSortBy(opt.key)}
                   aria-pressed={active}
-                  className={`relative z-10 cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                  className={`relative z-10 cursor-pointer rounded-sm px-3 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
                     active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -451,12 +453,15 @@ export function AnalyticsMock() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 divide-y divide-border border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
+      <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3 sm:px-6 sm:py-5">
         {stats.map((s) => (
-          <div key={s.label} className="p-4 transition-colors hover:bg-secondary/45 sm:p-5">
+          <div
+            key={s.label}
+            className="landing-card-inner p-4 transition-colors hover:bg-[var(--landing-layer-3-hover)] sm:p-5"
+          >
             <div className="flex items-center justify-between gap-2 text-muted-foreground">
               <p className="truncate text-xs">{t(s.label)}</p>
-              <s.icon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+              <s.icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             </div>
             <p className="mt-2 font-display text-2xl font-bold tabular-nums">
               <AnimatedNumber value={s.value} triggerOnView duration={760} />
@@ -465,12 +470,12 @@ export function AnalyticsMock() {
         ))}
       </div>
 
-      <div className="grid divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse">
-        <div className="min-w-0 p-4 sm:p-6">
+      <div className="grid gap-4 px-4 pb-5 md:grid-cols-2 sm:px-6 sm:pb-6">
+        <div className="min-w-0 rounded-xl bg-[color-mix(in_oklab,var(--landing-layer-1)_42%,var(--landing-layer-2))] p-4 sm:p-5">
           <p className="text-xs font-medium text-muted-foreground">{t("Views this week")}</p>
           <div className="mt-4 flex h-24 items-end gap-2" aria-hidden="true">
             {weekly.map((v, i) => (
-              <div key={i} className="group/bar flex h-full flex-1 flex-col items-center gap-1.5">
+              <div key={i} className="group/bar flex h-full flex-1 flex-col items-center gap-2">
                 <div className="relative w-full flex-1">
                   <div
                     className="absolute inset-x-0 bottom-0 rounded-t-sm bg-primary/80 transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/bar:scale-y-105 group-hover/bar:bg-primary"
@@ -487,20 +492,16 @@ export function AnalyticsMock() {
           <p className="mt-6 text-xs font-medium text-muted-foreground">
             {t("Clicks by platform")}
           </p>
-          <FlipList
-            as="ul"
-            orderKey={sortedPlatforms.map((p) => p.key)}
-            className="mt-3 space-y-2.5"
-          >
+          <FlipList as="ul" orderKey={sortedPlatforms.map((p) => p.key)} className="mt-3 space-y-3">
             {sortedPlatforms.map((p) => (
               <li
                 key={p.key}
                 data-flip-id={p.key}
-                className="flex items-center gap-2.5 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-secondary/50"
+                className="flex items-center gap-3 rounded-sm px-2 py-1 text-xs transition-colors hover:bg-[var(--landing-layer-3)]"
               >
                 <SocialIcon platform={p.key} className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <span className="w-16 shrink-0 truncate sm:w-20">{p.label}</span>
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
+                <span className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
                   <span
                     className="block h-full rounded-full bg-primary"
                     style={{ width: `${(p.value / maxPlatform) * 100}%` }}
@@ -514,9 +515,9 @@ export function AnalyticsMock() {
           </FlipList>
         </div>
 
-        <div className="min-w-0 p-4 sm:p-6">
+        <div className="min-w-0 rounded-xl bg-[color-mix(in_oklab,var(--landing-layer-1)_42%,var(--landing-layer-2))] p-4 sm:p-5">
           <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <Globe2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <Globe2 className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             {t("Views by Country")}
           </p>
           <FlipList
@@ -528,14 +529,14 @@ export function AnalyticsMock() {
               <li
                 key={country.code}
                 data-flip-id={country.code}
-                className="relative overflow-hidden rounded-md border border-border bg-background/60 transition-colors hover:border-primary/40"
+                className="landing-card-inner relative overflow-hidden transition-colors hover:bg-[var(--landing-layer-3-hover)]"
               >
                 <div
-                  className="absolute inset-y-0 start-0 bg-primary/10"
+                  className="absolute inset-y-0 start-0 bg-primary/12"
                   style={{ width: `${Math.max((country.views / maxCountry) * 100, 8)}%` }}
                   aria-hidden="true"
                 />
-                <div className="relative flex items-center gap-2.5 px-3 py-2 text-xs">
+                <div className="relative flex items-center gap-3 px-3 py-2 text-xs">
                   <span className="w-6 shrink-0 font-mono font-semibold text-muted-foreground uppercase tabular-nums">
                     {country.code}
                   </span>

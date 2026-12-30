@@ -104,7 +104,7 @@ export function AppRatingCard({ profile }: { profile: Profile }) {
   }
 
   return (
-    <div data-testid="app-rating-card" className="dash-card border p-5 sm:p-6">
+    <div data-testid="app-rating-card" className="dash-card p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-medium text-foreground">{t("Rate Tinki")}</p>
@@ -182,7 +182,7 @@ export function AppRatingCard({ profile }: { profile: Profile }) {
                     data-testid="app-rating-remove-btn"
                     disabled={busy}
                     onClick={() => void removeRating()}
-                    className="cursor-pointer font-medium text-muted-foreground underline decoration-border underline-offset-2 transition-colors hover:text-destructive hover:decoration-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                    className="cursor-pointer font-medium text-muted-foreground underline decoration-muted-foreground/40 underline-offset-2 transition-colors hover:text-destructive hover:decoration-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                   >
                     {t("Remove rating")}
                   </button>

@@ -1572,4 +1572,8 @@ export const FR: Record<string, string> = {
   "Please wait while your updates are saved": "Veuillez patienter pendant l'enregistrement",
   "Ready to save your new password": "Prêt à enregistrer votre nouveau mot de passe",
   "Clear the fields to undo your changes": "Effacez les champs pour annuler",
+  "Total clicks": "Total des clics",
+  "Top platform": "Plateforme principale",
+  "Total views": "Total des vues",
+  Other: "Autre",
 };

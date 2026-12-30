@@ -166,7 +166,7 @@ function LoginPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
-            className="h-11 bg-surface"
+            className="h-11 rounded-lg"
             required
           />
         </div>
@@ -182,14 +182,14 @@ function LoginPage() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="current-password"
-            className="h-11 bg-surface"
+            className="h-11 rounded-lg"
             required
           />
         </div>
         <Button
           type="submit"
           size="lg"
-          className="w-full"
+          className="w-full rounded-lg"
           disabled={submitting || googleLoading || appleLoading}
         >
           {submitting ? "Logging in…" : "Log in"}
@@ -209,10 +209,8 @@ function LoginPage() {
         ) : null}
       </form>
 
-      <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
+      <div className="my-5 flex items-center justify-center text-xs text-muted-foreground">
         <span>or</span>
-        <span className="h-px flex-1 bg-border" />
       </div>
 
       <div className="space-y-3">

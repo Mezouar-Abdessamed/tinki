@@ -76,7 +76,7 @@ export function ProfilePreview({
       className={cn(
         fullPage
           ? "profile-page-preview relative flex min-h-[420px] flex-col items-center justify-center overflow-hidden bg-background px-4 py-8 sm:min-h-[520px] sm:px-8 sm:py-12 lg:min-h-[560px] lg:px-10 lg:py-12"
-          : "relative overflow-hidden rounded-xl border border-border p-4 sm:p-8",
+          : "relative overflow-hidden rounded-xl p-4 sm:p-8",
         className,
       )}
       style={

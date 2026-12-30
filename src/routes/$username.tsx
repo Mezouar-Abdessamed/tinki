@@ -213,19 +213,19 @@ function PublicProfilePage() {
 
   if (profileQuery.isError) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-background px-6 py-10">
+      <main className="public-shell flex min-h-dvh items-center justify-center px-6 py-10">
         <div
-          className="tactile-card w-full max-w-md rounded-2xl border border-border bg-surface p-8 text-start shadow-sm"
+          className="public-card public-layer-2 tactile-card w-full max-w-md p-5 text-start sm:p-7"
           role="alert"
         >
           <h1 className="font-display text-2xl font-semibold text-foreground">
             This page couldn't load
           </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             We couldn't reach this profile right now. Please try again shortly
           </p>
-          <div className="mt-7 border-t border-border pt-6">
-            <Button onClick={() => void profileQuery.refetch()}>
+          <div className="mt-6">
+            <Button className="rounded-lg" onClick={() => void profileQuery.refetch()}>
               <RefreshCw className="me-2 h-4 w-4" /> Try again
             </Button>
           </div>
@@ -236,15 +236,15 @@ function PublicProfilePage() {
 
   if (!profile) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-background px-6 py-10">
-        <div className="tactile-card w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-sm sm:p-10">
+      <main className="public-shell flex min-h-dvh items-center justify-center px-6 py-10">
+        <div className="public-card public-layer-2 tactile-card w-full max-w-md p-5 sm:p-7">
           <p className="font-display text-5xl font-bold tracking-tight text-foreground">404</p>
           <h1 className="mt-4 font-display text-xl font-semibold text-foreground">No page here</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {`Nobody has claimed /${username} yet. It could be yours`}
           </p>
-          <div className="mt-7 border-t border-border pt-6">
-            <Button asChild>
+          <div className="mt-6">
+            <Button asChild className="rounded-lg">
               <Link to={registrationEntryPath()}>Create your page</Link>
             </Button>
           </div>
@@ -268,7 +268,7 @@ function PublicProfilePage() {
 
   return (
     <main
-      className="relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip bg-background px-4 py-8 sm:py-10"
+      className="public-shell relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip px-4 py-8 sm:py-10"
       style={pageBackground}
     >
       {pageVideo ? <PageBackgroundVideo src={pageVideo} /> : null}
@@ -281,7 +281,7 @@ function PublicProfilePage() {
                 variant="outline"
                 size="icon"
                 aria-label="Show QR code"
-                className="absolute start-3 top-3 z-20 border-white/30 bg-surface/92 text-foreground shadow-md backdrop-blur-md hover:border-primary/45 hover:bg-surface dark:border-white/15 dark:bg-slate-900/85 dark:text-white dark:hover:bg-slate-900"
+                className="public-layer-3 absolute start-3 top-3 z-20 rounded-full bg-[var(--public-layer-3)]/95 text-foreground backdrop-blur-md hover:bg-[var(--public-layer-3-hover)] dark:bg-[var(--public-layer-3)]/90 dark:text-white dark:hover:bg-[var(--public-layer-3-hover)]"
               >
                 <QrCodeIcon className="h-4.5 w-4.5" />
               </Button>
@@ -322,7 +322,7 @@ function PublicProfilePage() {
             asChild
             variant="outline"
             size="sm"
-            className="h-auto min-h-10 max-w-full whitespace-normal rounded-xl border-border/80 bg-surface/92 px-4 py-2 text-foreground shadow-sm backdrop-blur-md hover:bg-surface dark:border-white/15 dark:bg-slate-900/85 dark:text-white dark:hover:bg-slate-900"
+            className="public-layer-3 h-auto min-h-10 max-w-full whitespace-normal rounded-lg bg-[var(--public-layer-3)]/95 px-4 py-2 text-foreground backdrop-blur-md hover:bg-[var(--public-layer-3-hover)] dark:bg-[var(--public-layer-3)]/90 dark:text-white dark:hover:bg-[var(--public-layer-3-hover)]"
           >
             <Link to={registrationEntryPath()}>
               <span>
@@ -333,7 +333,7 @@ function PublicProfilePage() {
           </Button>
           <Link
             to="/"
-            className="rounded-md border border-border/60 bg-surface/85 px-2.5 py-1 text-xs font-medium text-foreground/85 shadow-2xs backdrop-blur-md transition-colors hover:text-primary"
+            className="public-layer-3 rounded-sm px-3 py-1 text-xs font-medium text-foreground/85 backdrop-blur-md transition-colors hover:text-primary"
           >
             <TinkiInlineText text="Powered by Tinki" />
           </Link>

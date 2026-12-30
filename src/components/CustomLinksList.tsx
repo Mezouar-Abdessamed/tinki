@@ -53,7 +53,7 @@ export function CustomLinksList({
   if (links.length === 0) return null;
 
   return (
-    <div className="mt-7 w-full space-y-2.5 text-start">
+    <div className="mt-7 w-full space-y-3 text-start">
       <p className="text-center text-xs font-semibold text-muted-foreground">Custom Links</p>
       {links.map((link) => {
         const href = safeHref(link.url);
@@ -72,15 +72,15 @@ export function CustomLinksList({
               onLinkClick?.(link.id);
             }}
             data-tactile-press="true"
-            className={`group flex w-full items-center gap-3 rounded-xl border border-border bg-secondary/80 transition-[transform,scale,border-color,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:-translate-y-0.5 hover:border-primary/60 hover:bg-secondary active:translate-y-0 active:scale-[0.975] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${compact ? "min-h-11 px-3.5 py-2.5" : "min-h-14 px-4 py-3"}`}
+            className={`public-layer-3 group flex w-full items-center gap-3 rounded-lg transition-[transform,scale,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:-translate-y-0.5 hover:bg-[var(--public-layer-3-hover)] active:translate-y-0 active:scale-[0.975] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${compact ? "min-h-11 px-3 py-2" : "min-h-14 px-4 py-3"}`}
           >
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background/80"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-[color-mix(in_oklab,var(--public-layer-1)_62%,var(--public-layer-3))]"
               style={iconStyles?.wrapper}
             >
               <CustomLinkIcon
                 icon={link.icon}
-                className="h-4.5 w-4.5 text-primary"
+                className="h-4.5 w-4.5 text-foreground/80 transition-colors group-hover:text-primary"
                 style={iconStyles?.icon}
               />
             </span>

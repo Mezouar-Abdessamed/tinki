@@ -5,12 +5,12 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 function EditActionBarSkeleton() {
   return (
-    <div className="dash-layer-3 flex flex-col gap-3 rounded-2xl border border-border bg-[var(--dash-layer-3)]/95 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4">
+    <div className="dash-layer-3 flex flex-col gap-3 rounded-[20px] bg-[var(--dash-layer-3)]/95 p-3 shadow-[var(--dash-shadow-3)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[24px] sm:p-4">
       <div className="flex min-w-0 items-center gap-3">
         <Skeleton className="size-8 shrink-0 rounded-lg" />
         <div className="min-w-0 space-y-2">
-          <Skeleton className="h-4 w-32 rounded-md" />
-          <Skeleton className="h-3 w-48 max-w-full rounded-md" />
+          <Skeleton className="h-4 w-32 rounded-sm" />
+          <Skeleton className="h-3 w-48 max-w-full rounded-sm" />
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">
@@ -32,13 +32,13 @@ function DashboardHeaderSkeleton({
   withRangeTabs?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 space-y-2">
         <Skeleton className="h-8 w-44 rounded-lg sm:h-9 sm:w-52" />
         <Skeleton className="h-4 w-64 max-w-full rounded-md sm:w-80" />
       </div>
       {withRangeTabs ? (
-        <div className="dash-layer-2 inline-flex shrink-0 self-start items-center gap-1 rounded-lg border p-1 sm:self-auto">
+        <div className="dash-layer-2 inline-flex shrink-0 self-start items-center gap-1 rounded-lg p-1 sm:self-auto">
           <Skeleton className="dash-layer-3 h-8 w-16 rounded-sm" />
           <Skeleton className="h-8 w-14 rounded-sm opacity-60" />
           <Skeleton className="h-8 w-16 rounded-sm opacity-60" />
@@ -62,10 +62,7 @@ function OverviewSkeleton() {
       {/* 3 separated KPI cards matching AnalyticsMetricCard */}
       <div className="grid gap-4 sm:grid-cols-3 lg:gap-6">
         {[0, 1, 2].map((idx) => (
-          <div
-            key={idx}
-            className="dash-card flex min-w-0 flex-col justify-between border p-5 sm:p-6"
-          >
+          <div key={idx} className="dash-card flex min-w-0 flex-col justify-between p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2">
                 <Skeleton className="h-3 w-24 rounded-md" />
@@ -91,84 +88,94 @@ function OverviewSkeleton() {
       {/* 2-column analytics charts */}
       <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
         {/* Social Analytics skeleton */}
-        <section className="dash-card min-w-0 border p-5 sm:p-6">
+        <section className="dash-card min-w-0 p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-2">
               <Skeleton className="h-5 w-36 rounded-md" />
               <Skeleton className="h-4 w-56 max-w-full rounded-md" />
             </div>
-            <div className="dash-layer-2 inline-flex items-center gap-1 rounded-lg border p-1">
-              <Skeleton className="h-6 w-20 rounded-md" />
-              <Skeleton className="h-6 w-14 rounded-md opacity-60" />
+            <div className="dash-layer-2 inline-flex items-center gap-1 rounded-lg p-1">
+              <Skeleton className="h-6 w-20 rounded-sm" />
+              <Skeleton className="h-6 w-14 rounded-sm opacity-60" />
             </div>
           </div>
 
-          <div className="mt-6 space-y-4">
-            <div className="space-y-3">
+          <div className="mt-5 space-y-5">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[0, 1].map((idx) => (
+                <div
+                  key={idx}
+                  className="dash-card-inner flex items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="space-y-2">
+                    <Skeleton className="h-3 w-20 rounded-sm" />
+                    <Skeleton className="h-5 w-24 rounded-sm" />
+                  </div>
+                  <Skeleton className="size-8 shrink-0 rounded-sm" />
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-2">
               {[
-                { labelWidth: "w-14", barWidth: "88%" },
-                { labelWidth: "w-12", barWidth: "68%" },
-                { labelWidth: "w-16", barWidth: "52%" },
-                { labelWidth: "w-12", barWidth: "38%" },
-                { labelWidth: "w-14", barWidth: "24%" },
+                { labelWidth: "w-16", barWidth: "88%" },
+                { labelWidth: "w-14", barWidth: "68%" },
+                { labelWidth: "w-20", barWidth: "52%" },
+                { labelWidth: "w-14", barWidth: "38%" },
+                { labelWidth: "w-16", barWidth: "24%" },
               ].map((row, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 py-1"
+                  className="grid grid-cols-[112px_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-2 sm:grid-cols-[128px_minmax(0,1fr)_88px]"
                 >
-                  <Skeleton className={`ms-auto h-3 ${row.labelWidth} rounded-sm`} />
-                  <div className="relative flex h-5 items-center">
-                    <Skeleton className="h-4 rounded-e-sm" style={{ width: row.barWidth }} />
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="size-7 shrink-0 rounded-sm" />
+                    <Skeleton className={`h-3 ${row.labelWidth} rounded-sm`} />
                   </div>
+                  <div className="h-5 overflow-hidden rounded-sm bg-muted/60">
+                    <Skeleton className="h-full rounded-none" style={{ width: row.barWidth }} />
+                  </div>
+                  <Skeleton className="ms-auto h-3 w-12 rounded-sm" />
                 </div>
               ))}
-              <div className="grid grid-cols-[76px_minmax(0,1fr)] gap-2 pt-1">
+              <div className="grid grid-cols-[112px_minmax(0,1fr)_auto] gap-3 pt-1 sm:grid-cols-[128px_minmax(0,1fr)_88px]">
                 <span />
                 <div className="flex justify-between">
                   {[0, 1, 2, 3, 4].map((tick) => (
                     <Skeleton key={tick} className="h-3 w-4 rounded-xs opacity-70" />
                   ))}
                 </div>
+                <span />
               </div>
-            </div>
-
-            <div className="grid gap-2 pt-2 sm:grid-cols-2">
-              {[0, 1, 2, 3].map((idx) => (
-                <div key={idx} className="dash-card-inner flex items-center gap-3 border px-3 py-2">
-                  <Skeleton className="size-4 shrink-0 rounded-sm" />
-                  <Skeleton className="h-3 w-20 rounded-sm" />
-                  <Skeleton className="ms-auto h-3 w-8 rounded-sm" />
-                </div>
-              ))}
             </div>
           </div>
         </section>
 
         {/* Views by Country skeleton */}
-        <section className="dash-card min-w-0 border p-5 sm:p-6">
+        <section className="dash-card min-w-0 p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-2">
               <Skeleton className="h-5 w-36 rounded-md" />
               <Skeleton className="h-4 w-56 max-w-full rounded-md" />
             </div>
-            <div className="dash-layer-2 inline-flex items-center gap-1 rounded-lg border p-1">
-              <Skeleton className="h-6 w-14 rounded-md" />
-              <Skeleton className="h-6 w-12 rounded-md opacity-60" />
+            <div className="dash-layer-2 inline-flex items-center gap-1 rounded-lg p-1">
+              <Skeleton className="h-6 w-14 rounded-sm" />
+              <Skeleton className="h-6 w-12 rounded-sm opacity-60" />
             </div>
           </div>
 
           <div className="mt-6 space-y-5">
-            <div className="grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="dash-card-inner grid items-center gap-6 p-4 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)] sm:p-5">
               <div className="relative mx-auto flex size-44 items-center justify-center sm:size-48">
                 <Skeleton className="size-full rounded-full" />
-                <div className="absolute flex size-24 flex-col items-center justify-center gap-2 rounded-full border border-border/40 bg-[var(--dash-layer-2)]">
-                  <Skeleton className="h-5 w-10 rounded-md" />
+                <div className="absolute flex size-24 flex-col items-center justify-center gap-2 rounded-full bg-[var(--dash-layer-2)] sm:size-28">
+                  <Skeleton className="h-5 w-10 rounded-sm" />
                   <Skeleton className="h-3 w-12 rounded-sm opacity-75" />
                 </div>
               </div>
               <div className="space-y-3">
                 {[0, 1, 2, 3, 4].map((idx) => (
-                  <div key={idx} className="flex items-center gap-2">
+                  <div key={idx} className="flex items-center gap-2 px-2 py-1">
                     <Skeleton className="size-3 shrink-0 rounded-xs" />
                     <Skeleton className="h-3 flex-1 rounded-sm" />
                     <Skeleton className="h-3 w-10 shrink-0 rounded-sm" />
@@ -181,7 +188,7 @@ function OverviewSkeleton() {
               {["78%", "56%", "36%", "22%"].map((barWidth, idx) => (
                 <div
                   key={idx}
-                  className="dash-layer-3 relative flex items-center gap-3 overflow-hidden rounded-lg border px-3 py-2"
+                  className="dash-card-inner dash-layer-3 relative flex items-center gap-3 overflow-hidden px-3 py-2"
                 >
                   <div
                     className="pointer-events-none absolute inset-y-0 start-0 bg-primary/5"
@@ -206,18 +213,18 @@ function OverviewSkeleton() {
  */
 function LinkRowSkeleton() {
   return (
-    <div className="dash-layer-2 grid min-h-16 min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-xl border px-3 py-3 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-4 sm:px-4 sm:py-2">
+    <div className="dash-layer-2 grid min-h-16 min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-xl px-3 py-3 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-4 sm:px-4 sm:py-2">
       <div className="flex h-10 w-9 shrink-0 items-center justify-center">
         <Skeleton className="h-5 w-4 rounded-sm" />
       </div>
-      <div className="dash-layer-3 grid size-10 shrink-0 place-items-center rounded-lg border">
+      <div className="dash-layer-3 grid size-10 shrink-0 place-items-center rounded-lg">
         <Skeleton className="size-5 rounded-md" />
       </div>
       <div className="min-w-0 space-y-2">
         <Skeleton className="h-4 w-32 rounded-md" />
         <Skeleton className="h-3 w-48 max-w-full rounded-md" />
       </div>
-      <div className="col-span-full flex shrink-0 items-center justify-end gap-2 border-t border-border/50 pt-2 sm:col-span-1 sm:border-t-0 sm:pt-0">
+      <div className="col-span-full flex shrink-0 items-center justify-end gap-2 pt-2 sm:col-span-1 sm:pt-0">
         <Skeleton className="h-6 w-11 rounded-full" />
         <Skeleton className="size-8 rounded-lg" />
         <Skeleton className="size-8 rounded-lg" />
@@ -263,15 +270,15 @@ function LivePreviewPanelSkeleton({ withModeToggle = false }: { withModeToggle?:
 
       {withModeToggle ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="dash-layer-2 flex gap-1 rounded-lg border p-1">
-            <Skeleton className="h-8 w-24 rounded-md" />
-            <Skeleton className="h-8 w-24 rounded-md opacity-60" />
+          <div className="dash-layer-2 flex gap-1 rounded-lg p-1">
+            <Skeleton className="h-8 w-24 rounded-sm" />
+            <Skeleton className="h-8 w-24 rounded-sm opacity-60" />
           </div>
           <Skeleton className="size-9 rounded-lg" />
         </div>
       ) : null}
 
-      <div className="dash-card flex min-h-96 flex-col items-center justify-center border p-5 sm:p-6">
+      <div className="dash-card flex min-h-96 flex-col items-center justify-center p-5 sm:p-6">
         <div className="w-full max-w-xs">
           <PublicProfileCardSkeleton compact />
         </div>
@@ -296,17 +303,14 @@ function EditorPreviewSkeleton() {
 
       <div className="min-w-0 space-y-6 xl:col-start-1 xl:row-start-2">
         {/* Presets card */}
-        <section className="dash-card min-w-0 space-y-5 border p-5 sm:p-7">
+        <section className="dash-card min-w-0 space-y-5 p-5 sm:p-7">
           <div className="space-y-2">
             <Skeleton className="h-5 w-36 rounded-md" />
             <Skeleton className="h-4 w-64 max-w-full rounded-md" />
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((idx) => (
-              <div
-                key={idx}
-                className="dash-card-inner flex flex-col justify-between gap-3 border p-3"
-              >
+              <div key={idx} className="dash-card-inner flex flex-col justify-between gap-3 p-3">
                 <div className="flex items-center gap-2">
                   <Skeleton className="size-5 rounded-full" />
                   <Skeleton className="size-5 rounded-full" />
@@ -319,7 +323,7 @@ function EditorPreviewSkeleton() {
         </section>
 
         {/* Color + media controls card */}
-        <section className="dash-card min-w-0 space-y-6 border p-5 sm:p-7">
+        <section className="dash-card min-w-0 space-y-6 p-5 sm:p-7">
           <div className="space-y-2">
             <Skeleton className="h-5 w-40 rounded-md" />
             <Skeleton className="h-4 w-72 max-w-full rounded-md" />
@@ -340,7 +344,7 @@ function EditorPreviewSkeleton() {
               </div>
             ))}
           </div>
-          <div className="space-y-3 border-t border-border pt-6">
+          <div className="dash-well space-y-3 rounded-xl p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="space-y-2">
                 <Skeleton className="h-4 w-44 rounded-md" />
@@ -352,7 +356,7 @@ function EditorPreviewSkeleton() {
         </section>
 
         {/* Typography / icon pack controls card */}
-        <section className="dash-card min-w-0 space-y-6 border p-5 sm:p-7">
+        <section className="dash-card min-w-0 space-y-6 p-5 sm:p-7">
           <div className="space-y-2">
             <Skeleton className="h-5 w-44 rounded-md" />
             <Skeleton className="h-4 w-72 max-w-full rounded-md" />
@@ -386,24 +390,24 @@ function FormCardsSkeleton() {
     <div className="mx-auto max-w-4xl space-y-6">
       <DashboardHeaderSkeleton />
 
-      <div className="dash-layer-2 inline-flex w-full gap-2 rounded-xl border p-1 sm:w-fit">
+      <div className="dash-layer-2 inline-flex w-full gap-2 rounded-xl p-1 sm:w-fit">
         <Skeleton className="dash-layer-3 h-9 flex-1 rounded-lg sm:w-28 sm:flex-none" />
         <Skeleton className="h-9 flex-1 rounded-lg opacity-65 sm:w-40 sm:flex-none" />
       </div>
 
-      <section className="dash-card space-y-6 border p-5 sm:p-7">
+      <section className="dash-card space-y-6 p-5 sm:p-7">
         {/* Cover photo + avatar + preview header */}
         <div>
-          <div className="relative">
-            <Skeleton className="h-32 w-full rounded-2xl sm:h-40" />
+          <div className="relative rounded-t-xl">
+            <Skeleton className="h-32 w-full rounded-t-xl sm:h-40" />
             <div className="absolute end-3 top-3 flex items-center gap-2">
               <Skeleton className="h-8 w-28 rounded-lg" />
             </div>
           </div>
 
           <div className="-mt-10 flex flex-col items-center sm:-mt-14">
-            <div className="relative">
-              <Skeleton className="size-24 rounded-full border-2 border-[var(--dash-layer-2)] sm:size-28" />
+            <div className="relative rounded-full bg-[var(--dash-layer-2)] p-1">
+              <Skeleton className="size-24 rounded-full sm:size-28" />
               <Skeleton className="absolute bottom-0 end-0 size-8 rounded-full" />
             </div>
             <Skeleton className="mt-5 h-6 w-40 rounded-md" />
@@ -411,7 +415,7 @@ function FormCardsSkeleton() {
             <Skeleton className="mt-3 h-4 w-64 max-w-full rounded-md" />
           </div>
 
-          <div className="mt-6 grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
+          <div className="dash-well mt-6 grid gap-5 rounded-xl p-4 sm:grid-cols-2">
             {[0, 1].map((idx) => (
               <div key={idx} className="space-y-3">
                 <div className="flex justify-between">
@@ -425,7 +429,7 @@ function FormCardsSkeleton() {
         </div>
 
         {/* Inputs grid */}
-        <div className="grid gap-5 border-t border-border pt-6 sm:grid-cols-2">
+        <div className="grid gap-5 pt-2 sm:grid-cols-2">
           <div className="space-y-2">
             <Skeleton className="h-3 w-24 rounded-sm" />
             <Skeleton className="h-10 w-full rounded-lg" />
@@ -465,9 +469,9 @@ function ProfileOverviewSkeleton() {
 
       <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
         {/* Share link card */}
-        <section className="dash-card space-y-4 border p-5 sm:p-6">
+        <section className="dash-card space-y-4 p-5 sm:p-6">
           <Skeleton className="h-5 w-28 rounded-md" />
-          <div className="dash-card-inner border px-4 py-3">
+          <div className="dash-card-inner px-4 py-3">
             <Skeleton className="h-4 w-56 max-w-full rounded-sm" />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -478,14 +482,14 @@ function ProfileOverviewSkeleton() {
         </section>
 
         {/* Link preview OG card */}
-        <section className="dash-card space-y-4 border p-5 sm:p-6">
+        <section className="dash-card space-y-4 p-5 sm:p-6">
           <div className="space-y-2">
             <Skeleton className="h-5 w-32 rounded-md" />
             <Skeleton className="h-4 w-72 max-w-full rounded-md" />
           </div>
-          <div className="dash-card-inner overflow-hidden border">
+          <div className="dash-card-inner overflow-hidden">
             <Skeleton className="aspect-[1200/630] w-full rounded-none" />
-            <div className="space-y-2 border-t border-border px-4 py-3">
+            <div className="space-y-2 px-4 py-3">
               <Skeleton className="h-3 w-24 rounded-sm" />
               <Skeleton className="h-4 w-48 rounded-sm" />
               <Skeleton className="h-3 w-full rounded-sm" />
@@ -494,13 +498,13 @@ function ProfileOverviewSkeleton() {
         </section>
 
         {/* QR code card */}
-        <section className="dash-card space-y-4 border p-5 sm:p-6">
+        <section className="dash-card space-y-4 p-5 sm:p-6">
           <div className="space-y-2">
             <Skeleton className="h-5 w-32 rounded-md" />
             <Skeleton className="h-4 w-64 max-w-full rounded-md" />
           </div>
           <div className="flex flex-col items-center gap-3 pt-2">
-            <div className="dash-card-inner border p-4">
+            <div className="dash-card-inner p-4">
               <Skeleton className="size-44 rounded-lg" />
             </div>
             <Skeleton className="h-9 w-44 rounded-lg" />
@@ -508,11 +512,11 @@ function ProfileOverviewSkeleton() {
         </section>
 
         {/* Readonly social links card */}
-        <section className="dash-card space-y-4 border p-5 sm:p-6">
+        <section className="dash-card space-y-4 p-5 sm:p-6">
           <Skeleton className="h-5 w-36 rounded-md" />
           <div className="space-y-2">
             {[0, 1, 2].map((idx) => (
-              <div key={idx} className="dash-card-inner flex items-center gap-3 border px-4 py-3">
+              <div key={idx} className="dash-card-inner flex items-center gap-3 px-4 py-3">
                 <Skeleton className="size-4 shrink-0 rounded-sm" />
                 <Skeleton className="h-4 w-24 rounded-sm" />
                 <Skeleton className="ms-auto h-3 w-36 rounded-sm" />
@@ -539,7 +543,7 @@ function FeedbackListSkeleton() {
           <Skeleton className="h-5 w-28 rounded-md" />
           <Skeleton className="h-4 w-20 rounded-sm" />
         </div>
-        <div className="dash-card grid gap-6 border p-5 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10 sm:p-7">
+        <div className="dash-card grid gap-6 p-5 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-center sm:gap-10 sm:p-7">
           <div className="flex flex-col items-center gap-3 sm:items-start">
             <Skeleton className="h-12 w-24 rounded-lg" />
             <div className="flex gap-1">
@@ -577,9 +581,9 @@ function FeedbackListSkeleton() {
           <Skeleton className="h-9 w-full rounded-lg sm:w-36" />
         </div>
 
-        <div className="divide-y divide-border border-t border-border">
+        <div className="space-y-4">
           {[0, 1, 2].map((idx) => (
-            <div key={idx} className="flex items-start gap-4 py-6">
+            <div key={idx} className="dash-card flex items-start gap-4 p-5 sm:p-6">
               <Skeleton className="size-11 shrink-0 rounded-full" />
               <div className="min-w-0 flex-1 space-y-3">
                 <div className="flex items-start justify-between gap-3">
@@ -598,7 +602,7 @@ function FeedbackListSkeleton() {
                 <Skeleton className="h-4 w-full rounded-md" />
                 <Skeleton className="h-4 w-4/5 rounded-md" />
                 {idx === 0 ? (
-                  <div className="mt-4 space-y-2 border-s-2 border-primary/30 ps-4">
+                  <div className="dash-card-inner mt-4 space-y-2 p-4">
                     <Skeleton className="h-3 w-32 rounded-sm" />
                     <Skeleton className="h-4 w-3/4 rounded-md" />
                   </div>
@@ -696,7 +700,7 @@ export function DashboardShellSkeleton({ pathname = "/dashboard" }: { pathname?:
           </nav>
         </div>
 
-        <div className="space-y-1 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.08]">
+        <div className="space-y-1 rounded-xl bg-foreground/[0.035] p-1 dark:bg-white/[0.04]">
           <div className="flex h-10 items-center gap-3 rounded-lg px-3">
             <Skeleton className="size-4 shrink-0 rounded-sm" />
             <Skeleton className="h-4 w-20 rounded-md" />
@@ -712,7 +716,8 @@ export function DashboardShellSkeleton({ pathname = "/dashboard" }: { pathname?:
       {/* Main canvas */}
       <main className="min-w-0 flex-1 px-4 pt-5 pb-20 sm:px-8 sm:pt-7 lg:px-12 lg:pt-4 lg:pb-12">
         <div className="mx-auto w-full min-w-0 max-w-6xl">
-          <div className="hidden items-center justify-end pb-3 lg:flex">
+          <div className="hidden items-center justify-end gap-2 pb-3 lg:flex">
+            <Skeleton className="size-10 rounded-lg" />
             <Skeleton className="size-10 rounded-lg" />
           </div>
           <DashboardRouteSkeleton pathname={pathname} />
@@ -721,7 +726,7 @@ export function DashboardShellSkeleton({ pathname = "/dashboard" }: { pathname?:
 
       {/* Help chat floating launcher silhouette */}
       <div className="fixed bottom-4 end-4 z-40 sm:bottom-5 sm:end-5">
-        <Skeleton className="size-12 rounded-2xl border border-border/50 shadow-lg" />
+        <Skeleton className="size-12 rounded-2xl shadow-lg" />
       </div>
     </div>
   );
@@ -732,33 +737,30 @@ export function DashboardShellSkeleton({ pathname = "/dashboard" }: { pathname?:
  */
 export function PublicProfileCardSkeleton({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="w-full overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
+    <div className="public-card public-layer-2 w-full overflow-hidden">
       <Skeleton className={compact ? "h-24 w-full rounded-none" : "h-32 w-full rounded-none"} />
-      <div className={compact ? "px-5 pb-6" : "px-6 pb-8"}>
+      <div className={compact ? "px-5 pb-6 sm:px-6" : "px-5 pb-5 sm:px-7 sm:pb-7"}>
         <div className={compact ? "-mt-10 flex justify-center" : "-mt-12 flex justify-center"}>
-          <div className="rounded-full bg-surface p-1">
+          <div className="rounded-full bg-[var(--public-layer-2)] p-1">
             <Skeleton className={compact ? "size-20 rounded-full" : "size-24 rounded-full"} />
           </div>
         </div>
         <div className="mt-3 text-center">
-          <Skeleton className="mx-auto h-6 w-40 rounded-md" />
-          <Skeleton className="mx-auto mt-2 h-4 w-24 rounded-md" />
-          <Skeleton className="mx-auto mt-4 h-4 w-3/4 rounded-md" />
-          <Skeleton className="mx-auto mt-2 h-4 w-1/2 rounded-md" />
+          <Skeleton className="mx-auto h-6 w-40 rounded-sm" />
+          <Skeleton className="mx-auto mt-2 h-4 w-24 rounded-sm" />
+          <Skeleton className="mx-auto mt-4 h-4 w-3/4 rounded-sm" />
+          <Skeleton className="mx-auto mt-2 h-4 w-1/2 rounded-sm" />
         </div>
 
         <div className="mt-6 flex items-center justify-center gap-3">
           {[0, 1, 2, 3].map((idx) => (
-            <Skeleton
-              key={idx}
-              className={compact ? "size-9 rounded-full" : "size-11 rounded-full"}
-            />
+            <Skeleton key={idx} className={compact ? "size-9 rounded-lg" : "size-11 rounded-lg"} />
           ))}
         </div>
 
         <div className="mt-6 space-y-3">
           {[0, 1, 2].map((idx) => (
-            <Skeleton key={idx} className="h-12 w-full rounded-xl" />
+            <Skeleton key={idx} className="h-12 w-full rounded-lg" />
           ))}
         </div>
       </div>
@@ -772,7 +774,7 @@ export function PublicProfileCardSkeleton({ compact = false }: { compact?: boole
 export function PublicProfileSkeleton() {
   return (
     <main
-      className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-8 sm:py-10"
+      className="public-shell flex min-h-dvh flex-col items-center justify-center px-4 py-8 sm:py-10"
       role="status"
       aria-busy="true"
       aria-label="Loading profile"
@@ -780,8 +782,8 @@ export function PublicProfileSkeleton() {
       <div className="page-transition w-full max-w-md">
         <PublicProfileCardSkeleton />
         <div className="mt-7 flex flex-col items-center gap-3">
-          <Skeleton className="h-10 w-44 rounded-xl" />
-          <Skeleton className="h-6 w-28 rounded-md" />
+          <Skeleton className="h-10 w-44 rounded-lg" />
+          <Skeleton className="h-6 w-28 rounded-sm" />
         </div>
       </div>
     </main>
@@ -802,11 +804,11 @@ export function AuthFormSkeleton({
     <div className="page-transition space-y-4" role="status" aria-busy="true" aria-label="Loading">
       {Array.from({ length: fields }).map((_, idx) => (
         <div key={idx} className="space-y-2">
-          <Skeleton className="h-3 w-24 rounded-md" />
-          <Skeleton className="h-11 w-full rounded-md" />
+          <Skeleton className="h-3 w-24 rounded-sm" />
+          <Skeleton className="h-11 w-full rounded-lg" />
         </div>
       ))}
-      <Skeleton className={compact ? "h-10 w-full rounded-md" : "h-11 w-full rounded-md"} />
+      <Skeleton className={compact ? "h-10 w-full rounded-lg" : "h-11 w-full rounded-lg"} />
     </div>
   );
 }
@@ -817,14 +819,14 @@ export function AuthFormSkeleton({
 export function RoutePendingSkeleton() {
   return (
     <div
-      className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-10"
+      className="public-shell flex min-h-dvh w-full items-center justify-center px-4 py-10"
       role="status"
       aria-busy="true"
       aria-label="Loading"
     >
       <div className="page-transition w-full max-w-md space-y-4">
         <Skeleton className="mx-auto h-8 w-32 rounded-lg" />
-        <Skeleton className="h-44 w-full rounded-2xl" />
+        <Skeleton className="h-44 w-full rounded-[2rem]" />
       </div>
     </div>
   );

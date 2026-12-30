@@ -14,7 +14,7 @@ export function GoogleSignInButton({
       type="button"
       variant="outline"
       size="lg"
-      className="w-full gap-2.5"
+      className="auth-layer-3 w-full gap-3 rounded-lg bg-[var(--auth-layer-3)] hover:bg-[var(--auth-layer-3-hover)] dark:bg-[var(--auth-layer-3)] dark:hover:bg-[var(--auth-layer-3-hover)]"
       onClick={onClick}
       disabled={disabled || loading}
     >

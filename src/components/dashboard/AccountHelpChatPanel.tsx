@@ -88,7 +88,7 @@ function InlineText({ text }: { text: string }) {
             <code
               key={index}
               dir="ltr"
-              className="mx-1 inline-block rounded-md border border-border/60 bg-surface px-2 py-0 font-mono text-[11.5px] leading-5 text-foreground align-baseline"
+              className="mx-1 inline-block rounded-md bg-muted px-2 py-0 font-mono text-[11.5px] leading-5 text-foreground align-baseline"
             >
               {segment.value}
             </code>
@@ -175,13 +175,13 @@ function AssistantMessageBody({
       </div>
 
       {routeLinks.length > 0 && (
-        <div className="flex flex-wrap gap-2 border-t border-border/70 pt-2">
+        <div className="flex flex-wrap gap-2 pt-2">
           {routeLinks.map((route) => (
             <Link
               key={route.to}
               to={route.to}
               onClick={onNavigate}
-              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground transition-colors duration-150 hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-secondary px-3 py-1 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-accent hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>{t(route.label)}</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
@@ -613,10 +613,10 @@ export default function AccountHelpChatPanel({
       aria-modal="false"
       aria-labelledby={titleId}
       data-testid="help-chat-panel"
-      className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden bg-surface animate-in fade-in-0 zoom-in-[0.97] slide-in-from-bottom-3 duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:animate-none sm:inset-auto sm:bottom-20 sm:end-5 sm:h-[min(75dvh,44rem)] sm:w-[25rem] sm:rounded-2xl sm:border sm:border-border sm:shadow-xl sm:shadow-slate-950/12 dark:sm:shadow-black/45"
+      className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden bg-surface animate-in fade-in-0 zoom-in-[0.97] slide-in-from-bottom-3 duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:animate-none sm:inset-auto sm:bottom-20 sm:end-5 sm:h-[min(75dvh,44rem)] sm:w-[25rem] sm:rounded-2xl sm:shadow-xl sm:shadow-slate-950/12 dark:sm:shadow-black/45"
     >
       {/* Header */}
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
+      <header className="flex shrink-0 items-center justify-between gap-3 bg-[color-mix(in_oklab,var(--dash-layer-1)_45%,var(--dash-layer-2))] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
         {settingsOpen ? (
           <div className="flex min-w-0 items-center gap-2">
             <Button
@@ -714,8 +714,8 @@ export default function AccountHelpChatPanel({
           }}
           className="flex min-h-0 flex-1 flex-col animate-in fade-in-0 slide-in-from-bottom-1.5 duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:animate-none"
         >
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-            <div className="flex items-center gap-4 border-b border-border px-4 py-4">
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4">
+            <div className="flex items-center gap-4 rounded-xl bg-muted/45 p-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm shadow-slate-950/15 dark:shadow-black/40">
                 <HelpChatIconGraphic iconId={draftIconId} className="h-5 w-5" />
               </span>
@@ -733,7 +733,7 @@ export default function AccountHelpChatPanel({
               </div>
             </div>
 
-            <div className="border-b border-border px-4 py-4">
+            <div className="rounded-xl bg-muted/45 p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <label htmlFor={nameInputId} className="text-xs font-medium text-foreground">
                   {t("Chatbot name")}
@@ -771,7 +771,7 @@ export default function AccountHelpChatPanel({
               </p>
             </div>
 
-            <div className="px-4 py-4">
+            <div className="rounded-xl bg-muted/45 p-4">
               <p className="mb-3 text-xs font-medium text-foreground">
                 {t("Change your chatbot icon")}
               </p>
@@ -783,7 +783,7 @@ export default function AccountHelpChatPanel({
             </div>
           </div>
 
-          <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-surface px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:pb-3">
+          <footer className="flex shrink-0 items-center justify-end gap-2 bg-[color-mix(in_oklab,var(--dash-layer-1)_45%,var(--dash-layer-2))] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:pb-3">
             <Button
               type="button"
               variant="ghost"
@@ -811,7 +811,7 @@ export default function AccountHelpChatPanel({
                   <div
                     data-role="assistant"
                     data-testid="help-chat-greeting"
-                    className="max-w-[92%] self-start rounded-2xl rounded-es-md border border-primary/15 bg-primary/10 px-4 py-2 text-sm leading-relaxed text-foreground dark:border-primary/25 dark:bg-primary/15"
+                    className="max-w-[92%] self-start rounded-2xl rounded-es-md bg-primary/10 px-4 py-2 text-sm leading-relaxed text-foreground dark:bg-primary/15"
                   >
                     <p className="font-semibold text-start text-foreground">{t("Hello 👋")}</p>
                     <p className="mt-1 text-start text-foreground/90">
@@ -829,7 +829,7 @@ export default function AccountHelpChatPanel({
                         type="button"
                         onClick={() => void sendQuestion(t(question))}
                         disabled={sending}
-                        className="inline-flex min-h-10 w-full cursor-pointer items-center justify-start gap-2 rounded-full border border-primary/40 bg-transparent px-3 py-2 text-start text-xs font-medium leading-tight text-primary transition-colors duration-150 hover:border-primary/70 hover:bg-primary/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50 dark:border-primary/45 dark:hover:bg-primary/15"
+                        className="inline-flex min-h-10 w-full cursor-pointer items-center justify-start gap-2 rounded-full bg-primary/10 px-3 py-2 text-start text-xs font-medium leading-tight text-primary transition-colors duration-150 hover:bg-primary/16 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50 dark:bg-primary/14 dark:hover:bg-primary/22"
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span className="min-w-0 break-words">{t(label)}</span>
@@ -848,7 +848,7 @@ export default function AccountHelpChatPanel({
                         <div
                           key={message.id}
                           data-role="user"
-                          className="max-w-[85%] self-end rounded-2xl rounded-ee-sm border border-primary/15 bg-primary/10 px-4 py-2 text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words dark:border-primary/25 dark:bg-primary/20"
+                          className="max-w-[85%] self-end rounded-2xl rounded-ee-sm bg-primary/12 px-4 py-2 text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words dark:bg-primary/20"
                         >
                           <span dir="auto" translate="no" className="block text-start">
                             {message.text}
@@ -923,7 +923,7 @@ export default function AccountHelpChatPanel({
                     <div
                       role="alert"
                       data-testid="help-chat-error"
-                      className="flex items-start gap-3 rounded-xl border border-destructive/35 bg-destructive/8 px-3 py-2 text-xs text-destructive"
+                      className="flex items-start gap-3 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive"
                     >
                       <AlertCircle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
                       <div className="min-w-0 flex-1 space-y-2">
@@ -952,7 +952,7 @@ export default function AccountHelpChatPanel({
                 aria-label={t("Scroll to bottom")}
                 title={t("Scroll to bottom")}
                 data-testid="help-chat-scroll-bottom"
-                className="absolute bottom-3 start-1/2 z-10 flex h-8 w-8 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-md shadow-slate-950/10 transition-colors duration-150 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rtl:translate-x-1/2 dark:shadow-black/40"
+                className="absolute bottom-3 start-1/2 z-10 flex h-8 w-8 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full bg-surface text-foreground shadow-md shadow-slate-950/10 transition-colors duration-150 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rtl:translate-x-1/2 dark:shadow-black/40"
               >
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -972,7 +972,7 @@ export default function AccountHelpChatPanel({
                 if ((event.target as HTMLElement).closest("button")) return;
                 inputRef.current?.focus();
               }}
-              className="flex cursor-text flex-col gap-2 rounded-2xl border border-border bg-background px-4 pb-2 pt-3 shadow-sm shadow-slate-950/[0.04] transition-[border-color,box-shadow] duration-150 focus-within:border-primary/45 focus-within:ring-2 focus-within:ring-ring/20 motion-reduce:transition-none dark:bg-secondary/40 dark:shadow-black/25 dark:focus-within:border-primary/50"
+              className="flex cursor-text flex-col gap-2 rounded-2xl bg-[oklch(0.952_0.008_250)] px-4 pb-2 pt-3 shadow-[inset_0_1px_2px_oklch(0.2_0.015_250/0.06)] transition-[background-color,box-shadow] duration-150 focus-within:bg-[oklch(0.992_0.003_250)] focus-within:ring-2 focus-within:ring-ring/45 motion-reduce:transition-none dark:bg-[oklch(0.232_0.016_250)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_1px_2px_rgba(0,0,0,0.32)] dark:focus-within:bg-[oklch(0.248_0.017_250)]"
             >
               <textarea
                 ref={inputRef}

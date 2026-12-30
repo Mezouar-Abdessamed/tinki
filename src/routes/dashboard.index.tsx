@@ -88,7 +88,7 @@ function DashboardHome() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 pb-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             Dashboard
@@ -102,13 +102,13 @@ function DashboardHome() {
           ref={rangeGroupRef}
           role="group"
           aria-label="Time range"
-          className="dash-layer-2 relative inline-flex shrink-0 self-start items-center gap-1 rounded-lg border p-1 sm:self-auto"
+          className="dash-layer-2 relative inline-flex shrink-0 self-start items-center gap-1 rounded-lg p-1 sm:self-auto"
         >
           <SlidingIndicator
             containerRef={rangeGroupRef}
             activeKey={range}
             variant="layer3"
-            className="dash-layer-3"
+            className="dash-layer-3 rounded-sm"
           />
           {ANALYTICS_RANGE_OPTIONS.map((option) => {
             const active = range === option.value;
@@ -119,7 +119,7 @@ function DashboardHome() {
                 aria-pressed={active}
                 data-indicator-id={option.value}
                 onClick={() => setRange(option.value)}
-                className={`relative z-10 min-h-10 shrink-0 rounded-sm border border-transparent px-4 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background sm:min-h-9 ${
+                className={`relative z-10 min-h-10 shrink-0 rounded-sm px-4 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background sm:min-h-9 ${
                   active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -131,7 +131,7 @@ function DashboardHome() {
       </header>
 
       {analyticsQuery.isError ? (
-        <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <p className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
           We couldn't load your statistics right now. Please refresh the page
         </p>
       ) : (

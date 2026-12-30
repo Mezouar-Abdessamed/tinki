@@ -68,10 +68,7 @@ export function FittedProfilePreview({
     <div
       ref={frameRef}
       data-preview-stage="fit"
-      className={cn(
-        "relative overflow-hidden rounded-2xl border border-border bg-background shadow-sm",
-        className,
-      )}
+      className={cn("relative overflow-hidden rounded-2xl bg-background shadow-sm", className)}
     >
       <div
         ref={stageRef}
@@ -89,7 +86,7 @@ export function FittedProfilePreview({
           backgroundOnly={backgroundOnly}
           patternIconId={patternIconId}
           patternIconColor={patternIconColor}
-          className="flex h-full min-h-0 flex-col items-center justify-center rounded-none border-0 px-8 py-8 sm:min-h-0 sm:px-8 sm:py-8 lg:min-h-0 lg:px-8 lg:py-8"
+          className="flex h-full min-h-0 flex-col items-center justify-center rounded-none px-8 py-8 sm:min-h-0 sm:px-8 sm:py-8 lg:min-h-0 lg:px-8 lg:py-8"
         />
       </div>
     </div>

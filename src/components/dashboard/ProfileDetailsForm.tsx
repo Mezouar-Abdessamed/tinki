@@ -351,10 +351,7 @@ export function ProfileDetailsForm({
   return (
     <>
       <form onSubmit={save} className="space-y-6" noValidate>
-        <section
-          aria-labelledby="edit-information-title"
-          className="dash-card min-w-0 border p-5 sm:p-7"
-        >
+        <section aria-labelledby="edit-information-title" className="dash-card min-w-0 p-5 sm:p-7">
           <h2
             id="edit-information-title"
             className="font-display text-lg font-semibold tracking-tight"
@@ -384,7 +381,7 @@ export function ProfileDetailsForm({
                     size="sm"
                     icon={<ImagePlus className="size-4" />}
                     label={t(hasCover ? "Change Cover Photo" : "Upload Cover Photo")}
-                    className="border-white/30 bg-surface/88 text-foreground shadow-sm backdrop-blur-md hover:border-primary/40 hover:bg-surface dark:border-white/15 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-900"
+                    className="bg-surface/90 text-foreground shadow-sm backdrop-blur-md hover:bg-surface dark:bg-slate-900/85 dark:text-white dark:hover:bg-slate-900"
                     title={t(hasCover ? "Change Cover Photo" : "Upload Cover Photo")}
                     aria-label={t(hasCover ? "Change Cover Photo" : "Upload Cover Photo")}
                     onClick={() => coverInput.current?.click()}
@@ -395,7 +392,7 @@ export function ProfileDetailsForm({
                       size="sm"
                       icon={<Trash2 className="size-4" />}
                       label={t("Remove Cover Photo")}
-                      className="border-white/30 bg-surface/88 text-foreground shadow-sm backdrop-blur-md hover:border-destructive/40 hover:bg-surface hover:text-destructive dark:border-white/15 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-900 dark:hover:text-rose-400"
+                      className="bg-surface/90 text-foreground shadow-sm backdrop-blur-md hover:bg-surface hover:text-destructive dark:bg-slate-900/85 dark:text-white dark:hover:bg-slate-900 dark:hover:text-rose-400"
                       title={t("Remove Cover Photo")}
                       aria-label={t("Remove Cover Photo")}
                       onClick={() => {
@@ -437,7 +434,7 @@ export function ProfileDetailsForm({
                 <div className="relative">
                   <div
                     data-profile-avatar
-                    className="size-24 overflow-hidden rounded-full border-2 border-[var(--dash-layer-2)] bg-muted shadow-md sm:size-28"
+                    className="size-24 overflow-hidden rounded-full bg-muted shadow-md ring-2 ring-[var(--dash-layer-2)] sm:size-28"
                   >
                     {shownAvatar ? (
                       <img
@@ -460,7 +457,7 @@ export function ProfileDetailsForm({
                     type="button"
                     variant="outline"
                     size="icon-circle"
-                    className="absolute bottom-0 end-0 size-8 border-border bg-surface/95 text-foreground shadow-sm backdrop-blur-md hover:border-primary/40 hover:bg-surface dark:border-white/15 dark:bg-slate-900/90 dark:text-white dark:hover:bg-slate-900"
+                    className="absolute bottom-0 end-0 size-8 bg-surface/95 text-foreground shadow-sm backdrop-blur-md hover:bg-surface dark:bg-slate-900/90 dark:text-white dark:hover:bg-slate-900"
                     title={t(shownAvatar ? "Change picture" : "Add picture")}
                     aria-label={t(shownAvatar ? "Change picture" : "Add picture")}
                     onClick={() => fileInput.current?.click()}
@@ -545,7 +542,7 @@ export function ProfileDetailsForm({
                 </p>
               )}
               {hasCover && (
-                <div className="mt-5 grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
+                <div className="mt-5 grid gap-5 rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-2))] p-4 sm:grid-cols-2">
                   <div className="space-y-3">
                     <div className="flex justify-between gap-2 text-sm">
                       <Label htmlFor="cover-x">Horizontal position</Label>
@@ -587,7 +584,7 @@ export function ProfileDetailsForm({
                 </div>
               )}
             </div>
-            <div className="grid gap-5 border-t border-border pt-6 sm:grid-cols-2">
+            <div className="grid gap-5 rounded-2xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-2))] p-4 sm:grid-cols-2 sm:p-5">
               <div className="space-y-2">
                 <Label htmlFor="username">Username</Label>
                 <Input

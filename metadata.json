@@ -2,7 +2,5 @@
   "name": "Tinki — All Your Socials. One Link",
   "description": "Create your personal social profile, share one link and a QR code, and let people find all your social accounts in one place",
   "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

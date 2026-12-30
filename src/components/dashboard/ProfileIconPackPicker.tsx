@@ -59,10 +59,7 @@ export function ProfileIconPackPicker({
   }, [currentPack, trimmedQuery]);
 
   return (
-    <section
-      aria-labelledby="profile-icons-heading"
-      className="dash-card min-w-0 border p-5 sm:p-7"
-    >
+    <section aria-labelledby="profile-icons-heading" className="dash-card min-w-0 p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2
@@ -79,7 +76,7 @@ export function ProfileIconPackPicker({
         <div className="flex shrink-0 items-center gap-2">
           {selectedIcon ? (
             <span
-              className="dash-card-inner inline-flex h-10 w-10 items-center justify-center border border-primary/40 bg-primary/10 text-primary"
+              className="dash-card-inner inline-flex h-10 w-10 items-center justify-center bg-primary/14 text-primary"
               title={selectedIcon.label}
               aria-label={selectedIcon.label}
             >
@@ -133,7 +130,7 @@ export function ProfileIconPackPicker({
           ref={tablistRef}
           role="tablist"
           aria-label="Icon packs"
-          className="relative mt-4 flex gap-2 overflow-x-auto border-b border-border pb-3"
+          className="relative mt-4 flex gap-2 overflow-x-auto rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_45%,var(--dash-layer-2))] p-2"
         >
           <SlidingIndicator containerRef={tablistRef} activeKey={currentPack.id} variant="pill" />
           {PROFILE_ICON_PACKS.map((pack) => {
@@ -148,7 +145,7 @@ export function ProfileIconPackPicker({
                 aria-selected={isActive}
                 onClick={() => setActivePack(pack.id)}
                 className={cn(
-                  "relative z-10 inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-transparent px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm",
+                  "relative z-10 inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm",
                   isActive
                     ? "text-foreground"
                     : "bg-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground",
@@ -189,10 +186,10 @@ export function ProfileIconPackPicker({
                 aria-pressed={active}
                 onClick={() => onSelectIcon(active ? null : icon.id)}
                 className={cn(
-                  "dash-card-inner group relative flex aspect-square min-h-11 w-full cursor-pointer items-center justify-center border transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  "dash-card-inner dash-layer-3 group relative flex aspect-square min-h-11 w-full cursor-pointer items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                   active
-                    ? "border-primary bg-primary/14 text-primary shadow-2xs"
-                    : "text-foreground/85 hover:border-primary/50 hover:bg-muted/60 hover:text-foreground",
+                    ? "bg-primary/14 text-primary shadow-2xs"
+                    : "text-foreground/85 hover:bg-[var(--dash-layer-3-hover)] hover:text-foreground",
                 )}
                 style={active && iconColor ? { color: iconColor } : undefined}
               >
@@ -213,14 +210,14 @@ export function ProfileIconPackPicker({
           })}
         </FlipList>
       ) : (
-        <div className="mt-4 flex h-28 items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">
+        <div className="dash-well mt-4 flex h-28 items-center justify-center rounded-xl text-sm text-muted-foreground">
           No icons match
         </div>
       )}
 
       {/* Optional tint color control */}
       {selectedIcon ? (
-        <div className="mt-5 border-t border-border pt-5">
+        <div className="mt-5 rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-2))] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Label className="text-sm font-medium">Icon tint</Label>
             <span className="font-mono text-xs text-muted-foreground">
@@ -242,10 +239,10 @@ export function ProfileIconPackPicker({
                   aria-pressed={isSelected}
                   onClick={() => onSelectColor(swatch.color)}
                   className={cn(
-                    "relative flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg border px-2 text-xs font-medium transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    "relative flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-medium transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                     isSelected
-                      ? "border-primary ring-2 ring-primary/30"
-                      : "border-border hover:border-primary/50",
+                      ? "ring-2 ring-primary ring-offset-2 ring-offset-[var(--dash-layer-2)]"
+                      : "hover:brightness-95 dark:hover:brightness-110",
                     swatch.color === null ? "dash-layer-3 text-foreground" : "w-9 px-0",
                   )}
                   style={swatch.color ? { backgroundColor: swatch.color } : undefined}
@@ -270,7 +267,7 @@ export function ProfileIconPackPicker({
               );
             })}
             <label
-              className="dash-layer-3 relative flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring"
+              className="dash-layer-3 relative flex h-9 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs font-medium text-foreground transition-colors hover:bg-[var(--dash-layer-3-hover)] focus-within:ring-2 focus-within:ring-ring"
               title="Custom color"
             >
               <input
@@ -278,7 +275,7 @@ export function ProfileIconPackPicker({
                 aria-label="Custom icon tint"
                 value={customPickerValue}
                 onChange={(event) => onSelectColor(event.target.value.toUpperCase())}
-                className="h-5 w-5 cursor-pointer appearance-none rounded border-0 bg-transparent p-0"
+                className="h-5 w-5 cursor-pointer appearance-none rounded bg-transparent p-0"
               />
               <span>Custom</span>
             </label>

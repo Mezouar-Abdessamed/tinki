@@ -15,7 +15,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         <Input
           ref={ref}
           type={visible ? "text" : "password"}
-          className={cn("pe-10 transition-[border-color,box-shadow] duration-200", className)}
+          className={cn("pe-10 transition-[background-color,box-shadow] duration-200", className)}
           {...props}
         />
         <button

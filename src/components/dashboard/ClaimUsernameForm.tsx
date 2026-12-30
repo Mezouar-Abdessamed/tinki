@@ -97,7 +97,7 @@ export function ClaimUsernameForm({
   }
 
   return (
-    <div className="dash-card mx-auto max-w-md border p-6 sm:p-8">
+    <div className="dash-card mx-auto max-w-md p-6 sm:p-8">
       <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
         Pick your username
       </h1>
@@ -111,7 +111,7 @@ export function ClaimUsernameForm({
           <Label htmlFor="claim-username">Username</Label>
           <div
             dir="ltr"
-            className="flex items-center rounded-md border border-input bg-[var(--dash-layer-3)] px-3 focus-within:ring-1 focus-within:ring-ring"
+            className="flex items-center rounded-md bg-[var(--dash-layer-3)] px-3 shadow-[inset_0_1px_2px_oklch(0.2_0.015_250/0.06)] focus-within:ring-2 focus-within:ring-ring/45 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_1px_2px_rgba(0,0,0,0.32)]"
           >
             <span className="font-mono text-sm text-muted-foreground">/</span>
             <Input
@@ -119,7 +119,7 @@ export function ClaimUsernameForm({
               value={username}
               onChange={(event) => setUsername(event.target.value.toLowerCase())}
               placeholder="yourname"
-              className="h-11 border-0 bg-transparent px-2 focus-visible:ring-0"
+              className="h-11 bg-transparent px-2 shadow-none focus-visible:bg-transparent focus-visible:ring-0 dark:bg-transparent dark:shadow-none dark:focus-visible:bg-transparent"
             />
           </div>
           {error ? <p className="text-xs text-destructive">{error}</p> : null}

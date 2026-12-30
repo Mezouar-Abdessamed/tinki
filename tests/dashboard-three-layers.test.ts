@@ -88,5 +88,97 @@ describe("dashboard three-layer depth system", () => {
     );
     expect(shareCard).not.toContain("bg-surface");
     expect(shareCard).not.toContain("bg-background");
+
+    const settingsPage = readFileSync(resolve("src/routes/dashboard.settings.tsx"), "utf8");
+    expect(settingsPage).toContain("dash-card");
+    expect(settingsPage).toContain("dash-layer-3");
+  });
+
+  it("defines ascending light and dark OKLCH depth tokens and wires three-layer surfaces across auth, landing, and public profile pages", () => {
+    const css = readFileSync(resolve("src/styles.css"), "utf8");
+    const rootBlock = css.slice(css.indexOf(":root {"), css.indexOf(".dark {"));
+    const darkBlock = css.slice(css.indexOf(".dark {"), css.indexOf('html[data-accent="teal"]'));
+
+    for (const prefix of ["--auth", "--landing", "--public"]) {
+      const lightL1 = parseOklchLightness(rootBlock, `${prefix}-layer-1`);
+      const lightL2 = parseOklchLightness(rootBlock, `${prefix}-layer-2`);
+      const lightL3 = parseOklchLightness(rootBlock, `${prefix}-layer-3`);
+      expect(lightL1).toBeLessThan(lightL2);
+      expect(lightL2).toBeLessThan(lightL3);
+
+      const darkL1 = parseOklchLightness(darkBlock, `${prefix}-layer-1`);
+      const darkL2 = parseOklchLightness(darkBlock, `${prefix}-layer-2`);
+      const darkL3 = parseOklchLightness(darkBlock, `${prefix}-layer-3`);
+      expect(darkL1).toBeLessThan(darkL2);
+      expect(darkL2).toBeLessThan(darkL3);
+
+      for (const suffix of ["border-2", "border-3", "shadow-2", "shadow-3"]) {
+        expect(rootBlock).toContain(`${prefix}-${suffix}`);
+        expect(darkBlock).toContain(`${prefix}-${suffix}`);
+      }
+    }
+
+    const landingAltLight = parseOklchLightness(rootBlock, "--landing-layer-1-alt");
+    const landingL1Light = parseOklchLightness(rootBlock, "--landing-layer-1");
+    expect(landingAltLight).toBeLessThan(landingL1Light);
+
+    const landingAltDark = parseOklchLightness(darkBlock, "--landing-layer-1-alt");
+    const landingL1Dark = parseOklchLightness(darkBlock, "--landing-layer-1");
+    expect(landingAltDark).toBeLessThan(landingL1Dark);
+
+    for (const selector of [
+      ".auth-shell",
+      ".auth-rail",
+      ".auth-card",
+      ".auth-layer-3",
+      ".landing-shell",
+      ".landing-band-alt",
+      ".landing-layer-2",
+      ".landing-layer-3",
+      ".public-shell",
+      ".public-layer-2",
+      ".public-layer-3",
+    ]) {
+      expect(css).toContain(selector);
+    }
+
+    const authShell = readFileSync(resolve("src/components/AuthShell.tsx"), "utf8");
+    expect(authShell).toContain("auth-shell");
+    expect(authShell).toContain("auth-rail");
+    expect(authShell).toContain("auth-card");
+    expect(authShell).toContain("auth-layer-3");
+
+    const loginRoute = readFileSync(resolve("src/routes/login.tsx"), "utf8");
+    expect(loginRoute).toContain('className="h-11 rounded-lg"');
+
+    const registerRoute = readFileSync(resolve("src/routes/register.tsx"), "utf8");
+    expect(registerRoute).toContain("bg-[oklch(0.952_0.008_250)]");
+    expect(registerRoute).toContain('className="h-11 rounded-lg"');
+
+    const forgotRoute = readFileSync(resolve("src/routes/forgot-password.tsx"), "utf8");
+    expect(forgotRoute).toContain("auth-layer-3");
+
+    const landingRoute = readFileSync(resolve("src/routes/index.tsx"), "utf8");
+    expect(landingRoute).toContain("landing-shell");
+    expect(landingRoute).toContain("landing-band-alt");
+    expect(landingRoute).toContain("landing-layer-2");
+    expect(landingRoute).toContain("landing-layer-3");
+
+    const landingMockups = readFileSync(
+      resolve("src/components/landing/LandingShowcaseMockups.tsx"),
+      "utf8",
+    );
+    expect(landingMockups).toContain("landing-layer-2");
+    expect(landingMockups).toContain("landing-layer-3");
+
+    const publicRoute = readFileSync(resolve("src/routes/$username.tsx"), "utf8");
+    expect(publicRoute).toContain("public-shell");
+    expect(publicRoute).toContain("public-layer-2");
+    expect(publicRoute).toContain("public-layer-3");
+
+    const rootRoute = readFileSync(resolve("src/routes/__root.tsx"), "utf8");
+    expect(rootRoute).toContain("public-shell");
+    expect(rootRoute).toContain("public-layer-2");
+    expect(rootRoute).toContain("public-layer-3");
   });
 });

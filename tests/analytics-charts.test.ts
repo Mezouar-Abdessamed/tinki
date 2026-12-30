@@ -115,6 +115,22 @@ describe("dashboard chart import boundaries", () => {
     for (const relPath of files) {
       const source = readFileSync(resolve(rootDir, relPath), "utf8");
       expect(source, `${relPath} must not import recharts`).not.toMatch(rechartsImportRe);
+      expect(source, `${relPath} must enforce tabular numerals`).toContain("tabular-nums");
+      expect(source, `${relPath} should not use clipping -top-9 tooltips`).not.toContain("-top-9");
     }
+
+    const socialChart = readFileSync(
+      resolve(rootDir, "src/components/dashboard/SocialAnalyticsChart.tsx"),
+      "utf8",
+    );
+    expect(socialChart).toContain("Top platform");
+    expect(socialChart).toContain("Total clicks");
+
+    const countriesChart = readFileSync(
+      resolve(rootDir, "src/components/dashboard/CountriesAnalytics.tsx"),
+      "utf8",
+    );
+    expect(countriesChart).toContain("Total views");
+    expect(countriesChart).toContain("toggleSelected");
   });
 });

@@ -9,6 +9,7 @@ import {
 import { useEffect } from "react";
 
 import { DashboardRouteSkeleton, DashboardShellSkeleton } from "@/components/PageSkeletons";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { AccountHelpChat } from "@/components/dashboard/AccountHelpChat";
 import { ClaimUsernameForm } from "@/components/dashboard/ClaimUsernameForm";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
@@ -168,8 +169,9 @@ function DashboardLayout() {
       />
       <main className="min-w-0 flex-1 px-4 pt-5 pb-20 sm:px-8 sm:pt-7 lg:px-12 lg:pt-4 lg:pb-12">
         <div className="mx-auto w-full min-w-0 max-w-6xl">
-          <div className="hidden items-center justify-end pb-3 lg:flex">
+          <div className="hidden items-center justify-end gap-2 pb-3 lg:flex">
             <NotificationCenter className="sidebar-glass-icon-btn h-10 w-10 rounded-lg" />
+            <ThemeToggle className="sidebar-glass-icon-btn h-10 w-10 rounded-lg" />
           </div>
           {isLoading ? (
             <DashboardRouteSkeleton pathname={pathname} />

@@ -32,7 +32,7 @@ export function FeedbackAvatar({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted font-display text-xs font-semibold text-muted-foreground",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted font-display text-xs font-semibold text-muted-foreground",
         sizeClass,
         className,
       )}

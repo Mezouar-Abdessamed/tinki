@@ -1522,4 +1522,8 @@ export const AR: Record<string, string> = {
   "Please wait while your updates are saved": "يرجى الانتظار بينما يتم حفظ تحديثاتك",
   "Ready to save your new password": "جاهز لحفظ كلمة المرور الجديدة",
   "Clear the fields to undo your changes": "امسح الحقول للتراجع عن التغييرات",
+  "Total clicks": "إجمالي النقرات",
+  "Top platform": "أعلى منصة",
+  "Total views": "إجمالي المشاهدات",
+  Other: "أخرى",
 };
