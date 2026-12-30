@@ -1635,4 +1635,39 @@ export const ES: Record<string, string> = {
   "Manage pop-up notifications in Settings": "Gestiona las notificaciones emergentes en Ajustes",
   "You can now turn pop-up alerts on or off anytime from Settings under Notifications, or directly inside the Notifications menu.":
     "Ahora puedes activar o desactivar las alertas emergentes cuando quieras desde Ajustes en Notificaciones, o directamente desde el menú Notificaciones.",
+  "Public page status": "Estado de la página pública",
+  "Visible via your link and QR code": "Visible mediante tu enlace y código QR",
+  "Checking status…": "Comprobando estado…",
+  "Disabled until": "Desactivada hasta",
+  "Disabled until you turn it back on": "Desactivada hasta que la vuelvas a activar",
+  "Enable public page": "Activar página pública",
+  "How long should your public page stay disabled?":
+    "¿Cuánto tiempo debe permanecer desactivada tu página pública?",
+  "Until I turn it back on": "Hasta que la vuelva a activar",
+  "1 hour": "1 hora",
+  "24 hours": "24 horas",
+  "7 days": "7 días",
+  "Custom time": "Fecha personalizada",
+  "Re-enable automatically on": "Reactivar automáticamente el",
+  "Visitors opening your link or scanning your QR code will see that your page is unavailable.":
+    "Quienes abran tu enlace o escaneen tu código QR verán que tu página no está disponible.",
+  "Disable page": "Desactivar página",
+  Change: "Cambiar",
+  "Public page enabled": "Página pública activada",
+  "Public page disabled": "Página pública desactivada",
+  "Choose a future date and time": "Elige una fecha y hora futuras",
+  "Choose a valid date and time": "Elige una fecha y hora válidas",
+  "Choose a date and time in the future": "Elige una fecha y hora en el futuro",
+  "Choose a date within the next 5 years": "Elige una fecha dentro de los próximos 5 años",
+  "This page is currently unavailable": "Esta página no está disponible en este momento",
+  "The owner has temporarily disabled this page. Please check back later.":
+    "El propietario ha desactivado temporalmente esta página. Vuelve más tarde.",
+  "Manage in Settings": "Gestionar en Ajustes",
+  "Go to Tinki": "Ir a Tinki",
+  "Pause your public page anytime": "Pausa tu página pública cuando quieras",
+  "Go to Settings under Public page to temporarily disable your link and QR code for a custom time or until you turn it back on.":
+    "Ve a Ajustes en Página pública para desactivar temporalmente tu enlace y código QR durante un tiempo personalizado o hasta que los vuelvas a activar.",
+  "Language and theme on public pages": "Idioma y tema en las páginas públicas",
+  "Visitors can now switch between light and dark mode or choose their language directly on every public page, alongside a refreshed footer below the profile card.":
+    "Los visitantes ahora pueden cambiar entre modo claro y oscuro o elegir su idioma directamente en cada página pública, junto con un pie de página renovado debajo de la tarjeta de perfil.",
 };

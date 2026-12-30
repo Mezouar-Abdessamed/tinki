@@ -7,3 +7,7 @@ export function profileDecorationQueryKey(userId: string | null | undefined) {
 export function verifiedBadgeColorQueryKey(userId: string | null | undefined) {
   return ["verified-badge-color", userId ?? ""] as const;
 }
+
+export function publicPageStatusQueryKey(userId: string | null | undefined) {
+  return ["public-page-status", userId ?? ""] as const;
+}

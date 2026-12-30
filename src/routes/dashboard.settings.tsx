@@ -18,6 +18,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { PublicPageStatusControl } from "@/components/dashboard/PublicPageStatusControl";
 import { PushNotificationsSetting } from "@/components/dashboard/PushNotificationsSetting";
 import { QrButtonVisibility } from "@/components/dashboard/QrButtonVisibility";
 import { PublicLinkDisplay } from "@/components/dashboard/ShareProfileCard";
@@ -371,6 +372,7 @@ function SettingsPage() {
             Public page
           </h2>
           <div className="min-w-0 space-y-2">
+            <PublicPageStatusControl userId={profile.id} />
             <QrButtonVisibility
               profileId={profile.id}
               initial={profile.show_qr_button !== false}

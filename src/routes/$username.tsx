@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, QrCode as QrCodeIcon, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowUpRight, EyeOff, QrCode as QrCodeIcon, RefreshCw, Settings } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { PageBackgroundVideo } from "@/components/PageBackgroundVideo";
 import { PublicProfileSkeleton } from "@/components/PageSkeletons";
 import { ProfileCard } from "@/components/ProfileCard";
+import { PublicLanguageMenu } from "@/components/PublicLanguageMenu";
 import { QrCode } from "@/components/QrCode";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { TinkiInlineText } from "@/components/TinkiBrand";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -18,6 +20,7 @@ import {
 } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
 import {
+  type PublicPageFooterTone,
   fetchProfileByUsername,
   profilePageBackgroundStyle,
   profilePageVideoUrl,
@@ -25,6 +28,7 @@ import {
   resolveAvatarUrlSync,
   resolveBackgroundUrlSync,
   resolveCoverUrlSync,
+  resolvePublicPageFooterTone,
 } from "@/lib/profiles";
 import { qrSettingsFromProfile } from "@/lib/qr-settings";
 import { fetchCustomLinks } from "@/lib/custom-links";
@@ -38,11 +42,59 @@ import { buildProfileFontStylesheetUrl } from "@/lib/font-loading";
 import {
   DEFAULT_PUBLIC_APP_ORIGIN,
   profileDecorationQueryKey,
+  publicPageStatusQueryKey,
   verifiedBadgeColorQueryKey,
 } from "@/lib/profile-query-keys";
+import { usePublicPageStatus } from "@/lib/public-page-status";
+import {
+  DEFAULT_PUBLIC_PAGE_STATUS,
+  isPublicPageCurrentlyDisabled,
+} from "@/lib/public-page-status-logic";
+import { useLanguage } from "@/lib/i18n";
 
 function normalizeRouteUsername(raw: string): string {
   return raw.trim().replace(/^@/, "").toLowerCase() || raw;
+}
+
+const PUBLIC_THEME_BUTTON_CLASS =
+  "public-layer-3 h-10 w-10 rounded-xl bg-[var(--public-layer-3)]/90 text-foreground backdrop-blur-md hover:bg-[var(--public-layer-3-hover)] dark:bg-[var(--public-layer-3)]/85 dark:text-white dark:hover:bg-[var(--public-layer-3-hover)]";
+
+function PublicTopCornerControls() {
+  return (
+    <div
+      className="absolute end-4 top-4 z-20 flex items-center gap-2"
+      data-testid="public-top-controls"
+    >
+      <PublicLanguageMenu />
+      <div data-testid="public-theme-control">
+        <ThemeToggle className={PUBLIC_THEME_BUTTON_CLASS} />
+      </div>
+    </div>
+  );
+}
+
+function PublicPoweredByLink({ tone = "theme" }: { tone?: PublicPageFooterTone }) {
+  const { t } = useLanguage();
+  const colorClass =
+    tone === "dark-backdrop"
+      ? "text-white/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] hover:text-primary"
+      : tone === "light-backdrop"
+        ? "text-slate-800/85 hover:text-[var(--primary-ink)] dark:hover:text-primary"
+        : "text-foreground/80 hover:text-primary dark:text-white/80 dark:hover:text-primary";
+
+  return (
+    <div className="flex justify-center pt-1">
+      <Link
+        to="/"
+        data-testid="public-powered-by-link"
+        className={`group inline-flex min-h-9 items-center justify-center px-2 py-1 text-xs font-medium transition-colors duration-150 ${colorClass}`}
+      >
+        <span className="text-center underline-offset-4 group-hover:underline">
+          <TinkiInlineText text={t("Powered by Tinki")} />
+        </span>
+      </Link>
+    </div>
+  );
 }
 
 export const Route = createFileRoute("/$username")({
@@ -54,24 +106,34 @@ export const Route = createFileRoute("/$username")({
       const { profile, customLinks, socialLinkSettings, decoration, verifiedBadgeColor } =
         meta.bundle;
       const updatedAt = meta.fetchedAt;
+      const isBundleDisabled = isPublicPageCurrentlyDisabled(meta.bundle.publicPageStatus);
       context.queryClient.setQueryData(["public-profile", normalizedUsername], profile, {
         updatedAt,
       });
-      context.queryClient.setQueryData(["public-custom-links", profile.id], customLinks, {
-        updatedAt,
-      });
-      context.queryClient.setQueryData(
-        ["public-social-link-settings", profile.id],
-        socialLinkSettings,
-        { updatedAt },
-      );
-      context.queryClient.setQueryData(profileDecorationQueryKey(profile.id), decoration, {
-        updatedAt,
-      });
-      if (profile.verified) {
+      if (!isBundleDisabled) {
+        context.queryClient.setQueryData(["public-custom-links", profile.id], customLinks, {
+          updatedAt,
+        });
         context.queryClient.setQueryData(
-          verifiedBadgeColorQueryKey(profile.id),
-          verifiedBadgeColor,
+          ["public-social-link-settings", profile.id],
+          socialLinkSettings,
+          { updatedAt },
+        );
+        context.queryClient.setQueryData(profileDecorationQueryKey(profile.id), decoration, {
+          updatedAt,
+        });
+        if (profile.verified) {
+          context.queryClient.setQueryData(
+            verifiedBadgeColorQueryKey(profile.id),
+            verifiedBadgeColor,
+            { updatedAt },
+          );
+        }
+      }
+      if (meta.bundle.publicPageStatus) {
+        context.queryClient.setQueryData(
+          publicPageStatusQueryKey(profile.id),
+          meta.bundle.publicPageStatus,
           { updatedAt },
         );
       }
@@ -95,10 +157,15 @@ export const Route = createFileRoute("/$username")({
       loaderData?.ogImageUrl ??
       `${DEFAULT_PUBLIC_APP_ORIGIN}/api/og/${encodeURIComponent(cleanName.toLowerCase())}.jpg`;
     const imageAlt = loaderData?.imageAlt ?? `Tinki profile card for @${cleanName}`;
-    const profileFontHref = buildProfileFontStylesheetUrl([
-      loaderData?.bundle?.profile.name_font_family,
-      loaderData?.bundle?.profile.bio_font_family,
-    ]);
+    const isDisabledInHead = isPublicPageCurrentlyDisabled(
+      loaderData?.bundle?.publicPageStatus ?? DEFAULT_PUBLIC_PAGE_STATUS,
+    );
+    const profileFontHref = isDisabledInHead
+      ? null
+      : buildProfileFontStylesheetUrl([
+          loaderData?.bundle?.profile.name_font_family,
+          loaderData?.bundle?.profile.bio_font_family,
+        ]);
 
     return {
       meta: [
@@ -136,6 +203,7 @@ function PublicProfilePage() {
   const { username } = Route.useParams();
   const loaderData = Route.useLoaderData();
   const { user, loading: authLoading } = useAuth();
+  const { t } = useLanguage();
   const [showQr, setShowQr] = useState(false);
 
   const normalizedUsername = normalizeRouteUsername(username);
@@ -160,75 +228,144 @@ function PublicProfilePage() {
   const profile = profileQuery.data;
   const matchingBundle =
     serverBundle && profile?.id === serverBundle.profile.id ? serverBundle : null;
+  const bundleWasDisabled = isPublicPageCurrentlyDisabled(matchingBundle?.publicPageStatus);
+  const enabledInitialBundle = matchingBundle && !bundleWasDisabled ? matchingBundle : null;
+
+  const pageStatusQuery = usePublicPageStatus(profile?.id, {
+    ...(matchingBundle?.publicPageStatus
+      ? {
+          initialData: matchingBundle.publicPageStatus,
+          initialDataUpdatedAt: bundleUpdatedAt,
+        }
+      : {}),
+    staleTime: 0,
+  });
+  const isPageDisabled = pageStatusQuery.isDisabled;
 
   const customLinksQuery = useQuery({
     queryKey: ["public-custom-links", profile?.id],
     queryFn: () => fetchCustomLinks(profile?.id ?? "", true),
-    enabled: Boolean(profile?.id),
-    ...(matchingBundle
-      ? { initialData: matchingBundle.customLinks, initialDataUpdatedAt: bundleUpdatedAt }
+    enabled: Boolean(profile?.id) && !isPageDisabled,
+    ...(enabledInitialBundle
+      ? { initialData: enabledInitialBundle.customLinks, initialDataUpdatedAt: bundleUpdatedAt }
       : {}),
   });
 
   const socialSettingsQuery = useQuery({
     queryKey: ["public-social-link-settings", profile?.id],
     queryFn: () => fetchSocialLinkSettings(profile?.id ?? ""),
-    enabled: Boolean(profile?.id),
-    ...(matchingBundle
-      ? { initialData: matchingBundle.socialLinkSettings, initialDataUpdatedAt: bundleUpdatedAt }
+    enabled: Boolean(profile?.id) && !isPageDisabled,
+    ...(enabledInitialBundle
+      ? {
+          initialData: enabledInitialBundle.socialLinkSettings,
+          initialDataUpdatedAt: bundleUpdatedAt,
+        }
       : {}),
   });
 
   const decorationQuery = useProfileDecoration(
-    profile?.id,
-    matchingBundle
-      ? { initialData: matchingBundle.decoration, initialDataUpdatedAt: bundleUpdatedAt }
+    profile?.id && !isPageDisabled ? profile.id : undefined,
+    enabledInitialBundle
+      ? { initialData: enabledInitialBundle.decoration, initialDataUpdatedAt: bundleUpdatedAt }
       : undefined,
   );
   const badgeColorQuery = useVerifiedBadgeColor(
-    profile && isProfileVerified(profile) ? profile.id : null,
-    matchingBundle
-      ? { initialData: matchingBundle.verifiedBadgeColor, initialDataUpdatedAt: bundleUpdatedAt }
+    profile && !isPageDisabled && isProfileVerified(profile) ? profile.id : null,
+    enabledInitialBundle
+      ? {
+          initialData: enabledInitialBundle.verifiedBadgeColor,
+          initialDataUpdatedAt: bundleUpdatedAt,
+        }
       : undefined,
   );
+
+  // Refresh profile and page content automatically the instant a paused page turns back on.
+  const prevDisabledRef = useRef(isPageDisabled);
+  const refetchProfile = profileQuery.refetch;
+  const refetchCustomLinks = customLinksQuery.refetch;
+  const refetchSocialSettings = socialSettingsQuery.refetch;
+  const refetchDecoration = decorationQuery.refetch;
+  const refetchBadgeColor = badgeColorQuery.refetch;
+  const shouldFetchBadgeColor = Boolean(profile && isProfileVerified(profile));
+
+  useEffect(() => {
+    const wasDisabled = prevDisabledRef.current;
+    prevDisabledRef.current = isPageDisabled;
+    if (wasDisabled && !isPageDisabled && profile?.id) {
+      void refetchProfile();
+      void refetchCustomLinks();
+      void refetchSocialSettings();
+      void refetchDecoration();
+      if (shouldFetchBadgeColor) {
+        void refetchBadgeColor();
+      }
+    }
+  }, [
+    isPageDisabled,
+    profile?.id,
+    refetchBadgeColor,
+    refetchCustomLinks,
+    refetchDecoration,
+    refetchProfile,
+    refetchSocialSettings,
+    shouldFetchBadgeColor,
+  ]);
+
+  // Keep the browser tab title synchronized when status flips live.
+  useEffect(() => {
+    if (typeof document === "undefined" || !profile) return;
+    document.title = isPageDisabled
+      ? "Page unavailable — Tinki"
+      : `${profile.display_name || profile.username} (@${profile.username}) — Tinki`;
+  }, [isPageDisabled, profile]);
 
   // The owner viewing their own page is never counted (the database rejects it too).
   // Clicks are also blocked until we know who is signed in, so an owner whose
   // session is still loading is never mistaken for an anonymous visitor.
   const isOwner = authLoading || Boolean(profile && user && profile.id === user.id);
+  const isSignedInOwner = Boolean(!authLoading && profile && user && profile.id === user.id);
   const profileId = profile?.id;
   const userId = user?.id;
 
   useEffect(() => {
-    if (!profileId || authLoading) return;
+    if (!profileId || authLoading || isPageDisabled) return;
     if (userId && userId === profileId) {
       markOwnerBrowser(profileId);
     }
     void trackProfileView(profileId, isOwner);
-  }, [profileId, userId, isOwner, authLoading]);
+  }, [profileId, userId, isOwner, authLoading, isPageDisabled]);
 
-  if (profileQuery.isLoading) {
+  const isLoadingReenabledContent =
+    Boolean(profile) &&
+    !isPageDisabled &&
+    (customLinksQuery.isLoading || socialSettingsQuery.isLoading);
+
+  if (profileQuery.isLoading || isLoadingReenabledContent) {
     return <PublicProfileSkeleton />;
   }
 
   if (profileQuery.isError) {
     return (
-      <main className="public-shell flex min-h-dvh items-center justify-center px-6 py-10">
-        <div
-          className="public-card public-layer-2 tactile-card w-full max-w-md p-5 text-start sm:p-7"
-          role="alert"
-        >
-          <h1 className="font-display text-2xl font-semibold text-foreground">
-            This page couldn't load
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            We couldn't reach this profile right now. Please try again shortly
-          </p>
-          <div className="mt-6">
-            <Button className="rounded-lg" onClick={() => void profileQuery.refetch()}>
-              <RefreshCw className="me-2 h-4 w-4" /> Try again
-            </Button>
+      <main className="public-shell relative flex min-h-dvh flex-col items-center justify-center px-6 pb-10 pt-20 sm:py-16">
+        <PublicTopCornerControls />
+        <div className="w-full max-w-md space-y-4">
+          <div
+            className="public-card public-layer-2 tactile-card w-full p-5 text-start sm:p-7"
+            role="alert"
+          >
+            <h1 className="font-display text-2xl font-semibold text-foreground">
+              This page couldn't load
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              We couldn't reach this profile right now. Please try again shortly
+            </p>
+            <div className="mt-6">
+              <Button className="rounded-lg" onClick={() => void profileQuery.refetch()}>
+                <RefreshCw className="me-2 h-4 w-4" /> Try again
+              </Button>
+            </div>
           </div>
+          <PublicPoweredByLink />
         </div>
       </main>
     );
@@ -236,18 +373,63 @@ function PublicProfilePage() {
 
   if (!profile) {
     return (
-      <main className="public-shell flex min-h-dvh items-center justify-center px-6 py-10">
-        <div className="public-card public-layer-2 tactile-card w-full max-w-md p-5 sm:p-7">
-          <p className="font-display text-5xl font-bold tracking-tight text-foreground">404</p>
-          <h1 className="mt-4 font-display text-xl font-semibold text-foreground">No page here</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {`Nobody has claimed /${username} yet. It could be yours`}
-          </p>
-          <div className="mt-6">
-            <Button asChild className="rounded-lg">
-              <Link to={registrationEntryPath()}>Create your page</Link>
-            </Button>
+      <main className="public-shell relative flex min-h-dvh flex-col items-center justify-center px-6 pb-10 pt-20 sm:py-16">
+        <PublicTopCornerControls />
+        <div className="w-full max-w-md space-y-4">
+          <div className="public-card public-layer-2 tactile-card w-full p-5 sm:p-7">
+            <p className="font-display text-5xl font-bold tracking-tight text-foreground">404</p>
+            <h1 className="mt-4 font-display text-xl font-semibold text-foreground">
+              No page here
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {`Nobody has claimed /${username} yet. It could be yours`}
+            </p>
+            <div className="mt-6">
+              <Button asChild className="rounded-lg">
+                <Link to={registrationEntryPath()}>Create your page</Link>
+              </Button>
+            </div>
           </div>
+          <PublicPoweredByLink />
+        </div>
+      </main>
+    );
+  }
+
+  if (isPageDisabled) {
+    return (
+      <main className="public-shell relative flex min-h-dvh flex-col items-center justify-center px-6 pb-10 pt-20 sm:py-16">
+        <PublicTopCornerControls />
+        <div className="w-full max-w-md space-y-4">
+          <div
+            data-testid="public-page-disabled"
+            className="public-card public-layer-2 tactile-card w-full p-5 sm:p-7"
+          >
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+              <EyeOff className="size-6" aria-hidden="true" />
+            </div>
+            <h1 className="mt-4 font-display text-xl font-semibold text-foreground">
+              {t("This page is currently unavailable")}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {t("The owner has temporarily disabled this page. Please check back later.")}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {isSignedInOwner ? (
+                <Button asChild className="rounded-lg">
+                  <Link to="/dashboard/settings">
+                    <Settings className="me-2 size-4" aria-hidden="true" />
+                    {t("Manage in Settings")}
+                  </Link>
+                </Button>
+              ) : (
+                <Button asChild variant="outline" className="rounded-lg">
+                  <Link to="/">{t("Go to Tinki")}</Link>
+                </Button>
+              )}
+            </div>
+          </div>
+          <PublicPoweredByLink />
         </div>
       </main>
     );
@@ -268,10 +450,11 @@ function PublicProfilePage() {
 
   return (
     <main
-      className="public-shell relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip px-4 py-8 sm:py-10"
+      className="public-shell relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip px-4 pb-10 pt-20 sm:py-16"
       style={pageBackground}
     >
       {pageVideo ? <PageBackgroundVideo src={pageVideo} /> : null}
+      <PublicTopCornerControls />
 
       <div className="page-transition relative z-10 w-full max-w-md">
         {profile.show_qr_button !== false && (
@@ -317,27 +500,24 @@ function PublicProfilePage() {
           tilt
         />
 
-        <div className="mt-6 flex flex-col items-center gap-3">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="public-layer-3 h-auto min-h-10 max-w-full whitespace-normal rounded-lg bg-[var(--public-layer-3)]/95 px-4 py-2 text-foreground backdrop-blur-md hover:bg-[var(--public-layer-3-hover)] dark:bg-[var(--public-layer-3)]/90 dark:text-white dark:hover:bg-[var(--public-layer-3-hover)]"
-          >
-            <Link to={registrationEntryPath()}>
-              <span>
-                <TinkiInlineText text="Create your Tinki page" />
-              </span>
-              <ArrowUpRight aria-hidden="true" className="rtl:-scale-x-100" />
-            </Link>
-          </Button>
+        <footer data-testid="public-page-footer" className="mt-5 w-full space-y-3">
           <Link
-            to="/"
-            className="public-layer-3 rounded-sm px-3 py-1 text-xs font-medium text-foreground/85 backdrop-blur-md transition-colors hover:text-primary"
+            to={registrationEntryPath()}
+            className="public-layer-3 group flex min-h-12 w-full items-center justify-center gap-3 rounded-2xl bg-[var(--public-layer-3)]/95 px-6 py-3 text-center text-sm font-medium text-foreground backdrop-blur-md transition-[transform,background-color,box-shadow] duration-150 hover:bg-[var(--public-layer-3-hover)] active:scale-[0.99] dark:bg-[var(--public-layer-3)]/90 dark:text-white dark:hover:bg-[var(--public-layer-3-hover)]"
           >
-            <TinkiInlineText text="Powered by Tinki" />
+            <span className="min-w-0 leading-snug">
+              <TinkiInlineText text={t("Create your Tinki page")} />
+            </span>
+            <span
+              className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-transform duration-150 group-hover:-translate-y-px group-hover:translate-x-px rtl:group-hover:-translate-x-px"
+              aria-hidden="true"
+            >
+              <ArrowUpRight className="size-4 rtl:-scale-x-100" />
+            </span>
           </Link>
-        </div>
+
+          <PublicPoweredByLink tone={resolvePublicPageFooterTone(pageAppearance)} />
+        </footer>
       </div>
     </main>
   );

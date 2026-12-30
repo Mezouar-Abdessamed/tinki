@@ -15,6 +15,7 @@ import {
 } from "@/lib/og-image-logic";
 import { isAdminUid } from "@/lib/feedbacks-logic";
 import { isBackgroundStoragePath, resolvePublicAppOrigin } from "@/lib/profiles";
+import { isPublicPageCurrentlyDisabled } from "@/lib/public-page-status-logic";
 import {
   buildAnnouncementPushPayload,
   buildFeedbackReplyPushPayload,
@@ -55,6 +56,7 @@ import {
   fetchCustomLinkByIdRest,
   fetchFeedbackReplyDocRest,
   fetchNotificationDocRest,
+  fetchPublicPageStatusRest,
   fetchVerifiedBadgeColorRest,
   getProfileByIdRest,
   getProfileByUsernameRest,
@@ -690,6 +692,21 @@ export async function handleApiOrMediaRequest(
         ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
         : "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800";
 
+      let prefetchedProfile: Awaited<ReturnType<typeof getProfileByUsernameRest>> = null;
+      if (!isDefaultSlug && !localStoreEnabled) {
+        prefetchedProfile = await getProfileByUsernameRest(cleanUsername, options.firestoreFetch);
+        if (prefetchedProfile) {
+          const status = await fetchPublicPageStatusRest(
+            prefetchedProfile.id,
+            options.firestoreFetch,
+          );
+          if (isPublicPageCurrentlyDisabled(status, now)) {
+            const img = await renderOgDefaultCardImage(hostLabel, format);
+            return sendImage(img, "no-store");
+          }
+        }
+      }
+
       const cachedBytes = getCachedOgImage(ogCacheKey, now);
       if (cachedBytes) {
         return sendImage(cachedBytes, ogCacheControl);
@@ -756,7 +773,9 @@ export async function handleApiOrMediaRequest(
           socialPlatforms = buildOrderedSocials(rec, settings);
         }
       } else {
-        const found = await getProfileByUsernameRest(cleanUsername, options.firestoreFetch);
+        const found =
+          prefetchedProfile ??
+          (await getProfileByUsernameRest(cleanUsername, options.firestoreFetch));
         if (found) {
           const rec = found as unknown as Record<string, unknown>;
           profile = rec;

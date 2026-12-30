@@ -626,6 +626,30 @@
       },
       "required": ["user_id", "badge_color", "updated_at"]
     },
+    "PublicPageStatus": {
+      "title": "PublicPageStatus",
+      "description": "Public page enabled/disabled state and optional expiration timestamp keyed by profile UID (zero PII).",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "disabled_until": {
+          "type": ["number", "null"]
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["user_id", "enabled", "disabled_until", "updated_at"]
+    },
     "Feedback": {
       "title": "Feedback",
       "description": "User-submitted app feedback with category, message, and public profile attribution (readable only by @abdessamed or its author).",
@@ -911,6 +935,10 @@
     "/verified_badge_preferences/{userId}": {
       "schema": "VerifiedBadgePreference",
       "description": "Custom verified badge color readable by anyone and writable only by its owner."
+    },
+    "/public_page_status/{userId}": {
+      "schema": "PublicPageStatus",
+      "description": "Public page visibility status (enabled or temporarily/indefinitely disabled) readable by anyone and writable only by its owner."
     },
     "/feedbacks/{feedbackId}": {
       "schema": "Feedback",

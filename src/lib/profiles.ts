@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { apiFetch, storageApi } from "@/lib/api-client";
 import { DEFAULT_PUBLIC_APP_ORIGIN } from "@/lib/profile-query-keys";
 import type { SocialField } from "@/lib/profile-validation";
+import { relativeLuminance } from "@/lib/qr-validation";
 
 export type Profile = {
   id: string;
@@ -204,6 +205,34 @@ export function profilePageBackgroundStyle(appearance: PageAppearance): CSSPrope
   }
   if (!color) return undefined;
   return HEX_COLOR.test(color) ? { backgroundColor: color } : { backgroundImage: color };
+}
+
+export type PublicPageFooterTone = "theme" | "light-backdrop" | "dark-backdrop";
+
+/** Resolves readable footer link contrast against custom public page backgrounds. */
+export function resolvePublicPageFooterTone(
+  appearance?: PageAppearance | null,
+): PublicPageFooterTone {
+  if (!appearance) return "theme";
+  if (profilePageVideoUrl(appearance)) return "dark-backdrop";
+  const usesImage =
+    appearance.page_background_media_type !== "video" &&
+    appearance.page_background_use_image &&
+    typeof appearance.page_background_image_url === "string" &&
+    appearance.page_background_image_url.trim() !== "";
+  if (usesImage) return "dark-backdrop";
+
+  const type = appearance.page_background_type ?? "solid";
+  const first = appearance.page_background_color;
+  const second = appearance.page_gradient_color;
+  if (!first || !HEX_COLOR.test(first)) return "theme";
+
+  if ((type === "linear" || type === "radial") && second && HEX_COLOR.test(second)) {
+    const averageLuminance = (relativeLuminance(first) + relativeLuminance(second)) / 2;
+    return averageLuminance > 0.36 ? "light-backdrop" : "dark-backdrop";
+  }
+
+  return relativeLuminance(first) > 0.36 ? "light-backdrop" : "dark-backdrop";
 }
 
 export function socialIconStyles(appearance: CardAppearance): {

@@ -6,6 +6,13 @@ import {
   normalizeRestProfileRecord,
   type PublicProfileBundle,
 } from "@/lib/public-profile-bundle";
+import {
+  DEFAULT_PUBLIC_PAGE_STATUS,
+  isPublicPageCurrentlyDisabled,
+  normalizePublicPageStatus,
+  PUBLIC_PAGE_STATUS_COLLECTION,
+  type PublicPageStatus,
+} from "@/lib/public-page-status-logic";
 import { normalizeSocialLinkSettings } from "@/lib/social-link-settings";
 import { StoreError } from "./local-fallback-store.server";
 import {
@@ -214,6 +221,21 @@ export async function listSocialLinkSettingsRest(
     .sort((a, b) => Number(a.position ?? 0) - Number(b.position ?? 0));
 }
 
+export async function fetchPublicPageStatusRest(
+  profileId: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<PublicPageStatus> {
+  if (!profileId || !/^[a-zA-Z0-9_-]{1,128}$/.test(profileId)) {
+    return DEFAULT_PUBLIC_PAGE_STATUS;
+  }
+  const doc = await fetchFirestoreDocRest(
+    `${PUBLIC_PAGE_STATUS_COLLECTION}/${encodeURIComponent(profileId)}`,
+    undefined,
+    fetchImpl,
+  ).catch(() => null);
+  return normalizePublicPageStatus(doc);
+}
+
 export async function fetchPublicProfileBundleRest(
   username: string,
   fetchImpl?: typeof fetch,
@@ -223,6 +245,21 @@ export async function fetchPublicProfileBundleRest(
 } | null> {
   const profile = await getProfileByUsernameRest(username, fetchImpl);
   if (!profile) return null;
+
+  const statusResult = await fetchPublicPageStatusRest(profile.id, fetchImpl);
+  if (isPublicPageCurrentlyDisabled(statusResult)) {
+    return {
+      bundle: {
+        profile,
+        customLinks: [],
+        socialLinkSettings: [],
+        decoration: { iconId: null, iconColor: null },
+        verifiedBadgeColor: null,
+        publicPageStatus: statusResult,
+      },
+      rawSocialSettings: [],
+    };
+  }
 
   const [linksResult, settingsResult, decorationResult, badgeResult] = await Promise.allSettled([
     listCustomLinksRest(profile.id, true, fetchImpl),
@@ -246,6 +283,7 @@ export async function fetchPublicProfileBundleRest(
       socialLinkSettings: normalizeSocialLinkSettings(profile.id, rawSocialSettings),
       decoration,
       verifiedBadgeColor,
+      publicPageStatus: statusResult,
     },
     rawSocialSettings,
   };
@@ -653,6 +691,7 @@ export async function deleteUserDataFromFirestoreRest(
   remainingPaths.push(`upload_preferences/${uid}`);
   remainingPaths.push(`profile_decorations/${uid}`);
   remainingPaths.push(`verified_badge_preferences/${uid}`);
+  remainingPaths.push(`public_page_status/${uid}`);
   remainingPaths.push(`app_ratings/${uid}`);
   remainingPaths.push(`feedback_read_states/${uid}`);
 

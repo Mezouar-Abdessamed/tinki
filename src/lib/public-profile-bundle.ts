@@ -8,6 +8,11 @@ import {
   truncateOgText,
 } from "@/lib/og-image-logic";
 import { DEFAULT_PUBLIC_APP_ORIGIN, resolvePublicAppOrigin, type Profile } from "@/lib/profiles";
+import {
+  DEFAULT_PUBLIC_PAGE_STATUS,
+  isPublicPageCurrentlyDisabled,
+  type PublicPageStatus,
+} from "@/lib/public-page-status-logic";
 import type { SocialLinkSetting } from "@/lib/social-link-settings";
 
 export interface PublicProfileDecoration {
@@ -21,6 +26,7 @@ export interface PublicProfileBundle {
   socialLinkSettings: SocialLinkSetting[];
   decoration: PublicProfileDecoration;
   verifiedBadgeColor: string | null;
+  publicPageStatus?: PublicPageStatus;
 }
 
 export type PublicProfileBundleStatus = "found" | "not_found" | "error";
@@ -129,6 +135,30 @@ export function buildLoadedPublicProfileMeta(
   fetchedAt = Date.now(),
 ): PublicProfileOgMeta {
   const { profile, verifiedBadgeColor } = bundle;
+  const publicPageStatus = bundle.publicPageStatus ?? DEFAULT_PUBLIC_PAGE_STATUS;
+  const publicOrigin = resolvePublicAppOrigin(requestOrigin);
+
+  if (isPublicPageCurrentlyDisabled(publicPageStatus, fetchedAt)) {
+    return {
+      username: profile.username,
+      title: "Page unavailable — Tinki",
+      description: "This Tinki page is currently unavailable.",
+      canonicalUrl: `${publicOrigin}/${encodeURIComponent(profile.username)}`,
+      ogImageUrl: `${publicOrigin}/api/og/tinki.jpg?v=${OG_RENDER_VERSION}`,
+      imageAlt: "Tinki link preview card",
+      bundleStatus: "found",
+      fetchedAt,
+      bundle: {
+        ...bundle,
+        customLinks: [],
+        socialLinkSettings: [],
+        decoration: { iconId: null, iconColor: null },
+        verifiedBadgeColor: null,
+        publicPageStatus,
+      },
+    };
+  }
+
   const displayName = profile.display_name?.trim();
   const title = displayName
     ? `${displayName} (@${profile.username}) — Tinki`
@@ -143,19 +173,22 @@ export function buildLoadedPublicProfileMeta(
     verified_badge_color: verifiedBadgeColor,
     social_link_settings: rawSocialSettings,
   });
-  const publicOrigin = resolvePublicAppOrigin(requestOrigin);
+  const publicOriginResolved = resolvePublicAppOrigin(requestOrigin);
 
   return {
     username: profile.username,
     title,
     description,
-    canonicalUrl: `${publicOrigin}/${encodeURIComponent(profile.username)}`,
-    ogImageUrl: `${publicOrigin}/api/og/${encodeURIComponent(profile.username)}.jpg?v=${OG_RENDER_VERSION}-${previewVersion}`,
+    canonicalUrl: `${publicOriginResolved}/${encodeURIComponent(profile.username)}`,
+    ogImageUrl: `${publicOriginResolved}/api/og/${encodeURIComponent(profile.username)}.jpg?v=${OG_RENDER_VERSION}-${previewVersion}`,
     imageAlt: displayName
       ? `${displayName} (@${profile.username}) on Tinki`
       : `@${profile.username} on Tinki`,
     bundleStatus: "found",
     fetchedAt,
-    bundle,
+    bundle: {
+      ...bundle,
+      publicPageStatus,
+    },
   };
 }

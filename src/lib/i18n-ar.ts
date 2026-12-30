@@ -1590,4 +1590,38 @@ export const AR: Record<string, string> = {
   "Manage pop-up notifications in Settings": "تحكّم في الإشعارات المنبثقة من الإعدادات",
   "You can now turn pop-up alerts on or off anytime from Settings under Notifications, or directly inside the Notifications menu.":
     "يمكنك الآن تفعيل التنبيهات المنبثقة أو إيقافها في أي وقت من الإعدادات ضمن الإشعارات، أو مباشرةً من قائمة الإشعارات.",
+  "Public page status": "حالة الصفحة العامة",
+  "Visible via your link and QR code": "ظاهرة عبر رابطك ورمز QR",
+  "Checking status…": "جارٍ التحقق من الحالة…",
+  "Disabled until": "معطّلة حتى",
+  "Disabled until you turn it back on": "معطّلة حتى تعيد تفعيلها",
+  "Enable public page": "تفعيل الصفحة العامة",
+  "How long should your public page stay disabled?": "كم من الوقت تريد أن تبقى صفحتك العامة معطّلة؟",
+  "Until I turn it back on": "حتى أعيد تفعيلها",
+  "1 hour": "ساعة واحدة",
+  "24 hours": "24 ساعة",
+  "7 days": "7 أيام",
+  "Custom time": "وقت مخصّص",
+  "Re-enable automatically on": "إعادة التفعيل تلقائيًا في",
+  "Visitors opening your link or scanning your QR code will see that your page is unavailable.":
+    "سيرى الزوار الذين يفتحون رابطك أو يمسحون رمز QR أن صفحتك غير متاحة.",
+  "Disable page": "تعطيل الصفحة",
+  Change: "تغيير",
+  "Public page enabled": "تم تفعيل الصفحة العامة",
+  "Public page disabled": "تم تعطيل الصفحة العامة",
+  "Choose a future date and time": "اختر تاريخًا ووقتًا مستقبليين",
+  "Choose a valid date and time": "اختر تاريخًا ووقتًا صالحين",
+  "Choose a date and time in the future": "اختر تاريخًا ووقتًا في المستقبل",
+  "Choose a date within the next 5 years": "اختر تاريخًا خلال السنوات الخمس القادمة",
+  "This page is currently unavailable": "هذه الصفحة غير متاحة حاليًا",
+  "The owner has temporarily disabled this page. Please check back later.":
+    "قام صاحب الصفحة بتعطيلها مؤقتًا. يُرجى المحاولة لاحقًا.",
+  "Manage in Settings": "إدارة من الإعدادات",
+  "Go to Tinki": "الانتقال إلى Tinki",
+  "Pause your public page anytime": "أوقف صفحتك العامة مؤقتًا متى شئت",
+  "Go to Settings under Public page to temporarily disable your link and QR code for a custom time or until you turn it back on.":
+    "اذهب إلى الإعدادات ضمن الصفحة العامة لتعطيل رابطك ورمز QR مؤقتًا لمدة مخصّصة أو حتى تعيد تفعيلهما.",
+  "Language and theme on public pages": "اللغة والمظهر في الصفحات العامة",
+  "Visitors can now switch between light and dark mode or choose their language directly on every public page, alongside a refreshed footer below the profile card.":
+    "يمكن للزوار الآن التبديل بين الوضع الفاتح والداكن أو اختيار لغتهم مباشرة في كل صفحة عامة، مع تصميم محسّن للروابط والأزرار أسفل بطاقة الملف الشخصي.",
 };

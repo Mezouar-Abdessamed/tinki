@@ -161,6 +161,24 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     createdAt: "2026-12-30T12:57:00Z",
     active: true,
   },
+  {
+    id: "tinki-2026-12-30-public-page-visibility",
+    title: "Pause your public page anytime",
+    message:
+      "Go to Settings under Public page to temporarily disable your link and QR code for a custom time or until you turn it back on.",
+    category: "update",
+    createdAt: "2026-12-30T13:24:00Z",
+    active: true,
+  },
+  {
+    id: "tinki-2026-12-30-public-page-theme-language",
+    title: "Language and theme on public pages",
+    message:
+      "Visitors can now switch between light and dark mode or choose their language directly on every public page, alongside a refreshed footer below the profile card.",
+    category: "update",
+    createdAt: "2026-12-30T13:57:00Z",
+    active: true,
+  },
 ];
 
 export const MAX_TRACKED_NOTIFICATION_IDS = 50;

@@ -464,6 +464,19 @@ service cloud.firestore {
         && data.updated_at is timestamp;
     }
 
+    function isValidPublicPageStatus(data, userId) {
+      return data.keys().hasAll(['user_id', 'enabled', 'disabled_until', 'updated_at'])
+        && data.keys().hasOnly(['user_id', 'enabled', 'disabled_until', 'updated_at'])
+        && data.user_id == userId
+        && data.user_id == request.auth.uid
+        && data.enabled is bool
+        && (data.disabled_until == null
+          || (data.enabled == false
+            && data.disabled_until is number
+            && data.disabled_until > 0))
+        && data.updated_at is timestamp;
+    }
+
     function isFeedbackAdmin() {
       return isVerifiedUser()
         && request.auth.uid == '0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2';
@@ -725,7 +738,15 @@ service cloud.firestore {
     match /profile_events/{eventId} {
       allow get: if isSignedIn() && isValidId(eventId) && existing().profile_id == request.auth.uid;
       allow list: if isSignedIn() && resource.data.profile_id == request.auth.uid;
-      allow create: if false;
+      allow create: if isValidId(eventId)
+        && isValidProfileEvent(incoming(), eventId)
+        && incoming().created_at == request.time
+        && (!isSignedIn() || request.auth.uid != incoming().profile_id)
+        && !exists(/databases/$(database)/documents/profile_events/$(eventId))
+        && exists(/databases/$(database)/documents/profiles/$(incoming().profile_id))
+        && (incoming().event_type != 'custom_link_click'
+          || (exists(/databases/$(database)/documents/custom_links/$(incoming().custom_link_id))
+            && get(/databases/$(database)/documents/custom_links/$(incoming().custom_link_id)).data.profile_id == incoming().profile_id));
       allow update: if false;
       allow delete: if isVerifiedUser() && isValidId(eventId) && existing().profile_id == request.auth.uid;
     }
@@ -866,6 +887,27 @@ service cloud.firestore {
         && incoming().updated_at == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'badge_color', 'updated_at'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+    }
+
+    // Per-user public page visibility status (default enabled when absent; owner-only writes, public single-doc reads)
+    match /public_page_status/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicPageStatus(incoming(), userId)
+        && incoming().updated_at == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicPageStatus(incoming(), userId)
+        && incoming().user_id == existing().user_id
+        && incoming().updated_at == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'enabled', 'disabled_until', 'updated_at'
         ]);
       allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
     }

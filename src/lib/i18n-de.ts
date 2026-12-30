@@ -1647,4 +1647,39 @@ export const DE: Record<string, string> = {
     "Pop-up-Benachrichtigungen in den Einstellungen verwalten",
   "You can now turn pop-up alerts on or off anytime from Settings under Notifications, or directly inside the Notifications menu.":
     "Du kannst Pop-up-Mitteilungen jetzt jederzeit unter Einstellungen > Benachrichtigungen oder direkt im Benachrichtigungsmenü ein- und ausschalten.",
+  "Public page status": "Status der öffentlichen Seite",
+  "Visible via your link and QR code": "Über deinen Link und QR-Code sichtbar",
+  "Checking status…": "Status wird geprüft…",
+  "Disabled until": "Deaktiviert bis",
+  "Disabled until you turn it back on": "Deaktiviert, bis du sie wieder einschaltest",
+  "Enable public page": "Öffentliche Seite aktivieren",
+  "How long should your public page stay disabled?":
+    "Wie lange soll deine öffentliche Seite deaktiviert bleiben?",
+  "Until I turn it back on": "Bis ich sie wieder aktiviere",
+  "1 hour": "1 Stunde",
+  "24 hours": "24 Stunden",
+  "7 days": "7 Tage",
+  "Custom time": "Benutzerdefinierte Zeit",
+  "Re-enable automatically on": "Automatisch wieder aktivieren am",
+  "Visitors opening your link or scanning your QR code will see that your page is unavailable.":
+    "Besucher, die deinen Link öffnen oder deinen QR-Code scannen, sehen, dass deine Seite nicht verfügbar ist.",
+  "Disable page": "Seite deaktivieren",
+  Change: "Ändern",
+  "Public page enabled": "Öffentliche Seite aktiviert",
+  "Public page disabled": "Öffentliche Seite deaktiviert",
+  "Choose a future date and time": "Wähle ein zukünftiges Datum und eine Uhrzeit",
+  "Choose a valid date and time": "Wähle ein gültiges Datum und eine Uhrzeit",
+  "Choose a date and time in the future": "Wähle ein Datum und eine Uhrzeit in der Zukunft",
+  "Choose a date within the next 5 years": "Wähle ein Datum innerhalb der nächsten 5 Jahre",
+  "This page is currently unavailable": "Diese Seite ist derzeit nicht verfügbar",
+  "The owner has temporarily disabled this page. Please check back later.":
+    "Der Eigentümer hat diese Seite vorübergehend deaktiviert. Bitte schaue später wieder vorbei.",
+  "Manage in Settings": "In Einstellungen verwalten",
+  "Go to Tinki": "Zu Tinki",
+  "Pause your public page anytime": "Öffentliche Seite jederzeit pausieren",
+  "Go to Settings under Public page to temporarily disable your link and QR code for a custom time or until you turn it back on.":
+    "Gehe zu Einstellungen unter Öffentliche Seite, um deinen Link und QR-Code für eine eigene Dauer oder bis zum erneuten Aktivieren auszuschalten.",
+  "Language and theme on public pages": "Sprache und Design auf öffentlichen Seiten",
+  "Visitors can now switch between light and dark mode or choose their language directly on every public page, alongside a refreshed footer below the profile card.":
+    "Besucher können jetzt auf jeder öffentlichen Seite direkt zwischen hellem und dunklem Modus wechseln oder ihre Sprache wählen – zusammen mit einem überarbeiteten Bereich unter der Profilkarte.",
 };

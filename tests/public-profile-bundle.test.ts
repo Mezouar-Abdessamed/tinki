@@ -170,7 +170,8 @@ describe("public profile bundle & waterfall elimination", () => {
     expect(result!.bundle.decoration).toEqual({ iconId: "sparkle", iconColor: "#38BDF8" });
     expect(result!.bundle.verifiedBadgeColor).toBe("#10B981");
     expect(result!.bundle.socialLinkSettings.length).toBeGreaterThanOrEqual(16);
-    expect(calls).toHaveLength(6);
+    expect(calls).toHaveLength(7);
+    expect(calls.some((url) => url.includes("/documents/public_page_status/uid_alice"))).toBe(true);
 
     const meta = buildLoadedPublicProfileMeta(
       result!.bundle,
@@ -182,6 +183,44 @@ describe("public profile bundle & waterfall elimination", () => {
     expect(meta.fetchedAt).toBe(1_700_000_000_000);
     expect(meta.title).toBe("Alice (@alice) — Tinki");
     expect(meta.ogImageUrl).toContain("/api/og/alice.jpg?v=");
+  });
+
+  it("skips child collection fetches when public_page_status is disabled", async () => {
+    const calls: string[] = [];
+    const mockFetch: typeof fetch = vi.fn(async (input) => {
+      const url =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      calls.push(url);
+
+      if (url.includes("/documents/usernames/alice")) {
+        return firestoreJsonResponse({ owner_id: { stringValue: "uid_alice" } });
+      }
+      if (url.includes("/documents/profiles/uid_alice")) {
+        return firestoreJsonResponse({
+          username: { stringValue: "alice" },
+          display_name: { stringValue: "Alice" },
+          created_at: { timestampValue: "2026-12-27T00:00:00.000Z" },
+          updated_at: { timestampValue: "2026-12-27T00:00:00.000Z" },
+        });
+      }
+      if (url.includes("/documents/public_page_status/uid_alice")) {
+        return firestoreJsonResponse({
+          user_id: { stringValue: "uid_alice" },
+          enabled: { booleanValue: false },
+          disabled_until: { nullValue: null },
+          updated_at: { timestampValue: "2026-12-30T00:00:00.000Z" },
+        });
+      }
+      return new Response(null, { status: 404 });
+    });
+
+    const result = await fetchPublicProfileBundleRest("alice", mockFetch);
+    expect(result).not.toBeNull();
+    expect(result!.bundle.publicPageStatus?.enabled).toBe(false);
+    expect(result!.bundle.customLinks).toEqual([]);
+    expect(result!.bundle.decoration).toEqual({ iconId: null, iconColor: null });
+    expect(result!.bundle.verifiedBadgeColor).toBeNull();
+    expect(calls).toHaveLength(3);
   });
 
   it("returns null immediately on missing username without fetching child collections", async () => {

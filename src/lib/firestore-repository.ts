@@ -1728,6 +1728,7 @@ export async function deleteAccountFirestore(): Promise<void> {
       doc(db, "notification_states", uid),
       doc(db, "profile_decorations", uid),
       doc(db, "verified_badge_preferences", uid),
+      doc(db, "public_page_status", uid),
       doc(db, "app_ratings", uid),
       doc(db, "feedback_read_states", uid),
     ];
