@@ -1,14 +1,22 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /assets/aistudio/
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /assets/aistudio/
+Disallow: /api/
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /assets/aistudio/
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /assets/aistudio/
 
 User-agent: *
 Allow: /
+Disallow: /assets/aistudio/
+Disallow: /api/

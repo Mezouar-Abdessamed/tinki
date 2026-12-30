@@ -202,7 +202,7 @@ describe("Firebase Auth proxy & client error helpers", () => {
         "myhandle",
       ),
     ).toBe(
-      "https://ais-dev.example.run.app/verify-email?email=dzwolf240%40gmail.com&username=myhandle",
+      "https://ais-dev.example.run.app/verify-email?email=user%40example.com&username=myhandle",
     );
   });
 

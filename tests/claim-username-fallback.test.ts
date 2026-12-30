@@ -74,12 +74,12 @@ const {
     mockAuth: {
       currentUser: {
         uid: "NHw4Oy1T9RP18aMaBrVZEPJ9Ebk2",
-        email: "user@example.com",
+        email: "creator@example.com",
         emailVerified: true,
-        displayName: "Wolf Creator",
+        displayName: "Test Creator",
         isAnonymous: false,
         tenantId: null,
-        providerData: [{ providerId: "google.com", email: "user@example.com" }],
+        providerData: [{ providerId: "google.com", email: "creator@example.com" }],
         reload: vi.fn(async () => undefined),
         getIdTokenResult: vi.fn(async () => ({ claims: { email_verified: true } })),
         getIdToken: vi.fn(async () => "fake-id-token"),
@@ -247,8 +247,8 @@ describe("createProfileFirestore & updateMyProfileFirestore two-step fallback", 
   it("syncFirebaseAccountDoc converts empty string username on existing account to null", async () => {
     mockStore.set("accounts/NHw4Oy1T9RP18aMaBrVZEPJ9Ebk2", {
       id: "NHw4Oy1T9RP18aMaBrVZEPJ9Ebk2",
-      email: "user@example.com",
-      name: "Wolf Creator",
+      email: "creator@example.com",
+      name: "Test Creator",
       username: "",
       providers: ["google"],
       media_count: 0,

@@ -24,13 +24,13 @@ const { mockAuth, mockStore, mockGetDoc, mockUpdateDoc } = vi.hoisted(() => {
     }),
     mockAuth: {
       currentUser: {
-        uid: "0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2",
-        email: "249829704+Mezouar-Abdessamed@users.noreply.github.com",
+        uid: "TestCreatorUid0000000000000001",
+        email: "creator@example.com",
         emailVerified: true,
-        displayName: "MEZOUAR ABDESSAMED",
+        displayName: "Test Creator",
         isAnonymous: false,
         tenantId: null,
-        providerData: [{ providerId: "google.com", email: "249829704+Mezouar-Abdessamed@users.noreply.github.com" }],
+        providerData: [{ providerId: "google.com", email: "creator@example.com" }],
         reload: vi.fn(async () => undefined),
         getIdTokenResult: vi.fn(async () => ({ claims: { email_verified: true } })),
         getIdToken: vi.fn(async () => "fake-id-token"),
@@ -89,18 +89,18 @@ import {
 
 function makeFull57FieldDoc(): Record<string, unknown> {
   return buildCreateProfilePayload({
-    uid: "0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2",
+    uid: "TestCreatorUid0000000000000001",
     username: "abdessamed",
-    displayName: "MEZOUAR ABDESSAMED",
+    displayName: "Test Creator",
     seed: {
       bio: "Tinki Founder",
-      avatar_path: "0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2/avatar.jpg",
-      cover_photo_path: "0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2/cover.jpg",
+      avatar_path: "TestCreatorUid0000000000000001/avatar.jpg",
+      cover_photo_path: "TestCreatorUid0000000000000001/cover.jpg",
       cover_photo_x: 29,
       cover_photo_y: 50,
       show_qr_button: true,
-      instagram_url: "https://www.instagram.com/mushi.ggh",
-      x_url: "https://x.com/abdessamed_mez",
+      instagram_url: "https://www.instagram.com/example",
+      x_url: "https://x.com/example",
       qr_foreground_color: "#0f766e",
       qr_module_shape: "rounded",
       qr_eye_shape: "rounded",
@@ -115,13 +115,13 @@ describe("Customize Profile appearance save & PROFILE_DEFAULTS backfill (unit/co
     vi.clearAllMocks();
     mockStore.clear();
     mockAuth.currentUser = {
-      uid: "0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2",
-      email: "249829704+Mezouar-Abdessamed@users.noreply.github.com",
+      uid: "TestCreatorUid0000000000000001",
+      email: "creator@example.com",
       emailVerified: true,
-      displayName: "MEZOUAR ABDESSAMED",
+      displayName: "Test Creator",
       isAnonymous: false,
       tenantId: null,
-      providerData: [{ providerId: "google.com", email: "249829704+Mezouar-Abdessamed@users.noreply.github.com" }],
+      providerData: [{ providerId: "google.com", email: "creator@example.com" }],
       reload: vi.fn(async () => undefined),
       getIdTokenResult: vi.fn(async () => ({ claims: { email_verified: true } })),
       getIdToken: vi.fn(async () => "fake-id-token"),
@@ -131,7 +131,7 @@ describe("Customize Profile appearance save & PROFILE_DEFAULTS backfill (unit/co
   it("updates only requested appearance fields + updated_at on a complete 57-field profile and preserves all other fields", async () => {
     const initialDoc = makeFull57FieldDoc();
     expect(Object.keys(initialDoc)).toHaveLength(57);
-    mockStore.set("profiles/0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2", structuredClone(initialDoc));
+    mockStore.set("profiles/TestCreatorUid0000000000000001", structuredClone(initialDoc));
 
     const appearancePatch = {
       card_background_type: "linear" as const,
@@ -169,23 +169,23 @@ describe("Customize Profile appearance save & PROFILE_DEFAULTS backfill (unit/co
       [...Object.keys(appearancePatch), "updated_at"].sort(),
     );
 
-    const storedAfter = mockStore.get("profiles/0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2")!;
+    const storedAfter = mockStore.get("profiles/TestCreatorUid0000000000000001")!;
     expect(Object.keys(storedAfter)).toHaveLength(57);
-    expect(storedAfter["id"]).toBe("0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2");
+    expect(storedAfter["id"]).toBe("TestCreatorUid0000000000000001");
     expect(storedAfter["username"]).toBe("abdessamed");
     expect(storedAfter["verified"]).toBe(true);
     expect(storedAfter["created_at"]).toBe("2026-12-18T13:57:02.004Z");
     expect(storedAfter["updated_at"]).toBe("2026-12-20T02:42:00.000Z");
 
     // Existing non-appearance values and explicit nulls remain untouched
-    expect(storedAfter["display_name"]).toBe("MEZOUAR ABDESSAMED");
+    expect(storedAfter["display_name"]).toBe("Test Creator");
     expect(storedAfter["bio"]).toBe("Tinki Founder");
     expect(storedAfter["github_url"]).toBeNull();
-    expect(storedAfter["x_url"]).toBe("https://x.com/abdessamed_mez");
+    expect(storedAfter["x_url"]).toBe("https://x.com/example");
     expect(storedAfter["qr_foreground_color"]).toBe("#0f766e");
 
     // Reload returns updated appearance + preserved identity/links
-    const reloaded = await fetchProfileByIdFirestore("0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2");
+    const reloaded = await fetchProfileByIdFirestore("TestCreatorUid0000000000000001");
     expect(reloaded?.card_background_color).toBe("#111827");
     expect(reloaded?.name_font_family).toBe("serif");
     expect(reloaded?.name_font_style).toBe("italic");
@@ -197,7 +197,7 @@ describe("Customize Profile appearance save & PROFILE_DEFAULTS backfill (unit/co
     // Legacy incomplete doc missing newer fields (e.g. cover_photo_*, show_qr_button, name_color, bio_color, etc.),
     // while explicitly having bio: null, github_url: null, card_background_color: "#223344", verified: true.
     const legacyDoc: Record<string, unknown> = {
-      id: "0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2",
+      id: "TestCreatorUid0000000000000001",
       username: "abdessamed",
       display_name: "Legacy Name",
       bio: null,
@@ -223,7 +223,7 @@ describe("Customize Profile appearance save & PROFILE_DEFAULTS backfill (unit/co
       updated_at: "2025-06-01T00:00:00.000Z",
     };
     const originalKeys = new Set(Object.keys(legacyDoc));
-    mockStore.set("profiles/0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2", structuredClone(legacyDoc));
+    mockStore.set("profiles/TestCreatorUid0000000000000001", structuredClone(legacyDoc));
 
     await updateMyProfileFirestore({
       page_background_color: "#090D16",
@@ -255,9 +255,9 @@ describe("Customize Profile appearance save & PROFILE_DEFAULTS backfill (unit/co
     expect(sentPayload["page_background_color"]).toBe("#090D16");
 
     // Stored document now has all 57 keys and preserves id, username, verified, created_at, and existing nulls
-    const storedAfter = mockStore.get("profiles/0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2")!;
+    const storedAfter = mockStore.get("profiles/TestCreatorUid0000000000000001")!;
     expect(Object.keys(storedAfter)).toHaveLength(57);
-    expect(storedAfter["id"]).toBe("0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2");
+    expect(storedAfter["id"]).toBe("TestCreatorUid0000000000000001");
     expect(storedAfter["username"]).toBe("abdessamed");
     expect(storedAfter["verified"]).toBe(true);
     expect(storedAfter["created_at"]).toBe("2025-01-01T00:00:00.000Z");
@@ -270,7 +270,7 @@ describe("Customize Profile appearance save & PROFILE_DEFAULTS backfill (unit/co
   });
 
   it("rejects unauthenticated and unverified updates before attempting Firestore writes", async () => {
-    mockStore.set("profiles/0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2", makeFull57FieldDoc());
+    mockStore.set("profiles/TestCreatorUid0000000000000001", makeFull57FieldDoc());
 
     mockAuth.currentUser = null;
     await expect(updateMyProfileFirestore({ card_background_color: "#112233" })).rejects.toThrow(
@@ -279,13 +279,13 @@ describe("Customize Profile appearance save & PROFILE_DEFAULTS backfill (unit/co
     expect(mockUpdateDoc).not.toHaveBeenCalled();
 
     mockAuth.currentUser = {
-      uid: "0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2",
-      email: "249829704+Mezouar-Abdessamed@users.noreply.github.com",
+      uid: "TestCreatorUid0000000000000001",
+      email: "creator@example.com",
       emailVerified: false,
-      displayName: "MEZOUAR ABDESSAMED",
+      displayName: "Test Creator",
       isAnonymous: false,
       tenantId: null,
-      providerData: [{ providerId: "password", email: "249829704+Mezouar-Abdessamed@users.noreply.github.com" }],
+      providerData: [{ providerId: "password", email: "creator@example.com" }],
       reload: vi.fn(async () => undefined),
       getIdTokenResult: vi.fn(async () => ({ claims: { email_verified: false } })),
       getIdToken: vi.fn(async () => "fake-id-token"),

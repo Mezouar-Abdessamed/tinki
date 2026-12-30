@@ -6,6 +6,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
 
 node_modules
 dist
@@ -14,11 +17,15 @@ dist-ssr
 .vinxi
 .tanstack/**
 .nitro
+.vite
+coverage
 *.local
 
-# Wrangler / Cloudflare
+# Wrangler / Cloudflare / Firebase local emulator cache
 .wrangler/
 .dev.vars
+.dev.vars.*
+.firebase/
 
 # Editor directories and files
 .vscode/*
@@ -31,8 +38,41 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment variables
+# Environment variables & secrets (keep .env.example public)
 .env
 .env.*
+*.env
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*service-account*.json
+*serviceAccount*.json
+firebase-adminsdk-*.json
+google-services*.json
+GoogleService-Info.plist
+*credentials*.json
+*secrets*.json
+vapid*.json
 
+# Local runtime databases & user uploads
+db.json
+*.db
+*.sqlite
+*.sqlite3
+tinki-data/
+
+# Internal AI assistant, browser test & builder artifacts (do not expose in repo)
+.aistudio/
+.lovable/
+.playwright-cli/
+AGENT SKILLS/
+AGENTS.md
+roadmap.md
+security_spec.md
+DRAFT_firestore.rules
+public/assets/aistudio/
+supabase/

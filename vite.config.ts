@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 // @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
 // or the app will break with duplicate plugins:
 //   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
@@ -5,8 +7,53 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import type { Plugin } from "vite";
+
+import { isBlockedPublicPath } from "./src/lib/hidden-paths";
+
+function privacyStaticGuardPlugin(): Plugin {
+  const removeBundledPrivateAssets = () => {
+    const outAistudioDir = path.resolve(process.cwd(), ".output", "public", "assets", "aistudio");
+    if (fs.existsSync(outAistudioDir)) {
+      fs.rmSync(outAistudioDir, { recursive: true, force: true });
+    }
+  };
+
+  return {
+    name: "tinki-privacy-static-guard",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const reqUrl = req.url ?? "/";
+        const qIndex = reqUrl.indexOf("?");
+        const rawPath = qIndex === -1 ? reqUrl : reqUrl.slice(0, qIndex);
+        const rawQuery = qIndex === -1 ? "" : reqUrl.slice(qIndex + 1);
+        if (rawPath.startsWith("/node_modules/.vite/") || rawPath.startsWith("/@")) {
+          next();
+          return;
+        }
+        // Vite dev compiles `import ... from "../../firebase-applet-config.json"` in src/lib/firebase.ts
+        // into an ESM fetch for `/firebase-applet-config.json?import`.
+        if (rawPath === "/firebase-applet-config.json" && /(?:^|&)import(?:=|&|$)/.test(rawQuery)) {
+          next();
+          return;
+        }
+        if (isBlockedPublicPath(rawPath)) {
+          res.statusCode = 404;
+          res.setHeader("cache-control", "no-store");
+          res.end("Not found");
+          return;
+        }
+        next();
+      });
+    },
+    closeBundle() {
+      removeBundledPrivateAssets();
+    },
+  };
+}
 
 export default defineConfig({
+  plugins: [privacyStaticGuardPlugin()],
   vite: {
     server: {
       host: "0.0.0.0",

@@ -14,6 +14,7 @@ import {
   resolveOgImageFormat,
 } from "@/lib/og-image-logic";
 import { isAdminUid } from "@/lib/feedbacks-logic";
+import { isBlockedPublicPath } from "@/lib/hidden-paths";
 import { isBackgroundStoragePath, resolvePublicAppOrigin } from "@/lib/profiles";
 import { isPublicPageCurrentlyDisabled } from "@/lib/public-page-status-logic";
 import {
@@ -481,6 +482,16 @@ export async function handleApiOrMediaRequest(
 ): Promise<Response | null> {
   const url = new URL(request.url);
   const pathname = url.pathname;
+  if (
+    !pathname.startsWith("/media/") &&
+    !pathname.startsWith("/api/") &&
+    isBlockedPublicPath(pathname)
+  ) {
+    return new Response("Not found", {
+      status: 404,
+      headers: { "cache-control": "no-store" },
+    });
+  }
   const limiter = options.rateLimiter ?? defaultRateLimiter;
   const viewDeduplicator = options.viewDeduplicator ?? defaultViewDeduplicator;
   const now = options.nowMs ? options.nowMs() : Date.now();
