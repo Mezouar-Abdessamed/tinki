@@ -39,6 +39,7 @@ describe("repository privacy, .gitignore coverage, and HTTP hidden-path blocking
       "DRAFT_firestore.rules",
       "public/assets/aistudio/",
       "supabase/",
+      "src/routes/README.md",
     ];
 
     for (const entry of requiredEntries) {

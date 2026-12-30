@@ -14,29 +14,20 @@ describe("public profile link helpers", () => {
       path: "/abdessamed",
     });
     expect(
-      splitProfileDisplayUrl(
-        "https://ais-pre-sjhh2fi6xzkcd3a5lyyxpm-1009048555831.europe-west2.run.app/sara_99",
-        "sara_99",
-      ),
+      splitProfileDisplayUrl("https://ais-pre-example-000000.example.run.app/sara_99", "sara_99"),
     ).toEqual({
-      host: "ais-pre-sjhh2fi6xzkcd3a5lyyxpm-1009048555831.europe-west2.run.app",
+      host: "ais-pre-example-000000.example.run.app",
       path: "/sara_99",
     });
   });
 
   it("maps AI Studio preview hosts and SSR to https://tinki-my.ai.studio", () => {
-    expect(
-      resolvePublicAppOrigin(
-        "https://ais-dev-sjhh2fi6xzkcd3a5lyyxpm-1009048555831.europe-west2.run.app",
-        "",
-      ),
-    ).toBe("https://tinki-my.ai.studio");
-    expect(
-      resolvePublicAppOrigin(
-        "https://ais-pre-sjhh2fi6xzkcd3a5lyyxpm-1009048555831.europe-west2.run.app",
-        "",
-      ),
-    ).toBe("https://tinki-my.ai.studio");
+    expect(resolvePublicAppOrigin("https://ais-dev-example-000000.example.run.app", "")).toBe(
+      "https://tinki-my.ai.studio",
+    );
+    expect(resolvePublicAppOrigin("https://ais-pre-example-000000.example.run.app", "")).toBe(
+      "https://tinki-my.ai.studio",
+    );
     expect(resolvePublicAppOrigin("", "")).toBe("https://tinki-my.ai.studio");
     expect(resolvePublicAppOrigin("https://tinki-my.ai.studio", "")).toBe(
       "https://tinki-my.ai.studio",
