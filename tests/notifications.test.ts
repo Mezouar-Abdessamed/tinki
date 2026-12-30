@@ -147,6 +147,9 @@ describe("Notification Center pure state & Firestore rules invariants", () => {
     const merged = mergeNotifications(APP_NOTIFICATIONS, []);
     const publicOnly = merged.filter((item) => item.audience === "all");
     const expectedPublicIds = [
+      "tinki-2026-12-30-push-notifications-settings",
+      "tinki-2026-12-30-push-notifications",
+      "tinki-2026-12-30-ui-improvements",
       "tinki-2026-12-26-profile-icon-packs",
       "tinki-2026-12-26-accent-colors",
       "tinki-2026-12-26-chatbot-settings",
@@ -213,7 +216,10 @@ describe("Notification Center pure state & Firestore rules invariants", () => {
       (item) => item.id === "tinki-2026-12-27-verified-badge-colors",
     );
     assert.ok(badgeColorNotice, "Verified users must receive the badge color update notification");
-    assert.equal(shownForCurrent[0]?.id, "tinki-2026-12-27-verified-badge-colors");
+    assert.equal(shownForCurrent[0]?.id, "tinki-2026-12-30-push-notifications-settings");
+    assert.equal(shownForCurrent[1]?.id, "tinki-2026-12-30-push-notifications");
+    assert.equal(shownForCurrent[2]?.id, "tinki-2026-12-30-ui-improvements");
+    assert.equal(shownForCurrent[3]?.id, "tinki-2026-12-27-verified-badge-colors");
     for (const dict of [FR, ES, DE, AR]) {
       assert.ok(
         (dict[badgeColorNotice.title]?.trim().length ?? 0) > 0,
@@ -241,8 +247,11 @@ describe("Notification Center pure state & Firestore rules invariants", () => {
       isVerified: false,
       isNonAdminUser: true,
     });
-    assert.equal(shownForRegularUser[0]?.id, "tinki-2026-12-27-feedback-replies-guide");
-    assert.equal(shownForRegularUser[1]?.id, "tinki-2026-12-27-feedback-and-ratings");
+    assert.equal(shownForRegularUser[0]?.id, "tinki-2026-12-30-push-notifications-settings");
+    assert.equal(shownForRegularUser[1]?.id, "tinki-2026-12-30-push-notifications");
+    assert.equal(shownForRegularUser[2]?.id, "tinki-2026-12-30-ui-improvements");
+    assert.equal(shownForRegularUser[3]?.id, "tinki-2026-12-27-feedback-replies-guide");
+    assert.equal(shownForRegularUser[4]?.id, "tinki-2026-12-27-feedback-and-ratings");
     for (const id of nonAdminIds) {
       const item = shownForRegularUser.find((n) => n.id === id);
       assert.ok(item, `Regular users must see "${id}"`);

@@ -16,7 +16,7 @@ import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { LanguageProvider } from "@/lib/i18n";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "@/lib/theme";
-import { isDynamicImportError, tryConsumeChunkReloadAllowance } from "@/lib/route-error-recovery";
+import { isDynamicImportError, tryConsumeChunkReloadAllowance } from "@/lib/route-recovery";
 import { CORE_UI_FONT_STYLESHEET } from "@/lib/font-loading";
 import { DEFAULT_PUBLIC_APP_ORIGIN } from "@/lib/profile-query-keys";
 import { MotionConfig } from "motion/react";

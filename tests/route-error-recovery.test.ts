@@ -6,7 +6,7 @@ import {
   isDynamicImportError,
   tryConsumeChunkReloadAllowance,
   type StorageLike,
-} from "../src/lib/route-error-recovery";
+} from "../src/lib/route-recovery";
 
 class MemoryStorage implements StorageLike {
   private readonly store = new Map<string, string>();

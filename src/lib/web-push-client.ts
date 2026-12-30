@@ -125,11 +125,7 @@ export async function subscribeToWebPush(publicKey: string): Promise<
     return { ok: false, reason: "unsupported" };
   }
 
-  const token = await getCurrentFirebaseIdToken();
-  if (!token) {
-    return { ok: false, reason: "auth" };
-  }
-
+  // Request permission first inside the user gesture so iOS Safari/PWA displays the prompt.
   const permission =
     Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
 
@@ -140,13 +136,28 @@ export async function subscribeToWebPush(publicKey: string): Promise<
     return { ok: false, reason: "dismissed" };
   }
 
+  const token = await getCurrentFirebaseIdToken();
+  if (!token) {
+    return { ok: false, reason: "auth" };
+  }
+
   const registration = await navigator.serviceWorker.register(SW_SCRIPT_PATH, { scope: "/" });
   const readyRegistration = await navigator.serviceWorker.ready;
   const activeReg = readyRegistration || registration;
 
+  const applicationServerKey = urlBase64ToUint8Array(publicKey);
   let subscription = await activeReg.pushManager.getSubscription();
+  if (subscription?.options?.applicationServerKey) {
+    const existingBytes = new Uint8Array(subscription.options.applicationServerKey);
+    const matches =
+      existingBytes.length === applicationServerKey.length &&
+      existingBytes.every((byte, idx) => byte === applicationServerKey[idx]);
+    if (!matches) {
+      await subscription.unsubscribe().catch(() => false);
+      subscription = null;
+    }
+  }
   if (!subscription) {
-    const applicationServerKey = urlBase64ToUint8Array(publicKey);
     subscription = await activeReg.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: applicationServerKey.buffer as ArrayBuffer,

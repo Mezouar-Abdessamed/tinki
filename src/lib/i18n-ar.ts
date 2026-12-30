@@ -1575,4 +1575,19 @@ export const AR: Record<string, string> = {
     "تم نشر الإعلان (الإشعارات المنبثقة غير مُعدة بعد)",
   "Announcement published (push delivery failed)": "تم نشر الإعلان (فشل إرسال الإشعارات المنبثقة)",
   "Could not publish announcement": "تعذّر نشر الإعلان",
+  "Improved interface for a better experience": "واجهة محسّنة لتجربة أفضل",
+  "We refined the layout, loading states, and visual polish across Tinki for a smoother, faster, and clearer experience on every screen.":
+    "قمنا بتحسين التصميم وحالات التحميل واللمسات البصرية في جميع أنحاء Tinki لتجربة أكثر سلاسة وسرعة ووضوحًا على كل شاشة.",
+  "Pop-up notifications are now available": "الإشعارات المنبثقة متاحة الآن",
+  "Open the Notifications menu to turn on optional pop-up alerts on your device. On iPhone, add Tinki to your Home Screen first to receive them.":
+    "افتح قائمة الإشعارات لتفعيل التنبيهات المنبثقة الاختيارية على جهازك. على iPhone، أضف Tinki إلى الشاشة الرئيسية أولًا لتلقيها.",
+  "Pop-up alerts": "التنبيهات المنبثقة",
+  "Checking device support…": "جارٍ التحقق من دعم الجهاز…",
+  "Pop-up alerts are not supported on this browser.":
+    "التنبيهات المنبثقة غير مدعومة في هذا المتصفح.",
+  "Pop-up alerts are not available yet.": "التنبيهات المنبثقة غير متاحة بعد.",
+  "Turning off…": "جارٍ الإيقاف…",
+  "Manage pop-up notifications in Settings": "تحكّم في الإشعارات المنبثقة من الإعدادات",
+  "You can now turn pop-up alerts on or off anytime from Settings under Notifications, or directly inside the Notifications menu.":
+    "يمكنك الآن تفعيل التنبيهات المنبثقة أو إيقافها في أي وقت من الإعدادات ضمن الإشعارات، أو مباشرةً من قائمة الإشعارات.",
 };

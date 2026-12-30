@@ -5,7 +5,7 @@ import {
   isFirestoreInternalAssertionError,
   tryConsumeFirestoreAssertionReloadAllowance,
   type StorageLike,
-} from "@/lib/route-error-recovery";
+} from "@/lib/route-recovery";
 
 function createMemoryStorage(): StorageLike {
   const data = new Map<string, string>();

@@ -109,6 +109,9 @@ export async function sendPushNotificationBatch(
           deadSubscriptionIds.push(sub.id);
         } else {
           failed += 1;
+          console.warn("[web-push] delivery failed", {
+            statusCode: typeof err?.statusCode === "number" ? err.statusCode : undefined,
+          });
         }
       }
     }

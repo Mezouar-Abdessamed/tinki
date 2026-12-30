@@ -1627,4 +1627,21 @@ export const FR: Record<string, string> = {
     "Annonce publiée (alertes push pas encore configurées)",
   "Announcement published (push delivery failed)": "Annonce publiée (échec de l'envoi push)",
   "Could not publish announcement": "Impossible de publier l'annonce",
+  "Improved interface for a better experience": "Interface améliorée pour une meilleure expérience",
+  "We refined the layout, loading states, and visual polish across Tinki for a smoother, faster, and clearer experience on every screen.":
+    "Nous avons affiné la mise en page, les états de chargement et les finitions visuelles sur Tinki pour une expérience plus fluide, plus rapide et plus claire sur chaque écran.",
+  "Pop-up notifications are now available": "Les notifications contextuelles sont disponibles",
+  "Open the Notifications menu to turn on optional pop-up alerts on your device. On iPhone, add Tinki to your Home Screen first to receive them.":
+    "Ouvrez le menu Notifications pour activer les alertes contextuelles facultatives sur votre appareil. Sur iPhone, ajoutez d'abord Tinki à votre écran d'accueil pour les recevoir.",
+  "Pop-up alerts": "Alertes contextuelles",
+  "Checking device support…": "Vérification de la compatibilité…",
+  "Pop-up alerts are not supported on this browser.":
+    "Les alertes contextuelles ne sont pas prises en charge par ce navigateur.",
+  "Pop-up alerts are not available yet.":
+    "Les alertes contextuelles ne sont pas encore disponibles.",
+  "Turning off…": "Désactivation…",
+  "Manage pop-up notifications in Settings":
+    "Gérez les notifications contextuelles dans les Paramètres",
+  "You can now turn pop-up alerts on or off anytime from Settings under Notifications, or directly inside the Notifications menu.":
+    "Vous pouvez désormais activer ou désactiver les alertes contextuelles à tout moment depuis Paramètres > Notifications, ou directement dans le menu Notifications.",
 };

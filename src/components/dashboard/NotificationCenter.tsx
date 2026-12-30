@@ -29,15 +29,8 @@ import {
   formatNotificationDateLabel,
   formatUnreadBadgeCount,
 } from "@/lib/notifications-logic";
+import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { cn } from "@/lib/utils";
-import {
-  fetchPushConfig,
-  getActivePushSubscription,
-  getPushEnvironmentStatus,
-  subscribeToWebPush,
-  unsubscribeFromWebPush,
-  type PushEnvironmentStatus,
-} from "@/lib/web-push-client";
 
 interface NotificationCenterProps {
   className?: string;
@@ -72,84 +65,16 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
   const [open, setOpen] = useState(false);
   const [sessionUnreadIds, setSessionUnreadIds] = useState<Set<string>>(() => new Set());
   const [restoredId, setRestoredId] = useState<string | null>(null);
-  const [pushEnv, setPushEnv] = useState<PushEnvironmentStatus>("unsupported");
-  const [pushConfigured, setPushConfigured] = useState(false);
-  const [pushPublicKey, setPushPublicKey] = useState<string | null>(null);
-  const [pushPermission, setPushPermission] = useState<NotificationPermission>("default");
-  const [pushSubscribed, setPushSubscribed] = useState(false);
-  const [pushBusy, setPushBusy] = useState(false);
-  const [pushChecked, setPushChecked] = useState(false);
-
-  useEffect(() => {
-    if (!open || !userId || typeof window === "undefined") return;
-    let cancelled = false;
-
-    const status = getPushEnvironmentStatus();
-    setPushEnv(status);
-    if ("Notification" in window) {
-      setPushPermission(Notification.permission);
-    }
-
-    if (status !== "ready") {
-      setPushChecked(true);
-      return;
-    }
-
-    void Promise.all([fetchPushConfig(), getActivePushSubscription()])
-      .then(([cfg, sub]) => {
-        if (cancelled) return;
-        setPushConfigured(cfg.configured);
-        setPushPublicKey(cfg.publicKey);
-        setPushSubscribed(Boolean(sub));
-        if ("Notification" in window) {
-          setPushPermission(Notification.permission);
-        }
-        setPushChecked(true);
-      })
-      .catch(() => {
-        if (!cancelled) setPushChecked(true);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [open, userId]);
-
-  async function handleEnablePush() {
-    if (!pushPublicKey || pushBusy) return;
-    setPushBusy(true);
-    try {
-      const result = await subscribeToWebPush(pushPublicKey);
-      if (result.ok) {
-        setPushSubscribed(true);
-        setPushPermission("granted");
-        toast.success(t("Pop-up notifications enabled"));
-      } else if (result.reason === "denied") {
-        setPushPermission("denied");
-        toast.error(t("Notifications are blocked in your browser settings"));
-      } else if (result.reason === "server") {
-        toast.error(t(result.message ?? "Could not enable pop-up notifications"));
-      }
-    } catch {
-      toast.error(t("Could not enable pop-up notifications"));
-    } finally {
-      setPushBusy(false);
-    }
-  }
-
-  async function handleDisablePush() {
-    if (pushBusy) return;
-    setPushBusy(true);
-    try {
-      await unsubscribeFromWebPush();
-      setPushSubscribed(false);
-      toast.success(t("Pop-up notifications turned off"));
-    } catch {
-      toast.error(t("Could not turn off pop-up notifications"));
-    } finally {
-      setPushBusy(false);
-    }
-  }
+  const {
+    env: pushEnv,
+    configured: pushConfigured,
+    permission: pushPermission,
+    subscribed: pushSubscribed,
+    busy: pushBusy,
+    checked: pushChecked,
+    enable: handleEnablePush,
+    disable: handleDisablePush,
+  } = usePushNotifications(userId, open);
 
   function markRestored(id: string) {
     setRestoredId(id);

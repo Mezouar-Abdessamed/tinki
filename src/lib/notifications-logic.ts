@@ -134,6 +134,33 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     active: true,
     audience: "non_admin",
   },
+  {
+    id: "tinki-2026-12-30-ui-improvements",
+    title: "Improved interface for a better experience",
+    message:
+      "We refined the layout, loading states, and visual polish across Tinki for a smoother, faster, and clearer experience on every screen.",
+    category: "update",
+    createdAt: "2026-12-30T12:47:00Z",
+    active: true,
+  },
+  {
+    id: "tinki-2026-12-30-push-notifications",
+    title: "Pop-up notifications are now available",
+    message:
+      "Open the Notifications menu to turn on optional pop-up alerts on your device. On iPhone, add Tinki to your Home Screen first to receive them.",
+    category: "update",
+    createdAt: "2026-12-30T12:52:00Z",
+    active: true,
+  },
+  {
+    id: "tinki-2026-12-30-push-notifications-settings",
+    title: "Manage pop-up notifications in Settings",
+    message:
+      "You can now turn pop-up alerts on or off anytime from Settings under Notifications, or directly inside the Notifications menu.",
+    category: "update",
+    createdAt: "2026-12-30T12:57:00Z",
+    active: true,
+  },
 ];
 
 export const MAX_TRACKED_NOTIFICATION_IDS = 50;

@@ -5,7 +5,7 @@ import existingConfig from "../../firebase-applet-config.json";
 import {
   isFirestoreInternalAssertionError,
   tryConsumeFirestoreAssertionReloadAllowance,
-} from "./route-error-recovery";
+} from "./route-recovery";
 
 export const firebaseConfig = existingConfig;
 

@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
+  Bell,
   Check,
   ChevronRight,
   Copy,
@@ -17,6 +18,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { PushNotificationsSetting } from "@/components/dashboard/PushNotificationsSetting";
 import { QrButtonVisibility } from "@/components/dashboard/QrButtonVisibility";
 import { PublicLinkDisplay } from "@/components/dashboard/ShareProfileCard";
 import { VerifiedBadgeColorPicker } from "@/components/dashboard/VerifiedBadgeColorPicker";
@@ -338,6 +340,22 @@ function SettingsPage() {
                 <span lang={code}>{label}</span>
               </Button>
             ))}
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="settings-notifications"
+          className="dash-card grid min-w-0 gap-5 p-5 sm:grid-cols-[170px_minmax(0,1fr)] sm:p-6 lg:gap-10"
+        >
+          <h2
+            id="settings-notifications"
+            className="flex items-center gap-2 self-start font-display text-base font-semibold tracking-tight"
+          >
+            <Bell className="size-4 text-muted-foreground" />
+            {t("Notifications")}
+          </h2>
+          <div className="min-w-0">
+            <PushNotificationsSetting userId={user?.id ?? ""} />
           </div>
         </section>
 

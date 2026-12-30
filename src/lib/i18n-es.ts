@@ -1620,4 +1620,19 @@ export const ES: Record<string, string> = {
     "Anuncio publicado (alertas push aún no configuradas)",
   "Announcement published (push delivery failed)": "Anuncio publicado (falló la entrega push)",
   "Could not publish announcement": "No se pudo publicar el anuncio",
+  "Improved interface for a better experience": "Interfaz mejorada para una mejor experiencia",
+  "We refined the layout, loading states, and visual polish across Tinki for a smoother, faster, and clearer experience on every screen.":
+    "Hemos perfeccionado el diseño, los estados de carga y el acabado visual en todo Tinki para ofrecer una experiencia más fluida, rápida y clara en cada pantalla.",
+  "Pop-up notifications are now available": "Las notificaciones emergentes ya están disponibles",
+  "Open the Notifications menu to turn on optional pop-up alerts on your device. On iPhone, add Tinki to your Home Screen first to receive them.":
+    "Abre el menú Notificaciones para activar las alertas emergentes opcionales en tu dispositivo. En iPhone, añade primero Tinki a tu pantalla de inicio para recibirlas.",
+  "Pop-up alerts": "Alertas emergentes",
+  "Checking device support…": "Comprobando compatibilidad…",
+  "Pop-up alerts are not supported on this browser.":
+    "Las alertas emergentes no son compatibles con este navegador.",
+  "Pop-up alerts are not available yet.": "Las alertas emergentes aún no están disponibles.",
+  "Turning off…": "Desactivando…",
+  "Manage pop-up notifications in Settings": "Gestiona las notificaciones emergentes en Ajustes",
+  "You can now turn pop-up alerts on or off anytime from Settings under Notifications, or directly inside the Notifications menu.":
+    "Ahora puedes activar o desactivar las alertas emergentes cuando quieras desde Ajustes en Notificaciones, o directamente desde el menú Notificaciones.",
 };

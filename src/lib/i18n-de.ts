@@ -1631,4 +1631,20 @@ export const DE: Record<string, string> = {
   "Announcement published (push delivery failed)":
     "Ankündigung veröffentlicht (Push-Zustellung fehlgeschlagen)",
   "Could not publish announcement": "Ankündigung konnte nicht veröffentlicht werden",
+  "Improved interface for a better experience": "Verbesserte Oberfläche für ein besseres Erlebnis",
+  "We refined the layout, loading states, and visual polish across Tinki for a smoother, faster, and clearer experience on every screen.":
+    "Wir haben das Layout, die Ladezustände und die visuelle Gestaltung in Tinki verfeinert – für ein flüssigeres, schnelleres und klareres Erlebnis auf jedem Bildschirm.",
+  "Pop-up notifications are now available": "Pop-up-Benachrichtigungen sind jetzt verfügbar",
+  "Open the Notifications menu to turn on optional pop-up alerts on your device. On iPhone, add Tinki to your Home Screen first to receive them.":
+    "Öffne das Benachrichtigungsmenü, um optionale Pop-up-Mitteilungen auf deinem Gerät zu aktivieren. Auf dem iPhone füge Tinki zuerst zum Home-Bildschirm hinzu, um sie zu erhalten.",
+  "Pop-up alerts": "Pop-up-Mitteilungen",
+  "Checking device support…": "Geräteunterstützung wird geprüft…",
+  "Pop-up alerts are not supported on this browser.":
+    "Pop-up-Mitteilungen werden in diesem Browser nicht unterstützt.",
+  "Pop-up alerts are not available yet.": "Pop-up-Mitteilungen sind noch nicht verfügbar.",
+  "Turning off…": "Wird ausgeschaltet…",
+  "Manage pop-up notifications in Settings":
+    "Pop-up-Benachrichtigungen in den Einstellungen verwalten",
+  "You can now turn pop-up alerts on or off anytime from Settings under Notifications, or directly inside the Notifications menu.":
+    "Du kannst Pop-up-Mitteilungen jetzt jederzeit unter Einstellungen > Benachrichtigungen oder direkt im Benachrichtigungsmenü ein- und ausschalten.",
 };
