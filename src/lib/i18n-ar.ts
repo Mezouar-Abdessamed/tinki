@@ -1526,4 +1526,53 @@ export const AR: Record<string, string> = {
   "Top platform": "أعلى منصة",
   "Total views": "إجمالي المشاهدات",
   Other: "أخرى",
+  "Pop-up was blocked. Allow pop-ups in Safari settings or open this page in Safari, or sign in with email instead":
+    "تم حظر النافذة المنبثقة. اسمح بالنوافذ المنبثقة في إعدادات Safari أو افتح هذه الصفحة في Safari، أو سجّل الدخول بالبريد الإلكتروني بدلًا من ذلك",
+  "Pop-up was blocked. Allow pop-ups and try again, or sign in with email":
+    "تم حظر النافذة المنبثقة. اسمح بالنوافذ المنبثقة وحاول مرة أخرى، أو سجّل الدخول بالبريد الإلكتروني",
+  "Safari is blocking storage needed for Google sign-in. Open this page in a regular tab (not Private Browsing), or turn off Prevent Cross-Site Tracking in Settings → Safari":
+    "يحظر Safari مساحة التخزين اللازمة لتسجيل الدخول عبر Google. افتح هذه الصفحة في علامة تبويب عادية (وليس التصفح الخاص)، أو أوقف «منع التتبع عبر المواقع» من الإعدادات ← Safari",
+  "Google sign-in is not supported in this browser view. Open this page in Safari and try again":
+    "تسجيل الدخول عبر Google غير مدعوم في عارض المتصفح هذا. افتح هذه الصفحة في Safari وحاول مرة أخرى",
+  "Sign-in could not finish. On iPhone, try opening this page in a regular Safari tab and turning off Prevent Cross-Site Tracking in Settings → Safari":
+    "تعذّر إكمال تسجيل الدخول. على iPhone، جرّب فتح هذه الصفحة في علامة تبويب عادية في Safari وإيقاف «منع التتبع عبر المواقع» من الإعدادات ← Safari",
+  "Google blocks sign-in inside in-app browsers. Tap the menu and choose Open in Safari to sign in with Google":
+    "تحظر Google تسجيل الدخول داخل متصفحات التطبيقات. اضغط على القائمة واختر الفتح في Safari لتسجيل الدخول عبر Google",
+  "Google blocks sign-in inside in-app browsers. Open this page in Safari to continue with Google.":
+    "تحظر Google تسجيل الدخول داخل متصفحات التطبيقات. افتح هذه الصفحة في Safari للمتابعة عبر Google.",
+  "Copy link for Safari": "نسخ الرابط لفتحه في Safari",
+  "Link copied": "تم نسخ الرابط",
+  "Link copied — paste it into Safari to sign in with Google":
+    "تم نسخ الرابط — الصقه في Safari لتسجيل الدخول عبر Google",
+  "Couldn't copy link. Tap the menu and choose Open in Safari":
+    "تعذّر نسخ الرابط. اضغط على القائمة واختر الفتح في Safari",
+  "On iPhone, tap Share then Add to Home Screen to enable pop-up alerts.":
+    "على iPhone، اضغط على مشاركة ثم «إضافة إلى الشاشة الرئيسية» لتفعيل الإشعارات المنبثقة.",
+  "Pop-up alerts blocked in settings": "تم حظر الإشعارات المنبثقة في الإعدادات",
+  "Pop-up alerts are on": "الإشعارات المنبثقة مفعّلة",
+  "Get pop-up alerts on this device": "احصل على إشعارات منبثقة على هذا الجهاز",
+  "Turn off": "إيقاف",
+  Enable: "تفعيل",
+  "Enabling…": "جارٍ التفعيل…",
+  "Pop-up notifications enabled": "تم تفعيل الإشعارات المنبثقة",
+  "Pop-up notifications turned off": "تم إيقاف الإشعارات المنبثقة",
+  "Notifications are blocked in your browser settings": "الإشعارات محظورة في إعدادات المتصفح",
+  "Could not enable pop-up notifications": "تعذّر تفعيل الإشعارات المنبثقة",
+  "Could not turn off pop-up notifications": "تعذّر إيقاف الإشعارات المنبثقة",
+  "New announcement": "إعلان جديد",
+  "Publishes to the Notifications menu and sends a push alert to subscribed devices.":
+    "يُنشر في قائمة الإشعارات ويرسل إشعارًا منبثقًا إلى الأجهزة المشتركة.",
+  Title: "العنوان",
+  "What's new in Tinki?": "ما الجديد في Tinki؟",
+  Category: "الفئة",
+  Message: "الرسالة",
+  "Write a short announcement for all users…": "اكتب إعلانًا قصيرًا لجميع المستخدمين…",
+  "Publishing…": "جارٍ النشر…",
+  "Publish & notify": "نشر وإشعار",
+  "Enter both a title and a message": "أدخل العنوان والرسالة معًا",
+  "Announcement published": "تم نشر الإعلان",
+  "Announcement published (push alerts not configured yet)":
+    "تم نشر الإعلان (الإشعارات المنبثقة غير مُعدة بعد)",
+  "Announcement published (push delivery failed)": "تم نشر الإعلان (فشل إرسال الإشعارات المنبثقة)",
+  "Could not publish announcement": "تعذّر نشر الإعلان",
 };

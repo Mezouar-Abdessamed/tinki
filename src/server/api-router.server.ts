@@ -13,7 +13,16 @@ import {
   resolveOgActiveSocialPlatforms,
   resolveOgImageFormat,
 } from "@/lib/og-image-logic";
+import { isAdminUid } from "@/lib/feedbacks-logic";
 import { isBackgroundStoragePath, resolvePublicAppOrigin } from "@/lib/profiles";
+import {
+  buildAnnouncementPushPayload,
+  buildFeedbackReplyPushPayload,
+  pushSendBodySchema,
+  pushSubscriptionBodySchema,
+  pushUnsubscribeBodySchema,
+  type WebPushMessagePayload,
+} from "@/lib/web-push-logic";
 import {
   assertRecentGoogleAuth,
   deleteFirebaseAuthUserServer,
@@ -40,16 +49,30 @@ import {
 } from "./ip-country.server";
 import {
   createProfileEventRest,
+  deletePushSubscriptionRest,
+  deletePushSubscriptionsByIdsRest,
   deleteUserDataFromFirestoreRest,
   fetchCustomLinkByIdRest,
+  fetchFeedbackReplyDocRest,
+  fetchNotificationDocRest,
   fetchVerifiedBadgeColorRest,
   getProfileByIdRest,
   getProfileByUsernameRest,
   getUsernameClaimRest,
   listCustomLinksRest,
+  listPushSubscriptionsRest,
   listSocialLinkSettingsRest,
   readMediaFromFirestoreRest,
+  upsertPushSubscriptionRest,
 } from "./firestore-public-rest.server";
+import {
+  computePushSubscriptionDocId,
+  getVapidConfig,
+  sendPushNotificationBatch,
+  type PushBatchResult,
+  type StoredPushSubscription,
+  type VapidConfig,
+} from "./web-push.server";
 import { renderOgCardImage, renderOgDefaultCardImage } from "./og-image.server";
 import {
   buildMediaCacheControl,
@@ -438,6 +461,14 @@ export type ApiHandlerOptions = {
   helpChatKeepAliveMs?: number | undefined;
   logHelpChatError?: ((label: string, meta: HelpChatErrorLog) => void) | undefined;
   mediaCache?: MediaByteCache | false | undefined;
+  vapidConfig?: VapidConfig | null | undefined;
+  sendPushBatch?:
+    | ((
+        subscriptions: readonly StoredPushSubscription[],
+        payload: WebPushMessagePayload,
+        vapidConfig: VapidConfig,
+      ) => Promise<PushBatchResult>)
+    | undefined;
 };
 
 export const HELP_CHAT_KEEPALIVE_MS = 10_000;
@@ -1247,6 +1278,158 @@ export async function handleApiOrMediaRequest(
           "cache-control": "no-cache, no-transform",
           "x-accel-buffering": "no",
         },
+      });
+    }
+
+    if (pathname === "/api/push/config" && method === "GET") {
+      const vapid = options.vapidConfig !== undefined ? options.vapidConfig : getVapidConfig();
+      return json({
+        configured: Boolean(vapid),
+        publicKey: vapid ? vapid.publicKey : null,
+      });
+    }
+
+    if (pathname === "/api/push/subscription" && (method === "POST" || method === "DELETE")) {
+      const authHeader = request.headers.get("authorization");
+      const bearerToken =
+        authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+      if (!bearerToken) {
+        return json({ error: "Authentication required", code: "unauthorized" }, 401);
+      }
+
+      const claims = await verifyToken(bearerToken);
+      const subLimit = limiter.consume(`push-sub:${claims.uid}`, 20, MINUTE_MS, now);
+      if (!subLimit.allowed) {
+        return rateLimitedResponse(subLimit.retryAfterSeconds);
+      }
+
+      const rawBody = await readJson<unknown>(request);
+
+      if (method === "POST") {
+        const parsed = pushSubscriptionBodySchema.safeParse(rawBody);
+        if (!parsed.success) {
+          return json({ error: firstError(parsed.error), code: "invalid_subscription" }, 400);
+        }
+        const docId = computePushSubscriptionDocId(claims.uid, parsed.data.endpoint);
+        await upsertPushSubscriptionRest(
+          docId,
+          claims.uid,
+          parsed.data,
+          bearerToken,
+          options.firestoreFetch,
+        );
+        return json({ ok: true, id: docId }, 201);
+      }
+
+      const parsed = pushUnsubscribeBodySchema.safeParse(rawBody);
+      if (!parsed.success) {
+        return json({ error: firstError(parsed.error), code: "invalid_subscription" }, 400);
+      }
+      const docId = computePushSubscriptionDocId(claims.uid, parsed.data.endpoint);
+      await deletePushSubscriptionRest(docId, bearerToken, options.firestoreFetch);
+      return json({ ok: true }, 200);
+    }
+
+    if (pathname === "/api/push/send" && method === "POST") {
+      const authHeader = request.headers.get("authorization");
+      const bearerToken =
+        authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+      if (!bearerToken) {
+        return json({ error: "Authentication required", code: "unauthorized" }, 401);
+      }
+
+      const claims = await verifyToken(bearerToken);
+      if (!isAdminUid(claims.uid)) {
+        return json(
+          { error: "Only the administrator can send push notifications", code: "forbidden" },
+          403,
+        );
+      }
+
+      const sendLimit = limiter.consume(`push-send:${claims.uid}`, 30, MINUTE_MS, now);
+      if (!sendLimit.allowed) {
+        return rateLimitedResponse(sendLimit.retryAfterSeconds);
+      }
+
+      const rawBody = await readJson<unknown>(request);
+      const parsed = pushSendBodySchema.safeParse(rawBody);
+      if (!parsed.success) {
+        return json({ error: firstError(parsed.error), code: "invalid_push_request" }, 400);
+      }
+
+      const vapid = options.vapidConfig !== undefined ? options.vapidConfig : getVapidConfig();
+      if (!vapid) {
+        return json(
+          {
+            error: "Push notifications are not configured on the server yet",
+            code: "push_not_configured",
+          },
+          503,
+        );
+      }
+
+      const { type, id } = parsed.data;
+      let payload: WebPushMessagePayload | null = null;
+      let recipientUserId: string | undefined;
+
+      if (type === "announcement") {
+        const doc = await fetchNotificationDocRest(id, bearerToken, options.firestoreFetch);
+        if (!doc) {
+          return json({ error: "Announcement not found", code: "not_found" }, 404);
+        }
+        payload = buildAnnouncementPushPayload(id, doc);
+        if (!payload) {
+          return json(
+            { error: "Announcement is inactive or incomplete", code: "invalid_target" },
+            400,
+          );
+        }
+      } else {
+        const doc = await fetchFeedbackReplyDocRest(id, bearerToken, options.firestoreFetch);
+        if (!doc) {
+          return json({ error: "Feedback reply not found", code: "not_found" }, 404);
+        }
+        const recId = typeof doc["recipient_id"] === "string" ? doc["recipient_id"].trim() : "";
+        if (!/^[a-zA-Z0-9_-]{1,128}$/.test(recId)) {
+          return json(
+            { error: "Feedback reply recipient is invalid", code: "invalid_target" },
+            400,
+          );
+        }
+        recipientUserId = recId;
+        // Never include reply message content or excerpts in OS push notifications.
+        payload = buildFeedbackReplyPushPayload(id);
+      }
+
+      const subscriptions = await listPushSubscriptionsRest(bearerToken, {
+        ...(recipientUserId ? { userId: recipientUserId } : {}),
+        fetchImpl: options.firestoreFetch,
+      });
+
+      if (subscriptions.length === 0) {
+        return json({ ok: true, total: 0, sent: 0, removed: 0, failed: 0 });
+      }
+
+      const sendBatch =
+        options.sendPushBatch ?? ((subs, msg, cfg) => sendPushNotificationBatch(subs, msg, cfg));
+      const result = await sendBatch(subscriptions, payload, vapid);
+
+      let removed = 0;
+      if (result.deadSubscriptionIds.length > 0) {
+        await deletePushSubscriptionsByIdsRest(
+          result.deadSubscriptionIds,
+          bearerToken,
+          options.firestoreFetch,
+        );
+        removed = result.deadSubscriptionIds.length;
+      }
+
+      return json({
+        ok: true,
+        total: result.total,
+        sent: result.sent,
+        removed,
+        failed: result.failed,
       });
     }
 

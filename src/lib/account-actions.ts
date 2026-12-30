@@ -6,6 +6,7 @@ import {
 } from "@/lib/firebase-auth";
 import { mapFirebaseAuthError } from "@/lib/firebase-auth-helpers";
 import { clearAnalyticsCache } from "@/lib/analytics-cache";
+import { unsubscribeFromWebPush } from "@/lib/web-push-client";
 
 export const ACCOUNT_DELETION_REAUTH_MAX_AGE_MS = 5 * 60 * 1000;
 
@@ -88,8 +89,10 @@ export async function deleteMyAccount(input: DeleteMyAccountInput): Promise<{ su
 
     const freshIdToken = input.data.googleIdToken ?? (await fbUser.getIdToken(true));
 
+    await unsubscribeFromWebPush().catch(() => undefined);
+
     // Delete all Firestore documents (accounts, usernames, profiles, custom_links,
-    // social_link_settings, profile_events) and Storage/media chunks while still authenticated.
+    // social_link_settings, profile_events, push_subscriptions) and Storage/media chunks while still authenticated.
     await deleteAccountFirestore();
 
     // Notify server to revoke session cookies, clean up local store/media if active,

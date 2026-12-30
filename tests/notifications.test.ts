@@ -128,7 +128,7 @@ describe("Notification Center pure state & Firestore rules invariants", () => {
     assert.match(rules, /match \/notification_states\/\{userId\}[\s\S]*allow list:\s*if false;/);
     assert.match(
       rules,
-      /match \/notifications\/\{notificationId\}[\s\S]*allow create, update, delete:\s*if false;/,
+      /match \/notifications\/\{notificationId\}[\s\S]*allow create:\s*if isFeedbackAdmin\(\)[\s\S]*allow update, delete:\s*if false;/,
     );
   });
 

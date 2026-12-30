@@ -20,6 +20,7 @@ import { authApi } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
 import { isFeedbackAdmin } from "@/lib/feedbacks-logic";
 import { signOutFirebaseGoogle } from "@/lib/firebase-auth";
+import { unsubscribeFromWebPush } from "@/lib/web-push-client";
 import { ensureProfileFontsLoaded } from "@/lib/font-loading";
 import { useMyProfile } from "@/hooks/use-my-profile";
 
@@ -149,6 +150,7 @@ function DashboardLayout() {
   }, [loading, user?.id, profile?.id]);
 
   async function logout() {
+    await unsubscribeFromWebPush().catch(() => undefined);
     await Promise.all([authApi.signOut(), signOutFirebaseGoogle()]);
     navigate({ to: "/" });
   }

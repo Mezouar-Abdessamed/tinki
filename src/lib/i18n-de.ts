@@ -1579,4 +1579,56 @@ export const DE: Record<string, string> = {
   "Top platform": "Top-Plattform",
   "Total views": "Aufrufe gesamt",
   Other: "Andere",
+  "Pop-up was blocked. Allow pop-ups in Safari settings or open this page in Safari, or sign in with email instead":
+    "Das Pop-up wurde blockiert. Erlaube Pop-ups in den Safari-Einstellungen, öffne diese Seite in Safari oder melde dich stattdessen per E-Mail an",
+  "Pop-up was blocked. Allow pop-ups and try again, or sign in with email":
+    "Das Pop-up wurde blockiert. Erlaube Pop-ups und versuche es erneut, oder melde dich per E-Mail an",
+  "Safari is blocking storage needed for Google sign-in. Open this page in a regular tab (not Private Browsing), or turn off Prevent Cross-Site Tracking in Settings → Safari":
+    "Safari blockiert den für die Google-Anmeldung benötigten Speicher. Öffne diese Seite in einem normalen Tab (nicht im privaten Modus) oder deaktiviere „Cross-Sitetracking verhindern“ unter Einstellungen → Safari",
+  "Google sign-in is not supported in this browser view. Open this page in Safari and try again":
+    "Die Google-Anmeldung wird in dieser Browseransicht nicht unterstützt. Öffne diese Seite in Safari und versuche es erneut",
+  "Sign-in could not finish. On iPhone, try opening this page in a regular Safari tab and turning off Prevent Cross-Site Tracking in Settings → Safari":
+    "Die Anmeldung konnte nicht abgeschlossen werden. Öffne diese Seite auf dem iPhone in einem normalen Safari-Tab und deaktiviere „Cross-Sitetracking verhindern“ unter Einstellungen → Safari",
+  "Google blocks sign-in inside in-app browsers. Tap the menu and choose Open in Safari to sign in with Google":
+    "Google blockiert die Anmeldung in In-App-Browsern. Tippe auf das Menü und wähle „In Safari öffnen“, um dich mit Google anzumelden",
+  "Google blocks sign-in inside in-app browsers. Open this page in Safari to continue with Google.":
+    "Google blockiert die Anmeldung in In-App-Browsern. Öffne diese Seite in Safari, um mit Google fortzufahren.",
+  "Copy link for Safari": "Link für Safari kopieren",
+  "Link copied": "Link kopiert",
+  "Link copied — paste it into Safari to sign in with Google":
+    "Link kopiert — füge ihn in Safari ein, um dich mit Google anzumelden",
+  "Couldn't copy link. Tap the menu and choose Open in Safari":
+    "Link konnte nicht kopiert werden. Tippe auf das Menü und wähle „In Safari öffnen“",
+  "On iPhone, tap Share then Add to Home Screen to enable pop-up alerts.":
+    "Tippe auf dem iPhone auf Teilen und dann auf „Zum Home-Bildschirm“, um Pop-up-Mitteilungen zu aktivieren.",
+  "Pop-up alerts blocked in settings": "Pop-up-Mitteilungen in den Einstellungen blockiert",
+  "Pop-up alerts are on": "Pop-up-Mitteilungen sind aktiv",
+  "Get pop-up alerts on this device": "Pop-up-Mitteilungen auf diesem Gerät erhalten",
+  "Turn off": "Ausschalten",
+  Enable: "Aktivieren",
+  "Enabling…": "Wird aktiviert…",
+  "Pop-up notifications enabled": "Pop-up-Mitteilungen aktiviert",
+  "Pop-up notifications turned off": "Pop-up-Mitteilungen ausgeschaltet",
+  "Notifications are blocked in your browser settings":
+    "Mitteilungen sind in deinen Browsereinstellungen blockiert",
+  "Could not enable pop-up notifications": "Pop-up-Mitteilungen konnten nicht aktiviert werden",
+  "Could not turn off pop-up notifications":
+    "Pop-up-Mitteilungen konnten nicht ausgeschaltet werden",
+  "New announcement": "Neue Ankündigung",
+  "Publishes to the Notifications menu and sends a push alert to subscribed devices.":
+    "Erscheint im Benachrichtigungsmenü und sendet eine Push-Mitteilung an abonnierte Geräte.",
+  Title: "Titel",
+  "What's new in Tinki?": "Was gibt es Neues bei Tinki?",
+  Category: "Kategorie",
+  Message: "Nachricht",
+  "Write a short announcement for all users…": "Schreibe eine kurze Ankündigung für alle Nutzer…",
+  "Publishing…": "Wird veröffentlicht…",
+  "Publish & notify": "Veröffentlichen & benachrichtigen",
+  "Enter both a title and a message": "Bitte gib Titel und Nachricht ein",
+  "Announcement published": "Ankündigung veröffentlicht",
+  "Announcement published (push alerts not configured yet)":
+    "Ankündigung veröffentlicht (Push-Mitteilungen noch nicht eingerichtet)",
+  "Announcement published (push delivery failed)":
+    "Ankündigung veröffentlicht (Push-Zustellung fehlgeschlagen)",
+  "Could not publish announcement": "Ankündigung konnte nicht veröffentlicht werden",
 };

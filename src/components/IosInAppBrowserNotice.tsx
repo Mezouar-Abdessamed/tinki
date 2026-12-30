@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { isCurrentIosInAppBrowser } from "@/lib/firebase-auth";
+import { useLanguage } from "@/lib/i18n";
 
 function copyCurrentUrl(): boolean {
   if (typeof window === "undefined") return false;
@@ -33,6 +34,7 @@ function copyCurrentUrl(): boolean {
 }
 
 export function IosInAppBrowserNotice() {
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -45,34 +47,35 @@ export function IosInAppBrowserNotice() {
   function handleCopy() {
     if (copyCurrentUrl()) {
       setCopied(true);
-      toast.success("Link copied — paste it into Safari to sign in with Google");
+      toast.success(t("Link copied — paste it into Safari to sign in with Google"));
       window.setTimeout(() => setCopied(false), 2000);
     } else {
-      toast.error("Couldn't copy link. Tap the menu and choose Open in Safari");
+      toast.error(t("Couldn't copy link. Tap the menu and choose Open in Safari"));
     }
   }
 
   return (
     <div
       role="note"
-      className="mt-3 rounded-lg bg-amber-500/10 px-3.5 py-3 text-xs leading-relaxed text-amber-900 dark:bg-amber-400/10 dark:text-amber-200"
+      className="mt-3 rounded-lg bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-900 dark:bg-amber-400/10 dark:text-amber-200"
     >
       <div className="flex items-start gap-2">
-        <ExternalLink className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+        <ExternalLink className="mt-1 size-3.5 shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1 space-y-2">
           <p>
-            Google blocks sign-in inside in-app browsers. Open this page in{" "}
-            <strong className="font-semibold">Safari</strong> to continue with Google.
+            {t(
+              "Google blocks sign-in inside in-app browsers. Open this page in Safari to continue with Google.",
+            )}
           </p>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={handleCopy}
-            className="h-8 gap-1.5 rounded-md bg-background/80 px-2.5 text-xs"
+            className="h-8 gap-2 rounded-md bg-background/80 px-3 text-xs"
           >
             {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-            <span>{copied ? "Link copied" : "Copy link for Safari"}</span>
+            <span>{t(copied ? "Link copied" : "Copy link for Safari")}</span>
           </Button>
         </div>
       </div>

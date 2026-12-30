@@ -22,6 +22,8 @@ import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardAccountRouteImport } from './routes/dashboard.account'
 import { Route as DashboardCustomizeRouteImport } from './routes/dashboard.customize'
 import { Route as DashboardCustomizeQrCodeRouteImport } from './routes/dashboard.customize-qr-code'
+import { Route as DashboardFeedbackRouteImport } from './routes/dashboard.feedback'
+import { Route as DashboardFeedbacksRouteImport } from './routes/dashboard.feedbacks'
 import { Route as DashboardInformationsRouteImport } from './routes/dashboard.informations'
 import { Route as DashboardLinksRouteImport } from './routes/dashboard.links'
 import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
@@ -93,6 +95,16 @@ const DashboardCustomizeQrCodeRoute =
     path: '/customize-qr-code',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardFeedbackRoute = DashboardFeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardFeedbacksRoute = DashboardFeedbacksRouteImport.update({
+  id: '/feedbacks',
+  path: '/feedbacks',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardInformationsRoute = DashboardInformationsRouteImport.update({
   id: '/informations',
   path: '/informations',
@@ -127,6 +139,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/account': typeof DashboardAccountRoute
   '/dashboard/customize': typeof DashboardCustomizeRoute
   '/dashboard/customize-qr-code': typeof DashboardCustomizeQrCodeRoute
+  '/dashboard/feedback': typeof DashboardFeedbackRoute
+  '/dashboard/feedbacks': typeof DashboardFeedbacksRoute
   '/dashboard/informations': typeof DashboardInformationsRoute
   '/dashboard/links': typeof DashboardLinksRoute
   '/dashboard/profile': typeof DashboardProfileRoute
@@ -145,6 +159,8 @@ export interface FileRoutesByTo {
   '/dashboard/account': typeof DashboardAccountRoute
   '/dashboard/customize': typeof DashboardCustomizeRoute
   '/dashboard/customize-qr-code': typeof DashboardCustomizeQrCodeRoute
+  '/dashboard/feedback': typeof DashboardFeedbackRoute
+  '/dashboard/feedbacks': typeof DashboardFeedbacksRoute
   '/dashboard/informations': typeof DashboardInformationsRoute
   '/dashboard/links': typeof DashboardLinksRoute
   '/dashboard/profile': typeof DashboardProfileRoute
@@ -165,6 +181,8 @@ export interface FileRoutesById {
   '/dashboard/account': typeof DashboardAccountRoute
   '/dashboard/customize': typeof DashboardCustomizeRoute
   '/dashboard/customize-qr-code': typeof DashboardCustomizeQrCodeRoute
+  '/dashboard/feedback': typeof DashboardFeedbackRoute
+  '/dashboard/feedbacks': typeof DashboardFeedbacksRoute
   '/dashboard/informations': typeof DashboardInformationsRoute
   '/dashboard/links': typeof DashboardLinksRoute
   '/dashboard/profile': typeof DashboardProfileRoute
@@ -186,6 +204,8 @@ export interface FileRouteTypes {
     | '/dashboard/account'
     | '/dashboard/customize'
     | '/dashboard/customize-qr-code'
+    | '/dashboard/feedback'
+    | '/dashboard/feedbacks'
     | '/dashboard/informations'
     | '/dashboard/links'
     | '/dashboard/profile'
@@ -204,6 +224,8 @@ export interface FileRouteTypes {
     | '/dashboard/account'
     | '/dashboard/customize'
     | '/dashboard/customize-qr-code'
+    | '/dashboard/feedback'
+    | '/dashboard/feedbacks'
     | '/dashboard/informations'
     | '/dashboard/links'
     | '/dashboard/profile'
@@ -223,6 +245,8 @@ export interface FileRouteTypes {
     | '/dashboard/account'
     | '/dashboard/customize'
     | '/dashboard/customize-qr-code'
+    | '/dashboard/feedback'
+    | '/dashboard/feedbacks'
     | '/dashboard/informations'
     | '/dashboard/links'
     | '/dashboard/profile'
@@ -335,6 +359,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCustomizeQrCodeRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/feedback': {
+      id: '/dashboard/feedback'
+      path: '/feedback'
+      fullPath: '/dashboard/feedback'
+      preLoaderRoute: typeof DashboardFeedbackRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/feedbacks': {
+      id: '/dashboard/feedbacks'
+      path: '/feedbacks'
+      fullPath: '/dashboard/feedbacks'
+      preLoaderRoute: typeof DashboardFeedbacksRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/informations': {
       id: '/dashboard/informations'
       path: '/informations'
@@ -370,6 +408,8 @@ interface DashboardRouteChildren {
   DashboardAccountRoute: typeof DashboardAccountRoute
   DashboardCustomizeRoute: typeof DashboardCustomizeRoute
   DashboardCustomizeQrCodeRoute: typeof DashboardCustomizeQrCodeRoute
+  DashboardFeedbackRoute: typeof DashboardFeedbackRoute
+  DashboardFeedbacksRoute: typeof DashboardFeedbacksRoute
   DashboardInformationsRoute: typeof DashboardInformationsRoute
   DashboardLinksRoute: typeof DashboardLinksRoute
   DashboardProfileRoute: typeof DashboardProfileRoute
@@ -381,6 +421,8 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardAccountRoute: DashboardAccountRoute,
   DashboardCustomizeRoute: DashboardCustomizeRoute,
   DashboardCustomizeQrCodeRoute: DashboardCustomizeQrCodeRoute,
+  DashboardFeedbackRoute: DashboardFeedbackRoute,
+  DashboardFeedbacksRoute: DashboardFeedbacksRoute,
   DashboardInformationsRoute: DashboardInformationsRoute,
   DashboardLinksRoute: DashboardLinksRoute,
   DashboardProfileRoute: DashboardProfileRoute,

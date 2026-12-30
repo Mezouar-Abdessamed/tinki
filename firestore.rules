@@ -466,8 +466,34 @@ service cloud.firestore {
 
     function isFeedbackAdmin() {
       return isVerifiedUser()
-        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
-        && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username == 'abdessamed';
+        && request.auth.uid == '0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2';
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['title', 'message', 'category', 'active', 'created_at'])
+        && data.keys().hasOnly(['title', 'message', 'category', 'active', 'created_at', 'audience'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 800
+        && data.category is string && data.category in ['update', 'issue', 'info']
+        && data.active is bool
+        && data.created_at is timestamp
+        && (!('audience' in data) || (data.audience is string && data.audience in ['all', 'early_supporters', 'verified', 'non_admin']));
+    }
+
+    function isValidPushSubscription(data, subscriptionId) {
+      return data.keys().hasAll(['id', 'user_id', 'endpoint', 'keys', 'created_at', 'updated_at'])
+        && data.keys().hasOnly(['id', 'user_id', 'endpoint', 'keys', 'created_at', 'updated_at'])
+        && data.id == subscriptionId
+        && data.user_id == request.auth.uid
+        && data.endpoint is string && data.endpoint.size() >= 16 && data.endpoint.size() <= 1024
+        && data.endpoint.matches('^https://.*')
+        && data.keys is map
+        && data.keys.keys().hasAll(['p256dh', 'auth'])
+        && data.keys.keys().hasOnly(['p256dh', 'auth'])
+        && data.keys.p256dh is string && data.keys.p256dh.size() >= 16 && data.keys.p256dh.size() <= 256
+        && data.keys.auth is string && data.keys.auth.size() >= 8 && data.keys.auth.size() <= 128
+        && data.created_at is timestamp
+        && data.updated_at is timestamp;
     }
 
     function isValidFeedback(data, feedbackId) {
@@ -745,11 +771,40 @@ service cloud.firestore {
       }
     }
 
-    // Published product updates and service notices (signed-in active reads only; console/admin authored)
+    // Published product updates and service notices (signed-in active reads; verified admin creates)
     match /notifications/{notificationId} {
       allow get: if isSignedIn() && isValidId(notificationId) && existing().active == true;
       allow list: if isSignedIn() && resource.data.active == true;
-      allow create, update, delete: if false;
+      allow create: if isFeedbackAdmin()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().active == true
+        && incoming().created_at == request.time;
+      allow update, delete: if false;
+    }
+
+    // Per-device Web Push subscriptions (owner CRUD; verified admin reads and cleans up dead entries)
+    match /push_subscriptions/{subscriptionId} {
+      allow get: if isValidId(subscriptionId)
+        && (isFeedbackAdmin() || (isVerifiedUser() && existing().user_id == request.auth.uid));
+      allow list: if isFeedbackAdmin()
+        || (isVerifiedUser() && resource.data.user_id == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(subscriptionId)
+        && isValidPushSubscription(incoming(), subscriptionId)
+        && incoming().created_at == request.time
+        && incoming().updated_at == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(subscriptionId)
+        && isValidPushSubscription(incoming(), subscriptionId)
+        && existing().user_id == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().user_id == existing().user_id
+        && incoming().created_at == existing().created_at
+        && incoming().updated_at == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['endpoint', 'keys', 'updated_at']);
+      allow delete: if isValidId(subscriptionId)
+        && (isFeedbackAdmin() || (isVerifiedUser() && existing().user_id == request.auth.uid));
     }
 
     // Owner-only per-user notification read and deletion tracking state

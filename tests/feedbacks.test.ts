@@ -98,9 +98,11 @@ const SAMPLE_RATINGS: AppRatingRecord[] = [
 ];
 
 describe("separated app rating and feedback logic", () => {
-  it("recognizes only @abdessamed as feedback admin", () => {
-    expect(isFeedbackAdmin({ username: "abdessamed" })).toBe(true);
-    expect(isFeedbackAdmin({ username: " Abdessamed " })).toBe(true);
+  it("recognizes only the admin UID as feedback admin", () => {
+    expect(isFeedbackAdmin({ id: "0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2" })).toBe(true);
+    expect(isFeedbackAdmin({ uid: "0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2" })).toBe(true);
+    expect(isFeedbackAdmin({ id: "other-uid", username: "abdessamed" })).toBe(false);
+    expect(isFeedbackAdmin({ username: "abdessamed" })).toBe(false);
     expect(isFeedbackAdmin({ username: "otheruser" })).toBe(false);
     expect(isFeedbackAdmin(null)).toBe(false);
     expect(isFeedbackAdmin(undefined)).toBe(false);

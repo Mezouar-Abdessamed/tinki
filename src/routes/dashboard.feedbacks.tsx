@@ -20,7 +20,9 @@ import { ExpandingButton } from "@/components/ExpandingButton";
 import { FlipList } from "@/components/FlipList";
 import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { useUndo } from "@/components/UndoProvider";
+import { AdminAnnouncementComposer } from "@/components/dashboard/AdminAnnouncementComposer";
 import { FeedbackAvatar } from "@/components/dashboard/FeedbackAvatar";
+import { triggerPushNotification } from "@/lib/web-push-client";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -217,6 +219,7 @@ function FeedbackRow({
       onReplySaved(saved);
       setComposerOpen(false);
       toast.success(t("Reply sent"));
+      void triggerPushNotification("feedback_reply", saved.feedbackId);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Couldn't send reply";
       setReplyError(msg);
@@ -670,6 +673,8 @@ function FeedbacksPage() {
           {t("Refresh")}
         </Button>
       </header>
+
+      <AdminAnnouncementComposer />
 
       {/* Section 1: Separate App Ratings (one editable rating per user) */}
       <section aria-labelledby="ratings-heading" className="space-y-4">

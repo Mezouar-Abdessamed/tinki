@@ -3,6 +3,7 @@ export const APP_RATINGS_COLLECTION = "app_ratings";
 export const FEEDBACK_REPLIES_COLLECTION = "feedback_replies";
 export const FEEDBACK_READ_STATES_COLLECTION = "feedback_read_states";
 export const FEEDBACK_ADMIN_USERNAME = "abdessamed";
+export const FEEDBACK_ADMIN_UID = "0mEQDfkiBqZlbV2TPXL0pBhR6ZQ2";
 export const FEEDBACK_MESSAGE_MIN = 3;
 export const FEEDBACK_MESSAGE_MAX = 600;
 export const FEEDBACK_REPLY_MAX = 600;
@@ -80,9 +81,15 @@ export interface FeedbackReadState {
   lastSeenAt: number;
 }
 
-export function isFeedbackAdmin(profile: { username?: string | null } | null | undefined): boolean {
-  if (!profile?.username) return false;
-  return profile.username.trim().toLowerCase() === FEEDBACK_ADMIN_USERNAME;
+export function isAdminUid(uid: string | null | undefined): boolean {
+  return Boolean(uid && uid.trim() === FEEDBACK_ADMIN_UID);
+}
+
+export function isFeedbackAdmin(
+  profile: { id?: string | null; uid?: string | null; username?: string | null } | null | undefined,
+): boolean {
+  if (!profile) return false;
+  return isAdminUid(profile.id ?? profile.uid);
 }
 
 export function normalizeFeedbackCategory(raw: unknown): FeedbackCategory {

@@ -1698,14 +1698,15 @@ export async function deleteAccountFirestore(): Promise<void> {
       await batch.commit();
     }
 
-    const [eventsSnap, linksSnap, settingsSnap, feedbacksSnap, repliesSnap] = await Promise.all([
-      getDocs(query(collection(db, "profile_events"), where("profile_id", "==", uid))),
-      getDocs(query(collection(db, "custom_links"), where("profile_id", "==", uid))),
-      getDocs(query(collection(db, "social_link_settings"), where("profile_id", "==", uid))),
-      getDocs(query(collection(db, "feedbacks"), where("user_id", "==", uid))),
-      getDocs(query(collection(db, "feedback_replies"), where("recipient_id", "==", uid))),
-    ]);
-
+    const [eventsSnap, linksSnap, settingsSnap, feedbacksSnap, repliesSnap, pushSubsSnap] =
+      await Promise.all([
+        getDocs(query(collection(db, "profile_events"), where("profile_id", "==", uid))),
+        getDocs(query(collection(db, "custom_links"), where("profile_id", "==", uid))),
+        getDocs(query(collection(db, "social_link_settings"), where("profile_id", "==", uid))),
+        getDocs(query(collection(db, "feedbacks"), where("user_id", "==", uid))),
+        getDocs(query(collection(db, "feedback_replies"), where("recipient_id", "==", uid))),
+        getDocs(query(collection(db, "push_subscriptions"), where("user_id", "==", uid))),
+      ]);
     const accountData = accountSnap.exists() ? accountSnap.data() : undefined;
     const claimedUsernames = new Set<string>();
     if (profile?.username) claimedUsernames.add(profile.username.toLowerCase());
@@ -1719,6 +1720,7 @@ export async function deleteAccountFirestore(): Promise<void> {
       ...settingsSnap.docs.map((d) => d.ref),
       ...feedbacksSnap.docs.map((d) => d.ref),
       ...repliesSnap.docs.map((d) => d.ref),
+      ...pushSubsSnap.docs.map((d) => d.ref),
       ...[...claimedUsernames].map((uname) => doc(db, "usernames", uname)),
       doc(db, "profiles", uid),
       doc(db, "accounts", uid),
@@ -1734,5 +1736,35 @@ export async function deleteAccountFirestore(): Promise<void> {
     clearAnalyticsCache(uid);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `accounts/${uid}`);
+  }
+}
+
+export async function createAnnouncementFirestore(input: {
+  title: string;
+  message: string;
+  category: "update" | "issue" | "info";
+}): Promise<{ id: string }> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error("Please sign in to publish announcements");
+  }
+  const title = input.title.trim().slice(0, 120);
+  const message = input.message.trim().slice(0, 800);
+  if (!title || !message) {
+    throw new Error("Enter both a title and a message");
+  }
+  const id = `ann-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  try {
+    await setDoc(doc(db, "notifications", id), {
+      title,
+      message,
+      category: input.category,
+      active: true,
+      audience: "all",
+      created_at: serverTimestamp(),
+    });
+    return { id };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `notifications/${id}`);
   }
 }

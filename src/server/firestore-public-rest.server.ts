@@ -610,25 +610,27 @@ export async function deleteUserDataFromFirestoreRest(
     deletedPaths.push(...batchPaths);
   }
 
-  const [eventDocs, linkDocs, settingDocs, feedbackDocs, replyDocs] = await Promise.all([
-    runFirestoreStructuredQueryRest("profile_events", "profile_id", uid, bearerToken, fetchImpl),
-    runFirestoreStructuredQueryRest("custom_links", "profile_id", uid, bearerToken, fetchImpl),
-    runFirestoreStructuredQueryRest(
-      "social_link_settings",
-      "profile_id",
-      uid,
-      bearerToken,
-      fetchImpl,
-    ),
-    runFirestoreStructuredQueryRest("feedbacks", "user_id", uid, bearerToken, fetchImpl),
-    runFirestoreStructuredQueryRest(
-      "feedback_replies",
-      "recipient_id",
-      uid,
-      bearerToken,
-      fetchImpl,
-    ),
-  ]);
+  const [eventDocs, linkDocs, settingDocs, feedbackDocs, replyDocs, pushSubDocs] =
+    await Promise.all([
+      runFirestoreStructuredQueryRest("profile_events", "profile_id", uid, bearerToken, fetchImpl),
+      runFirestoreStructuredQueryRest("custom_links", "profile_id", uid, bearerToken, fetchImpl),
+      runFirestoreStructuredQueryRest(
+        "social_link_settings",
+        "profile_id",
+        uid,
+        bearerToken,
+        fetchImpl,
+      ),
+      runFirestoreStructuredQueryRest("feedbacks", "user_id", uid, bearerToken, fetchImpl),
+      runFirestoreStructuredQueryRest(
+        "feedback_replies",
+        "recipient_id",
+        uid,
+        bearerToken,
+        fetchImpl,
+      ),
+      runFirestoreStructuredQueryRest("push_subscriptions", "user_id", uid, bearerToken, fetchImpl),
+    ]);
 
   const remainingPaths: string[] = [
     ...eventDocs.map((d) => `profile_events/${d.id}`),
@@ -636,6 +638,7 @@ export async function deleteUserDataFromFirestoreRest(
     ...settingDocs.map((d) => `social_link_settings/${d.id}`),
     ...feedbackDocs.map((d) => `feedbacks/${d.id}`),
     ...replyDocs.map((d) => `feedback_replies/${d.id}`),
+    ...pushSubDocs.map((d) => `push_subscriptions/${d.id}`),
   ];
 
   const claimedUsernames = new Set<string>();
@@ -658,4 +661,231 @@ export async function deleteUserDataFromFirestoreRest(
   invalidateMediaCacheForUser(uid);
 
   return { deletedPaths };
+}
+
+export async function fetchNotificationDocRest(
+  notificationId: string,
+  bearerToken: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Record<string, unknown> | null> {
+  return fetchFirestoreDocRest(
+    `notifications/${encodeURIComponent(notificationId)}`,
+    bearerToken,
+    fetchImpl,
+  );
+}
+
+export async function fetchFeedbackReplyDocRest(
+  feedbackId: string,
+  bearerToken: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Record<string, unknown> | null> {
+  return fetchFirestoreDocRest(
+    `feedback_replies/${encodeURIComponent(feedbackId)}`,
+    bearerToken,
+    fetchImpl,
+  );
+}
+
+export async function upsertPushSubscriptionRest(
+  subscriptionId: string,
+  userId: string,
+  subscription: { endpoint: string; keys: { p256dh: string; auth: string } },
+  bearerToken: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<void> {
+  const docPath = `push_subscriptions/${encodeURIComponent(subscriptionId)}`;
+  const existing = await fetchFirestoreDocRest(docPath, bearerToken, fetchImpl).catch(() => null);
+  const documentsRoot = `projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents`;
+  const url = `${firestoreBaseUrl()}:commit?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+
+  const fieldTransforms = existing
+    ? [{ fieldPath: "updated_at", setToServerValue: "REQUEST_TIME" }]
+    : [
+        { fieldPath: "created_at", setToServerValue: "REQUEST_TIME" },
+        { fieldPath: "updated_at", setToServerValue: "REQUEST_TIME" },
+      ];
+
+  const write: Record<string, unknown> = {
+    update: {
+      name: `${documentsRoot}/${docPath}`,
+      fields: {
+        id: { stringValue: subscriptionId },
+        user_id: { stringValue: userId },
+        endpoint: { stringValue: subscription.endpoint },
+        keys: {
+          mapValue: {
+            fields: {
+              p256dh: { stringValue: subscription.keys.p256dh },
+              auth: { stringValue: subscription.keys.auth },
+            },
+          },
+        },
+      },
+    },
+    updateMask: {
+      fieldPaths: existing ? ["endpoint", "keys"] : ["id", "user_id", "endpoint", "keys"],
+    },
+    updateTransforms: fieldTransforms,
+  };
+
+  let res: Response;
+  try {
+    res = await fetchImpl(url, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        Authorization: `Bearer ${bearerToken}`,
+      },
+      body: JSON.stringify({ writes: [write] }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch (err) {
+    console.error("[FirestoreREST] Network error saving push subscription:", err);
+    throw new StoreError("Unable to reach Firestore", 502, "firestore_unavailable");
+  }
+
+  if (res.status === 401 || res.status === 403) {
+    throw new StoreError(
+      "Permission denied saving push subscription",
+      res.status,
+      "permission_denied",
+    );
+  }
+  if (!res.ok) {
+    console.error("[FirestoreREST] Error saving push subscription:", res.status);
+    throw new StoreError("Failed to save push subscription", 502, "firestore_unavailable");
+  }
+}
+
+export async function deletePushSubscriptionRest(
+  subscriptionId: string,
+  bearerToken: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<void> {
+  await commitFirestoreDeletesRest(
+    [`push_subscriptions/${encodeURIComponent(subscriptionId)}`],
+    bearerToken,
+    fetchImpl,
+  );
+}
+
+export async function deletePushSubscriptionsByIdsRest(
+  subscriptionIds: readonly string[],
+  bearerToken: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<void> {
+  if (subscriptionIds.length === 0) return;
+  await commitFirestoreDeletesRest(
+    subscriptionIds.map((id) => `push_subscriptions/${encodeURIComponent(id)}`),
+    bearerToken,
+    fetchImpl,
+  );
+}
+
+function parsePushSubscriptionDoc(
+  id: string,
+  data: Record<string, unknown>,
+): { id: string; userId: string; endpoint: string; keys: { p256dh: string; auth: string } } | null {
+  const userId = typeof data["user_id"] === "string" ? data["user_id"] : "";
+  const endpoint = typeof data["endpoint"] === "string" ? data["endpoint"] : "";
+  const rawKeys =
+    typeof data["keys"] === "object" && data["keys"] !== null
+      ? (data["keys"] as Record<string, unknown>)
+      : null;
+  const p256dh = rawKeys && typeof rawKeys["p256dh"] === "string" ? rawKeys["p256dh"] : "";
+  const auth = rawKeys && typeof rawKeys["auth"] === "string" ? rawKeys["auth"] : "";
+  if (!id || !userId || !endpoint || !p256dh || !auth) return null;
+  return { id, userId, endpoint, keys: { p256dh, auth } };
+}
+
+export async function listPushSubscriptionsRest(
+  bearerToken: string,
+  options: {
+    userId?: string | undefined;
+    fetchImpl?: typeof fetch | undefined;
+  } = {},
+): Promise<
+  Array<{ id: string; userId: string; endpoint: string; keys: { p256dh: string; auth: string } }>
+> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+
+  if (options.userId) {
+    const docs = await runFirestoreStructuredQueryRest(
+      "push_subscriptions",
+      "user_id",
+      options.userId,
+      bearerToken,
+      fetchImpl,
+    );
+    const out: Array<{
+      id: string;
+      userId: string;
+      endpoint: string;
+      keys: { p256dh: string; auth: string };
+    }> = [];
+    for (const d of docs) {
+      const parsed = parsePushSubscriptionDoc(d.id, d.data);
+      if (parsed) out.push(parsed);
+    }
+    return out;
+  }
+
+  const out: Array<{
+    id: string;
+    userId: string;
+    endpoint: string;
+    keys: { p256dh: string; auth: string };
+  }> = [];
+  let pageToken = "";
+  const maxPages = 10;
+
+  for (let page = 0; page < maxPages; page += 1) {
+    const params = new URLSearchParams({
+      key: firebaseConfig.apiKey,
+      pageSize: "200",
+    });
+    if (pageToken) params.set("pageToken", pageToken);
+    const url = `${firestoreBaseUrl()}/push_subscriptions?${params.toString()}`;
+
+    let res: Response;
+    try {
+      res = await fetchImpl(url, {
+        headers: { Authorization: `Bearer ${bearerToken}` },
+        signal: AbortSignal.timeout(8_000),
+      });
+    } catch (err) {
+      console.error("[FirestoreREST] Network error listing push subscriptions:", err);
+      throw new StoreError("Unable to reach Firestore", 502, "firestore_unavailable");
+    }
+
+    if (res.status === 401 || res.status === 403) {
+      throw new StoreError(
+        "Permission denied reading push subscriptions",
+        res.status,
+        "permission_denied",
+      );
+    }
+    if (!res.ok) {
+      console.error("[FirestoreREST] Error listing push subscriptions:", res.status);
+      throw new StoreError("Failed to list push subscriptions", 502, "firestore_unavailable");
+    }
+
+    const body = (await res.json()) as {
+      documents?: FirestoreDocument[];
+      nextPageToken?: string;
+    };
+    for (const docItem of body.documents ?? []) {
+      const name = docItem.name ?? "";
+      const id = name.split("/").pop() ?? "";
+      if (!docItem.fields || !id) continue;
+      const parsed = parsePushSubscriptionDoc(id, decodeFields(docItem.fields));
+      if (parsed) out.push(parsed);
+    }
+
+    if (!body.nextPageToken) break;
+    pageToken = body.nextPageToken;
+  }
+
+  return out;
 }

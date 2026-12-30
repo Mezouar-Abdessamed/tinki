@@ -50,20 +50,39 @@ describe("iOS Google sign-in helpers", () => {
     expect(isIosInAppBrowser(ANDROID_CHROME_UA)).toBe(false);
   });
 
-  it("falls back to redirect only for eligible errors in top-level windows", () => {
-    expect(shouldFallbackToGoogleRedirect("auth/popup-blocked", true)).toBe(true);
+  it("falls back to redirect only for network failures on non-iOS top-level windows", () => {
+    expect(shouldFallbackToGoogleRedirect("auth/network-request-failed", true, false)).toBe(true);
+    expect(shouldFallbackToGoogleRedirect("auth/network-request-failed", true, true)).toBe(false);
+    expect(shouldFallbackToGoogleRedirect("auth/network-request-failed", false, false)).toBe(false);
+    expect(shouldFallbackToGoogleRedirect("auth/popup-blocked", true, false)).toBe(false);
+    expect(shouldFallbackToGoogleRedirect("auth/popup-blocked", true, true)).toBe(false);
     expect(
-      shouldFallbackToGoogleRedirect("auth/operation-not-supported-in-this-environment", true),
-    ).toBe(true);
-    expect(shouldFallbackToGoogleRedirect("auth/network-request-failed", true)).toBe(true);
-    expect(shouldFallbackToGoogleRedirect("auth/popup-blocked", false)).toBe(false);
-    expect(shouldFallbackToGoogleRedirect("auth/popup-closed-by-user", true)).toBe(false);
-    expect(shouldFallbackToGoogleRedirect("auth/web-storage-unsupported", true)).toBe(false);
-    expect(shouldFallbackToGoogleRedirect("auth/unauthorized-domain", true)).toBe(false);
+      shouldFallbackToGoogleRedirect(
+        "auth/operation-not-supported-in-this-environment",
+        true,
+        true,
+      ),
+    ).toBe(false);
+    expect(shouldFallbackToGoogleRedirect("auth/popup-closed-by-user", true, false)).toBe(false);
+    expect(shouldFallbackToGoogleRedirect("auth/web-storage-unsupported", true, false)).toBe(false);
+    expect(shouldFallbackToGoogleRedirect("auth/unauthorized-domain", true, false)).toBe(false);
   });
 
-  it("maps iPhone-specific Firebase Auth errors to actionable Safari messages", () => {
-    expect(mapFirebaseAuthError({ code: "auth/popup-blocked" }).message).toContain("Safari");
+  it("maps auth/popup-blocked to Safari wording only on iOS and generic wording elsewhere", () => {
+    const iosBlocked = mapFirebaseAuthError({ code: "auth/popup-blocked" }, "Google", {
+      isIos: true,
+    }).message;
+    expect(iosBlocked).toContain("Safari");
+    expect(iosBlocked).toContain("email");
+
+    const otherBlocked = mapFirebaseAuthError({ code: "auth/popup-blocked" }, "Google", {
+      isIos: false,
+    }).message;
+    expect(otherBlocked).toBe(
+      "Pop-up was blocked. Allow pop-ups and try again, or sign in with email",
+    );
+    expect(otherBlocked).not.toContain("Safari");
+
     expect(mapFirebaseAuthError({ code: "auth/web-storage-unsupported" }).message).toContain(
       "Prevent Cross-Site Tracking",
     );
@@ -170,19 +189,22 @@ describe("iOS Google sign-in runtime flows", () => {
     expect(signInWithRedirect).not.toHaveBeenCalled();
   });
 
-  it("uses redirect directly in iOS standalone PWA mode", async () => {
+  it("keeps the popup flow in iOS standalone mode without automatic redirect", async () => {
+    const popupBlocked = Object.assign(new Error("blocked"), { code: "auth/popup-blocked" });
     const { mod, store, signInWithPopup, signInWithRedirect } = await setupAuthMocks({
       userAgent: IPHONE_SAFARI_UA,
       standalone: true,
+      signInWithPopup: vi.fn(async () => {
+        throw popupBlocked;
+      }),
     });
-    void mod.signInWithGooglePopup();
-    await new Promise((r) => setTimeout(r, 10));
-    expect(signInWithPopup).not.toHaveBeenCalled();
-    expect(signInWithRedirect).toHaveBeenCalledOnce();
-    expect(store.get(OAUTH_REDIRECT_PENDING_KEY)).toBe("1");
+    await expect(mod.signInWithGooglePopup()).rejects.toThrow(/Safari/i);
+    expect(signInWithPopup).toHaveBeenCalledOnce();
+    expect(signInWithRedirect).not.toHaveBeenCalled();
+    expect(store.has(OAUTH_REDIRECT_PENDING_KEY)).toBe(false);
   });
 
-  it("falls back to redirect when iOS Safari blocks the popup", async () => {
+  it("does not redirect when iOS Safari blocks the popup and suggests Safari or email", async () => {
     const popupBlocked = Object.assign(new Error("blocked"), { code: "auth/popup-blocked" });
     const { mod, store, signInWithPopup, signInWithRedirect } = await setupAuthMocks({
       userAgent: IPHONE_SAFARI_UA,
@@ -190,11 +212,12 @@ describe("iOS Google sign-in runtime flows", () => {
         throw popupBlocked;
       }),
     });
-    void mod.signInWithGooglePopup();
-    await new Promise((r) => setTimeout(r, 10));
+    await expect(mod.signInWithGooglePopup()).rejects.toThrow(
+      /Allow pop-ups in Safari settings.*email/i,
+    );
     expect(signInWithPopup).toHaveBeenCalledOnce();
-    expect(signInWithRedirect).toHaveBeenCalledOnce();
-    expect(store.get(OAUTH_REDIRECT_PENDING_KEY)).toBe("1");
+    expect(signInWithRedirect).not.toHaveBeenCalled();
+    expect(store.has(OAUTH_REDIRECT_PENDING_KEY)).toBe(false);
   });
 
   it("deduplicates concurrent redirect completions and falls back to currentUser", async () => {

@@ -45,6 +45,7 @@ import {
   extractFirebaseAuthErrorCode,
   hasPendingOAuthRedirect,
   isFirebaseAuthorizedDomain,
+  isIosDevice,
   isIosInAppBrowser,
   isIosStandaloneMode,
   mapFirebaseAuthError,
@@ -466,6 +467,11 @@ function readNavigatorEnvironment() {
   };
 }
 
+export function isCurrentIosDevice(): boolean {
+  const env = readNavigatorEnvironment();
+  return isIosDevice(env.userAgent, env.maxTouchPoints, env.platform);
+}
+
 export function isCurrentIosInAppBrowser(): boolean {
   const env = readNavigatorEnvironment();
   return isIosInAppBrowser(env.userAgent, env.maxTouchPoints, env.platform);
@@ -544,30 +550,13 @@ export async function signInWithGooglePopup(): Promise<AuthSession> {
   // Validate at attempt time: the warm-up result can predate a newly authorized domain.
   const auth = getFirebaseAuth();
   const provider = createGoogleProvider();
-
-  // Firebase Auth's popup helper returns AuthPopup(null) on iOS Home Screen PWAs,
-  // leaving the sign-in button stuck spinning. Use the redirect flow directly there.
-  if (isCurrentIosStandaloneMode() && isTopLevelWindow()) {
-    markOAuthRedirectPending();
-    await signInWithRedirect(auth, provider);
-    return new Promise<AuthSession>(() => {});
-  }
+  const isIos = isCurrentIosDevice();
 
   try {
     const result = await signInWithPopup(auth, provider);
     return await syncSessionFromFirebaseUser(result.user);
   } catch (firstError: unknown) {
-    const firstCode = extractFirebaseAuthErrorCode(firstError);
-    const firstMapped = mapFirebaseAuthError(firstError);
-
-    if (
-      !firstMapped.isNetworkError &&
-      shouldFallbackToGoogleRedirect(firstCode, isTopLevelWindow())
-    ) {
-      markOAuthRedirectPending();
-      await signInWithRedirect(auth, provider);
-      return new Promise<AuthSession>(() => {});
-    }
+    const firstMapped = mapFirebaseAuthError(firstError, "Google", { isIos });
 
     if (firstMapped.isNetworkError) {
       warmUpPromise = null;
@@ -576,8 +565,8 @@ export async function signInWithGooglePopup(): Promise<AuthSession> {
         return await syncSessionFromFirebaseUser(retryResult.user);
       } catch (retryError: unknown) {
         const retryCode = extractFirebaseAuthErrorCode(retryError);
-        const retryMapped = mapFirebaseAuthError(retryError);
-        if (shouldFallbackToGoogleRedirect(retryCode, isTopLevelWindow())) {
+        const retryMapped = mapFirebaseAuthError(retryError, "Google", { isIos });
+        if (shouldFallbackToGoogleRedirect(retryCode, isTopLevelWindow(), isIos)) {
           markOAuthRedirectPending();
           await signInWithRedirect(auth, provider);
           return new Promise<AuthSession>(() => {});

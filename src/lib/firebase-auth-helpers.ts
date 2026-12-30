@@ -186,25 +186,37 @@ export function extractFirebaseAuthErrorCode(error: unknown): string {
     : "";
 }
 
-export function shouldFallbackToGoogleRedirect(errorCode: string, isTopLevel: boolean): boolean {
-  if (!isTopLevel) return false;
-  return (
-    errorCode === "auth/popup-blocked" ||
-    errorCode === "auth/operation-not-supported-in-this-environment" ||
-    errorCode === "auth/network-request-failed"
-  );
+export function shouldFallbackToGoogleRedirect(
+  errorCode: string,
+  isTopLevel: boolean,
+  isIos = false,
+): boolean {
+  if (!isTopLevel || isIos) return false;
+  return errorCode === "auth/network-request-failed";
 }
 
 export function mapFirebaseAuthError(
   error: unknown,
   providerLabel: "Google" | "Apple" | "Email" = "Google",
+  options?: { isIos?: boolean },
 ): MappedFirebaseAuthError {
   const code = extractFirebaseAuthErrorCode(error);
 
   if (code === "auth/popup-blocked") {
+    const isIos =
+      options?.isIos !== undefined
+        ? options.isIos
+        : typeof navigator !== "undefined"
+          ? isIosDevice(
+              navigator.userAgent ?? "",
+              navigator.maxTouchPoints ?? 0,
+              navigator.platform ?? "",
+            )
+          : false;
     return {
-      message:
-        "Pop-up was blocked by your browser. On iPhone, allow pop-ups in Settings → Safari → Block Pop-ups and try again",
+      message: isIos
+        ? "Pop-up was blocked. Allow pop-ups in Safari settings or open this page in Safari, or sign in with email instead"
+        : "Pop-up was blocked. Allow pop-ups and try again, or sign in with email",
       isCancelled: false,
       isNetworkError: false,
     };

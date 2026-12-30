@@ -1,4 +1,13 @@
-import { AlertTriangle, Bell, Info, Megaphone, MessageSquareReply, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  Bell,
+  BellOff,
+  BellRing,
+  Info,
+  Megaphone,
+  MessageSquareReply,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +30,14 @@ import {
   formatUnreadBadgeCount,
 } from "@/lib/notifications-logic";
 import { cn } from "@/lib/utils";
+import {
+  fetchPushConfig,
+  getActivePushSubscription,
+  getPushEnvironmentStatus,
+  subscribeToWebPush,
+  unsubscribeFromWebPush,
+  type PushEnvironmentStatus,
+} from "@/lib/web-push-client";
 
 interface NotificationCenterProps {
   className?: string;
@@ -55,6 +72,84 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
   const [open, setOpen] = useState(false);
   const [sessionUnreadIds, setSessionUnreadIds] = useState<Set<string>>(() => new Set());
   const [restoredId, setRestoredId] = useState<string | null>(null);
+  const [pushEnv, setPushEnv] = useState<PushEnvironmentStatus>("unsupported");
+  const [pushConfigured, setPushConfigured] = useState(false);
+  const [pushPublicKey, setPushPublicKey] = useState<string | null>(null);
+  const [pushPermission, setPushPermission] = useState<NotificationPermission>("default");
+  const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushChecked, setPushChecked] = useState(false);
+
+  useEffect(() => {
+    if (!open || !userId || typeof window === "undefined") return;
+    let cancelled = false;
+
+    const status = getPushEnvironmentStatus();
+    setPushEnv(status);
+    if ("Notification" in window) {
+      setPushPermission(Notification.permission);
+    }
+
+    if (status !== "ready") {
+      setPushChecked(true);
+      return;
+    }
+
+    void Promise.all([fetchPushConfig(), getActivePushSubscription()])
+      .then(([cfg, sub]) => {
+        if (cancelled) return;
+        setPushConfigured(cfg.configured);
+        setPushPublicKey(cfg.publicKey);
+        setPushSubscribed(Boolean(sub));
+        if ("Notification" in window) {
+          setPushPermission(Notification.permission);
+        }
+        setPushChecked(true);
+      })
+      .catch(() => {
+        if (!cancelled) setPushChecked(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, userId]);
+
+  async function handleEnablePush() {
+    if (!pushPublicKey || pushBusy) return;
+    setPushBusy(true);
+    try {
+      const result = await subscribeToWebPush(pushPublicKey);
+      if (result.ok) {
+        setPushSubscribed(true);
+        setPushPermission("granted");
+        toast.success(t("Pop-up notifications enabled"));
+      } else if (result.reason === "denied") {
+        setPushPermission("denied");
+        toast.error(t("Notifications are blocked in your browser settings"));
+      } else if (result.reason === "server") {
+        toast.error(t(result.message ?? "Could not enable pop-up notifications"));
+      }
+    } catch {
+      toast.error(t("Could not enable pop-up notifications"));
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  async function handleDisablePush() {
+    if (pushBusy) return;
+    setPushBusy(true);
+    try {
+      await unsubscribeFromWebPush();
+      setPushSubscribed(false);
+      toast.success(t("Pop-up notifications turned off"));
+    } catch {
+      toast.error(t("Could not turn off pop-up notifications"));
+    } finally {
+      setPushBusy(false);
+    }
+  }
 
   function markRestored(id: string) {
     setRestoredId(id);
@@ -188,6 +283,58 @@ export function NotificationCenter({ className, align = "end" }: NotificationCen
             </Button>
           ) : null}
         </div>
+
+        {pushChecked && pushEnv === "ios-needs-install" ? (
+          <div className="border-b border-border/60 bg-muted/30 px-4 py-3">
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {t("On iPhone, tap Share then Add to Home Screen to enable pop-up alerts.")}
+            </p>
+          </div>
+        ) : pushChecked && pushEnv === "ready" && pushConfigured ? (
+          <div className="flex items-center justify-between gap-3 border-b border-border/60 bg-muted/30 px-4 py-3">
+            <div className="flex min-w-0 items-center gap-2">
+              {pushSubscribed ? (
+                <BellRing className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              ) : pushPermission === "denied" ? (
+                <BellOff className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              ) : (
+                <Bell className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              )}
+              <p className="truncate text-xs text-muted-foreground">
+                {pushPermission === "denied"
+                  ? t("Pop-up alerts blocked in settings")
+                  : pushSubscribed
+                    ? t("Pop-up alerts are on")
+                    : t("Get pop-up alerts on this device")}
+              </p>
+            </div>
+            {pushPermission === "denied" ? null : pushSubscribed ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={pushBusy}
+                onClick={() => void handleDisablePush()}
+                data-testid="push-disable-button"
+                className="h-8 shrink-0 rounded-lg px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                {t("Turn off")}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={pushBusy}
+                onClick={() => void handleEnablePush()}
+                data-testid="push-enable-button"
+                className="h-8 shrink-0 rounded-lg px-3 text-xs font-medium"
+              >
+                {t(pushBusy ? "Enabling…" : "Enable")}
+              </Button>
+            )}
+          </div>
+        ) : null}
 
         {isLoading ? (
           <div className="space-y-2 p-2" aria-busy="true">

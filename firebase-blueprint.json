@@ -823,6 +823,44 @@
         }
       },
       "required": ["user_id", "last_seen_at", "updated_at"]
+    },
+    "PushSubscription": {
+      "title": "PushSubscription",
+      "description": "Per-user, per-device Web Push subscription endpoint and encryption keys.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 1024,
+          "pattern": "^https://.*"
+        },
+        "keys": {
+          "type": "object",
+          "description": "Web Push encryption keys (p256dh and auth)."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "user_id", "endpoint", "keys", "created_at", "updated_at"]
     }
   },
   "firestore": {
@@ -888,7 +926,11 @@
     },
     "/feedback_read_states/{userId}": {
       "schema": "FeedbackReadState",
-      "description": "Owner-only read watermark for @abdessamed's new feedback counter in the sidebar."
+      "description": "Owner-only read watermark for admin's new feedback counter in the sidebar."
+    },
+    "/push_subscriptions/{subscriptionId}": {
+      "schema": "PushSubscription",
+      "description": "Per-device Web Push subscription records keyed by SHA-256 of userId:endpoint; owner CRUD, verified admin UID reads and deletes expired entries."
     }
   }
 }

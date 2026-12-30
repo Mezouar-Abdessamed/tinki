@@ -18,6 +18,7 @@ import {
   signUpWithEmailPasswordFirebase,
 } from "@/lib/firebase-auth";
 import { AUTH_PRECONNECT_LINKS } from "@/lib/font-loading";
+import { useLanguage } from "@/lib/i18n";
 import { signUpDirectly } from "@/lib/signup-flows";
 import { EMAIL_SIGNUP_ENABLED, registrationEntryPath } from "@/lib/signup-config";
 import { emailSchema, firstError, passwordSchema, usernameSchema } from "@/lib/profile-validation";
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/register")({
 
 function RegisterPage() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { session, loading: authLoading } = useAuth();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -72,19 +74,21 @@ function RegisterPage() {
     completeGoogleRedirectIfPending()
       .then((redirectSession) => {
         if (!active || !redirectSession) return;
-        toast.success("Signed in with Google");
+        toast.success(t("Signed in with Google"));
         navigate({ to: "/dashboard" });
       })
       .catch((error: unknown) => {
         if (!active) return;
         toast.error(
-          error instanceof Error ? error.message : "Google sign-in didn't work. Please try again",
+          t(
+            error instanceof Error ? error.message : "Google sign-in didn't work. Please try again",
+          ),
         );
       });
     return () => {
       active = false;
     };
-  }, [navigate]);
+  }, [navigate, t]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -144,13 +148,13 @@ function RegisterPage() {
     setGoogleLoading(true);
     try {
       await signInWithGooglePopup();
-      toast.success("Signed in with Google");
+      toast.success(t("Signed in with Google"));
       navigate({ to: "/dashboard" });
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Google sign-in didn't work. Please try again";
       if (message.toLowerCase().includes("cancelled")) return;
-      toast.error(message);
+      toast.error(t(message));
     } finally {
       setGoogleLoading(false);
     }
