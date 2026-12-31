@@ -1702,4 +1702,8 @@ export const DE: Record<string, string> = {
     "Übersichtlichere Seitenleiste und aktualisierte Kontoseiten",
   "We reorganized the sidebar into Overview, Your Page, Account, and Feedback with clearer names, moved password and sign-in details to Account & Security, and updated Edit Profile to focus on your avatar, cover, name, and bio. Every page also has improved loading previews.":
     "Wir haben die Seitenleiste in Übersicht, Deine Seite, Konto und Feedback mit klareren Namen neu geordnet, Passwort und Anmeldedaten zu Konto & Sicherheit verschoben und Profil bearbeiten auf Bild, Titelbild, Name und Bio konzentriert. Jede Seite hat zudem verbesserte Ladeansichten.",
+  "Clicks split across your social icons.": "Klicks aufgeteilt auf deine Social-Symbole.",
+  Hidden: "Ausgeblendet",
+  Unknown: "Unbekannt",
+  Other: "Andere",
 };

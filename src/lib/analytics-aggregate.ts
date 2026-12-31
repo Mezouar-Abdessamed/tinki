@@ -100,18 +100,19 @@ export function aggregateAnalyticsEvents(
     }
 
     if (ev.event_type === "profile_view") {
+      const countryCode = ev.country?.trim() || null;
       if (ev.visitor_id) {
         if (!seenVisitors.has(ev.visitor_id)) {
           seenVisitors.add(ev.visitor_id);
         }
-        if (ev.country && !seenCountryVisitors.has(ev.visitor_id)) {
+        if (countryCode && !seenCountryVisitors.has(ev.visitor_id)) {
           seenCountryVisitors.add(ev.visitor_id);
-          byCountry[ev.country] = (byCountry[ev.country] ?? 0) + 1;
+          byCountry[countryCode] = (byCountry[countryCode] ?? 0) + 1;
         }
       } else {
         anonymousViews += 1;
-        if (ev.country) {
-          byCountry[ev.country] = (byCountry[ev.country] ?? 0) + 1;
+        if (countryCode) {
+          byCountry[countryCode] = (byCountry[countryCode] ?? 0) + 1;
         }
       }
     } else if (ev.event_type === "social_click") {

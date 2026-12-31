@@ -80,11 +80,9 @@ function DashboardHome() {
       profile[platform.field]!.trim().length > 0 &&
       (enabledByPlatform.get(platform.key) ?? true),
   );
-  // "Social Clicks" shows all clicks in the selected time range (analytics.clicks),
-  // not a sum over currently-active platforms. Filtering by active state here
-  // made the number silently drop when a link was removed or toggled off,
-  // even though those clicks are still recorded. Active-platform filtering
-  // belongs only to the chart breakdown below.
+  // "Social Clicks" and the Social Analytics chart both reflect all clicks
+  // in the selected time range (including hidden/removed platforms with clicks).
+  // "Unique Visitors" and Views by Country also reconcile to the same total.
 
   return (
     <div className="space-y-6">
@@ -166,10 +164,15 @@ function DashboardHome() {
             <SocialAnalyticsChart
               activePlatforms={activePlatforms.map((platform) => platform.key)}
               byPlatform={analytics?.byPlatform ?? {}}
+              totalClicks={analytics?.clicks ?? 0}
               loading={loading}
             />
 
-            <CountriesAnalytics byCountry={analytics?.byCountry ?? {}} loading={loading} />
+            <CountriesAnalytics
+              byCountry={analytics?.byCountry ?? {}}
+              totalViews={analytics?.views ?? 0}
+              loading={loading}
+            />
           </div>
         </>
       )}

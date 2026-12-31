@@ -1642,4 +1642,8 @@ export const AR: Record<string, string> = {
   "Cleaner sidebar and updated account pages": "قائمة جانبية أوضح وصفحات حساب محدّثة",
   "We reorganized the sidebar into Overview, Your Page, Account, and Feedback with clearer names, moved password and sign-in details to Account & Security, and updated Edit Profile to focus on your avatar, cover, name, and bio. Every page also has improved loading previews.":
     "أعدنا تنظيم القائمة الجانبية إلى نظرة عامة وصفحتك والحساب والملاحظات بأسماء أوضح، ونقلنا كلمة المرور وتفاصيل تسجيل الدخول إلى الحساب والأمان، وخصصنا تعديل الملف للصورة والغلاف والاسم والنبذة. كما أصبحت لكل صفحة شاشات تحميل محسّنة.",
+  "Clicks split across your social icons.": "النقرات موزّعة حسب أيقوناتك الاجتماعية.",
+  Hidden: "مخفي",
+  Unknown: "غير معروف",
+  Other: "أخرى",
 };

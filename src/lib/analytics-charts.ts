@@ -1,5 +1,23 @@
+import { SOCIAL_PLATFORMS, type SocialKey } from "@/lib/social-platforms";
+
 export interface PieSlicePathInput {
   views: number;
+}
+
+export interface SocialChartRow {
+  key: string;
+  name: string;
+  clicks: number;
+  tint: string;
+  isActive: boolean;
+  isOther?: boolean;
+}
+
+export interface CountryChartEntry {
+  code: string;
+  name: string;
+  views: number;
+  isUnknown?: boolean;
 }
 
 const displayNamesCache = new Map<string, Intl.DisplayNames | null>();
@@ -27,6 +45,100 @@ export function formatSharePercentage(views: number, total: number): string {
   if (total <= 0) return "0%";
   const share = (views / total) * 100;
   return share < 0.1 && views > 0 ? "<0.1%" : `${share.toFixed(1)}%`;
+}
+
+/**
+ * Builds Social Analytics rows covering every active platform plus any inactive,
+ * removed, or unattributed platforms that recorded clicks so the chart total
+ * always matches the Social Clicks summary card.
+ */
+export function buildSocialChartData(
+  activePlatforms: ReadonlyArray<SocialKey>,
+  byPlatform: Record<string, number>,
+  totalClicks?: number,
+  otherLabel = "Other",
+): SocialChartRow[] {
+  const active = new Set<string>(activePlatforms);
+  const rows: SocialChartRow[] = [];
+  let knownSum = 0;
+
+  for (const platform of SOCIAL_PLATFORMS) {
+    const rawClicks = byPlatform[platform.key] ?? 0;
+    const clicks = Number.isFinite(rawClicks) && rawClicks > 0 ? rawClicks : 0;
+    knownSum += clicks;
+    if (active.has(platform.key) || clicks > 0) {
+      rows.push({
+        key: platform.key,
+        name: platform.label,
+        clicks,
+        tint: platform.tint,
+        isActive: active.has(platform.key),
+      });
+    }
+  }
+
+  let extraPlatformClicks = 0;
+  const knownKeys = new Set<string>(SOCIAL_PLATFORMS.map((platform) => platform.key));
+  for (const [key, val] of Object.entries(byPlatform)) {
+    if (!knownKeys.has(key) && Number.isFinite(val) && val > 0) {
+      extraPlatformClicks += val;
+    }
+  }
+
+  const unattributedClicks =
+    typeof totalClicks === "number" && Number.isFinite(totalClicks)
+      ? Math.max(0, totalClicks - knownSum - extraPlatformClicks)
+      : 0;
+  const otherClicks = extraPlatformClicks + unattributedClicks;
+
+  if (otherClicks > 0) {
+    rows.push({
+      key: "other",
+      name: otherLabel,
+      clicks: otherClicks,
+      tint: "var(--muted-foreground)",
+      isActive: false,
+      isOther: true,
+    });
+  }
+
+  return rows;
+}
+
+/**
+ * Builds sorted country breakdown entries and accounts for views whose country
+ * could not be resolved so Total views in the donut chart matches Unique Visitors.
+ */
+export function buildCountryChartEntries(
+  byCountry: Record<string, number>,
+  locale: string,
+  unknownLabel = "Unknown",
+  totalViews?: number,
+): CountryChartEntry[] {
+  const entries: CountryChartEntry[] = Object.entries(byCountry)
+    .filter(([, views]) => Number.isFinite(views) && views > 0)
+    .map(([code, views]) => ({
+      code,
+      name: formatCountryName(code, locale),
+      views,
+    }));
+
+  const knownTotal = entries.reduce((sum, row) => sum + row.views, 0);
+  const unknownViews =
+    typeof totalViews === "number" && Number.isFinite(totalViews)
+      ? Math.max(0, totalViews - knownTotal)
+      : 0;
+
+  if (unknownViews > 0) {
+    entries.push({
+      code: "--",
+      name: unknownLabel,
+      views: unknownViews,
+      isUnknown: true,
+    });
+  }
+
+  return entries.sort((a, b) => b.views - a.views || a.name.localeCompare(b.name));
 }
 
 /** Computes clean integer X-axis ticks (always starting at 0) for horizontal click bars. */

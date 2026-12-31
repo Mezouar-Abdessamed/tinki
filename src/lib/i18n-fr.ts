@@ -1700,4 +1700,8 @@ export const FR: Record<string, string> = {
     "Barre latérale plus claire et pages de compte mises à jour",
   "We reorganized the sidebar into Overview, Your Page, Account, and Feedback with clearer names, moved password and sign-in details to Account & Security, and updated Edit Profile to focus on your avatar, cover, name, and bio. Every page also has improved loading previews.":
     "Nous avons réorganisé la barre latérale en Vue d'ensemble, Votre page, Compte et Avis avec des noms plus clairs, déplacé le mot de passe et la connexion vers Compte et sécurité, et dédié Modifier le profil à votre photo, bannière, nom et bio. Chaque page dispose aussi d'aperçus de chargement améliorés.",
+  "Clicks split across your social icons.": "Clics répartis entre vos icônes sociales.",
+  Hidden: "Masqué",
+  Unknown: "Inconnu",
+  Other: "Autre",
 };

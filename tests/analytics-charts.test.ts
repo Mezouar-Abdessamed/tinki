@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  buildCountryChartEntries,
+  buildSocialChartData,
   computeIntegerAxisTicks,
   computePieSlicePaths,
   formatCountryName,
@@ -56,6 +58,70 @@ describe("formatSharePercentage", () => {
     expect(formatSharePercentage(1, 5000)).toBe("<0.1%");
     expect(formatSharePercentage(421, 1000)).toBe("42.1%");
     expect(formatSharePercentage(50, 50)).toBe("100.0%");
+  });
+});
+
+describe("buildSocialChartData", () => {
+  it("includes hidden or removed platforms with clicks and unattributed clicks so chart total matches Social Clicks card", () => {
+    const rows = buildSocialChartData(
+      ["instagram", "x"],
+      { instagram: 3, youtube: 5, legacy_network: 2 },
+      12,
+      "Other",
+    );
+
+    expect(rows.find((r) => r.key === "instagram")).toMatchObject({
+      clicks: 3,
+      isActive: true,
+    });
+    expect(rows.find((r) => r.key === "x")).toMatchObject({
+      clicks: 0,
+      isActive: true,
+    });
+    expect(rows.find((r) => r.key === "youtube")).toMatchObject({
+      clicks: 5,
+      isActive: false,
+    });
+    expect(rows.find((r) => r.key === "other")).toMatchObject({
+      clicks: 4,
+      isActive: false,
+      isOther: true,
+    });
+
+    const total = rows.reduce((sum, r) => sum + r.clicks, 0);
+    expect(total).toBe(12);
+  });
+
+  it("shows inactive platforms with recorded clicks even when active platforms have zero clicks", () => {
+    const rows = buildSocialChartData(["instagram"], { github: 7 }, 7);
+    expect(rows.reduce((sum, r) => sum + r.clicks, 0)).toBe(7);
+    expect(rows.find((r) => r.key === "github")).toMatchObject({
+      clicks: 7,
+      isActive: false,
+    });
+  });
+});
+
+describe("buildCountryChartEntries", () => {
+  it("adds an Unknown entry when totalViews exceeds resolved country views so donut Total views matches Unique Visitors", () => {
+    const entries = buildCountryChartEntries({ US: 6, FR: 2 }, "en", "Unknown", 11);
+    expect(entries).toEqual([
+      { code: "US", name: "United States", views: 6 },
+      { code: "--", name: "Unknown", views: 3, isUnknown: true },
+      { code: "FR", name: "France", views: 2 },
+    ]);
+    expect(entries.reduce((sum, row) => sum + row.views, 0)).toBe(11);
+  });
+
+  it("surfaces Unknown views even when no visitor had a resolved country", () => {
+    const entries = buildCountryChartEntries({}, "en", "Unknown", 4);
+    expect(entries).toEqual([{ code: "--", name: "Unknown", views: 4, isUnknown: true }]);
+  });
+
+  it("omits Unknown when all views already have resolved countries", () => {
+    const entries = buildCountryChartEntries({ DZ: 5, DE: 2 }, "en", "Unknown", 7);
+    expect(entries.every((e) => !e.isUnknown)).toBe(true);
+    expect(entries.reduce((sum, row) => sum + row.views, 0)).toBe(7);
   });
 });
 

@@ -7,8 +7,8 @@ import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  buildCountryChartEntries,
   computePieSlicePaths,
-  formatCountryName,
   formatSharePercentage,
 } from "@/lib/analytics-charts";
 import { useLanguage } from "@/lib/i18n";
@@ -27,10 +27,13 @@ const SLICE_COLORS = [
 
 export function CountriesAnalytics({
   byCountry,
+  totalViews,
   loading = false,
 }: {
   /** Country code (ISO 3166-1 alpha-2) → number of profile views. */
   byCountry: Record<string, number>;
+  /** Total unique profile views so views without resolved country are accounted for. */
+  totalViews?: number;
   loading?: boolean;
 }) {
   const [showAll, setShowAll] = useState(false);
@@ -41,13 +44,19 @@ export function CountriesAnalytics({
   const { lang, t } = useLanguage();
 
   const { entries, sortedVisible, total, slices, paths, colorByCode } = useMemo(() => {
-    const nextEntries = Object.entries(byCountry)
-      .map(([code, views]) => ({ code, name: formatCountryName(code, lang), views }))
-      .sort((a, b) => b.views - a.views || a.name.localeCompare(b.name));
+    const unknownLabel = t("Unknown");
+    const nextEntries = buildCountryChartEntries(byCountry, lang, unknownLabel, totalViews);
 
     const nextTotal = nextEntries.reduce((sum, row) => sum + row.views, 0);
-    const topCountries = nextEntries.slice(0, TOP_COUNT).filter((row) => row.views > 0);
-    const otherViews = nextEntries.slice(TOP_COUNT).reduce((sum, row) => sum + row.views, 0);
+    const knownEntries = nextEntries.filter((row) => !row.isUnknown);
+    const unknownEntry = nextEntries.find((row) => row.isUnknown) ?? null;
+    const topCountries = knownEntries.slice(0, TOP_COUNT).filter((row) => row.views > 0);
+    const otherViews = knownEntries.slice(TOP_COUNT).reduce((sum, row) => sum + row.views, 0);
+    const unknownSliceColor =
+      otherViews > 0
+        ? "color-mix(in oklab, var(--muted-foreground) 55%, var(--border))"
+        : "var(--muted-foreground)";
+
     const nextSlices = [
       ...topCountries.map((row, index) => ({
         ...row,
@@ -60,6 +69,16 @@ export function CountriesAnalytics({
               name: t("Other"),
               views: otherViews,
               color: "var(--muted-foreground)",
+            },
+          ]
+        : []),
+      ...(unknownEntry
+        ? [
+            {
+              code: unknownEntry.code,
+              name: unknownEntry.name,
+              views: unknownEntry.views,
+              color: unknownSliceColor,
             },
           ]
         : []),
@@ -85,7 +104,7 @@ export function CountriesAnalytics({
       paths: nextPaths,
       colorByCode: nextColorByCode,
     };
-  }, [byCountry, lang, showAll, sortBy, t]);
+  }, [byCountry, lang, showAll, sortBy, t, totalViews]);
 
   const hiddenCount = entries.length - TOP_COUNT;
   const activeCode = hoveredCode ?? selectedCode;

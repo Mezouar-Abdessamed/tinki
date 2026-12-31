@@ -6,34 +6,35 @@ import { FlipList } from "@/components/FlipList";
 import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { SocialIcon } from "@/components/SocialIcon";
 import { Skeleton } from "@/components/ui/skeleton";
-import { computeIntegerAxisTicks, formatSharePercentage } from "@/lib/analytics-charts";
+import {
+  buildSocialChartData,
+  computeIntegerAxisTicks,
+  formatSharePercentage,
+} from "@/lib/analytics-charts";
 import { useLanguage } from "@/lib/i18n";
-import { SOCIAL_PLATFORMS, type SocialKey } from "@/lib/social-platforms";
+import type { SocialKey } from "@/lib/social-platforms";
 
 export function SocialAnalyticsChart({
   activePlatforms,
   byPlatform,
+  totalClicks,
   loading = false,
 }: {
   /** Keys of the platforms whose icons are currently live on the public page. */
   activePlatforms: SocialKey[];
   byPlatform: Record<string, number>;
+  totalClicks?: number;
   loading?: boolean;
 }) {
-  const [activeKey, setActiveKey] = useState<SocialKey | null>(null);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"default" | "clicks">("clicks");
   const sortRef = useRef<HTMLDivElement>(null);
   const { t } = useLanguage();
 
-  const baseData = useMemo(() => {
-    const active = new Set(activePlatforms);
-    return SOCIAL_PLATFORMS.filter((platform) => active.has(platform.key)).map((platform) => ({
-      key: platform.key,
-      name: platform.label,
-      clicks: byPlatform[platform.key] ?? 0,
-      tint: platform.tint,
-    }));
-  }, [activePlatforms, byPlatform]);
+  const baseData = useMemo(
+    () => buildSocialChartData(activePlatforms, byPlatform, totalClicks, t("Other")),
+    [activePlatforms, byPlatform, totalClicks, t],
+  );
 
   const data = useMemo(() => {
     if (sortBy === "default") return baseData;
@@ -41,8 +42,10 @@ export function SocialAnalyticsChart({
   }, [baseData, sortBy]);
 
   const topLeader = useMemo(() => {
+    const nonOther = baseData.filter((row) => !row.isOther && row.clicks > 0);
+    const candidates = nonOther.length > 0 ? nonOther : baseData;
     return (
-      [...baseData].sort((a, b) => b.clicks - a.clicks || a.name.localeCompare(b.name))[0] ?? null
+      [...candidates].sort((a, b) => b.clicks - a.clicks || a.name.localeCompare(b.name))[0] ?? null
     );
   }, [baseData]);
 
@@ -59,7 +62,7 @@ export function SocialAnalyticsChart({
             {t("Social Analytics")}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {t("Clicks split across your active social icons.")}
+            {t("Clicks split across your social icons.")}
           </p>
         </div>
 
@@ -170,7 +173,17 @@ export function SocialAnalyticsChart({
                 <div className="min-w-0">
                   <p className="text-xs text-muted-foreground">{t("Top platform")}</p>
                   <div className="mt-1 flex min-w-0 items-center gap-2">
-                    <SocialIcon platform={topLeader.key} className="size-4 shrink-0 text-primary" />
+                    {topLeader.isOther ? (
+                      <MousePointerClick
+                        className="size-4 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <SocialIcon
+                        platform={topLeader.key as SocialKey}
+                        className="size-4 shrink-0 text-primary"
+                      />
+                    )}
                     <span className="truncate text-sm font-semibold text-foreground">
                       {topLeader.name}
                     </span>
@@ -231,11 +244,22 @@ export function SocialAnalyticsChart({
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="dash-layer-3 grid size-7 shrink-0 place-items-center rounded-sm text-primary">
-                        <SocialIcon platform={row.key} className="size-4" />
+                        {row.isOther ? (
+                          <MousePointerClick className="size-4" aria-hidden="true" />
+                        ) : (
+                          <SocialIcon platform={row.key as SocialKey} className="size-4" />
+                        )}
                       </span>
-                      <span className="truncate text-xs font-medium text-foreground sm:text-sm">
-                        {row.name}
-                      </span>
+                      <div className="min-w-0">
+                        <span className="block truncate text-xs font-medium text-foreground sm:text-sm">
+                          {row.name}
+                        </span>
+                        {!row.isActive && !row.isOther ? (
+                          <span className="block truncate text-[10px] leading-tight text-muted-foreground">
+                            {t("Hidden")}
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
 
                     <div
