@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { useLanguage } from "@/lib/i18n";
 import {
+  doesPushSubscriptionMatchKey,
   fetchPushConfig,
   getActivePushSubscription,
   getPushEnvironmentStatus,
@@ -49,11 +50,30 @@ export function usePushNotifications(userId: string, active = true) {
     }
 
     void Promise.all([fetchPushConfig(), getActivePushSubscription()])
-      .then(([cfg, sub]) => {
+      .then(async ([cfg, sub]) => {
         if (cancelled) return;
         setConfigured(cfg.configured);
         setPublicKey(cfg.publicKey);
-        setSubscribed(Boolean(sub));
+
+        let isSubscribed = Boolean(sub);
+        if (
+          sub &&
+          cfg.configured &&
+          cfg.publicKey &&
+          !doesPushSubscriptionMatchKey(sub, cfg.publicKey)
+        ) {
+          if ("Notification" in window && Notification.permission === "granted") {
+            const refreshed = await subscribeToWebPush(cfg.publicKey);
+            if (cancelled) return;
+            isSubscribed = refreshed.ok;
+          } else {
+            await sub.unsubscribe().catch(() => false);
+            if (cancelled) return;
+            isSubscribed = false;
+          }
+        }
+
+        setSubscribed(isSubscribed);
         if ("Notification" in window) {
           setPermission(Notification.permission);
         }

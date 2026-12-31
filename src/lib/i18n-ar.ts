@@ -1624,4 +1624,22 @@ export const AR: Record<string, string> = {
   "Language and theme on public pages": "اللغة والمظهر في الصفحات العامة",
   "Visitors can now switch between light and dark mode or choose their language directly on every public page, alongside a refreshed footer below the profile card.":
     "يمكن للزوار الآن التبديل بين الوضع الفاتح والداكن أو اختيار لغتهم مباشرة في كل صفحة عامة، مع تصميم محسّن للروابط والأزرار أسفل بطاقة الملف الشخصي.",
+  Overview: "نظرة عامة",
+  "Your Page": "صفحتك",
+  "QR Code": "رمز QR",
+  "Edit Profile": "تعديل الملف",
+  "Edit Profile — Tinki": "تعديل الملف — Tinki",
+  "Account & Security — Tinki": "الحساب والأمان — Tinki",
+  "Update your avatar, cover framing, name, and bio.": "حدّث صورتك وإطار الغلاف واسمك ونبذتك.",
+  "Manage your email, sign-in methods, password, and account deletion.":
+    "أدر بريدك الإلكتروني وطرق تسجيل الدخول وكلمة المرور وحذف الحساب.",
+  Info: "معلومات",
+  "Filter by category": "تصفية حسب الفئة",
+  Expand: "توسيع",
+  "Your profile photo is now in the sidebar": "صورتك الشخصية أصبحت في القائمة الجانبية",
+  "See your profile picture right next to the Tinki logo in the dashboard sidebar. Tap it anytime to jump straight to Edit Profile.":
+    "شاهد صورتك الشخصية بجانب شعار Tinki في القائمة الجانبية للوحة التحكم. اضغط عليها في أي وقت للانتقال مباشرة إلى تعديل الملف.",
+  "Cleaner sidebar and updated account pages": "قائمة جانبية أوضح وصفحات حساب محدّثة",
+  "We reorganized the sidebar into Overview, Your Page, Account, and Feedback with clearer names, moved password and sign-in details to Account & Security, and updated Edit Profile to focus on your avatar, cover, name, and bio. Every page also has improved loading previews.":
+    "أعدنا تنظيم القائمة الجانبية إلى نظرة عامة وصفحتك والحساب والملاحظات بأسماء أوضح، ونقلنا كلمة المرور وتفاصيل تسجيل الدخول إلى الحساب والأمان، وخصصنا تعديل الملف للصورة والغلاف والاسم والنبذة. كما أصبحت لكل صفحة شاشات تحميل محسّنة.",
 };

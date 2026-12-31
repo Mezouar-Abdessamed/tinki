@@ -1670,4 +1670,24 @@ export const ES: Record<string, string> = {
   "Language and theme on public pages": "Idioma y tema en las páginas públicas",
   "Visitors can now switch between light and dark mode or choose their language directly on every public page, alongside a refreshed footer below the profile card.":
     "Los visitantes ahora pueden cambiar entre modo claro y oscuro o elegir su idioma directamente en cada página pública, junto con un pie de página renovado debajo de la tarjeta de perfil.",
+  Overview: "Resumen",
+  "Your Page": "Tu página",
+  "QR Code": "Código QR",
+  "Edit Profile": "Editar perfil",
+  "Edit Profile — Tinki": "Editar perfil — Tinki",
+  "Account & Security — Tinki": "Cuenta y seguridad — Tinki",
+  "Update your avatar, cover framing, name, and bio.":
+    "Actualiza tu avatar, el encuadre de la portada, tu nombre y tu biografía.",
+  "Manage your email, sign-in methods, password, and account deletion.":
+    "Gestiona tu correo, métodos de inicio de sesión, contraseña y eliminación de la cuenta.",
+  Info: "Info",
+  "Filter by category": "Filtrar por categoría",
+  Expand: "Ampliar",
+  "Your profile photo is now in the sidebar": "Tu foto de perfil ahora está en la barra lateral",
+  "See your profile picture right next to the Tinki logo in the dashboard sidebar. Tap it anytime to jump straight to Edit Profile.":
+    "Mira tu foto de perfil junto al logo de Tinki en la barra lateral del panel. Tócala en cualquier momento para ir directamente a Editar perfil.",
+  "Cleaner sidebar and updated account pages":
+    "Barra lateral más clara y páginas de cuenta actualizadas",
+  "We reorganized the sidebar into Overview, Your Page, Account, and Feedback with clearer names, moved password and sign-in details to Account & Security, and updated Edit Profile to focus on your avatar, cover, name, and bio. Every page also has improved loading previews.":
+    "Reorganizamos la barra lateral en Resumen, Tu página, Cuenta y Comentarios con nombres más claros, movimos la contraseña y el acceso a Cuenta y seguridad, y actualizamos Editar perfil para centrarse en tu foto, portada, nombre y biografía. Cada página también incluye vistas previas de carga mejoradas.",
 };

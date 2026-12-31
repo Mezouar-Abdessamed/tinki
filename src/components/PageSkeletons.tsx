@@ -22,20 +22,22 @@ function EditActionBarSkeleton() {
 }
 
 /**
- * Header block matching dashboard page headers (title + subtitle + optional CTA or time-range tabs).
+ * Header block matching dashboard page headers (title + optional subtitle + optional CTA or time-range tabs).
  */
 function DashboardHeaderSkeleton({
+  withSubtitle = true,
   withAction = false,
   withRangeTabs = false,
 }: {
+  withSubtitle?: boolean;
   withAction?: boolean;
   withRangeTabs?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-4 pb-2 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 space-y-2">
         <Skeleton className="h-8 w-44 rounded-lg sm:h-9 sm:w-52" />
-        <Skeleton className="h-4 w-64 max-w-full rounded-md sm:w-80" />
+        {withSubtitle ? <Skeleton className="h-4 w-64 max-w-full rounded-md sm:w-80" /> : null}
       </div>
       {withRangeTabs ? (
         <div className="dash-layer-2 inline-flex shrink-0 self-start items-center gap-1 rounded-lg p-1 sm:self-auto">
@@ -258,18 +260,26 @@ function LinksSkeleton() {
 }
 
 /**
- * Reusable live-preview panel skeleton used by editor and profile overview pages.
+ * Reusable live-preview panel skeleton used by editor, profile overview, and account security pages.
  */
-function LivePreviewPanelSkeleton({ withModeToggle = false }: { withModeToggle?: boolean }) {
+function LivePreviewPanelSkeleton({
+  withModeToggle = false,
+  fillHeight = false,
+}: {
+  withModeToggle?: boolean;
+  fillHeight?: boolean;
+}) {
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div
+      className={fillHeight ? "flex min-w-0 flex-1 flex-col gap-3" : "flex min-w-0 flex-col gap-3"}
+    >
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <Skeleton className="h-6 w-28 rounded-md" />
         {withModeToggle ? <Skeleton className="h-4 w-24 rounded-full" /> : null}
       </div>
 
       {withModeToggle ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <div className="dash-layer-2 flex gap-1 rounded-lg p-1">
             <Skeleton className="h-8 w-24 rounded-sm" />
             <Skeleton className="h-8 w-24 rounded-sm opacity-60" />
@@ -278,7 +288,13 @@ function LivePreviewPanelSkeleton({ withModeToggle = false }: { withModeToggle?:
         </div>
       ) : null}
 
-      <div className="dash-card flex min-h-96 flex-col items-center justify-center p-5 sm:p-6">
+      <div
+        className={
+          fillHeight
+            ? "dash-card flex h-[460px] flex-col items-center justify-center p-5 sm:h-[540px] sm:p-6 lg:h-auto lg:min-h-0 lg:flex-1"
+            : "dash-card flex min-h-96 flex-col items-center justify-center p-5 sm:p-6"
+        }
+      >
         <div className="w-full max-w-xs">
           <PublicProfileCardSkeleton compact />
         </div>
@@ -288,21 +304,21 @@ function LivePreviewPanelSkeleton({ withModeToggle = false }: { withModeToggle?:
 }
 
 /**
- * Editor + live preview split skeleton mirroring `/dashboard/customize` and `/dashboard/customize-qr-code`.
+ * Appearance editor skeleton mirroring `/dashboard/customize`.
  */
-function EditorPreviewSkeleton() {
+function AppearanceSkeleton() {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start 2xl:grid-cols-[minmax(0,1fr)_440px]">
       <div className="min-w-0 xl:col-start-1 xl:row-start-1">
         <DashboardHeaderSkeleton />
       </div>
 
-      <section className="min-w-0 xl:sticky xl:top-10 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-        <LivePreviewPanelSkeleton withModeToggle />
+      <section className="flex min-w-0 flex-col xl:sticky xl:top-10 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:h-[calc(100dvh-5rem)]">
+        <LivePreviewPanelSkeleton withModeToggle fillHeight />
       </section>
 
       <div className="min-w-0 space-y-6 xl:col-start-1 xl:row-start-2">
-        {/* Presets card */}
+        {/* Theme presets card */}
         <section className="dash-card min-w-0 space-y-5 p-5 sm:p-7">
           <div className="space-y-2">
             <Skeleton className="h-5 w-36 rounded-md" />
@@ -322,7 +338,7 @@ function EditorPreviewSkeleton() {
           </div>
         </section>
 
-        {/* Color + media controls card */}
+        {/* Page background + media controls card */}
         <section className="dash-card min-w-0 space-y-6 p-5 sm:p-7">
           <div className="space-y-2">
             <Skeleton className="h-5 w-40 rounded-md" />
@@ -355,7 +371,26 @@ function EditorPreviewSkeleton() {
           </div>
         </section>
 
-        {/* Typography / icon pack controls card */}
+        {/* Card colors + icon colors card */}
+        <section className="dash-card min-w-0 space-y-5 p-5 sm:p-7">
+          <div className="space-y-2">
+            <Skeleton className="h-5 w-40 rounded-md" />
+            <Skeleton className="h-4 w-64 max-w-full rounded-md" />
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {[0, 1].map((idx) => (
+              <div key={idx} className="space-y-2">
+                <Skeleton className="h-3 w-28 rounded-sm" />
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-11 w-14 shrink-0 rounded-lg" />
+                  <Skeleton className="h-11 flex-1 rounded-lg" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Typography controls card */}
         <section className="dash-card min-w-0 space-y-6 p-5 sm:p-7">
           <div className="space-y-2">
             <Skeleton className="h-5 w-44 rounded-md" />
@@ -383,17 +418,97 @@ function EditorPreviewSkeleton() {
 }
 
 /**
- * Profile/Information/Settings stacked cards skeleton.
+ * QR code studio skeleton mirroring `/dashboard/customize-qr-code`.
  */
-function FormCardsSkeleton() {
+function QrCodeEditorSkeleton() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+      <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+        <DashboardHeaderSkeleton />
+      </div>
+
+      {/* Sticky live QR preview card */}
+      <section className="dash-card flex min-w-0 flex-col items-center justify-center gap-4 p-5 sm:p-6 lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <Skeleton className="h-6 w-28 rounded-md" />
+        <Skeleton className="size-[220px] rounded-xl" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="size-4 shrink-0 rounded-full" />
+          <Skeleton className="h-4 w-44 rounded-sm" />
+        </div>
+        <Skeleton className="h-9 w-36 rounded-lg" />
+      </section>
+
+      {/* Controls card */}
+      <section className="dash-card min-w-0 space-y-6 p-5 sm:p-6 lg:col-start-1 lg:row-start-2">
+        {/* Quick styles (5 presets) */}
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-24 rounded-sm" />
+          <div className="flex flex-wrap gap-3">
+            {[0, 1, 2, 3, 4].map((idx) => (
+              <div key={idx} className="dash-card-inner flex flex-col items-center gap-2 p-3">
+                <Skeleton className="size-14 rounded-md" />
+                <Skeleton className="h-3 w-12 rounded-sm" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Foreground & Background ColorFields */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[0, 1].map((idx) => (
+            <div key={idx} className="space-y-2">
+              <Skeleton className="h-4 w-28 rounded-sm" />
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-11 w-14 shrink-0 rounded-lg" />
+                <Skeleton className="h-11 flex-1 rounded-lg sm:w-32 sm:flex-none" />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Dot shape picker */}
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-20 rounded-sm" />
+          <div className="flex flex-wrap gap-3">
+            {[0, 1, 2, 3, 4].map((idx) => (
+              <div key={idx} className="dash-card-inner flex flex-col items-center gap-2 p-3">
+                <Skeleton className="size-14 rounded-md" />
+                <Skeleton className="h-3 w-12 rounded-sm" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Corner shape picker */}
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-24 rounded-sm" />
+          <div className="flex flex-wrap gap-3">
+            {[0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="dash-card-inner flex flex-col items-center gap-2 p-3">
+                <Skeleton className="size-14 rounded-md" />
+                <Skeleton className="h-3 w-12 rounded-sm" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <Skeleton className="h-8 w-32 rounded-lg" />
+        </div>
+
+        <EditActionBarSkeleton />
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Edit Profile skeleton mirroring `/dashboard/informations` (cover, avatar, framing sliders, inputs, action bar).
+ */
+function EditProfileSkeleton() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <DashboardHeaderSkeleton />
-
-      <div className="dash-layer-2 inline-flex w-full gap-2 rounded-xl p-1 sm:w-fit">
-        <Skeleton className="dash-layer-3 h-9 flex-1 rounded-lg sm:w-28 sm:flex-none" />
-        <Skeleton className="h-9 flex-1 rounded-lg opacity-65 sm:w-40 sm:flex-none" />
-      </div>
 
       <section className="dash-card space-y-6 p-5 sm:p-7">
         {/* Cover photo + avatar + preview header */}
@@ -413,9 +528,12 @@ function FormCardsSkeleton() {
             <Skeleton className="mt-5 h-6 w-40 rounded-md" />
             <Skeleton className="mt-2 h-3 w-24 rounded-sm" />
             <Skeleton className="mt-3 h-4 w-64 max-w-full rounded-md" />
+            <Skeleton className="mt-2 h-8 w-32 rounded-lg" />
           </div>
 
-          <div className="dash-well mt-6 grid gap-5 rounded-xl p-4 sm:grid-cols-2">
+          <Skeleton className="mx-auto mt-4 h-3 w-72 max-w-full rounded-sm opacity-75" />
+
+          <div className="dash-well mt-5 grid gap-5 rounded-xl p-4 sm:grid-cols-2">
             {[0, 1].map((idx) => (
               <div key={idx} className="space-y-3">
                 <div className="flex justify-between">
@@ -428,20 +546,20 @@ function FormCardsSkeleton() {
           </div>
         </div>
 
-        {/* Inputs grid */}
-        <div className="grid gap-5 pt-2 sm:grid-cols-2">
+        {/* Inputs inner panel matching ProfileDetailsForm */}
+        <div className="grid gap-5 rounded-2xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-2))] p-4 sm:grid-cols-2 sm:p-5">
           <div className="space-y-2">
-            <Skeleton className="h-3 w-24 rounded-sm" />
+            <Skeleton className="h-3 w-20 rounded-sm" />
             <Skeleton className="h-10 w-full rounded-lg" />
             <Skeleton className="h-3 w-40 rounded-sm opacity-75" />
           </div>
           <div className="space-y-2">
-            <Skeleton className="h-3 w-24 rounded-sm" />
+            <Skeleton className="h-3 w-20 rounded-sm" />
             <Skeleton className="h-10 w-full rounded-lg" />
             <Skeleton className="h-3 w-44 rounded-sm opacity-75" />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Skeleton className="h-3 w-16 rounded-sm" />
+            <Skeleton className="h-3 w-12 rounded-sm" />
             <Skeleton className="h-24 w-full rounded-lg" />
             <Skeleton className="ms-auto h-3 w-12 rounded-sm" />
           </div>
@@ -449,6 +567,239 @@ function FormCardsSkeleton() {
       </section>
 
       <EditActionBarSkeleton />
+    </div>
+  );
+}
+
+/**
+ * Reusable 2-column settings row card matching `dashboard.settings.tsx`.
+ */
+function SettingsCardSkeleton({
+  titleWidth = "w-28",
+  children,
+}: {
+  titleWidth?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="dash-card grid min-w-0 gap-5 p-5 sm:grid-cols-[170px_minmax(0,1fr)] sm:p-6 lg:gap-10">
+      <div className="flex items-center gap-2 self-start pt-1">
+        <Skeleton className="size-4 shrink-0 rounded-sm" />
+        <Skeleton className={`h-5 ${titleWidth} rounded-md`} />
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+/**
+ * Settings skeleton mirroring all 7 sections of `/dashboard/settings`.
+ */
+function SettingsSkeleton() {
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <DashboardHeaderSkeleton withSubtitle={false} />
+
+      {/* 1. Account overview */}
+      <SettingsCardSkeleton titleWidth="w-28">
+        <div className="space-y-5">
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-11 shrink-0 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-16 rounded-sm" />
+              <Skeleton className="h-4 w-28 rounded-sm" />
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-12 rounded-sm" />
+              <Skeleton className="h-4 w-52 max-w-full rounded-sm" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-20 rounded-sm" />
+              <div className="dash-card-inner dash-layer-3 flex items-center gap-2 py-2 ps-4 pe-2">
+                <Skeleton className="h-4 flex-1 rounded-sm" />
+                <Skeleton className="size-9 shrink-0 rounded-lg" />
+                <Skeleton className="size-9 shrink-0 rounded-lg" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </SettingsCardSkeleton>
+
+      {/* 2. Appearance (3 theme buttons + 4 accent swatches) */}
+      <SettingsCardSkeleton titleWidth="w-24">
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {[0, 1, 2].map((idx) => (
+              <Skeleton key={idx} className="h-11 rounded-lg" />
+            ))}
+          </div>
+          <div className="rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_45%,var(--dash-layer-2))] p-4">
+            <Skeleton className="mb-3 h-4 w-24 rounded-sm" />
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="dash-card-inner dash-layer-3 flex min-h-12 items-center gap-3 px-3 py-2"
+                >
+                  <Skeleton className="size-7 shrink-0 rounded-full" />
+                  <Skeleton className="h-4 w-16 rounded-sm" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </SettingsCardSkeleton>
+
+      {/* 3. Language (5 language buttons) */}
+      <SettingsCardSkeleton titleWidth="w-20">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <Skeleton key={idx} className="h-11 rounded-lg" />
+          ))}
+        </div>
+      </SettingsCardSkeleton>
+
+      {/* 4. Notifications */}
+      <SettingsCardSkeleton titleWidth="w-24">
+        <div className="dash-card-inner dash-layer-3 flex items-center justify-between gap-4 px-4 py-3">
+          <div className="min-w-0 space-y-2">
+            <Skeleton className="h-4 w-36 rounded-sm" />
+            <Skeleton className="h-3 w-64 max-w-full rounded-sm opacity-75" />
+          </div>
+          <Skeleton className="h-6 w-11 shrink-0 rounded-full" />
+        </div>
+      </SettingsCardSkeleton>
+
+      {/* 5. Public page (toggles + nav rows) */}
+      <SettingsCardSkeleton titleWidth="w-24">
+        <div className="space-y-2">
+          {[0, 1, 2].map((idx) => (
+            <div
+              key={idx}
+              className="dash-card-inner dash-layer-3 flex items-center justify-between gap-4 px-4 py-3"
+            >
+              <div className="min-w-0 space-y-2">
+                <Skeleton className="h-4 w-36 rounded-sm" />
+                <Skeleton className="h-3 w-56 max-w-full rounded-sm opacity-75" />
+              </div>
+              <Skeleton className="h-6 w-11 shrink-0 rounded-full" />
+            </div>
+          ))}
+          {[0, 1].map((idx) => (
+            <div
+              key={`link-${idx}`}
+              className="dash-card-inner dash-layer-3 flex items-center gap-3 px-4 py-3"
+            >
+              <Skeleton className="size-4 shrink-0 rounded-sm" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-32 rounded-sm" />
+                <Skeleton className="h-3 w-52 max-w-full rounded-sm opacity-75" />
+              </div>
+              <Skeleton className="size-4 shrink-0 rounded-sm" />
+            </div>
+          ))}
+        </div>
+      </SettingsCardSkeleton>
+
+      {/* 6. Account & Security links */}
+      <SettingsCardSkeleton titleWidth="w-32">
+        <div className="space-y-2">
+          {[0, 1].map((idx) => (
+            <div
+              key={idx}
+              className="dash-card-inner dash-layer-3 flex items-center gap-3 px-4 py-3"
+            >
+              <Skeleton className="size-4 shrink-0 rounded-sm" />
+              <Skeleton className="h-4 w-32 flex-1 rounded-sm" />
+              <Skeleton className="size-4 shrink-0 rounded-sm" />
+            </div>
+          ))}
+        </div>
+      </SettingsCardSkeleton>
+
+      {/* 7. Account & Deletion */}
+      <SettingsCardSkeleton titleWidth="w-32">
+        <Skeleton className="h-10 w-44 rounded-lg" />
+      </SettingsCardSkeleton>
+    </div>
+  );
+}
+
+/**
+ * Account & Security skeleton mirroring `/dashboard/account` (2-col grid with sticky Live Preview,
+ * sign-in details, Change Password form, and Delete Account card).
+ */
+function AccountSecuritySkeleton() {
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
+      <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+        <DashboardHeaderSkeleton />
+      </div>
+
+      <section className="flex min-w-0 flex-col lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-5rem)]">
+        <LivePreviewPanelSkeleton fillHeight />
+      </section>
+
+      <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
+        {/* Email & Connected sign-in methods card */}
+        <section className="dash-card min-w-0 p-5 sm:p-7">
+          <div className="flex items-center gap-2">
+            <Skeleton className="size-5 shrink-0 rounded-sm" />
+            <Skeleton className="h-6 w-40 rounded-md" />
+          </div>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div className="dash-card-inner dash-layer-3 space-y-2 p-4">
+              <div className="flex items-center gap-2">
+                <Skeleton className="size-4 rounded-sm" />
+                <Skeleton className="h-3 w-12 rounded-sm" />
+              </div>
+              <Skeleton className="h-4 w-48 max-w-full rounded-sm" />
+            </div>
+            <div className="dash-card-inner dash-layer-3 space-y-2 p-4">
+              <Skeleton className="h-3 w-36 rounded-sm" />
+              <Skeleton className="h-4 w-28 rounded-sm" />
+            </div>
+          </div>
+        </section>
+
+        {/* Change Password card */}
+        <section className="dash-card min-w-0 p-5 sm:p-7">
+          <div className="flex items-center gap-2">
+            <Skeleton className="size-5 shrink-0 rounded-sm" />
+            <Skeleton className="h-6 w-36 rounded-md" />
+          </div>
+          <div className="mt-5 grid gap-4 sm:max-w-md">
+            {[0, 1, 2].map((idx) => (
+              <div key={idx} className="space-y-2">
+                <Skeleton className="h-4 w-32 rounded-sm" />
+                <Skeleton className="h-11 w-full rounded-lg" />
+              </div>
+            ))}
+            <div className="flex flex-col gap-3 rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-2))] p-3 sm:flex-row sm:items-center sm:justify-between">
+              <Skeleton className="h-3 w-32 rounded-sm" />
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-9 w-20 rounded-lg" />
+                <Skeleton className="h-9 w-28 rounded-lg" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Delete Account card */}
+        <section className="dash-card min-w-0 bg-[color-mix(in_oklab,var(--destructive)_6%,var(--dash-layer-2))] p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-5 shrink-0 rounded-sm" />
+            <Skeleton className="h-6 w-32 rounded-md" />
+          </div>
+          <div className="mt-3 space-y-2">
+            <Skeleton className="h-4 w-full rounded-sm" />
+            <Skeleton className="h-4 w-3/4 rounded-sm" />
+          </div>
+          <Skeleton className="mt-5 h-10 w-36 rounded-lg" />
+        </section>
+      </div>
     </div>
   );
 }
@@ -463,8 +814,8 @@ function ProfileOverviewSkeleton() {
         <DashboardHeaderSkeleton />
       </div>
 
-      <section className="min-w-0 lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <LivePreviewPanelSkeleton />
+      <section className="flex min-w-0 flex-col lg:sticky lg:top-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-5rem)]">
+        <LivePreviewPanelSkeleton fillHeight />
       </section>
 
       <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
@@ -530,12 +881,105 @@ function ProfileOverviewSkeleton() {
 }
 
 /**
- * Feedback / Ratings list skeleton mirroring `/dashboard/feedback` and `/dashboard/feedbacks`.
+ * Feedback & Review submission skeleton mirroring `/dashboard/feedback`.
  */
-function FeedbackListSkeleton() {
+function FeedbackSubmitSkeleton() {
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <DashboardHeaderSkeleton />
+
+      {/* App rating card */}
+      <section className="space-y-3">
+        <Skeleton className="h-5 w-24 rounded-md" />
+        <div className="dash-card p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 space-y-2">
+              <Skeleton className="h-4 w-24 rounded-sm" />
+              <Skeleton className="h-3 w-64 max-w-full rounded-sm opacity-75" />
+            </div>
+            <div className="flex flex-col items-start gap-2 sm:items-end">
+              <div className="flex items-center gap-2">
+                {[0, 1, 2, 3, 4].map((idx) => (
+                  <Skeleton key={idx} className="size-7 rounded-md" />
+                ))}
+              </div>
+              <Skeleton className="h-3 w-28 rounded-sm" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Written feedback composer card */}
+      <section className="space-y-3">
+        <Skeleton className="h-5 w-36 rounded-md" />
+        <div className="dash-card space-y-5 p-5 sm:p-6">
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-48 rounded-sm" />
+            <Skeleton className="h-3 w-72 max-w-full rounded-sm opacity-75" />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Skeleton className="h-9 w-20 rounded-lg" />
+            <Skeleton className="h-9 w-24 rounded-lg" />
+            <Skeleton className="h-9 w-20 rounded-lg" />
+            <Skeleton className="h-9 w-24 rounded-lg" />
+          </div>
+
+          <div className="space-y-2">
+            <Skeleton className="h-28 w-full rounded-lg" />
+            <Skeleton className="ms-auto h-3 w-12 rounded-sm" />
+          </div>
+
+          <div className="flex flex-col gap-3 rounded-xl bg-[color-mix(in_oklab,var(--dash-layer-1)_42%,var(--dash-layer-2))] p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-7 shrink-0 rounded-full" />
+              <Skeleton className="h-3 w-36 rounded-sm" />
+            </div>
+            <Skeleton className="h-10 w-full rounded-lg sm:h-9 sm:w-36" />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Admin Feedbacks list skeleton mirroring `/dashboard/feedbacks` (announcement composer,
+ * rating distribution, filters, and review feed).
+ */
+function FeedbackAdminSkeleton() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <DashboardHeaderSkeleton withAction />
+
+      {/* Admin announcement composer */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Skeleton className="size-4 shrink-0 rounded-sm" />
+          <Skeleton className="h-5 w-36 rounded-md" />
+        </div>
+        <div className="dash-card space-y-4 p-5 sm:p-6">
+          <Skeleton className="h-3 w-80 max-w-full rounded-sm opacity-75" />
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_180px]">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-12 rounded-sm" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-16 rounded-sm" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-16 rounded-sm" />
+            <Skeleton className="h-24 w-full rounded-lg" />
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <Skeleton className="h-3 w-12 rounded-sm" />
+            <Skeleton className="h-9 w-28 rounded-lg" />
+          </div>
+        </div>
+      </section>
 
       {/* App ratings distribution card */}
       <section className="space-y-4">
@@ -625,21 +1069,22 @@ export function DashboardRouteSkeleton({ pathname = "/dashboard" }: { pathname?:
 
   if (clean.startsWith("/dashboard/links")) {
     content = <LinksSkeleton />;
-  } else if (
-    clean.startsWith("/dashboard/customize-qr-code") ||
-    clean.startsWith("/dashboard/customize")
-  ) {
-    content = <EditorPreviewSkeleton />;
+  } else if (clean.startsWith("/dashboard/customize-qr-code")) {
+    content = <QrCodeEditorSkeleton />;
+  } else if (clean.startsWith("/dashboard/customize")) {
+    content = <AppearanceSkeleton />;
   } else if (clean.startsWith("/dashboard/profile")) {
     content = <ProfileOverviewSkeleton />;
+  } else if (clean.startsWith("/dashboard/informations")) {
+    content = <EditProfileSkeleton />;
+  } else if (clean.startsWith("/dashboard/settings")) {
+    content = <SettingsSkeleton />;
+  } else if (clean.startsWith("/dashboard/account")) {
+    content = <AccountSecuritySkeleton />;
+  } else if (clean.startsWith("/dashboard/feedbacks")) {
+    content = <FeedbackAdminSkeleton />;
   } else if (clean.startsWith("/dashboard/feedback")) {
-    content = <FeedbackListSkeleton />;
-  } else if (
-    clean.startsWith("/dashboard/informations") ||
-    clean.startsWith("/dashboard/settings") ||
-    clean.startsWith("/dashboard/account")
-  ) {
-    content = <FormCardsSkeleton />;
+    content = <FeedbackSubmitSkeleton />;
   }
 
   return (
@@ -658,7 +1103,12 @@ export function DashboardRouteSkeleton({ pathname = "/dashboard" }: { pathname?:
  * Full dashboard shell skeleton shown before auth resolves or on hard refresh.
  */
 export function DashboardShellSkeleton({ pathname = "/dashboard" }: { pathname?: string }) {
-  const navLabelWidths = ["w-24", "w-20", "w-20", "w-28", "w-24", "w-28", "w-20"];
+  const navGroups = [
+    ["w-24"],
+    ["w-20", "w-28", "w-24", "w-28"],
+    ["w-24", "w-20", "w-28"],
+    ["w-24"],
+  ];
 
   return (
     <div
@@ -681,20 +1131,38 @@ export function DashboardShellSkeleton({ pathname = "/dashboard" }: { pathname?:
       {/* Desktop floating glass sidebar matching DashboardSidebar (`w-64 rounded-[24px]`) */}
       <aside className="sidebar-glass hidden w-64 shrink-0 rounded-[24px] lg:sticky lg:top-4 lg:my-4 lg:ms-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:justify-between lg:gap-4 lg:px-4 lg:py-4">
         <div className="space-y-4">
-          <div className="flex items-center gap-2 px-2 pt-1">
-            <Skeleton className="size-8 shrink-0 rounded-lg" />
+          <div className="flex items-center gap-3 border-b border-foreground/[0.08] px-2 pb-3 pt-1 dark:border-white/[0.09]">
+            <Skeleton className="size-10 shrink-0 rounded-full" />
+            <span
+              aria-hidden="true"
+              className="h-5 w-px shrink-0 rounded-full bg-foreground/[0.1] dark:bg-white/[0.14]"
+            />
             <Skeleton className="h-6 w-20 rounded-md" />
           </div>
-          <nav className="space-y-1" aria-label="Loading navigation">
-            {navLabelWidths.map((width, idx) => (
+          <nav className="flex flex-col" aria-label="Loading navigation">
+            {navGroups.map((widths, groupIdx) => (
               <div
-                key={idx}
-                className={`flex min-h-11 items-center gap-3 rounded-lg px-3 ${
-                  idx === 0 ? "bg-primary/10" : ""
-                }`}
+                key={groupIdx}
+                className={
+                  groupIdx > 0
+                    ? "mt-3 flex flex-col gap-1 border-t border-foreground/[0.07] pt-3 dark:border-white/[0.08]"
+                    : "flex flex-col gap-1"
+                }
               >
-                <Skeleton className="size-4 shrink-0 rounded-sm" />
-                <Skeleton className={`h-4 ${width} rounded-md`} />
+                <div className="px-3 pb-1">
+                  <Skeleton className="h-3 w-14 rounded-sm opacity-60" />
+                </div>
+                {widths.map((width, itemIdx) => (
+                  <div
+                    key={itemIdx}
+                    className={`flex min-h-10 items-center gap-3 rounded-lg px-3 ${
+                      groupIdx === 0 && itemIdx === 0 ? "bg-primary/10" : ""
+                    }`}
+                  >
+                    <Skeleton className="size-4 shrink-0 rounded-sm" />
+                    <Skeleton className={`h-4 ${width} rounded-md`} />
+                  </div>
+                ))}
               </div>
             ))}
           </nav>

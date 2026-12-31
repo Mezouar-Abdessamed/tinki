@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { Eye, ShieldUser } from "lucide-react";
+import { Eye, ShieldCheck, UserRound } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
 import { DASHBOARD_NAV, getDashboardNavGroups } from "@/components/dashboard/DashboardSidebar";
 
 describe("DashboardSidebar navigation and desktop scrollbar", () => {
-  it("groups sidebar links logically with Profile & Security and Preview & Share for both roles", () => {
+  it("groups sidebar links logically with Edit Profile, Preview & Share, and Account & Security for both roles", () => {
     expect(DASHBOARD_NAV.map((item) => item.to)).toEqual([
       "/dashboard",
       "/dashboard/links",
@@ -26,8 +26,13 @@ describe("DashboardSidebar navigation and desktop scrollbar", () => {
     });
     expect(DASHBOARD_NAV[5]).toMatchObject({
       to: "/dashboard/informations",
-      label: "Profile & Security",
-      icon: ShieldUser,
+      label: "Edit Profile",
+      icon: UserRound,
+    });
+    expect(DASHBOARD_NAV[7]).toMatchObject({
+      to: "/dashboard/account",
+      label: "Account & Security",
+      icon: ShieldCheck,
     });
 
     const userGroups = getDashboardNavGroups(false);
@@ -39,8 +44,8 @@ describe("DashboardSidebar navigation and desktop scrollbar", () => {
         "/dashboard/customize-qr-code",
         "/dashboard/profile",
       ],
-      ["/dashboard/feedback"],
       ["/dashboard/informations", "/dashboard/settings", "/dashboard/account"],
+      ["/dashboard/feedback"],
     ]);
 
     const adminGroups = getDashboardNavGroups(true);
@@ -52,8 +57,8 @@ describe("DashboardSidebar navigation and desktop scrollbar", () => {
         "/dashboard/customize-qr-code",
         "/dashboard/profile",
       ],
-      ["/dashboard/feedbacks"],
       ["/dashboard/informations", "/dashboard/settings", "/dashboard/account"],
+      ["/dashboard/feedbacks"],
     ]);
   });
 

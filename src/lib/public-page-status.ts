@@ -112,7 +112,7 @@ export function usePublicPageStatus(
   },
 ) {
   const queryClient = useQueryClient();
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState(() => options?.initialDataUpdatedAt ?? Date.now());
 
   const query = useQuery({
     queryKey: publicPageStatusQueryKey(userId),
@@ -128,6 +128,7 @@ export function usePublicPageStatus(
   // Live Firestore sync so changes from another tab or device update immediately
   // without polling.
   useEffect(() => {
+    setNowMs(Date.now());
     if (typeof window === "undefined" || !userId || !/^[a-zA-Z0-9_-]{1,128}$/.test(userId)) {
       return;
     }

@@ -423,7 +423,7 @@ function SettingsPage() {
             >
               <Link to="/dashboard/informations">
                 <UserRound className="text-muted-foreground" />
-                <span className="min-w-0 flex-1">Edit My Information</span>
+                <span className="min-w-0 flex-1">Edit Profile</span>
                 <ChevronRight className="text-muted-foreground rtl:rotate-180" />
               </Link>
             </Button>
@@ -432,7 +432,7 @@ function SettingsPage() {
               variant="ghost"
               className="dash-card-inner dash-layer-3 h-auto w-full justify-start gap-3 whitespace-normal px-4 py-3 text-start text-foreground hover:bg-[var(--dash-layer-3-hover)] hover:text-foreground"
             >
-              <Link to="/dashboard/informations" search={{ tab: "security" }}>
+              <Link to="/dashboard/account">
                 <ShieldCheck className="text-muted-foreground" />
                 <span className="min-w-0 flex-1">Account &amp; Security</span>
                 <ChevronRight className="text-muted-foreground rtl:rotate-180" />
@@ -458,7 +458,7 @@ function SettingsPage() {
               variant="tonalDestructive"
               className="h-auto min-h-10 max-w-full whitespace-normal py-2"
             >
-              <Link to="/dashboard/account">
+              <Link to="/dashboard/account" hash="delete-account">
                 <Trash2 />
                 Account &amp; Deletion
                 <ChevronRight className="rtl:rotate-180" />

@@ -133,7 +133,7 @@ function DashboardLayout() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { session, user, loading } = useAuth();
-  const { userId, profile, isLoading, refetch } = useMyProfile();
+  const { userId, profile, avatarUrl, isLoading, refetch } = useMyProfile();
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/login" });
@@ -168,6 +168,9 @@ function DashboardLayout() {
         onLogout={logout}
         userId={userId}
         isFeedbackAdmin={isFeedbackAdmin(profile)}
+        avatarUrl={avatarUrl}
+        displayName={profile?.display_name ?? null}
+        username={profile?.username ?? null}
       />
       <main className="min-w-0 flex-1 px-4 pt-5 pb-20 sm:px-8 sm:pt-7 lg:px-12 lg:pt-4 lg:pb-12">
         <div className="mx-auto w-full min-w-0 max-w-6xl">

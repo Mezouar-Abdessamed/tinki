@@ -35,10 +35,34 @@ export type SendWebPushFn = (
 function normalizeVapidSubject(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
-  if (trimmed.startsWith("mailto:") || trimmed.startsWith("https://")) {
-    return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "mailto:" || parsed.protocol === "https:") {
+      return trimmed;
+    }
+  } catch {
+    return "";
   }
   return "";
+}
+
+function isValidMatchingVapidKeypair(publicKey: string, privateKey: string): boolean {
+  try {
+    const pubBuf = Buffer.from(publicKey, "base64url");
+    const privBuf = Buffer.from(privateKey, "base64url");
+    if (pubBuf.length !== 65 || privBuf.length !== 32) return false;
+    if (
+      pubBuf.toString("base64url") !== publicKey ||
+      privBuf.toString("base64url") !== privateKey
+    ) {
+      return false;
+    }
+    const ecdh = crypto.createECDH("prime256v1");
+    ecdh.setPrivateKey(privBuf);
+    return ecdh.getPublicKey().equals(pubBuf);
+  } catch {
+    return false;
+  }
 }
 
 export function getVapidConfig(env: NodeJS.ProcessEnv = process.env): VapidConfig | null {
@@ -47,6 +71,11 @@ export function getVapidConfig(env: NodeJS.ProcessEnv = process.env): VapidConfi
   const subject = normalizeVapidSubject(env["VAPID_SUBJECT"] ?? "");
 
   if (!publicKey || !privateKey || !subject) {
+    return null;
+  }
+
+  if (!isValidMatchingVapidKeypair(publicKey, privateKey)) {
+    console.warn("[web-push] VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY do not form a valid keypair");
     return null;
   }
 
@@ -109,9 +138,16 @@ export async function sendPushNotificationBatch(
           deadSubscriptionIds.push(sub.id);
         } else {
           failed += 1;
-          console.warn("[web-push] delivery failed", {
-            statusCode: typeof err?.statusCode === "number" ? err.statusCode : undefined,
-          });
+          const statusCode = typeof err?.statusCode === "number" ? err.statusCode : undefined;
+          if (statusCode === 401 || statusCode === 403) {
+            console.warn("[web-push] delivery rejected (possible VAPID key mismatch)", {
+              statusCode,
+            });
+          } else {
+            console.warn("[web-push] delivery failed", {
+              statusCode,
+            });
+          }
         }
       }
     }

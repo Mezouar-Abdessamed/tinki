@@ -112,6 +112,24 @@ function serializeSubscription(sub: PushSubscription): {
   };
 }
 
+export function doesPushSubscriptionMatchKey(
+  subscription: PushSubscription,
+  publicKey: string,
+): boolean {
+  const existingKey = subscription.options?.applicationServerKey;
+  if (!existingKey) return true;
+  try {
+    const expectedBytes = urlBase64ToUint8Array(publicKey);
+    const existingBytes = new Uint8Array(existingKey);
+    return (
+      existingBytes.length === expectedBytes.length &&
+      existingBytes.every((byte, idx) => byte === expectedBytes[idx])
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function subscribeToWebPush(publicKey: string): Promise<
   | { ok: true; subscription: PushSubscription }
   | {
@@ -147,15 +165,9 @@ export async function subscribeToWebPush(publicKey: string): Promise<
 
   const applicationServerKey = urlBase64ToUint8Array(publicKey);
   let subscription = await activeReg.pushManager.getSubscription();
-  if (subscription?.options?.applicationServerKey) {
-    const existingBytes = new Uint8Array(subscription.options.applicationServerKey);
-    const matches =
-      existingBytes.length === applicationServerKey.length &&
-      existingBytes.every((byte, idx) => byte === applicationServerKey[idx]);
-    if (!matches) {
-      await subscription.unsubscribe().catch(() => false);
-      subscription = null;
-    }
+  if (subscription && !doesPushSubscriptionMatchKey(subscription, publicKey)) {
+    await subscription.unsubscribe().catch(() => false);
+    subscription = null;
   }
   if (!subscription) {
     subscription = await activeReg.pushManager.subscribe({

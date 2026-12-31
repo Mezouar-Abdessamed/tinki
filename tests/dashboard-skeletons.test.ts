@@ -26,6 +26,41 @@ describe("dashboard loading skeletons", () => {
     expect(src).toContain("grid gap-6 xl:grid-cols-2 xl:items-start");
     expect(src).toContain("bg-[var(--dash-layer-2)]");
 
+    // Dedicated skeleton component per dashboard/account route
+    for (const component of [
+      "OverviewSkeleton",
+      "LinksSkeleton",
+      "AppearanceSkeleton",
+      "QrCodeEditorSkeleton",
+      "EditProfileSkeleton",
+      "SettingsSkeleton",
+      "AccountSecuritySkeleton",
+      "ProfileOverviewSkeleton",
+      "FeedbackSubmitSkeleton",
+      "FeedbackAdminSkeleton",
+    ]) {
+      expect(src).toContain(`function ${component}(`);
+    }
+
+    // Route mapping checks more-specific prefixes before shorter ones
+    expect(src.indexOf('"/dashboard/customize-qr-code"')).toBeLessThan(
+      src.indexOf('"/dashboard/customize"'),
+    );
+    expect(src.indexOf('"/dashboard/feedbacks"')).toBeLessThan(
+      src.indexOf('"/dashboard/feedback"'),
+    );
+
+    // QR studio mirrors sticky 340px right preview with 220px square QR
+    expect(src).toContain("size-[220px]");
+
+    // Settings mirrors 2-col 170px row cards & 5 language buttons
+    expect(src).toContain("sm:grid-cols-[170px_minmax(0,1fr)]");
+    expect(src).toContain("lg:grid-cols-5");
+
+    // Account & Security mirrors sticky 2-col Live Preview + destructive Delete Account card
+    expect(src).toContain("AccountSecuritySkeleton");
+    expect(src).toContain("bg-[color-mix(in_oklab,var(--destructive)_6%,var(--dash-layer-2))]");
+
     // Shell mirrors the floating frosted-glass w-64 sidebar & floating help launcher
     expect(src).toContain("sidebar-glass hidden w-64 shrink-0 rounded-[24px]");
     expect(src).toContain("fixed bottom-4 end-4 z-40");

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { generateVAPIDKeys } from "web-push";
 
 import { FEEDBACK_ADMIN_UID, isAdminUid, isFeedbackAdmin } from "@/lib/feedbacks-logic";
 import {
@@ -15,7 +16,11 @@ import {
   pushSubscriptionBodySchema,
 } from "@/lib/web-push-logic";
 import { handleApiOrMediaRequest } from "@/server/api-router.server";
-import { computePushSubscriptionDocId, sendPushNotificationBatch } from "@/server/web-push.server";
+import {
+  computePushSubscriptionDocId,
+  getVapidConfig,
+  sendPushNotificationBatch,
+} from "@/server/web-push.server";
 
 const TEST_VAPID = {
   publicKey:
@@ -120,7 +125,9 @@ describe("Web Push validation & server-side security", () => {
     expect(isFeedbackAdmin({ id: "spoof-uid", username: "abdessamed" })).toBe(false);
   });
 
-  it("flags 404 and 410 push responses as dead subscriptions and deletes them", async () => {
+  it("deletes only 404/410 push subscriptions and logs 401/403 without deleting them", async () => {
+    expect(isDeadPushStatusCode(401)).toBe(false);
+    expect(isDeadPushStatusCode(403)).toBe(false);
     expect(isDeadPushStatusCode(404)).toBe(true);
     expect(isDeadPushStatusCode(410)).toBe(true);
     expect(isDeadPushStatusCode(500)).toBe(false);
@@ -139,6 +146,18 @@ describe("Web Push validation & server-side security", () => {
         keys: { p256dh: "p".repeat(32), auth: "a".repeat(16) },
       },
       {
+        id: "sub-unauth",
+        userId: "u5",
+        endpoint: "https://fcm.googleapis.com/fcm/send/unauth-1234567890",
+        keys: { p256dh: "p".repeat(32), auth: "a".repeat(16) },
+      },
+      {
+        id: "sub-forbidden",
+        userId: "u4",
+        endpoint: "https://fcm.googleapis.com/fcm/send/forbidden-1234567890",
+        keys: { p256dh: "p".repeat(32), auth: "a".repeat(16) },
+      },
+      {
         id: "sub-err",
         userId: "u3",
         endpoint: "https://web.push.apple.com/err-1234567890",
@@ -146,28 +165,86 @@ describe("Web Push validation & server-side security", () => {
       },
     ];
 
-    const result = await sendPushNotificationBatch(
-      subs,
-      buildFeedbackReplyPushPayload("fb-1"),
-      TEST_VAPID,
-      {
-        sendImpl: async (sub) => {
-          if (sub.endpoint.includes("gone")) {
-            throw { statusCode: 410 };
-          }
-          if (sub.endpoint.includes("err")) {
-            throw { statusCode: 503 };
-          }
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const result = await sendPushNotificationBatch(
+        subs,
+        buildFeedbackReplyPushPayload("fb-1"),
+        TEST_VAPID,
+        {
+          sendImpl: async (sub) => {
+            if (sub.endpoint.includes("gone")) {
+              throw { statusCode: 410 };
+            }
+            if (sub.endpoint.includes("unauth")) {
+              throw { statusCode: 401 };
+            }
+            if (sub.endpoint.includes("forbidden")) {
+              throw { statusCode: 403 };
+            }
+            if (sub.endpoint.includes("err")) {
+              throw { statusCode: 503 };
+            }
+          },
         },
-      },
-    );
+      );
 
-    expect(result).toEqual({
-      total: 3,
-      sent: 1,
-      failed: 1,
-      deadSubscriptionIds: ["sub-gone"],
-    });
+      expect(result).toEqual({
+        total: 5,
+        sent: 1,
+        failed: 3,
+        deadSubscriptionIds: ["sub-gone"],
+      });
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("[web-push]"), {
+        statusCode: 401,
+      });
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("[web-push]"), {
+        statusCode: 403,
+      });
+      expect(warnSpy).toHaveBeenCalledWith("[web-push] delivery failed", {
+        statusCode: 503,
+      });
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it("validates matching VAPID EC keypair and subject URL in getVapidConfig", () => {
+    const pairA = generateVAPIDKeys();
+    const pairB = generateVAPIDKeys();
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    try {
+      expect(
+        getVapidConfig({
+          VAPID_PUBLIC_KEY: pairA.publicKey,
+          VAPID_PRIVATE_KEY: pairA.privateKey,
+          VAPID_SUBJECT: "mailto:admin@example.com",
+        }),
+      ).toEqual({
+        publicKey: pairA.publicKey,
+        privateKey: pairA.privateKey,
+        subject: "mailto:admin@example.com",
+      });
+
+      expect(
+        getVapidConfig({
+          VAPID_PUBLIC_KEY: pairA.publicKey,
+          VAPID_PRIVATE_KEY: pairB.privateKey,
+          VAPID_SUBJECT: "mailto:admin@example.com",
+        }),
+      ).toBeNull();
+
+      expect(
+        getVapidConfig({
+          VAPID_PUBLIC_KEY: pairA.publicKey,
+          VAPID_PRIVATE_KEY: pairA.privateKey,
+          VAPID_SUBJECT: "http://insecure.example.com",
+        }),
+      ).toBeNull();
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 
   it("blocks non-admin callers on POST /api/push/send and never leaks VAPID private key", async () => {

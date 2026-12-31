@@ -1682,4 +1682,24 @@ export const DE: Record<string, string> = {
   "Language and theme on public pages": "Sprache und Design auf öffentlichen Seiten",
   "Visitors can now switch between light and dark mode or choose their language directly on every public page, alongside a refreshed footer below the profile card.":
     "Besucher können jetzt auf jeder öffentlichen Seite direkt zwischen hellem und dunklem Modus wechseln oder ihre Sprache wählen – zusammen mit einem überarbeiteten Bereich unter der Profilkarte.",
+  Overview: "Übersicht",
+  "Your Page": "Deine Seite",
+  "QR Code": "QR-Code",
+  "Edit Profile": "Profil bearbeiten",
+  "Edit Profile — Tinki": "Profil bearbeiten — Tinki",
+  "Account & Security — Tinki": "Konto & Sicherheit — Tinki",
+  "Update your avatar, cover framing, name, and bio.":
+    "Aktualisiere deinen Avatar, den Titelbild-Ausschnitt, deinen Namen und deine Bio.",
+  "Manage your email, sign-in methods, password, and account deletion.":
+    "Verwalte deine E-Mail, Anmeldemethoden, dein Passwort und die Kontolöschung.",
+  Info: "Info",
+  "Filter by category": "Nach Kategorie filtern",
+  Expand: "Vergrößern",
+  "Your profile photo is now in the sidebar": "Dein Profilbild ist jetzt in der Seitenleiste",
+  "See your profile picture right next to the Tinki logo in the dashboard sidebar. Tap it anytime to jump straight to Edit Profile.":
+    "Sieh dein Profilbild direkt neben dem Tinki-Logo in der Seitenleiste. Tippe jederzeit darauf, um direkt zu Profil bearbeiten zu gelangen.",
+  "Cleaner sidebar and updated account pages":
+    "Übersichtlichere Seitenleiste und aktualisierte Kontoseiten",
+  "We reorganized the sidebar into Overview, Your Page, Account, and Feedback with clearer names, moved password and sign-in details to Account & Security, and updated Edit Profile to focus on your avatar, cover, name, and bio. Every page also has improved loading previews.":
+    "Wir haben die Seitenleiste in Übersicht, Deine Seite, Konto und Feedback mit klareren Namen neu geordnet, Passwort und Anmeldedaten zu Konto & Sicherheit verschoben und Profil bearbeiten auf Bild, Titelbild, Name und Bio konzentriert. Jede Seite hat zudem verbesserte Ladeansichten.",
 };
