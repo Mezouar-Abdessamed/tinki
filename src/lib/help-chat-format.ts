@@ -6,19 +6,23 @@ export type HelpRouteShortcut = {
     | "/dashboard/customize"
     | "/dashboard/customize-qr-code"
     | "/dashboard/profile"
+    | "/dashboard/feedback"
+    | "/dashboard/feedbacks"
     | "/dashboard/settings"
     | "/dashboard/account";
   label: string;
 };
 
 const KNOWN_ROUTES: ReadonlyArray<HelpRouteShortcut> = [
-  { to: "/dashboard/customize-qr-code", label: "Customize QR Code" },
-  { to: "/dashboard/customize", label: "Customize profile" },
-  { to: "/dashboard/informations", label: "Profile & Security" },
+  { to: "/dashboard/customize-qr-code", label: "QR Code" },
+  { to: "/dashboard/customize", label: "Appearance" },
+  { to: "/dashboard/informations", label: "Edit Profile" },
   { to: "/dashboard/links", label: "My Links" },
   { to: "/dashboard/profile", label: "Preview & Share" },
+  { to: "/dashboard/feedbacks", label: "Feedbacks" },
+  { to: "/dashboard/feedback", label: "Feedback & Review" },
   { to: "/dashboard/settings", label: "Settings" },
-  { to: "/dashboard/account", label: "Account & Deletion" },
+  { to: "/dashboard/account", label: "Account & Security" },
   { to: "/dashboard", label: "Dashboard" },
 ];
 

@@ -129,18 +129,27 @@ describe("buildHelpChatSystemInstruction and runHelpChat", () => {
     expect(instruction).toContain("APPLIES TO EVERY REPLY");
     expect(instruction).toContain("Do not use any emojis");
     expect(instruction).toContain("serious, direct, and organized tone");
-    expect(instruction).toContain("at most 6 short lines, one clear step or point per line");
+    expect(instruction).toContain("at most 6 short lines for single-topic questions");
     expect(instruction).toContain("numbered steps (1., 2., 3.) for procedures");
     expect(instruction).toContain("short bullet points (- )");
     expect(instruction).not.toContain("Start every line with exactly one fitting emoji");
+    expect(instruction).not.toContain("No QR download button inside Customize QR Code");
+    expect(instruction).not.toContain("There is no download button on this page");
     expect(instruction).toContain("If the question is unclear, ask one short clarifying question");
     expect(instruction).toContain("Never invent features");
-    expect(instruction).toContain(AR["Customize profile"]!);
-    expect(instruction).toContain(AR["Save colors"]!);
+    expect(instruction).toContain("/dashboard/feedback");
+    expect(instruction).toContain("/dashboard/feedbacks");
+    expect(instruction).toContain(AR["Appearance"]!);
+    expect(instruction).toContain(AR["Save appearance"]!);
+    expect(instruction).toContain(AR["Save password"]!);
     expect(instruction).toContain(AR["Add Link"]!);
     expect(instruction).toContain(AR["Delete Account"]!);
     expect(instruction).toContain(AR["Save QR style"]!);
     expect(instruction).toContain(AR["Help chat icon"]!);
+    expect(instruction).toContain(AR["Public page status"]!);
+    expect(instruction).toContain(AR["Pop-up alerts"]!);
+    expect(instruction).toContain(AR["Verified badge color"]!);
+    expect(instruction).toContain(AR["Feedback & Review"]!);
   });
 
   it("calls interactions.create with store: false, HELP_CHAT_MODEL, maxRetries: 0, and typed history steps", async () => {
@@ -713,18 +722,24 @@ describe("POST /api/help-chat route", () => {
 describe("help-chat-format helpers", () => {
   it("extracts allowlisted dashboard routes without matching /dashboard inside longer paths", () => {
     expect(extractHelpRouteLinks("Open /dashboard/customize to pick a theme.")).toEqual([
-      { to: "/dashboard/customize", label: "Customize profile" },
+      { to: "/dashboard/customize", label: "Appearance" },
     ]);
     expect(
       extractHelpRouteLinks(
         "Visit /dashboard for analytics or /dashboard/account to delete your account.",
       ),
     ).toEqual([
-      { to: "/dashboard/account", label: "Account & Deletion" },
+      { to: "/dashboard/account", label: "Account & Security" },
       { to: "/dashboard", label: "Dashboard" },
     ]);
     expect(extractHelpRouteLinks("Ignore https://evil.example/dashboard/settings")).toEqual([
       { to: "/dashboard/settings", label: "Settings" },
+    ]);
+    expect(extractHelpRouteLinks("Send ideas on /dashboard/feedback.")).toEqual([
+      { to: "/dashboard/feedback", label: "Feedback & Review" },
+    ]);
+    expect(extractHelpRouteLinks("Admins review items on /dashboard/feedbacks.")).toEqual([
+      { to: "/dashboard/feedbacks", label: "Feedbacks" },
     ]);
   });
 

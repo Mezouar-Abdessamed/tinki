@@ -179,6 +179,24 @@ export const APP_NOTIFICATIONS: readonly AppNotificationSeed[] = [
     createdAt: "2026-12-30T13:57:00Z",
     active: true,
   },
+  {
+    id: "tinki-2026-12-31-sidebar-profile-circle",
+    title: "Your profile photo is now in the sidebar",
+    message:
+      "See your profile picture right next to the Tinki logo in the dashboard sidebar. Tap it anytime to jump straight to Edit Profile.",
+    category: "update",
+    createdAt: "2026-12-31T22:25:00Z",
+    active: true,
+  },
+  {
+    id: "tinki-2026-12-31-dashboard-pages-update",
+    title: "Cleaner sidebar and updated account pages",
+    message:
+      "We reorganized the sidebar into Overview, Your Page, Account, and Feedback with clearer names, moved password and sign-in details to Account & Security, and updated Edit Profile to focus on your avatar, cover, name, and bio. Every page also has improved loading previews.",
+    category: "update",
+    createdAt: "2026-12-31T22:26:00Z",
+    active: true,
+  },
 ];
 
 export const MAX_TRACKED_NOTIFICATION_IDS = 50;

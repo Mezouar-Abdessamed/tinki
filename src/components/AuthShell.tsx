@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { TinkiBrand, TinkiInlineText } from "@/components/TinkiBrand";
+import { CopyrightYear, TinkiBrand, TinkiInlineText } from "@/components/TinkiBrand";
 
 export function AuthShell({
   title,
@@ -51,7 +51,7 @@ export function AuthShell({
         </div>
 
         <p dir="ltr" className="relative z-10 w-fit text-xs text-muted-foreground">
-          <TinkiInlineText text={`© ${new Date().getFullYear()} Tinki`} />
+          © <CopyrightYear /> <TinkiInlineText text="Tinki" />
         </p>
       </aside>
 

@@ -9,8 +9,8 @@ import {
   Palette,
   QrCode,
   Settings,
-  ShieldUser,
-  UserCog,
+  ShieldCheck,
+  UserRound,
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 
@@ -30,15 +30,15 @@ const OVERVIEW_NAV = [{ to: "/dashboard", label: "Dashboard", icon: BarChart3 }]
 
 const PAGE_NAV = [
   { to: "/dashboard/links", label: "My Links", icon: Link2 },
-  { to: "/dashboard/customize", label: "Customize profile", icon: Palette },
-  { to: "/dashboard/customize-qr-code", label: "Customize QR Code", icon: QrCode },
+  { to: "/dashboard/customize", label: "Appearance", icon: Palette },
+  { to: "/dashboard/customize-qr-code", label: "QR Code", icon: QrCode },
   { to: "/dashboard/profile", label: "Preview & Share", icon: Eye },
 ] as const;
 
 const ACCOUNT_NAV = [
-  { to: "/dashboard/informations", label: "Profile & Security", icon: ShieldUser },
+  { to: "/dashboard/informations", label: "Edit Profile", icon: UserRound },
   { to: "/dashboard/settings", label: "Settings", icon: Settings },
-  { to: "/dashboard/account", label: "Account & Deletion", icon: UserCog },
+  { to: "/dashboard/account", label: "Account & Security", icon: ShieldCheck },
 ] as const;
 
 const ADMIN_FEEDBACK_NAV = [
@@ -55,8 +55,21 @@ export function getDashboardNavGroups(isFeedbackAdmin = false) {
   return [
     OVERVIEW_NAV,
     PAGE_NAV,
-    isFeedbackAdmin ? ADMIN_FEEDBACK_NAV : USER_FEEDBACK_NAV,
     ACCOUNT_NAV,
+    isFeedbackAdmin ? ADMIN_FEEDBACK_NAV : USER_FEEDBACK_NAV,
+  ] as const;
+}
+
+function getDashboardNavSections(isFeedbackAdmin = false) {
+  return [
+    { key: "overview", label: "Overview", items: OVERVIEW_NAV },
+    { key: "page", label: "Your Page", items: PAGE_NAV },
+    { key: "account", label: "Account", items: ACCOUNT_NAV },
+    {
+      key: "feedback",
+      label: "Feedback",
+      items: isFeedbackAdmin ? ADMIN_FEEDBACK_NAV : USER_FEEDBACK_NAV,
+    },
   ] as const;
 }
 
@@ -70,22 +83,38 @@ function NavLinks({
   onNavigate?: () => void;
 }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const groups = getDashboardNavGroups(isFeedbackAdmin);
+  const { t } = useLanguage();
+  const sections = getDashboardNavSections(isFeedbackAdmin);
   const navRef = useRef<HTMLElement>(null);
 
   return (
     <nav
       ref={navRef}
       data-has-sliding-indicator="true"
-      aria-label="Dashboard navigation"
-      className="relative flex flex-col gap-1"
+      aria-label={t("Dashboard navigation")}
+      className="relative flex flex-col"
     >
       <SlidingIndicator containerRef={navRef} activeKey={pathname} variant="sidebar" />
-      {groups.map((group, groupIndex) => (
-        <Fragment key={group[0].to}>
-          <div className={groupIndex > 0 ? "mt-3 flex flex-col gap-1" : "flex flex-col gap-1"}>
-            {group.map((item) => {
+      {sections.map((section, groupIndex) => (
+        <Fragment key={section.key}>
+          <div
+            role="group"
+            aria-labelledby={`sidebar-section-${section.key}`}
+            className={
+              groupIndex > 0
+                ? "mt-2 flex flex-col gap-1 border-t border-foreground/[0.07] pt-3 dark:border-white/[0.08]"
+                : "flex flex-col gap-1"
+            }
+          >
+            <p
+              id={`sidebar-section-${section.key}`}
+              className="select-none px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground/75 rtl:normal-case rtl:tracking-normal"
+            >
+              {t(section.label)}
+            </p>
+            {section.items.map((item) => {
               const active = pathname === item.to;
+              const translatedLabel = t(item.label);
               const feedbackBadge =
                 isFeedbackAdmin && item.to === "/dashboard/feedbacks"
                   ? formatUnreadBadgeCount(newFeedbackCount)
@@ -96,7 +125,9 @@ function NavLinks({
                   to={item.to}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
-                  aria-label={feedbackBadge ? `${item.label} (${newFeedbackCount} new)` : undefined}
+                  aria-label={
+                    feedbackBadge ? `${translatedLabel} (${newFeedbackCount} new)` : undefined
+                  }
                   data-active={active ? "true" : "false"}
                   data-indicator-id={item.to}
                   data-tactile-press="true"
@@ -110,7 +141,7 @@ function NavLinks({
                     }`}
                     aria-hidden="true"
                   />
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  <span className="min-w-0 flex-1 truncate">{translatedLabel}</span>
                   {feedbackBadge ? (
                     <span
                       data-testid="sidebar-feedbacks-new-badge"
@@ -148,10 +179,100 @@ function Brand({
     <Link
       to="/dashboard"
       onClick={onNavigate}
-      className="inline-flex min-h-10 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex h-10 shrink-0 items-center rounded-lg px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <TinkiBrand size={size} />
     </Link>
+  );
+}
+
+function SidebarProfileAvatar({
+  avatarUrl,
+  displayName,
+  username,
+  onNavigate,
+}: {
+  avatarUrl?: string | null | undefined;
+  displayName?: string | null | undefined;
+  username?: string | null | undefined;
+  onNavigate?: () => void;
+}) {
+  const { t } = useLanguage();
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [avatarUrl]);
+
+  const cleanName = (displayName || username || "").trim();
+  const initials = cleanName
+    ? cleanName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? "")
+        .join("")
+    : "";
+  const label = cleanName ? `${cleanName} — ${t("Edit Profile")}` : t("Edit Profile");
+  const showImage = Boolean(avatarUrl) && !imgError;
+
+  return (
+    <Link
+      to="/dashboard/informations"
+      onClick={onNavigate}
+      aria-label={label}
+      title={label}
+      data-testid="sidebar-profile-avatar"
+      className="group/avatar relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/14 text-primary ring-2 ring-background/90 shadow-xs transition-[transform,box-shadow] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:ring-primary/65 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-primary/20 dark:ring-white/15 dark:hover:ring-primary/75"
+    >
+      {showImage ? (
+        <img
+          src={avatarUrl!}
+          alt={cleanName || t("Edit Profile")}
+          onError={() => setImgError(true)}
+          className="h-full w-full object-cover transition-transform duration-200 group-hover/avatar:scale-105"
+        />
+      ) : initials ? (
+        <span className="font-display text-xs font-semibold leading-none tracking-tight select-none">
+          {initials}
+        </span>
+      ) : (
+        <UserRound className="h-[18px] w-[18px]" aria-hidden="true" />
+      )}
+    </Link>
+  );
+}
+
+function SidebarIdentityHeader({
+  avatarUrl,
+  displayName,
+  username,
+  mobile = false,
+  onNavigate,
+}: {
+  avatarUrl?: string | null | undefined;
+  displayName?: string | null | undefined;
+  username?: string | null | undefined;
+  mobile?: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <div
+      className={`flex items-center gap-3 border-b border-foreground/[0.08] pb-4 dark:border-white/[0.09] ${
+        mobile ? "px-1 pe-12" : "px-2"
+      }`}
+    >
+      <SidebarProfileAvatar
+        avatarUrl={avatarUrl}
+        displayName={displayName}
+        username={username}
+        onNavigate={onNavigate}
+      />
+      <span
+        aria-hidden="true"
+        className="h-5 w-px shrink-0 rounded-full bg-foreground/[0.1] dark:bg-white/[0.14]"
+      />
+      <Brand size="md" onNavigate={onNavigate} />
+    </div>
   );
 }
 
@@ -159,14 +280,20 @@ export function DashboardSidebar({
   onLogout,
   userId = "",
   isFeedbackAdmin = false,
+  avatarUrl = null,
+  displayName = null,
+  username = null,
 }: {
   onLogout: () => void;
   userId?: string;
   isFeedbackAdmin?: boolean;
+  avatarUrl?: string | null;
+  displayName?: string | null;
+  username?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const newFeedbackCount = useAdminFeedbackBadge(userId, isFeedbackAdmin);
@@ -244,17 +371,19 @@ export function DashboardSidebar({
         data-scrolled={navScrolled ? "true" : "false"}
         className="sidebar-glass hidden w-64 shrink-0 rounded-[24px] lg:sticky lg:top-4 lg:my-4 lg:ms-4 lg:flex lg:h-[calc(100dvh-2rem)] lg:flex-col lg:justify-between lg:gap-4 lg:overflow-y-auto lg:px-4 lg:py-4 lg:[scrollbar-width:none] lg:[-ms-overflow-style:none] lg:[&::-webkit-scrollbar]:hidden"
       >
-        <div className="space-y-4">
-          <div className="px-2 pt-1">
-            <Brand size="md" />
-          </div>
+        <div className="space-y-3">
+          <SidebarIdentityHeader
+            avatarUrl={avatarUrl}
+            displayName={displayName}
+            username={username}
+          />
           <NavLinks isFeedbackAdmin={isFeedbackAdmin} newFeedbackCount={newFeedbackCount} />
         </div>
         <div className="space-y-1 rounded-xl bg-foreground/[0.035] p-1 dark:bg-white/[0.04]">
           <ThemeToggle showLabel className={utilityActionClass} />
           <Button variant="ghost" size="sm" className={utilityActionClass} onClick={onLogout}>
             <LogOut className="h-4 w-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
-            Log out
+            {t("Log out")}
           </Button>
         </div>
       </aside>
@@ -275,8 +404,8 @@ export function DashboardSidebar({
                   className={`relative ${glassIconButtonClass}`}
                   aria-label={
                     newFeedbackCount > 0
-                      ? `Open menu (${newFeedbackCount} new feedbacks)`
-                      : "Open menu"
+                      ? `${t("Open menu")} (${newFeedbackCount} new feedbacks)`
+                      : t("Open menu")
                   }
                 >
                   <Menu className="h-4 w-4" aria-hidden="true" />
@@ -294,12 +423,16 @@ export function DashboardSidebar({
                 closeClassName="sidebar-glass-icon-btn end-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg opacity-100 data-[state=open]:bg-transparent"
                 className="sidebar-glass-drawer flex w-[min(18.5rem,86vw)] flex-col overflow-y-auto p-4 sm:p-5"
               >
-                <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
+                <SheetTitle className="sr-only">{t("Dashboard menu")}</SheetTitle>
                 <div className="flex flex-1 flex-col justify-between gap-6">
-                  <div className="space-y-5">
-                    <div className="px-2 pe-12 pt-1">
-                      <Brand size="md" onNavigate={() => setOpen(false)} />
-                    </div>
+                  <div className="space-y-4">
+                    <SidebarIdentityHeader
+                      avatarUrl={avatarUrl}
+                      displayName={displayName}
+                      username={username}
+                      mobile
+                      onNavigate={() => setOpen(false)}
+                    />
                     <NavLinks
                       isFeedbackAdmin={isFeedbackAdmin}
                       newFeedbackCount={newFeedbackCount}
@@ -315,7 +448,7 @@ export function DashboardSidebar({
                       onClick={onLogout}
                     >
                       <LogOut className="h-4 w-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
-                      Log out
+                      {t("Log out")}
                     </Button>
                   </div>
                 </div>

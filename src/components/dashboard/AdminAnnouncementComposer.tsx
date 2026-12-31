@@ -51,10 +51,11 @@ export function AdminAnnouncementComposer() {
       setCategory("update");
 
       if (pushResult.ok) {
-        if (pushResult.total === 0) {
+        const activeTotal = Math.max(0, pushResult.total - pushResult.removed);
+        if (activeTotal === 0 || (pushResult.sent === 0 && pushResult.failed === 0)) {
           toast.success(t("Announcement published"));
         } else {
-          toast.success(`${t("Announcement published")} · ${pushResult.sent}/${pushResult.total}`);
+          toast.success(`${t("Announcement published")} · ${pushResult.sent}/${activeTotal}`);
         }
       } else if (pushResult.notConfigured) {
         toast.success(t("Announcement published (push alerts not configured yet)"));

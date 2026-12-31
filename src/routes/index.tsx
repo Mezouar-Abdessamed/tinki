@@ -38,7 +38,7 @@ import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
 import { SocialIcon } from "@/components/SocialIcon";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { TinkiBrand, TinkiInlineText } from "@/components/TinkiBrand";
+import { CopyrightYear, TinkiBrand, TinkiInlineText } from "@/components/TinkiBrand";
 import {
   Accordion,
   AccordionContent,
@@ -1394,9 +1394,7 @@ function Landing() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 bg-[color-mix(in_oklab,var(--landing-layer-1)_50%,var(--landing-layer-2))] px-5 py-6 text-xs text-muted-foreground sm:px-8 lg:px-14 xl:px-20">
           <p>
-            <TinkiInlineText
-              text={`© ${new Date().getFullYear()} Tinki ${t("All rights reserved")}`}
-            />
+            © <CopyrightYear /> <TinkiInlineText text={`Tinki ${t("All rights reserved")}`} />
           </p>
           <ExpandingButton
             variant="outline"

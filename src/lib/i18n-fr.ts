@@ -1679,4 +1679,25 @@ export const FR: Record<string, string> = {
   "Language and theme on public pages": "Langue et thème sur les pages publiques",
   "Visitors can now switch between light and dark mode or choose their language directly on every public page, alongside a refreshed footer below the profile card.":
     "Les visiteurs peuvent désormais passer du mode clair au mode sombre ou choisir leur langue directement sur chaque page publique, avec un pied de page repensé sous la carte de profil.",
+  Overview: "Vue d'ensemble",
+  "Your Page": "Votre page",
+  "QR Code": "Code QR",
+  "Edit Profile": "Modifier le profil",
+  "Edit Profile — Tinki": "Modifier le profil — Tinki",
+  "Account & Security — Tinki": "Compte et sécurité — Tinki",
+  "Update your avatar, cover framing, name, and bio.":
+    "Mettez à jour votre avatar, le cadrage de la couverture, votre nom et votre bio.",
+  "Manage your email, sign-in methods, password, and account deletion.":
+    "Gérez votre e-mail, vos méthodes de connexion, votre mot de passe et la suppression du compte.",
+  Info: "Info",
+  "Filter by category": "Filtrer par catégorie",
+  Expand: "Agrandir",
+  "Your profile photo is now in the sidebar":
+    "Votre photo de profil est maintenant dans la barre latérale",
+  "See your profile picture right next to the Tinki logo in the dashboard sidebar. Tap it anytime to jump straight to Edit Profile.":
+    "Retrouvez votre photo de profil juste à côté du logo Tinki dans la barre latérale. Touchez-la à tout moment pour ouvrir Modifier le profil.",
+  "Cleaner sidebar and updated account pages":
+    "Barre latérale plus claire et pages de compte mises à jour",
+  "We reorganized the sidebar into Overview, Your Page, Account, and Feedback with clearer names, moved password and sign-in details to Account & Security, and updated Edit Profile to focus on your avatar, cover, name, and bio. Every page also has improved loading previews.":
+    "Nous avons réorganisé la barre latérale en Vue d'ensemble, Votre page, Compte et Avis avec des noms plus clairs, déplacé le mot de passe et la connexion vers Compte et sécurité, et dédié Modifier le profil à votre photo, bannière, nom et bio. Chaque page dispose aussi d'aperçus de chargement améliorés.",
 };

@@ -70,11 +70,10 @@ export function HelpChatIconGraphic({
 
 export function useHelpChatIcon(userId?: string | null) {
   const storageKey = getHelpChatIconStorageKey(userId);
-  const [state, setState] = useState<{ iconId: HelpChatIconId; hasChosen: boolean }>(() =>
-    typeof window === "undefined"
-      ? { iconId: DEFAULT_HELP_CHAT_ICON, hasChosen: false }
-      : readStoredHelpChatIcon(window.localStorage, userId),
-  );
+  const [state, setState] = useState<{ iconId: HelpChatIconId; hasChosen: boolean }>({
+    iconId: DEFAULT_HELP_CHAT_ICON,
+    hasChosen: false,
+  });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -126,9 +125,7 @@ export function useHelpChatIcon(userId?: string | null) {
 
 export function useHelpChatName(userId?: string | null) {
   const storageKey = getHelpChatNameStorageKey(userId);
-  const [customName, setCustomName] = useState<string>(() =>
-    typeof window === "undefined" ? "" : readStoredHelpChatName(window.localStorage, userId),
-  );
+  const [customName, setCustomName] = useState<string>("");
 
   useEffect(() => {
     if (typeof window === "undefined") return;

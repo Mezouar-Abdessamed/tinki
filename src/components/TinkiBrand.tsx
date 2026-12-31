@@ -1,4 +1,4 @@
-import { Fragment, useId } from "react";
+import { Fragment, useEffect, useId, useState } from "react";
 
 import {
   splitTinkiBrandTokens,
@@ -145,4 +145,19 @@ export function TinkiInlineText({
       )}
     </>
   );
+}
+
+/**
+ * Renders the copyright year deterministically during SSR + hydration (UTC) and
+ * syncs to the visitor's local year after mount so timezone offsets never trigger
+ * a hydration mismatch around New Year's Eve.
+ */
+export function CopyrightYear() {
+  const [year, setYear] = useState<number>(() => new Date().getUTCFullYear());
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
+  return <span suppressHydrationWarning>{year}</span>;
 }
