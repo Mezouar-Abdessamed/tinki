@@ -15,6 +15,12 @@ import {
 } from "@/lib/og-image-logic";
 import { isAdminUid } from "@/lib/feedbacks-logic";
 import { isBlockedPublicPath } from "@/lib/hidden-paths";
+import {
+  createMaintenanceResponse,
+  getMaintenanceMessage,
+  getMaintenanceRetryAfterSeconds,
+  isMaintenanceModeEnabled,
+} from "@/lib/maintenance";
 import { isBackgroundStoragePath, resolvePublicAppOrigin } from "@/lib/profiles";
 import { isPublicPageCurrentlyDisabled } from "@/lib/public-page-status-logic";
 import {
@@ -465,6 +471,9 @@ export type ApiHandlerOptions = {
   logHelpChatError?: ((label: string, meta: HelpChatErrorLog) => void) | undefined;
   mediaCache?: MediaByteCache | false | undefined;
   vapidConfig?: VapidConfig | null | undefined;
+  maintenanceMode?: boolean | undefined;
+  maintenanceRetryAfterSeconds?: number | undefined;
+  maintenanceMessage?: string | undefined;
   sendPushBatch?:
     | ((
         subscriptions: readonly StoredPushSubscription[],
@@ -490,6 +499,27 @@ export async function handleApiOrMediaRequest(
     return new Response("Not found", {
       status: 404,
       headers: { "cache-control": "no-store" },
+    });
+  }
+  const maintenanceActive = options.maintenanceMode ?? isMaintenanceModeEnabled();
+  if (pathname === "/api/health" && (request.method === "GET" || request.method === "HEAD")) {
+    return new Response(
+      request.method === "HEAD"
+        ? null
+        : JSON.stringify({ ok: true, maintenance: maintenanceActive }),
+      {
+        status: 200,
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store",
+        },
+      },
+    );
+  }
+  if (maintenanceActive && (pathname.startsWith("/api/") || pathname.startsWith("/media/"))) {
+    return createMaintenanceResponse(request, {
+      retryAfterSeconds: options.maintenanceRetryAfterSeconds ?? getMaintenanceRetryAfterSeconds(),
+      message: options.maintenanceMessage ?? getMaintenanceMessage(),
     });
   }
   const limiter = options.rateLimiter ?? defaultRateLimiter;
@@ -1022,7 +1052,11 @@ export async function handleApiOrMediaRequest(
       }
 
       if (data.event_type === "custom_link_click" && data.custom_link_id) {
-        const link = await fetchCustomLinkByIdRest(data.custom_link_id, options.firestoreFetch);
+        const link = await fetchCustomLinkByIdRest(
+          data.profile_id,
+          data.custom_link_id,
+          options.firestoreFetch,
+        );
         if (!link || link.profile_id !== data.profile_id) {
           return json(
             {

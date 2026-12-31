@@ -10,6 +10,11 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import type { Plugin } from "vite";
 
 import { isBlockedPublicPath } from "./src/lib/hidden-paths";
+import {
+  createMaintenanceResponse,
+  isMaintenanceBypassPath,
+  isMaintenanceModeEnabled,
+} from "./src/lib/maintenance";
 
 function privacyStaticGuardPlugin(): Plugin {
   const removeBundledPrivateAssets = () => {
@@ -22,7 +27,7 @@ function privacyStaticGuardPlugin(): Plugin {
   return {
     name: "tinki-privacy-static-guard",
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
         const reqUrl = req.url ?? "/";
         const qIndex = reqUrl.indexOf("?");
         const rawPath = qIndex === -1 ? reqUrl : reqUrl.slice(0, qIndex);
@@ -41,6 +46,25 @@ function privacyStaticGuardPlugin(): Plugin {
           res.statusCode = 404;
           res.setHeader("cache-control", "no-store");
           res.end("Not found");
+          return;
+        }
+        if (isMaintenanceModeEnabled() && !isMaintenanceBypassPath(rawPath)) {
+          const headers = new Headers();
+          for (const [k, v] of Object.entries(req.headers)) {
+            if (typeof v === "string") headers.set(k, v);
+            else if (Array.isArray(v)) headers.set(k, v.join(", "));
+          }
+          const maintenanceRes = createMaintenanceResponse(
+            new Request(`http://localhost:3000${reqUrl}`, {
+              method: req.method ?? "GET",
+              headers,
+            }),
+          );
+          res.statusCode = maintenanceRes.status;
+          maintenanceRes.headers.forEach((value, key) => {
+            res.setHeader(key, value);
+          });
+          res.end(req.method === "HEAD" ? undefined : await maintenanceRes.text());
           return;
         }
         next();

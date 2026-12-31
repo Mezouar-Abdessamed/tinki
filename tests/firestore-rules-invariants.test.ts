@@ -8,6 +8,11 @@ import { handleApiOrMediaRequest } from "../src/server/api-router.server";
 import { mediaDocIdFromPath } from "../src/server/firestore-public-rest.server";
 import { TinkiStore } from "../src/server/local-fallback-store.server";
 import { isBackgroundStoragePath } from "../src/lib/profiles";
+import {
+  buildLegacyDeleteWrites,
+  buildMigrationCommitWrites,
+  buildSubcollectionMigrationPlan,
+} from "../scripts/migrate-profile-links-helpers.mjs";
 
 describe("Firestore security specification & cross-restart session persistence", () => {
   it("keeps firestore.rules compliant with all security invariants and blueprint collections", () => {
@@ -54,6 +59,10 @@ describe("Firestore security specification & cross-restart session persistence",
       /exists\(\/databases\/\$\(database\)\/documents\/profiles\/\$\(incoming\(\)\.profile_id\)\)/,
     );
     assert.match(profileEventsMatch[0], /\ballow update:\s*if false;/);
+    assert.match(
+      profileEventsMatch[0],
+      /exists\(\/databases\/\$\(database\)\/documents\/profiles\/\$\(incoming\(\)\.profile_id\)\/custom_links\/\$\(incoming\(\)\.custom_link_id\)\)/,
+    );
     assert.ok(
       rules.includes(
         "getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid",
@@ -70,10 +79,19 @@ describe("Firestore security specification & cross-restart session persistence",
       rules.includes("'classy'") && rules.includes("'diamond'") && rules.includes("'leaf'"),
     );
 
+    const activeHelper = rules.match(/function isPublicPageActive\(profileId\)[\s\S]*?\n {4}\}/);
+    assert.ok(activeHelper, "Expected isPublicPageActive helper in firestore.rules");
+    assert.ok(
+      activeHelper[0].includes("!exists(statusPath)"),
+      "Missing public_page_status document must treat the page as active",
+    );
+    assert.ok(activeHelper[0].includes("request.time.toMillis()"));
+
     const customLinkHelper = rules.match(
-      /function isValidCustomLink\(data, linkId\)[\s\S]*?\n {4}\}/,
+      /function isValidCustomLink\(data, profileId, linkId\)[\s\S]*?\n {4}\}/,
     );
     assert.ok(customLinkHelper, "Expected isValidCustomLink helper in firestore.rules");
+    assert.ok(customLinkHelper[0].includes("data.profile_id == profileId"));
     assert.ok(
       customLinkHelper[0].includes("data.link_type == 'link'") &&
         customLinkHelper[0].includes("data.url.matches('^https?://.+')"),
@@ -90,15 +108,54 @@ describe("Firestore security specification & cross-restart session persistence",
       "isValidCustomLink must require tel: URLs when link_type is 'phone'",
     );
 
-    const customLinksMatch = rules.match(/match \/custom_links\/\{linkId\}[\s\S]*?\n {4}\}/);
-    assert.ok(customLinksMatch, "Expected match /custom_links/{linkId} block");
+    const profilesBlock = rules.match(/match \/profiles\/\{profileId\}[\s\S]*?\n {4}\}/);
+    assert.ok(profilesBlock, "Expected match /profiles/{profileId} block");
+
+    const nestedCustomLinks = profilesBlock[0].match(
+      /match \/custom_links\/\{linkId\}[\s\S]*?\n {6}\}/,
+    );
+    assert.ok(
+      nestedCustomLinks,
+      "Expected match /custom_links/{linkId} nested under match /profiles/{profileId}",
+    );
+    assert.match(nestedCustomLinks[0], /allow get:[\s\S]*isPublicPageActive\(profileId\)/);
+    assert.match(nestedCustomLinks[0], /allow list:[\s\S]*isPublicPageActive\(profileId\)/);
     assert.match(
-      customLinksMatch[0],
-      /allow create:[\s\S]*isValidCustomLink\(incoming\(\), linkId\)/,
+      nestedCustomLinks[0],
+      /allow create:[\s\S]*isValidCustomLink\(incoming\(\), profileId, linkId\)/,
     );
     assert.match(
-      customLinksMatch[0],
-      /allow update:[\s\S]*isValidCustomLink\(incoming\(\), linkId\)/,
+      nestedCustomLinks[0],
+      /allow update:[\s\S]*isValidCustomLink\(incoming\(\), profileId, linkId\)/,
+    );
+
+    const nestedSocialSettings = profilesBlock[0].match(
+      /match \/social_link_settings\/\{settingId\}[\s\S]*?\n {6}\}/,
+    );
+    assert.ok(
+      nestedSocialSettings,
+      "Expected match /social_link_settings/{settingId} nested under match /profiles/{profileId}",
+    );
+    assert.match(nestedSocialSettings[0], /allow get:[\s\S]*isPublicPageActive\(profileId\)/);
+    assert.match(nestedSocialSettings[0], /allow list:[\s\S]*isPublicPageActive\(profileId\)/);
+
+    const legacyCustomLinks = rules.match(/\n {4}match \/custom_links\/\{linkId\}[\s\S]*?\n {4}\}/);
+    assert.ok(legacyCustomLinks, "Expected legacy match /custom_links/{linkId} deny block");
+    assert.match(legacyCustomLinks[0], /allow read, write:\s*if false;/);
+
+    const legacySocialSettings = rules.match(
+      /\n {4}match \/social_link_settings\/\{settingId\}[\s\S]*?\n {4}\}/,
+    );
+    assert.ok(
+      legacySocialSettings,
+      "Expected legacy match /social_link_settings/{settingId} deny block",
+    );
+    assert.match(legacySocialSettings[0], /allow read, write:\s*if false;/);
+
+    assert.equal(
+      /\{path=\*\*\}[\s\S]{0,80}(custom_links|social_link_settings)/.test(rules),
+      false,
+      "No collection group rule may allow listing links across users",
     );
 
     const mediaObjHelper = rules.match(
@@ -139,6 +196,46 @@ describe("Firestore security specification & cross-restart session persistence",
       mediaDocIdFromPath("avatars", `${firebaseUid}/avatar.webp`),
       `avatars__${firebaseUid}__avatar_webp`,
     );
+  });
+
+  it("plans idempotent subcollection migration writes and skips invalid legacy docs", () => {
+    const plan = buildSubcollectionMigrationPlan({
+      projectId: "proj-1",
+      databaseId: "db-1",
+      collectionId: "custom_links",
+      documents: [
+        {
+          name: "projects/proj-1/databases/db-1/documents/custom_links/link-1",
+          fields: {
+            id: { stringValue: "link-1" },
+            profile_id: { stringValue: "uid_alice" },
+            name: { stringValue: "Site" },
+            url: { stringValue: "https://alice.example" },
+          },
+        },
+        {
+          name: "projects/proj-1/databases/db-1/documents/custom_links/orphan",
+          fields: {
+            name: { stringValue: "Missing profile id" },
+          },
+        },
+      ],
+    });
+
+    assert.equal(plan.copies.length, 1);
+    assert.equal(plan.skipped.length, 1);
+    assert.equal(plan.skipped[0]?.reason, "missing_or_invalid_profile_id");
+    assert.equal(plan.copies[0]?.targetRelativePath, "profiles/uid_alice/custom_links/link-1");
+
+    const writes = buildMigrationCommitWrites(plan.copies);
+    assert.equal(
+      writes[0]?.update?.name,
+      "projects/proj-1/databases/db-1/documents/profiles/uid_alice/custom_links/link-1",
+    );
+    const deletes = buildLegacyDeleteWrites(plan.legacyDocNames);
+    assert.deepEqual(deletes, [
+      { delete: "projects/proj-1/databases/db-1/documents/custom_links/link-1" },
+    ]);
   });
 
   it("verifies signed session tokens across persisted restarts and rejects unknown users on wiped db", async () => {

@@ -966,15 +966,17 @@ export async function fetchCustomLinksFirestore(
   enabledOnly = false,
 ): Promise<CustomLink[]> {
   if (!profileId) return [];
+  const subcollectionPath = `profiles/${profileId}/custom_links`;
   try {
-    const q = query(collection(db, "custom_links"), where("profile_id", "==", profileId));
+    const colRef = collection(db, "profiles", profileId, "custom_links");
+    const q = enabledOnly ? query(colRef, where("enabled", "==", true)) : query(colRef);
     const snap = await getDocs(q);
     return snap.docs
       .map((d) => docToCustomLink(d.id, d.data()))
       .filter((l) => !enabledOnly || l.enabled)
       .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at));
   } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, "custom_links");
+    handleFirestoreError(error, OperationType.LIST, subcollectionPath);
   }
 }
 
@@ -1055,10 +1057,10 @@ export async function createCustomLinkFirestore(input: {
         ? Math.max(...existing.map((l) => l.position)) + 1
         : 0;
   const linkId = crypto.randomUUID();
-
-  const path = `custom_links/${linkId}`;
+  const linkRef = doc(db, "profiles", user.uid, "custom_links", linkId);
+  const path = `profiles/${user.uid}/custom_links/${linkId}`;
   try {
-    await setDoc(doc(db, "custom_links", linkId), {
+    await setDoc(linkRef, {
       id: linkId,
       profile_id: user.uid,
       name: cleanName,
@@ -1070,7 +1072,7 @@ export async function createCustomLinkFirestore(input: {
       created_at: serverTimestamp(),
       updated_at: serverTimestamp(),
     });
-    const saved = await getDoc(doc(db, "custom_links", linkId));
+    const saved = await getDoc(linkRef);
     return docToCustomLink(linkId, saved.data() ?? {});
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
@@ -1081,6 +1083,8 @@ export async function updateCustomLinkFirestore(
   id: string,
   patch: Partial<Pick<CustomLink, "name" | "url" | "icon" | "link_type" | "enabled">>,
 ): Promise<CustomLink> {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Not signed in");
   if (patch.link_type !== undefined && !VALID_CUSTOM_LINK_TYPES.has(patch.link_type)) {
     throw new Error("Unsupported custom link type");
   }
@@ -1107,14 +1111,15 @@ export async function updateCustomLinkFirestore(
     }
   }
 
-  const path = `custom_links/${id}`;
+  const linkRef = doc(db, "profiles", user.uid, "custom_links", id);
+  const path = `profiles/${user.uid}/custom_links/${id}`;
   if (
     (patch.url !== undefined && patch.link_type === undefined) ||
     (patch.link_type !== undefined && patch.url === undefined)
   ) {
     let existingData: DocumentData | undefined;
     try {
-      const existingSnap = await getDoc(doc(db, "custom_links", id));
+      const existingSnap = await getDoc(linkRef);
       existingData = existingSnap.data();
     } catch (error) {
       handleFirestoreError(error, OperationType.GET, path);
@@ -1137,8 +1142,8 @@ export async function updateCustomLinkFirestore(
   }
 
   try {
-    await updateDoc(doc(db, "custom_links", id), updateData);
-    const saved = await getDoc(doc(db, "custom_links", id));
+    await updateDoc(linkRef, updateData);
+    const saved = await getDoc(linkRef);
     return docToCustomLink(id, saved.data() ?? {});
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
@@ -1146,9 +1151,11 @@ export async function updateCustomLinkFirestore(
 }
 
 export async function deleteCustomLinkFirestore(id: string): Promise<void> {
-  const path = `custom_links/${id}`;
+  const user = auth.currentUser;
+  if (!user) throw new Error("Not signed in");
+  const path = `profiles/${user.uid}/custom_links/${id}`;
   try {
-    await deleteDoc(doc(db, "custom_links", id));
+    await deleteDoc(doc(db, "profiles", user.uid, "custom_links", id));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -1164,7 +1171,7 @@ export async function reorderCustomLinksFirestore(
   }
   const batch = writeBatch(db);
   orderedIds.forEach((id, index) => {
-    batch.update(doc(db, "custom_links", id), {
+    batch.update(doc(db, "profiles", targetProfileId, "custom_links", id), {
       position: Math.min(1000, Math.max(0, index)),
       updated_at: serverTimestamp(),
     });
@@ -1172,7 +1179,7 @@ export async function reorderCustomLinksFirestore(
   try {
     await batch.commit();
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, "custom_links");
+    handleFirestoreError(error, OperationType.WRITE, `profiles/${targetProfileId}/custom_links`);
   }
 }
 
@@ -1181,9 +1188,9 @@ export async function fetchSocialLinkSettingsFirestore(
   profileId: string,
 ): Promise<SocialLinkSetting[]> {
   if (!profileId) return [];
+  const subcollectionPath = `profiles/${profileId}/social_link_settings`;
   try {
-    const q = query(collection(db, "social_link_settings"), where("profile_id", "==", profileId));
-    const snap = await getDocs(q);
+    const snap = await getDocs(collection(db, "profiles", profileId, "social_link_settings"));
     const saved = new Map(
       snap.docs.map((d) => {
         const row = docToSocialSetting(d.id, d.data());
@@ -1201,7 +1208,7 @@ export async function fetchSocialLinkSettingsFirestore(
       } satisfies SocialLinkSetting;
     }).sort((a, b) => a.position - b.position);
   } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, "social_link_settings");
+    handleFirestoreError(error, OperationType.LIST, subcollectionPath);
   }
 }
 
@@ -1210,20 +1217,19 @@ export async function saveSocialLinkSettingsFirestore(
 ): Promise<void> {
   const user = auth.currentUser;
   if (!user) throw new Error("Not signed in");
+  const subcollectionPath = `profiles/${user.uid}/social_link_settings`;
   const existingSnap = await getDocs(
-    query(collection(db, "social_link_settings"), where("profile_id", "==", user.uid)),
-  ).catch((error) => handleFirestoreError(error, OperationType.LIST, "social_link_settings"));
+    collection(db, "profiles", user.uid, "social_link_settings"),
+  ).catch((error) => handleFirestoreError(error, OperationType.LIST, subcollectionPath));
 
-  const existingPlatforms = new Set(
-    existingSnap.docs.map((d) => String(d.data()["platform"] ?? "")),
-  );
+  const existingDocIds = new Set(existingSnap.docs.map((d) => d.id));
   const batch = writeBatch(db);
 
   settings.forEach((setting, position) => {
     const docId = `${user.uid}_${setting.platform}`;
-    const ref = doc(db, "social_link_settings", docId);
+    const ref = doc(db, "profiles", user.uid, "social_link_settings", docId);
     const pos = Math.min(50, Math.max(0, position));
-    if (existingPlatforms.has(setting.platform)) {
+    if (existingDocIds.has(docId)) {
       batch.update(ref, {
         enabled: Boolean(setting.enabled),
         position: pos,
@@ -1240,12 +1246,22 @@ export async function saveSocialLinkSettingsFirestore(
         updated_at: serverTimestamp(),
       });
     }
+
+    for (const staleDoc of existingSnap.docs) {
+      if (
+        staleDoc.id !== docId &&
+        String(staleDoc.data()["platform"] ?? "") === setting.platform &&
+        String(staleDoc.data()["profile_id"] ?? "") === user.uid
+      ) {
+        batch.delete(doc(db, "profiles", user.uid, "social_link_settings", staleDoc.id));
+      }
+    }
   });
 
   try {
     await batch.commit();
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, "social_link_settings");
+    handleFirestoreError(error, OperationType.WRITE, subcollectionPath);
   }
 }
 
@@ -1701,8 +1717,8 @@ export async function deleteAccountFirestore(): Promise<void> {
     const [eventsSnap, linksSnap, settingsSnap, feedbacksSnap, repliesSnap, pushSubsSnap] =
       await Promise.all([
         getDocs(query(collection(db, "profile_events"), where("profile_id", "==", uid))),
-        getDocs(query(collection(db, "custom_links"), where("profile_id", "==", uid))),
-        getDocs(query(collection(db, "social_link_settings"), where("profile_id", "==", uid))),
+        getDocs(collection(db, "profiles", uid, "custom_links")),
+        getDocs(collection(db, "profiles", uid, "social_link_settings")),
         getDocs(query(collection(db, "feedbacks"), where("user_id", "==", uid))),
         getDocs(query(collection(db, "feedback_replies"), where("recipient_id", "==", uid))),
         getDocs(query(collection(db, "push_subscriptions"), where("user_id", "==", uid))),

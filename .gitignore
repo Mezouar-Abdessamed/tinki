@@ -76,4 +76,9 @@ security_spec.md
 DRAFT_firestore.rules
 public/assets/aistudio/
 supabase/
-src/routes/README.md
+
+# Migration & Firestore JSON backups (must stay outside repo; guarded here as defense-in-depth)
+backups/
+.tinki-backups/
+*firestore-backup*.json
+*migration-backup*.json

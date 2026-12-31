@@ -43,6 +43,16 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isPublicPageActive(profileId) {
+      let statusPath = /databases/$(database)/documents/public_page_status/$(profileId);
+      return !exists(statusPath)
+        || !('enabled' in get(statusPath).data)
+        || get(statusPath).data.enabled == true
+        || ('disabled_until' in get(statusPath).data
+            && get(statusPath).data.disabled_until is number
+            && get(statusPath).data.disabled_until <= request.time.toMillis());
+    }
+
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
@@ -316,7 +326,7 @@ service cloud.firestore {
         && data.created_at is timestamp;
     }
 
-    function isValidCustomLink(data, linkId) {
+    function isValidCustomLink(data, profileId, linkId) {
       return data.keys().hasAll([
           'id', 'profile_id', 'name', 'url', 'icon',
           'enabled', 'position', 'link_type', 'created_at', 'updated_at'
@@ -326,6 +336,7 @@ service cloud.firestore {
           'enabled', 'position', 'link_type', 'created_at', 'updated_at'
         ])
         && data.id == linkId
+        && data.profile_id == profileId
         && data.profile_id == request.auth.uid
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
         && data.url is string && data.url.size() >= 1 && data.url.size() <= 500
@@ -342,7 +353,7 @@ service cloud.firestore {
         && data.updated_at is timestamp;
     }
 
-    function isValidSocialSetting(data, settingId) {
+    function isValidSocialSetting(data, profileId, settingId) {
       return data.keys().hasAll([
           'id', 'profile_id', 'platform', 'enabled', 'position', 'created_at', 'updated_at'
         ])
@@ -350,6 +361,7 @@ service cloud.firestore {
           'id', 'profile_id', 'platform', 'enabled', 'position', 'created_at', 'updated_at'
         ])
         && data.id == settingId
+        && data.profile_id == profileId
         && data.profile_id == request.auth.uid
         && data.platform is string
         && data.platform in [
@@ -666,6 +678,80 @@ service cloud.firestore {
           || getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.owner_id == request.auth.uid
         );
       allow delete: if isVerifiedUser() && isValidId(profileId) && isOwner(profileId);
+
+      // Custom link CTA buttons scoped to this profile (blocked for visitors when public page is paused)
+      match /custom_links/{linkId} {
+        allow get: if isValidId(profileId)
+          && isValidId(linkId)
+          && (isOwner(profileId) || (isPublicPageActive(profileId) && existing().enabled == true));
+        allow list: if isValidId(profileId)
+          && (isOwner(profileId) || (isPublicPageActive(profileId) && resource.data.enabled == true));
+        allow create: if isVerifiedUser()
+          && isValidId(profileId)
+          && isOwner(profileId)
+          && isValidId(linkId)
+          && isValidCustomLink(incoming(), profileId, linkId)
+          && incoming().created_at == request.time
+          && incoming().updated_at == request.time
+          && exists(/databases/$(database)/documents/profiles/$(profileId));
+        allow update: if isVerifiedUser()
+          && isValidId(profileId)
+          && isOwner(profileId)
+          && isValidId(linkId)
+          && isValidCustomLink(incoming(), profileId, linkId)
+          && existing().profile_id == profileId
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.profile_id == resource.data.profile_id
+          && request.resource.data.created_at == resource.data.created_at
+          && request.resource.data.updated_at == request.time
+          && (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'name', 'url', 'icon', 'enabled', 'link_type', 'updated_at'
+            ]) ||
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['position', 'updated_at'])
+          );
+        allow delete: if isVerifiedUser()
+          && isValidId(profileId)
+          && isOwner(profileId)
+          && isValidId(linkId)
+          && existing().profile_id == profileId;
+      }
+
+      // Social platform toggle and order settings scoped to this profile (blocked for visitors when paused)
+      match /social_link_settings/{settingId} {
+        allow get: if isValidId(profileId)
+          && isValidId(settingId)
+          && (isOwner(profileId) || isPublicPageActive(profileId));
+        allow list: if isValidId(profileId)
+          && (isOwner(profileId) || isPublicPageActive(profileId));
+        allow create: if isVerifiedUser()
+          && isValidId(profileId)
+          && isOwner(profileId)
+          && isValidId(settingId)
+          && isValidSocialSetting(incoming(), profileId, settingId)
+          && incoming().created_at == request.time
+          && incoming().updated_at == request.time
+          && exists(/databases/$(database)/documents/profiles/$(profileId));
+        allow update: if isVerifiedUser()
+          && isValidId(profileId)
+          && isOwner(profileId)
+          && isValidId(settingId)
+          && isValidSocialSetting(incoming(), profileId, settingId)
+          && existing().profile_id == profileId
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.profile_id == resource.data.profile_id
+          && request.resource.data.platform == resource.data.platform
+          && request.resource.data.created_at == resource.data.created_at
+          && request.resource.data.updated_at == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'enabled', 'position', 'updated_at'
+          ]);
+        allow delete: if isVerifiedUser()
+          && isValidId(profileId)
+          && isOwner(profileId)
+          && isValidId(settingId)
+          && existing().profile_id == profileId;
+      }
     }
 
     // Private per-user upload settings, readable only by their owner
@@ -682,56 +768,13 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
     }
 
-    // Custom link CTA buttons
+    // Legacy top-level link collections are completely locked down (data moved under profiles/{profileId}/)
     match /custom_links/{linkId} {
-      allow get: if isValidId(linkId);
-      allow list: if resource.data.profile_id is string;
-      allow create: if isVerifiedUser()
-        && isValidId(linkId)
-        && isValidCustomLink(incoming(), linkId)
-        && incoming().created_at == request.time
-        && incoming().updated_at == request.time
-        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
-      allow update: if isVerifiedUser()
-        && isValidId(linkId)
-        && isValidCustomLink(incoming(), linkId)
-        && existing().profile_id == request.auth.uid
-        && incoming().id == existing().id
-        && incoming().profile_id == existing().profile_id
-        && incoming().created_at == existing().created_at
-        && incoming().updated_at == request.time
-        && (
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'name', 'url', 'icon', 'enabled', 'link_type', 'updated_at'
-          ]) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['position', 'updated_at'])
-        );
-      allow delete: if isVerifiedUser() && isValidId(linkId) && existing().profile_id == request.auth.uid;
+      allow read, write: if false;
     }
 
-    // Social platform toggle and order settings
     match /social_link_settings/{settingId} {
-      allow get: if isValidId(settingId);
-      allow list: if resource.data.profile_id is string;
-      allow create: if isVerifiedUser()
-        && isValidId(settingId)
-        && isValidSocialSetting(incoming(), settingId)
-        && incoming().created_at == request.time
-        && incoming().updated_at == request.time
-        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
-      allow update: if isVerifiedUser()
-        && isValidId(settingId)
-        && isValidSocialSetting(incoming(), settingId)
-        && existing().profile_id == request.auth.uid
-        && incoming().id == existing().id
-        && incoming().profile_id == existing().profile_id
-        && incoming().platform == existing().platform
-        && incoming().created_at == existing().created_at
-        && incoming().updated_at == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'enabled', 'position', 'updated_at'
-        ]);
-      allow delete: if isVerifiedUser() && isValidId(settingId) && existing().profile_id == request.auth.uid;
+      allow read, write: if false;
     }
 
     // Analytics events: visitors create (non-owners targeting existing profiles), owners read & delete
@@ -745,8 +788,8 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/profile_events/$(eventId))
         && exists(/databases/$(database)/documents/profiles/$(incoming().profile_id))
         && (incoming().event_type != 'custom_link_click'
-          || (exists(/databases/$(database)/documents/custom_links/$(incoming().custom_link_id))
-            && get(/databases/$(database)/documents/custom_links/$(incoming().custom_link_id)).data.profile_id == incoming().profile_id));
+          || (exists(/databases/$(database)/documents/profiles/$(incoming().profile_id)/custom_links/$(incoming().custom_link_id))
+            && get(/databases/$(database)/documents/profiles/$(incoming().profile_id)/custom_links/$(incoming().custom_link_id)).data.profile_id == incoming().profile_id));
       allow update: if false;
       allow delete: if isVerifiedUser() && isValidId(eventId) && existing().profile_id == request.auth.uid;
     }

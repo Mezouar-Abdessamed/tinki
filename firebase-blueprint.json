@@ -900,13 +900,13 @@
       "schema": "UsernameClaim",
       "description": "Unique username reservation registry mapping lowercase handle to owner UID."
     },
-    "/custom_links/{linkId}": {
+    "/profiles/{profileId}/custom_links/{linkId}": {
       "schema": "CustomLink",
-      "description": "Custom links belonging to public profiles."
+      "description": "Custom links belonging to a specific public profile, hidden when the public page is paused."
     },
-    "/social_link_settings/{settingId}": {
+    "/profiles/{profileId}/social_link_settings/{settingId}": {
       "schema": "SocialLinkSetting",
-      "description": "Social button visibility and sort order settings per profile."
+      "description": "Social button visibility and sort order settings scoped under a specific profile, hidden when the public page is paused."
     },
     "/profile_events/{eventId}": {
       "schema": "ProfileEvent",

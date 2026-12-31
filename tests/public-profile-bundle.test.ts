@@ -95,17 +95,7 @@ describe("public profile bundle & waterfall elimination", () => {
       if (url.includes("/documents/usernames/alice")) {
         return firestoreJsonResponse({ owner_id: { stringValue: "uid_alice" } });
       }
-      if (url.includes("/documents/profiles/uid_alice")) {
-        return firestoreJsonResponse({
-          username: { stringValue: "alice" },
-          display_name: { stringValue: "Alice" },
-          bio: { stringValue: "Builder" },
-          verified: { booleanValue: true },
-          created_at: { timestampValue: "2026-12-27T00:00:00.000Z" },
-          updated_at: { timestampValue: "2026-12-27T00:00:00.000Z" },
-        });
-      }
-      if (url.includes(":runQuery")) {
+      if (url.includes("/documents/profiles/uid_alice:runQuery")) {
         // Determine collection based on order or return structured rows
         const isCustomLinks = calls.filter((c) => c.includes(":runQuery")).length === 1;
         if (isCustomLinks) {
@@ -113,7 +103,7 @@ describe("public profile bundle & waterfall elimination", () => {
             JSON.stringify([
               {
                 document: {
-                  name: "projects/p/databases/d/documents/custom_links/l1",
+                  name: "projects/p/databases/d/documents/profiles/uid_alice/custom_links/l1",
                   fields: {
                     profile_id: { stringValue: "uid_alice" },
                     name: { stringValue: "Site" },
@@ -135,7 +125,7 @@ describe("public profile bundle & waterfall elimination", () => {
           JSON.stringify([
             {
               document: {
-                name: "projects/p/databases/d/documents/social_link_settings/s1",
+                name: "projects/p/databases/d/documents/profiles/uid_alice/social_link_settings/s1",
                 fields: {
                   profile_id: { stringValue: "uid_alice" },
                   platform: { stringValue: "x" },
@@ -147,6 +137,16 @@ describe("public profile bundle & waterfall elimination", () => {
           ]),
           { status: 200, headers: { "content-type": "application/json" } },
         );
+      }
+      if (url.includes("/documents/profiles/uid_alice")) {
+        return firestoreJsonResponse({
+          username: { stringValue: "alice" },
+          display_name: { stringValue: "Alice" },
+          bio: { stringValue: "Builder" },
+          verified: { booleanValue: true },
+          created_at: { timestampValue: "2026-12-27T00:00:00.000Z" },
+          updated_at: { timestampValue: "2026-12-27T00:00:00.000Z" },
+        });
       }
       if (url.includes("/documents/profile_decorations/uid_alice")) {
         return firestoreJsonResponse({

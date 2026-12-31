@@ -53,6 +53,8 @@ function createInMemoryFirestoreFetch(seedDocs: Map<string, InMemoryFirestoreDoc
           };
         };
       };
+      const parentMatch = pathPart.match(/\/documents\/profiles\/([^/:]+):runQuery$/);
+      const parentProfileId = parentMatch ? decodeURIComponent(parentMatch[1] ?? "") : null;
       const collectionId = reqBody.structuredQuery?.from?.[0]?.collectionId ?? "";
       const fieldPath = reqBody.structuredQuery?.where?.fieldFilter?.field?.fieldPath ?? "";
       const targetVal = reqBody.structuredQuery?.where?.fieldFilter?.value?.stringValue ?? "";
@@ -60,7 +62,22 @@ function createInMemoryFirestoreFetch(seedDocs: Map<string, InMemoryFirestoreDoc
       const results: Array<{ document: Record<string, unknown> }> = [];
       for (const [relPath, data] of seedDocs.entries()) {
         const segs = relPath.split("/");
-        if (segs.length === 2 && segs[0] === collectionId && data[fieldPath] === targetVal) {
+        if (parentProfileId) {
+          if (
+            segs.length === 4 &&
+            segs[0] === "profiles" &&
+            segs[1] === parentProfileId &&
+            segs[2] === collectionId &&
+            (!fieldPath || data[fieldPath] === targetVal)
+          ) {
+            results.push({
+              document: toFirestoreDocument(
+                `projects/p/databases/(default)/documents/${relPath}`,
+                data,
+              ),
+            });
+          }
+        } else if (segs.length === 2 && segs[0] === collectionId && data[fieldPath] === targetVal) {
           results.push({
             document: toFirestoreDocument(
               `projects/p/databases/(default)/documents/${relPath}`,
@@ -180,12 +197,21 @@ describe("Complete account deletion & Google-only recent re-authentication", () 
       [`profiles/${uid}`, { id: uid, username: "gcreator", display_name: "G Creator" }],
       [`profiles/${otherUid}`, { id: otherUid, username: "other", display_name: "Other" }],
       [
-        `custom_links/link-1`,
+        `profiles/${uid}/custom_links/link-1`,
         { id: "link-1", profile_id: uid, name: "Site", url: "https://a.example" },
       ],
-      [`custom_links/link-other`, { id: "link-other", profile_id: otherUid, name: "Keep" }],
-      [`social_link_settings/set-1`, { id: "set-1", profile_id: uid, platform: "github" }],
-      [`social_link_settings/set-other`, { id: "set-other", profile_id: otherUid, platform: "x" }],
+      [
+        `profiles/${otherUid}/custom_links/link-other`,
+        { id: "link-other", profile_id: otherUid, name: "Keep" },
+      ],
+      [
+        `profiles/${uid}/social_link_settings/set-1`,
+        { id: "set-1", profile_id: uid, platform: "github" },
+      ],
+      [
+        `profiles/${otherUid}/social_link_settings/set-other`,
+        { id: "set-other", profile_id: otherUid, platform: "x" },
+      ],
       [`profile_events/ev-1`, { id: "ev-1", profile_id: uid, event_type: "profile_view" }],
       [
         `profile_events/ev-other`,
@@ -314,8 +340,8 @@ describe("Complete account deletion & Google-only recent re-authentication", () 
     expect(docs.has(`accounts/${otherUid}`)).toBe(true);
     expect(docs.has(`usernames/other`)).toBe(true);
     expect(docs.has(`profiles/${otherUid}`)).toBe(true);
-    expect(docs.has(`custom_links/link-other`)).toBe(true);
-    expect(docs.has(`social_link_settings/set-other`)).toBe(true);
+    expect(docs.has(`profiles/${otherUid}/custom_links/link-other`)).toBe(true);
+    expect(docs.has(`profiles/${otherUid}/social_link_settings/set-other`)).toBe(true);
     expect(docs.has(`profile_events/ev-other`)).toBe(true);
     expect(docs.has(`media_objects/avatars__${otherUid}__pic_png/chunks/0`)).toBe(true);
   });

@@ -18,6 +18,7 @@ const BLOCKED_ROOT_SEGMENTS = new Set([
   "eslint.config.js",
   "components.json",
   "metadata.json",
+  "backups",
 ]);
 
 const SENSITIVE_EXTENSIONS = [
@@ -87,7 +88,9 @@ export function isBlockedPublicPath(rawPathname: string): boolean {
   if (
     last.includes("service-account") ||
     last.includes("serviceaccount") ||
-    last.startsWith("firebase-adminsdk")
+    last.startsWith("firebase-adminsdk") ||
+    last.includes("firestore-backup") ||
+    last.includes("migration-backup")
   ) {
     return true;
   }

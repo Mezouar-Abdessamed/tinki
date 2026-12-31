@@ -39,7 +39,10 @@ describe("repository privacy, .gitignore coverage, and HTTP hidden-path blocking
       "DRAFT_firestore.rules",
       "public/assets/aistudio/",
       "supabase/",
-      "src/routes/README.md",
+      "backups/",
+      ".tinki-backups/",
+      "*firestore-backup*.json",
+      "*migration-backup*.json",
     ];
 
     for (const entry of requiredEntries) {
@@ -84,6 +87,8 @@ describe("repository privacy, .gitignore coverage, and HTTP hidden-path blocking
       "/service-account.json",
       "/keys/private.pem",
       "/db.sqlite",
+      "/backups/dump.json",
+      "/migration-backup-2026.json",
     ];
 
     for (const p of blockedPaths) {

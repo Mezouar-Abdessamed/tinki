@@ -163,21 +163,21 @@ describe("POST /api/events and analytics.ts hardening", () => {
     const commitCalls: string[] = [];
     const firestoreFetch: typeof fetch = async (input) => {
       const url = String(input);
-      if (url.includes(`/documents/profiles/${aliceId}`)) {
-        return new Response(
-          JSON.stringify({
-            fields: { id: { stringValue: aliceId }, username: { stringValue: "aliceev" } },
-          }),
-          { status: 200, headers: { "content-type": "application/json" } },
-        );
-      }
-      if (url.includes(`/documents/custom_links/${bobLinkId}`)) {
+      if (url.includes(`/documents/profiles/${aliceId}/custom_links/${bobLinkId}`)) {
         return new Response(
           JSON.stringify({
             fields: {
               id: { stringValue: bobLinkId },
               profile_id: { stringValue: bobId },
             },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      if (url.includes(`/documents/profiles/${aliceId}`)) {
+        return new Response(
+          JSON.stringify({
+            fields: { id: { stringValue: aliceId }, username: { stringValue: "aliceev" } },
           }),
           { status: 200, headers: { "content-type": "application/json" } },
         );

@@ -98,27 +98,46 @@ async function runFirestoreStructuredQueryRest(
   bearerToken?: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<Array<{ id: string; data: Record<string, unknown> }>> {
+  return runFirestoreSubcollectionQueryRest(
+    "",
+    collectionId,
+    {
+      fieldFilter: {
+        field: { fieldPath },
+        op: "EQUAL",
+        value: { stringValue: value },
+      },
+    },
+    bearerToken,
+    fetchImpl,
+  );
+}
+
+async function runFirestoreSubcollectionQueryRest(
+  parentDocPath: string,
+  collectionId: string,
+  whereClause?: Record<string, unknown>,
+  bearerToken?: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Array<{ id: string; data: Record<string, unknown> }>> {
   let res: Response;
   try {
     const base = firestoreBaseUrl();
-    const url = `${base}:runQuery?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+    const cleanParent = parentDocPath.replace(/^\/+/, "");
+    const targetPrefix = cleanParent ? `${base}/${cleanParent}` : base;
+    const url = `${targetPrefix}:runQuery?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
     const headers: Record<string, string> = { "content-type": "application/json" };
     if (bearerToken) headers["Authorization"] = `Bearer ${bearerToken}`;
+    const structuredQuery: Record<string, unknown> = {
+      from: [{ collectionId }],
+    };
+    if (whereClause) {
+      structuredQuery["where"] = whereClause;
+    }
     res = await fetchImpl(url, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        structuredQuery: {
-          from: [{ collectionId }],
-          where: {
-            fieldFilter: {
-              field: { fieldPath },
-              op: "EQUAL",
-              value: { stringValue: value },
-            },
-          },
-        },
-      }),
+      body: JSON.stringify({ structuredQuery }),
       signal: AbortSignal.timeout(8_000),
     });
   } catch (err) {
@@ -184,12 +203,23 @@ export async function listCustomLinksRest(
   profileId: string,
   enabledOnly = false,
   fetchImpl?: typeof fetch,
+  bearerToken?: string,
 ): Promise<AppTableRow<"custom_links">[]> {
-  const rows = await runFirestoreStructuredQueryRest(
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(profileId)) return [];
+  const whereClause = enabledOnly
+    ? {
+        fieldFilter: {
+          field: { fieldPath: "enabled" },
+          op: "EQUAL",
+          value: { booleanValue: true },
+        },
+      }
+    : undefined;
+  const rows = await runFirestoreSubcollectionQueryRest(
+    `profiles/${encodeURIComponent(profileId)}`,
     "custom_links",
-    "profile_id",
-    profileId,
-    undefined,
+    whereClause,
+    bearerToken,
     fetchImpl,
   );
   return rows
@@ -205,12 +235,14 @@ export async function listCustomLinksRest(
 export async function listSocialLinkSettingsRest(
   profileId: string,
   fetchImpl?: typeof fetch,
+  bearerToken?: string,
 ): Promise<AppTableRow<"social_link_settings">[]> {
-  const rows = await runFirestoreStructuredQueryRest(
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(profileId)) return [];
+  const rows = await runFirestoreSubcollectionQueryRest(
+    `profiles/${encodeURIComponent(profileId)}`,
     "social_link_settings",
-    "profile_id",
-    profileId,
     undefined,
+    bearerToken,
     fetchImpl,
   );
   return rows
@@ -377,12 +409,15 @@ export async function readMediaFromFirestoreRest(
 }
 
 export async function fetchCustomLinkByIdRest(
+  profileId: string,
   linkId: string,
   fetchImpl?: typeof fetch,
 ): Promise<AppTableRow<"custom_links"> | null> {
-  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(linkId)) return null;
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(profileId) || !/^[a-zA-Z0-9_-]{1,128}$/.test(linkId)) {
+    return null;
+  }
   const data = await fetchFirestoreDocRest(
-    `custom_links/${encodeURIComponent(linkId)}`,
+    `profiles/${encodeURIComponent(profileId)}/custom_links/${encodeURIComponent(linkId)}`,
     undefined,
     fetchImpl,
   );
@@ -651,11 +686,17 @@ export async function deleteUserDataFromFirestoreRest(
   const [eventDocs, linkDocs, settingDocs, feedbackDocs, replyDocs, pushSubDocs] =
     await Promise.all([
       runFirestoreStructuredQueryRest("profile_events", "profile_id", uid, bearerToken, fetchImpl),
-      runFirestoreStructuredQueryRest("custom_links", "profile_id", uid, bearerToken, fetchImpl),
-      runFirestoreStructuredQueryRest(
+      runFirestoreSubcollectionQueryRest(
+        `profiles/${encodeURIComponent(uid)}`,
+        "custom_links",
+        undefined,
+        bearerToken,
+        fetchImpl,
+      ),
+      runFirestoreSubcollectionQueryRest(
+        `profiles/${encodeURIComponent(uid)}`,
         "social_link_settings",
-        "profile_id",
-        uid,
+        undefined,
         bearerToken,
         fetchImpl,
       ),
@@ -672,8 +713,8 @@ export async function deleteUserDataFromFirestoreRest(
 
   const remainingPaths: string[] = [
     ...eventDocs.map((d) => `profile_events/${d.id}`),
-    ...linkDocs.map((d) => `custom_links/${d.id}`),
-    ...settingDocs.map((d) => `social_link_settings/${d.id}`),
+    ...linkDocs.map((d) => `profiles/${uid}/custom_links/${d.id}`),
+    ...settingDocs.map((d) => `profiles/${uid}/social_link_settings/${d.id}`),
     ...feedbackDocs.map((d) => `feedbacks/${d.id}`),
     ...replyDocs.map((d) => `feedback_replies/${d.id}`),
     ...pushSubDocs.map((d) => `push_subscriptions/${d.id}`),

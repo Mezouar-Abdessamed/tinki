@@ -1,5 +1,10 @@
 import "./lib/ssr-error-capture";
 
+import {
+  createMaintenanceResponse,
+  isMaintenanceBypassPath,
+  isMaintenanceModeEnabled,
+} from "./lib/maintenance";
 import { consumeLastCapturedError } from "./lib/ssr-error-capture";
 import { renderErrorPage } from "./lib/ssr-error-page";
 import { handleApiOrMediaRequest } from "./server/api-router.server";
@@ -45,14 +50,31 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function ensureHtmlRevalidation(response: Response): Response {
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("text/html")) return response;
+  if (response.headers.has("cache-control")) return response;
+  const headers = new Headers(response.headers);
+  headers.set("cache-control", "no-cache");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const apiResponse = await handleApiOrMediaRequest(request);
       if (apiResponse) return apiResponse;
+      const pathname = new URL(request.url).pathname;
+      if (isMaintenanceModeEnabled() && !isMaintenanceBypassPath(pathname)) {
+        return createMaintenanceResponse(request);
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return ensureHtmlRevalidation(await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
